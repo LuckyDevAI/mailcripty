@@ -18,6 +18,8 @@ import {
   type EncryptedMessage,
 } from "@/lib/crypto";
 import { Inbox, KeyRound, Loader2, LockKeyhole, LogOut, Send, ShieldCheck, Trash2, Unlock } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export const Route = createFileRoute("/_authenticated/mail")({
   head: () => ({
