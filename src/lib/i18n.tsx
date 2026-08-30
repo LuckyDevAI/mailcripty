@@ -122,7 +122,7 @@ const it: Dict = {
   "nav.signin": "Accedi",
   "hero.badge": "end-to-end encrypted",
   "hero.desc":
-    "Posta elettronica con cifratura end-to-end reale. Le chiavi si generano nel tuo browser: il server custodisce soltanto blob cifrati che nessuno può leggere.\nNemmeno noi.",
+    "Posta elettronica con cifratura end-to-end reale.\nLe chiavi si generano nel tuo browser: il server custodisce soltanto blob cifrati che nessuno può leggere.\nNemmeno noi.",
   "feat.hybrid.t": "Cifratura ibrida",
   "feat.hybrid.d": "AES-256-GCM per il testo, RSA-OAEP 2048 per le chiavi.",
   "feat.zk.t": "Zero-knowledge",
