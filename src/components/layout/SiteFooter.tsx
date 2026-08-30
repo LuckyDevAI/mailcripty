@@ -83,6 +83,33 @@ export function SiteFooter() {
 
           <div>
             <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
+              {t("footer.platforms")}
+            </h3>
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              {platformLinks.map((p) =>
+                p.href === "/" ? (
+                  <li key={p.label}>
+                    <Link to="/" className="transition-colors hover:text-foreground">
+                      {p.label}
+                    </Link>
+                  </li>
+                ) : (
+                  <li key={p.label}>
+                    <a
+                      href={p.href}
+                      download
+                      className="transition-colors hover:text-foreground"
+                    >
+                      {p.label}
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
               {t("footer.legal")}
             </h3>
             <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
