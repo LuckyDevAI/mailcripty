@@ -14,7 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      messages: {
+        Row: {
+          ciphertext: string
+          created_at: string
+          encrypted_aes_key: string
+          id: string
+          iv: string
+          read_at: string | null
+          recipient_email: string
+          recipient_id: string
+          sender_ciphertext: string | null
+          sender_email: string
+          sender_encrypted_aes_key: string | null
+          sender_id: string
+          sender_iv: string | null
+        }
+        Insert: {
+          ciphertext: string
+          created_at?: string
+          encrypted_aes_key: string
+          id?: string
+          iv: string
+          read_at?: string | null
+          recipient_email: string
+          recipient_id: string
+          sender_ciphertext?: string | null
+          sender_email: string
+          sender_encrypted_aes_key?: string | null
+          sender_id: string
+          sender_iv?: string | null
+        }
+        Update: {
+          ciphertext?: string
+          created_at?: string
+          encrypted_aes_key?: string
+          id?: string
+          iv?: string
+          read_at?: string | null
+          recipient_email?: string
+          recipient_id?: string
+          sender_ciphertext?: string | null
+          sender_email?: string
+          sender_encrypted_aes_key?: string | null
+          sender_id?: string
+          sender_iv?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string
+          encrypted_private_key: Json | null
+          id: string
+          public_key_jwk: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email: string
+          encrypted_private_key?: Json | null
+          id: string
+          public_key_jwk?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string
+          encrypted_private_key?: Json | null
+          id?: string
+          public_key_jwk?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
