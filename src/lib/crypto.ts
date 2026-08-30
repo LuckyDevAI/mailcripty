@@ -22,10 +22,16 @@ const buf2b64 = (buf: ArrayBuffer | Uint8Array): string => {
   return btoa(binary);
 };
 
-const b642buf = (b64: string): Uint8Array =>
-  Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const toArrayBuffer = (u: Uint8Array): ArrayBuffer => {
+  const out = new ArrayBuffer(u.byteLength);
+  new Uint8Array(out).set(u);
+  return out;
+};
 
-const str2buf = (str: string): Uint8Array => new TextEncoder().encode(str);
+const b642buf = (b64: string): ArrayBuffer =>
+  toArrayBuffer(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+
+const str2buf = (str: string): ArrayBuffer => toArrayBuffer(new TextEncoder().encode(str));
 const buf2str = (buf: ArrayBuffer): string => new TextDecoder().decode(buf);
 
 const subtle = () => {
@@ -72,12 +78,12 @@ export async function importPrivateKey(jwkStr: string): Promise<CryptoKey> {
   );
 }
 
-async function deriveKeyFromPassword(password: string, salt: Uint8Array): Promise<CryptoKey> {
+async function deriveKeyFromPassword(password: string, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
   const keyMaterial = await subtle().importKey("raw", str2buf(password), { name: "PBKDF2" }, false, [
     "deriveKey",
   ]);
   return subtle().deriveKey(
-    { name: "PBKDF2", salt: salt as BufferSource, iterations: 250_000, hash: "SHA-256" },
+    { name: "PBKDF2", salt, iterations: 250_000, hash: "SHA-256" },
     keyMaterial,
     { name: "AES-GCM", length: 256 },
     false,
@@ -95,9 +101,9 @@ export async function encryptPrivateKey(
   const wrappingKey = await deriveKeyFromPassword(password, salt);
   const data = str2buf(await exportKey(privateKey));
   const encrypted = await subtle().encrypt(
-    { name: "AES-GCM", iv: iv as BufferSource },
+    { name: "AES-GCM", iv: iv },
     wrappingKey,
-    data as BufferSource,
+    data,
   );
   return { salt: buf2b64(salt), iv: buf2b64(iv), data: buf2b64(encrypted) };
 }
@@ -108,9 +114,9 @@ export async function decryptPrivateKey(
 ): Promise<CryptoKey> {
   const wrappingKey = await deriveKeyFromPassword(password, b642buf(blob.salt));
   const decrypted = await subtle().decrypt(
-    { name: "AES-GCM", iv: b642buf(blob.iv) as BufferSource },
+    { name: "AES-GCM", iv: b642buf(blob.iv) },
     wrappingKey,
-    b642buf(blob.data) as BufferSource,
+    b642buf(blob.data),
   );
   return importPrivateKey(buf2str(decrypted));
 }
@@ -127,9 +133,9 @@ export async function encryptMessage(
   ]);
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = await subtle().encrypt(
-    { name: "AES-GCM", iv: iv as BufferSource },
+    { name: "AES-GCM", iv: iv },
     aesKey,
-    str2buf(plaintext) as BufferSource,
+    str2buf(plaintext),
   );
   const exportedAesKey = await subtle().exportKey("raw", aesKey);
   const encryptedAesKey = await subtle().encrypt(
@@ -151,15 +157,15 @@ export async function decryptMessage(
   const rawAesKey = await subtle().decrypt(
     { name: "RSA-OAEP" },
     privateKey,
-    b642buf(message.encryptedAesKey) as BufferSource,
+    b642buf(message.encryptedAesKey),
   );
   const aesKey = await subtle().importKey("raw", rawAesKey, { name: "AES-GCM" }, false, [
     "decrypt",
   ]);
   const plaintext = await subtle().decrypt(
-    { name: "AES-GCM", iv: b642buf(message.iv) as BufferSource },
+    { name: "AES-GCM", iv: b642buf(message.iv) },
     aesKey,
-    b642buf(message.ciphertext) as BufferSource,
+    b642buf(message.ciphertext),
   );
   return buf2str(plaintext);
 }
