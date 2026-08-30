@@ -23,12 +23,20 @@ export function StorageMeter({
       </div>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
         <div
-          className="h-full rounded-full bg-primary transition-all"
+          className={`h-full rounded-full transition-all ${
+            percent >= 90 ? "bg-destructive" : percent >= 70 ? "bg-gold" : "bg-primary"
+          }`}
           style={{ width: `${Math.max(percent, 1)}%` }}
         />
       </div>
-      <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">
-        {formatBytes(usedBytes)} / {plan.quotaLabel}
+      <div className="mt-1.5 flex items-baseline justify-between gap-2 font-mono text-[11px]">
+        <span className="text-muted-foreground">
+          {formatBytes(usedBytes)} / {plan.quotaLabel}
+        </span>
+        <span className="text-muted-foreground">{Math.round(percent)}%</span>
+      </div>
+      <p className="mt-0.5 font-mono text-[11px] text-primary">
+        {formatBytes(Math.max(plan.quotaBytes - usedBytes, 0))} liberi
       </p>
     </div>
   );
