@@ -30,7 +30,7 @@ const legalLinks = [
 ] as const;
 
 export function SiteFooter() {
-  const year = new Date().getFullYear();
+  
 
   return (
     <footer className="border-t border-border bg-surface/60">
@@ -89,7 +89,9 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p className="font-mono text-xs">
-            © {year} MAILCRIPTY · Tutti i diritti riservati
+            © 2020-2030 MAILCRIPTY
+            <br />
+            Tutti i diritti riservati
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <a
