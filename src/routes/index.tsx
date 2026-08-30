@@ -151,7 +151,7 @@ function Landing() {
               <span className="text-gradient">MAILCRIPTY</span>
             </h1>
           </div>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-5 max-w-lg text-balance text-lg leading-relaxed text-muted-foreground">
             {t("hero.desc")}
           </p>
 
