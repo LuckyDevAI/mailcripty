@@ -31,3 +31,10 @@ dist-ssr
 *.sln
 *.sw?
 electron-release/
+
+# Code signing (mai nel repo: usare i build secret)
+*.pfx
+*.p12
+*.pem
+*.b64
+codesign*
