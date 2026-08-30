@@ -7,6 +7,7 @@ export type PlanDef = {
   quotaLabel: string;
   priceLabel: string;
   priceEurYear: number;
+  priceId?: string;
   tagline: string;
   features: string[];
   highlight?: boolean;
@@ -37,6 +38,7 @@ export const PLANS: Record<PlanTier, PlanDef> = {
     quotaLabel: "10 GB",
     priceLabel: "10 €/anno",
     priceEurYear: 10,
+    priceId: "mailcripty_pro_yearly",
     tagline: "Per un uso quotidiano intenso",
     highlight: true,
     features: [
@@ -53,6 +55,7 @@ export const PLANS: Record<PlanTier, PlanDef> = {
     quotaLabel: "50 GB",
     priceLabel: "40 €/anno",
     priceEurYear: 40,
+    priceId: "mailcripty_top_yearly",
     tagline: "Per professionisti e team",
     features: [
       "50 GB di spazio cifrato",
