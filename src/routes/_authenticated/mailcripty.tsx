@@ -73,6 +73,7 @@ function DashboardPage() {
   const [adding, setAdding] = useState(false);
   const [counts, setCounts] = useState({ total: 0, unread: 0 });
   const planInfo = usePlan(userId);
+  const openPortal = useServerFn(openCustomerPortal);
 
   const load = useCallback(async () => {
     const { data: userData } = await supabase.auth.getUser();
