@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { KeyRound, Lock, MailCheck, ServerOff, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { Logo } from "@/components/brand/Logo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -113,7 +115,8 @@ function Landing() {
 
   if (checking) {
     return (
-      <main className="flex min-h-screen items-center justify-center">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <Logo size={64} />
         <p className="font-mono text-sm text-muted-foreground">Verifica sessione…</p>
       </main>
     );
