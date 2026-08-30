@@ -15,14 +15,18 @@ Esporta il certificato in formato `.pfx` / `.p12` (chiave privata inclusa).
 
 ## 2. Caricamento come build secret (mai nel repo)
 
-Converti il file in base64:
+Converti il file `.p12`/`.pfx` in una stringa base64 **a riga singola**
+(l'a-capo finale romperebbe la decodifica):
+
+```powershell
+# Windows (PowerShell)
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("percorso\codesign.p12")) |
+  Out-File -FilePath cert_base64.txt -NoNewline
+```
 
 ```bash
 # macOS / Linux
-base64 -w0 codesign.pfx > codesign.pfx.b64
-
-# Windows (PowerShell)
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("codesign.pfx")) | Set-Content codesign.pfx.b64
+base64 -w0 codesign.p12 > cert_base64.txt   # macOS: base64 -i codesign.p12 -o cert_base64.txt
 ```
 
 Poi in **Workspace Settings -> Build Secrets** aggiungi:
