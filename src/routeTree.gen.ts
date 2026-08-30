@@ -19,6 +19,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
+import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -72,6 +73,11 @@ const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
   path: '/api/public/desktop-version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInboundEmailRoute = ApiPublicInboundEmailRouteImport.update({
+  id: '/api/public/inbound-email',
+  path: '/api/public/inbound-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/mail': typeof AuthenticatedMailRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
+  '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/mail': typeof AuthenticatedMailRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
+  '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
+  '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/mail'
     | '/api/public/desktop-version'
+    | '/api/public/inbound-email'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/mail'
     | '/api/public/desktop-version'
+    | '/api/public/inbound-email'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/mail'
     | '/api/public/desktop-version'
+    | '/api/public/inbound-email'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   PianiRoute: typeof PianiRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
+  ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDesktopVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/inbound-email': {
+      id: '/api/public/inbound-email'
+      path: '/api/public/inbound-email'
+      fullPath: '/api/public/inbound-email'
+      preLoaderRoute: typeof ApiPublicInboundEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -311,6 +331,7 @@ const rootRouteChildren: RootRouteChildren = {
   PianiRoute: PianiRoute,
   PrivacyRoute: PrivacyRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
+  ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
