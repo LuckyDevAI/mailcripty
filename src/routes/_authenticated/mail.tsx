@@ -368,14 +368,18 @@ function MailPage() {
           </div>
         </div>
       </main>
+      <SiteFooter />
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/70 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div>
+          <div className="flex items-center gap-3">
+            <Logo size={38} />
+            <div>
             <p className="font-mono text-sm font-semibold tracking-[0.18em]">MAILCRIPTY</p>
             <p className="text-xs text-muted-foreground">
               {profile?.email} · impronta chiave{" "}
