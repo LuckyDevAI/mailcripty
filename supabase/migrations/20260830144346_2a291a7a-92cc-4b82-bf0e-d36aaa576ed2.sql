@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.validate_user_alias() FROM PUBLIC, anon, authenticated;
