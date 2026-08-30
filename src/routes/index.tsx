@@ -76,7 +76,7 @@ function Landing() {
     });
     if (result.error) {
       setLoading(false);
-      toast.error("Accesso non riuscito", { description: result.error.message });
+      toast.error(t("err.signin"), { description: result.error.message });
       return;
     }
     if (result.redirected) return;
@@ -86,7 +86,7 @@ function Landing() {
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      toast.error("Inserisci email e password");
+      toast.error(t("err.missing"));
       return;
     }
     setLoading(true);
@@ -98,7 +98,7 @@ function Landing() {
       });
       setLoading(false);
       if (error) {
-        toast.error("Registrazione non riuscita", { description: error.message });
+        toast.error(t("err.signup"), { description: error.message });
         return;
       }
       if (!data.session) {
@@ -110,7 +110,7 @@ function Landing() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setLoading(false);
       if (error) {
-        toast.error("Accesso non riuscito", { description: error.message });
+        toast.error(t("err.signin"), { description: error.message });
         return;
       }
       navigate({ to: "/mail", replace: true });
