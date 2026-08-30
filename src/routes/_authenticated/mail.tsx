@@ -405,6 +405,15 @@ function MailPage() {
     [messages, openTab, userId],
   );
 
+  const unread = useMemo(
+    () => ({
+      inbox: messages.filter((m) => m.recipient_id === userId && !m.read_at).length,
+      sent: messages.filter((m) => m.sender_id === userId && !m.read_at).length,
+    }),
+    [messages, userId],
+  );
+
+
   if (loadingProfile) {
     return (
       <main className="flex min-h-screen items-center justify-center">
