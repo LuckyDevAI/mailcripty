@@ -544,6 +544,11 @@ function MailPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <StorageMeter plan={planInfo.plan} usedBytes={planInfo.usedBytes} percent={planInfo.percent} />
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/mailcripty">
+                <LayoutDashboard className="size-4" /> Dashboard
+              </Link>
+            </Button>
             <Button variant="secondary" size="sm" onClick={handleLock}>
               <LockKeyhole className="size-4" /> Blocca
             </Button>
