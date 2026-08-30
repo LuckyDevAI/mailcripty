@@ -239,6 +239,7 @@ function MailPage() {
       setBody("");
       toast.success("Messaggio cifrato e inviato");
       void loadMessages();
+      void planInfo.refresh();
     } catch (e) {
       toast.error("Invio non riuscito", {
         description: e instanceof Error ? e.message : "Errore sconosciuto",
