@@ -14,12 +14,12 @@ export const Route = createFileRoute("/piani")({
       {
         name: "description",
         content:
-          "Free 1 GB gratis, Pro 10 GB a 10 €/anno, Top 50 GB a 40 €/anno. Spazio cifrato end-to-end con chiavi che restano sul tuo dispositivo.",
+          "Free 500 MB gratis, Pro 10 GB a 10 €/anno, Top 50 GB a 40 €/anno. Spazio cifrato end-to-end con chiavi che restano sul tuo dispositivo.",
       },
       { property: "og:title", content: "Piani e prezzi — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Scegli lo spazio cifrato: 1 GB gratis, 10 GB a 10 €/anno, 50 GB a 40 €/anno.",
+        content: "Scegli lo spazio cifrato: 500 MB gratis, 10 GB a 10 €/anno, 50 GB a 40 €/anno.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
