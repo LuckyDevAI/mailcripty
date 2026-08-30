@@ -12,6 +12,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,13 +36,13 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const features = [
-  { icon: ShieldCheck, title: "Cifratura ibrida", text: "AES-256-GCM per il testo, RSA-OAEP 2048 per le chiavi." },
-  { icon: ServerOff, title: "Zero-knowledge", text: "La chiave privata è cifrata con la tua Master Password." },
-  { icon: KeyRound, title: "Chiavi in RAM", text: "Al logout la chiave privata sparisce dalla memoria." },
-];
-
 function Landing() {
+  const { t } = useI18n();
+  const features = [
+    { icon: ShieldCheck, key: "hybrid" },
+    { icon: ServerOff, key: "zk" },
+    { icon: KeyRound, key: "ram" },
+  ] as const;
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -75,7 +76,7 @@ function Landing() {
     });
     if (result.error) {
       setLoading(false);
-      toast.error("Accesso non riuscito", { description: result.error.message });
+      toast.error(t("err.signin"), { description: result.error.message });
       return;
     }
     if (result.redirected) return;
@@ -85,7 +86,7 @@ function Landing() {
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      toast.error("Inserisci email e password");
+      toast.error(t("err.missing"));
       return;
     }
     setLoading(true);
@@ -97,7 +98,7 @@ function Landing() {
       });
       setLoading(false);
       if (error) {
-        toast.error("Registrazione non riuscita", { description: error.message });
+        toast.error(t("err.signup"), { description: error.message });
         return;
       }
       if (!data.session) {
@@ -109,7 +110,7 @@ function Landing() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setLoading(false);
       if (error) {
-        toast.error("Accesso non riuscito", { description: error.message });
+        toast.error(t("err.signin"), { description: error.message });
         return;
       }
       navigate({ to: "/mail", replace: true });
@@ -120,7 +121,7 @@ function Landing() {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4">
         <Logo size={64} />
-        <p className="font-mono text-sm text-muted-foreground">Verifica sessione…</p>
+        <p className="font-mono text-sm text-muted-foreground">{t("auth.checking")}</p>
       </main>
     );
   }
@@ -131,7 +132,7 @@ function Landing() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Logo size={36} withWordmark tagline />
           <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground sm:inline">
-            zero-knowledge
+            {t("nav.zk")}
           </span>
         </div>
       </header>
@@ -142,7 +143,7 @@ function Landing() {
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 pb-14 pt-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <section>
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <Lock className="size-3" /> end-to-end encrypted
+            <Lock className="size-3" /> {t("hero.badge")}
           </span>
           <div className="mt-6 flex items-center gap-4">
             <Logo size={64} />
@@ -151,19 +152,18 @@ function Landing() {
             </h1>
           </div>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
-            Posta elettronica con cifratura end-to-end reale. Le chiavi si generano nel tuo browser:
-            il server custodisce soltanto blob cifrati che nessuno — nemmeno noi — può leggere.
+            {t("hero.desc")}
           </p>
 
           <ul className="mt-10 space-y-4">
             {features.map((f) => (
-              <li key={f.title} className="flex items-start gap-4">
+              <li key={f.key} className="flex items-start gap-4">
                 <span className="mt-0.5 rounded-lg border border-border bg-surface-raised p-2 text-primary">
                   <f.icon className="size-5" />
                 </span>
                 <div>
-                  <p className="font-medium">{f.title}</p>
-                  <p className="text-sm text-muted-foreground">{f.text}</p>
+                  <p className="font-medium">{t(`feat.${f.key}.t`)}</p>
+                  <p className="text-sm text-muted-foreground">{t(`feat.${f.key}.d`)}</p>
                 </div>
               </li>
             ))}
@@ -171,7 +171,7 @@ function Landing() {
 
           <div className="mt-10 rounded-xl border border-border bg-surface-raised p-5">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              Piani di spazio
+              {t("plans.block")}
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
               {PLAN_LIST.map((p) => (
@@ -190,7 +190,7 @@ function Landing() {
               to="/piani"
               className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-primary hover:underline"
             >
-              Confronta i piani <Sparkles className="size-3.5" />
+              {t("plans.compare")} <Sparkles className="size-3.5" />
             </Link>
           </div>
         </section>
@@ -199,27 +199,24 @@ function Landing() {
           {confirmSent ? (
             <div className="space-y-4 text-center">
               <MailCheck className="mx-auto size-10 text-success" />
-              <h2 className="text-xl font-semibold">Conferma la tua email</h2>
+              <h2 className="text-xl font-semibold">{t("auth.confirmTitle")}</h2>
               <p className="text-sm text-muted-foreground">
-                Ti abbiamo inviato un link a <span className="font-mono">{email}</span>. Aprilo per
-                attivare l'account, poi torna qui per generare le tue chiavi.
+                {t("auth.confirmText", { email })}
               </p>
               <Button variant="outline" className="w-full" onClick={() => setConfirmSent(false)}>
-                Torna al login
+                {t("auth.back")}
               </Button>
             </div>
           ) : (
             <>
               <h2 className="text-2xl font-semibold">
-                {mode === "signup" ? "Crea il tuo account" : "Accedi alla cassaforte"}
+                {mode === "signup" ? t("auth.signupTitle") : t("auth.signinTitle")}
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                L'accesso identifica te; la Master Password sblocca le chiavi.
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("auth.sub")}</p>
 
               <form className="mt-6 space-y-4" onSubmit={handleEmailAuth}>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email Cript</Label>
+                  <Label htmlFor="email">{t("auth.emailLabel")}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -230,7 +227,7 @@ function Landing() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="password">Password account</Label>
+                  <Label htmlFor="password">{t("auth.passLabel")}</Label>
                   <Input
                     id="password"
                     type="password"
@@ -241,7 +238,7 @@ function Landing() {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Attendere…" : mode === "signup" ? "Registrati" : "Accedi"}
+                  {loading ? t("auth.wait") : mode === "signup" ? t("auth.signup") : t("auth.signin")}
                 </Button>
               </form>
 
@@ -251,11 +248,11 @@ function Landing() {
                 className="mt-5 w-full"
                 onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
               >
-                {mode === "signup" ? "Ho già un account" : "Registrati nuovo Utente"}
+                {mode === "signup" ? t("auth.haveAccount") : t("auth.newUser")}
               </Button>
 
               <div className="my-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                <span className="h-px flex-1 bg-border" /> oppure <span className="h-px flex-1 bg-border" />
+                <span className="h-px flex-1 bg-border" /> {t("auth.or")} <span className="h-px flex-1 bg-border" />
               </div>
 
               <div className="grid gap-3">
@@ -265,7 +262,7 @@ function Landing() {
                   disabled={loading}
                   onClick={() => handleOAuth("google")}
                 >
-                  Continua con Google
+                  {t("auth.google")}
                 </Button>
                 <Button
                   variant="secondary"
@@ -273,7 +270,7 @@ function Landing() {
                   disabled={loading}
                   onClick={() => handleOAuth("apple")}
                 >
-                  Continua con Apple
+                  {t("auth.apple")}
                 </Button>
               </div>
             </>

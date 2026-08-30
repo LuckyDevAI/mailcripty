@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PLAN_LIST } from "@/lib/plans";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/piani")({
   head: () => ({
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/piani")({
 });
 
 function PricingPage() {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/60 backdrop-blur">
@@ -39,7 +41,7 @@ function PricingPage() {
             to="/"
             className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground"
           >
-            Accedi
+            {t("nav.signin")}
           </Link>
         </div>
       </header>
@@ -47,14 +49,13 @@ function PricingPage() {
       <main className="grid-lines flex-1">
         <div className="mx-auto w-full max-w-6xl px-6 py-14">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <Sparkles className="size-3" /> piani mailcripty
+            <Sparkles className="size-3" /> {t("pricing.badge")}
           </span>
           <h1 className="mt-6 font-mono text-4xl font-bold tracking-tight sm:text-5xl">
-            Spazio <span className="text-gradient">cifrato</span>, prezzi chiari
+            <span className="text-gradient">{t("pricing.h1a")}</span>{t("pricing.h1b")}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            Ogni piano usa la stessa cifratura end-to-end: cambia solo lo spazio a tua
-            disposizione. Nessun costo nascosto, pagamento annuale.
+            {t("pricing.desc")}
           </p>
 
           <div className="mt-12 grid gap-6 md:grid-cols-3">
@@ -67,40 +68,43 @@ function PricingPage() {
               >
                 {plan.highlight && (
                   <span className="mb-4 w-fit rounded-full bg-primary/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">
-                    Più scelto
+                    {t("pricing.most")}
                   </span>
                 )}
                 <h2 className="font-mono text-xl font-semibold uppercase tracking-[0.16em]">
                   {plan.name}
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">{plan.tagline}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t(`plan.${plan.tier}.tagline`)}</p>
                 <p className="mt-6 font-mono text-4xl font-bold">{plan.priceLabel}</p>
-                <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} di spazio</p>
+                <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} {t("pricing.storage")}</p>
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
+                  {[1, 2, 3, 4].map((n) => (
+                    <li key={n} className="flex items-start gap-2">
                       <Check className="mt-0.5 size-4 shrink-0 text-success" />
-                      <span className="text-muted-foreground">{f}</span>
+                      <span className="text-muted-foreground">{t(`plan.${plan.tier}.f${n}`)}</span>
                     </li>
                   ))}
                 </ul>
 
                 {plan.tier === "free" ? (
                   <Button asChild className="mt-7 w-full" variant="secondary">
-                    <Link to="/">Inizia gratis</Link>
+                    <Link to="/">{t("pricing.startFree")}</Link>
                   </Button>
                 ) : (
                   <Button
                     className="mt-7 w-full"
                     variant={plan.highlight ? "default" : "gold"}
                     onClick={() =>
-                      toast.info("Pagamenti in arrivo", {
-                        description: `Il piano ${plan.name} (${plan.priceLabel}) sarà attivabile appena i pagamenti saranno abilitati.`,
+                      toast.info(t("pricing.soonTitle"), {
+                        description: t("pricing.soonDesc", {
+                          plan: plan.name,
+                          price: plan.priceLabel,
+                        }),
                       })
                     }
                   >
-                    Passa a {plan.name}
+                    {t("pricing.upgrade", { plan: plan.name })}
                   </Button>
                 )}
               </section>
@@ -108,7 +112,7 @@ function PricingPage() {
           </div>
 
           <p className="mt-10 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            <ShieldCheck className="size-4 text-primary" /> Zero-knowledge su tutti i piani
+            <ShieldCheck className="size-4 text-primary" /> {t("pricing.zk")}
           </p>
         </div>
       </main>
