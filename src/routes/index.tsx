@@ -199,27 +199,24 @@ function Landing() {
           {confirmSent ? (
             <div className="space-y-4 text-center">
               <MailCheck className="mx-auto size-10 text-success" />
-              <h2 className="text-xl font-semibold">Conferma la tua email</h2>
+              <h2 className="text-xl font-semibold">{t("auth.confirmTitle")}</h2>
               <p className="text-sm text-muted-foreground">
-                Ti abbiamo inviato un link a <span className="font-mono">{email}</span>. Aprilo per
-                attivare l'account, poi torna qui per generare le tue chiavi.
+                {t("auth.confirmText", { email })}
               </p>
               <Button variant="outline" className="w-full" onClick={() => setConfirmSent(false)}>
-                Torna al login
+                {t("auth.back")}
               </Button>
             </div>
           ) : (
             <>
               <h2 className="text-2xl font-semibold">
-                {mode === "signup" ? "Crea il tuo account" : "Accedi alla cassaforte"}
+                {mode === "signup" ? t("auth.signupTitle") : t("auth.signinTitle")}
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                L'accesso identifica te; la Master Password sblocca le chiavi.
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("auth.sub")}</p>
 
               <form className="mt-6 space-y-4" onSubmit={handleEmailAuth}>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email Cript</Label>
+                  <Label htmlFor="email">{t("auth.emailLabel")}</Label>
                   <Input
                     id="email"
                     type="email"
