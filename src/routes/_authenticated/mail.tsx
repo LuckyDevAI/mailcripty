@@ -29,7 +29,9 @@ import {
   removePasskey,
   unlockWithPasskey,
 } from "@/lib/passkey";
-import { Fingerprint } from "lucide-react";
+import { Fingerprint, AlertTriangle } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { sendExternalMail } from "@/lib/external-mail.functions";
 
 export const Route = createFileRoute("/_authenticated/mail")({
   head: () => ({
@@ -64,9 +66,14 @@ type MessageRow = {
   recipient_id: string;
   sender_email: string;
   recipient_email: string;
-  iv: string;
-  ciphertext: string;
-  encrypted_aes_key: string;
+  iv: string | null;
+  ciphertext: string | null;
+  encrypted_aes_key: string | null;
+  is_encrypted: boolean;
+  direction: string;
+  plain_subject: string | null;
+  plain_body: string | null;
+  external_address: string | null;
   sender_iv: string | null;
   sender_ciphertext: string | null;
   sender_encrypted_aes_key: string | null;
@@ -95,6 +102,10 @@ function MailPage() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const sendExternal = useServerFn(sendExternalMail);
+  const isExternalRecipient = Boolean(
+    to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
+  );
 
   const loadProfile = useCallback(async () => {
     const { data: userData } = await supabase.auth.getUser();
@@ -288,7 +299,25 @@ function MailPage() {
         .eq("email", to.trim().toLowerCase())
         .maybeSingle();
       if (error) throw new Error(error.message);
-      if (!recipient) throw new Error("Destinatario non registrato su MAILCRIPTY");
+      if (!recipient) {
+        // Destinatario esterno: invio in chiaro con avviso di non criptatura.
+        const res = await sendExternal({ data: { to: to.trim().toLowerCase(), subject, body } });
+        setTo("");
+        setSubject("");
+        setBody("");
+        if (res.sent) {
+          toast.warning("Email inviata NON CIFRATA", {
+            description: "Il destinatario non è su MailCripty: il messaggio è partito in chiaro con l'avviso in rosso.",
+          });
+        } else {
+          toast.error("Destinatario bloccato", {
+            description: "L'indirizzo ha rifiutato le nostre email in precedenza.",
+          });
+        }
+        void loadMessages();
+        void planInfo.refresh();
+        return;
+      }
       if (!recipient.public_key_jwk) throw new Error("Il destinatario non ha ancora generato le chiavi");
 
       const payload = JSON.stringify({ subject, body });
@@ -327,6 +356,7 @@ function MailPage() {
   };
 
   const handleDecrypt = async (row: MessageRow) => {
+    if (!row.is_encrypted) return;
     if (decrypted[row.id] || !privateKeyRef.current) return;
     const isMine = row.sender_id === userId && row.recipient_id !== userId;
     const envelope: EncryptedMessage | null = isMine
@@ -337,7 +367,9 @@ function MailPage() {
             encryptedAesKey: row.sender_encrypted_aes_key,
           }
         : null
-      : { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key };
+      : row.iv && row.ciphertext && row.encrypted_aes_key
+        ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
+        : null;
     if (!envelope) {
       toast.error("Nessuna copia leggibile di questo messaggio inviato");
       return;
@@ -543,12 +575,24 @@ function MailPage() {
                 onChange={(e) => setBody(e.target.value)}
               />
             </div>
+            {isExternalRecipient && (
+              <div className="flex items-start gap-2 rounded-lg border-2 border-destructive bg-destructive/10 p-3">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
+                <p className="text-xs font-bold text-destructive">
+                  ATTENZIONE: QUESTA EMAIL NON SARÀ CRIPTATA.
+                  <br />
+                  Il destinatario non è un account MailCripty: il messaggio viaggerà in chiaro come
+                  una normale email, con l'avviso di non criptatura in rosso nel testo.
+                </p>
+              </div>
+            )}
             <Button className="w-full" disabled={sending} onClick={() => void handleSend()}>
               {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-              Cifra e invia
+              {isExternalRecipient ? "Invia in chiaro" : "Cifra e invia"}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Oggetto e corpo vengono cifrati prima di lasciare il dispositivo.
+              Verso account MailCripty oggetto e corpo vengono cifrati prima di lasciare il
+              dispositivo. Verso indirizzi esterni l'email parte in chiaro con avviso.
             </p>
           </div>
         </section>
@@ -582,7 +626,9 @@ function MailPage() {
               </p>
             )}
             {visible.map((m) => {
-              const open = decrypted[m.id];
+              const open = m.is_encrypted
+                ? decrypted[m.id]
+                : { subject: m.plain_subject ?? "", body: m.plain_body ?? "" };
               return (
                 <article key={m.id} className="rounded-xl border border-border bg-surface p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -590,6 +636,11 @@ function MailPage() {
                       {openTab === "inbox" ? `da ${m.sender_email}` : `a ${m.recipient_email}`}
                     </p>
                     <div className="flex items-center gap-3">
+                      {!m.is_encrypted && (
+                        <span className="flex items-center gap-1 rounded-md border border-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
+                          <AlertTriangle className="size-3" /> Non cifrata
+                        </span>
+                      )}
                       <time className="font-mono text-xs text-muted-foreground">
                         {new Date(m.created_at).toLocaleString("it-IT")}
                       </time>
@@ -606,6 +657,11 @@ function MailPage() {
                   {open ? (
                     <div className="mt-3 rounded-lg border border-border bg-surface-raised p-4">
                       <h3 className="font-semibold">{open.subject}</h3>
+                      {!m.is_encrypted && (
+                        <p className="mt-1 text-xs font-bold text-destructive">
+                          Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
+                        </p>
+                      )}
                       <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
                         {open.body}
                       </p>
@@ -613,7 +669,7 @@ function MailPage() {
                   ) : (
                     <div className="mt-3 rounded-lg border border-border bg-background/60 p-4">
                       <p className="truncate font-mono text-xs text-muted-foreground">
-                        {m.ciphertext.slice(0, 96)}…
+                        {(m.ciphertext ?? "").slice(0, 96)}…
                       </p>
                       <Button
                         variant="secondary"
