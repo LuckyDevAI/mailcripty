@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Github, KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
+import { KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { useI18n } from "@/lib/i18n";
