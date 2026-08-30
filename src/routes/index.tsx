@@ -10,6 +10,7 @@ import { KeyRound, Lock, MailCheck, ServerOff, ShieldCheck, Sparkles } from "luc
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { AdSlot } from "@/components/ads/AdSlot";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -136,6 +137,7 @@ function Landing() {
       <main className="grid-lines flex-1">
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <section>
+          <AdSlot className="mb-6" />
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <Lock className="size-3" /> end-to-end encrypted
           </span>
