@@ -6,12 +6,12 @@ import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 export const MAIL_DOMAIN = "@mailcripty.com";
-export const HANDLE_RE = /^[a-z0-9][a-z0-9._-]{1,28}[a-z0-9]$/;
+export const HANDLE_RE = /^[a-z0-9][a-z0-9._-]{2,18}[a-z0-9]$/;
 
 export type HandleStatus = "idle" | "invalid" | "checking" | "free" | "taken" | "error";
 
 export function normalizeHandle(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 30);
+  return value.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 20);
 }
 
 export function HandleField({
