@@ -26,7 +26,7 @@ Converti il file `.p12`/`.pfx` in una stringa base64 **a riga singola**
 
 ```bash
 # macOS / Linux
-base64 -w0 codesign.p12 > cert_base64.txt   # macOS: base64 -i codesign.p12 -o cert_base64.txt
+base64 -w 0 percorso/codesign.p12 > cert_base64.txt   # macOS: base64 -i codesign.p12 -o cert_base64.txt
 ```
 
 Poi in **Workspace Settings -> Build Secrets** aggiungi:
