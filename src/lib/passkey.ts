@@ -123,6 +123,7 @@ export async function enrollPasskey(opts: {
   email: string;
   master: string;
 }): Promise<void> {
+  if (isEmbedded()) throw new Error(EMBEDDED_PASSKEY_MESSAGE);
   if (!isPasskeySupported()) throw new Error("Le passkey non sono supportate su questo dispositivo.");
 
   const prfSalt = crypto.getRandomValues(new Uint8Array(32));
@@ -194,6 +195,7 @@ export async function enrollPasskey(opts: {
 
 /** Sblocca con la passkey e restituisce la Master Password in chiaro (solo in RAM). */
 export async function unlockWithPasskey(userId: string): Promise<string> {
+  if (isEmbedded()) throw new Error(EMBEDDED_PASSKEY_MESSAGE);
   const record = getPasskeyRecord(userId);
   if (!record) throw new Error("Nessuna passkey registrata su questo dispositivo.");
 
