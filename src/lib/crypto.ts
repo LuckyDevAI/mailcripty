@@ -78,7 +78,7 @@ export async function importPrivateKey(jwkStr: string): Promise<CryptoKey> {
   );
 }
 
-async function deriveKeyFromPassword(password: string, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
+async function deriveKeyFromPassword(password: string, salt: BufferSource): Promise<CryptoKey> {
   const keyMaterial = await subtle().importKey("raw", str2buf(password), { name: "PBKDF2" }, false, [
     "deriveKey",
   ]);
