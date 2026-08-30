@@ -15,21 +15,25 @@ Esporta il certificato in formato `.pfx` / `.p12` (chiave privata inclusa).
 
 ## 2. Caricamento come build secret (mai nel repo)
 
-Converti il file in base64:
+Converti il file `.p12`/`.pfx` in una stringa base64 **a riga singola**
+(l'a-capo finale romperebbe la decodifica):
+
+```powershell
+# Windows (PowerShell)
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("percorso\codesign.p12")) |
+  Out-File -FilePath cert_base64.txt -NoNewline
+```
 
 ```bash
 # macOS / Linux
-base64 -w0 codesign.pfx > codesign.pfx.b64
-
-# Windows (PowerShell)
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("codesign.pfx")) | Set-Content codesign.pfx.b64
+base64 -w0 codesign.p12 > cert_base64.txt   # macOS: base64 -i codesign.p12 -o cert_base64.txt
 ```
 
 Poi in **Workspace Settings -> Build Secrets** aggiungi:
 
 | Nome | Valore |
 | --- | --- |
-| `WINDOWS_CERT_P12_BASE64` | contenuto di `codesign.pfx.b64` (una riga) |
+| `WINDOWS_CERT_P12_BASE64` | contenuto di `cert_base64.txt` (una riga) |
 | `WINDOWS_CERT_PASSWORD` | password del certificato |
 | `WINDOWS_CERT_TIMESTAMP_URL` *(opzionale)* | default `http://timestamp.digicert.com` |
 
@@ -37,7 +41,7 @@ I build secret vivono a livello di workspace, sono cifrati e vengono iniettati
 solo come variabili d'ambiente durante la build: non compaiono nel codice, nei
 commit, nel bundle client né nei log dell'app.
 
-Dopo il caricamento **cancella i file locali** (`codesign.pfx`, `codesign.pfx.b64`).
+Dopo il caricamento **cancella i file locali** (`codesign.p12`, `cert_base64.txt`).
 
 ## 3. Firma in fase di build
 
