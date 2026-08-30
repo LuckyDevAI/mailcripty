@@ -34,7 +34,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface/60">
       <div className="mx-auto w-full max-w-6xl px-6 py-12">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
           <div>
             <Logo size={44} withWordmark tagline />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
