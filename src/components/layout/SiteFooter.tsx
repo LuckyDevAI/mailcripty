@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Github, KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { LanguagePicker } from "@/components/layout/LanguagePicker";
 
 const columns: { title: string; items: string[] }[] = [
   {
@@ -118,6 +119,7 @@ export function SiteFooter() {
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> Accedi
             </Link>
+            <LanguagePicker />
           </div>
         </div>
       </div>
