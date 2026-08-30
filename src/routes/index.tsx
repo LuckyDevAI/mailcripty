@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -279,6 +280,7 @@ function Landing() {
           )}
         </section>
       </div>
+      <DesktopDownloads />
       </main>
       <SiteFooter />
     </div>

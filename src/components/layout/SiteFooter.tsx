@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Github, KeyRound, Lock, Mail, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
+import { Github, KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 
 const columns: { title: string; items: string[] }[] = [
@@ -85,6 +85,13 @@ export function SiteFooter() {
             </a>
             <Link to="/piani" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Sparkles className="size-4" /> Piani e prezzi
+            </Link>
+            <Link
+              to="/"
+              hash="desktop"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
+              <MonitorDown className="size-4" /> App desktop
             </Link>
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> Accedi
