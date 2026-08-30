@@ -56,7 +56,7 @@ const en: Dict = {
   "err.signin": "Sign-in failed",
   "err.signup": "Sign-up failed",
   "desktop.kicker": "Desktop app",
-  "desktop.title": "MailCripty outside the browser",
+  "desktop.title": "MailCripty outside browsers. No tracking.",
   "desktop.desc":
     "Dedicated window, persistent session and no address bar. End-to-end encryption stays identical: keys never leave your computer.",
   "desktop.download": "Download",
@@ -153,7 +153,7 @@ const it: Dict = {
   "err.signin": "Accesso non riuscito",
   "err.signup": "Registrazione non riuscita",
   "desktop.kicker": "App desktop",
-  "desktop.title": "MailCripty fuori dal browser",
+  "desktop.title": "MailCripty fuori dai browsers. Nessun tracciamento.",
   "desktop.desc":
     "Finestra dedicata, sessione persistente e nessuna barra degli indirizzi. La cifratura end-to-end resta identica: le chiavi restano sul tuo computer.",
   "desktop.download": "Scarica",
@@ -248,7 +248,7 @@ const es: Dict = {
   "err.signin": "Acceso fallido",
   "err.signup": "Registro fallido",
   "desktop.kicker": "App de escritorio",
-  "desktop.title": "MailCripty fuera del navegador",
+  "desktop.title": "MailCripty fuera de los navegadores. Sin rastreo.",
   "desktop.desc":
     "Ventana dedicada, sesión persistente y sin barra de direcciones. El cifrado extremo a extremo no cambia: las claves siguen en tu ordenador.",
   "desktop.download": "Descargar",
@@ -341,7 +341,7 @@ const fr: Dict = {
   "err.signin": "Connexion échouée",
   "err.signup": "Inscription échouée",
   "desktop.kicker": "Application de bureau",
-  "desktop.title": "MailCripty hors du navigateur",
+  "desktop.title": "MailCripty hors des navigateurs. Aucun suivi.",
   "desktop.desc":
     "Fenêtre dédiée, session persistante et aucune barre d'adresse. Le chiffrement de bout en bout reste identique : les clés restent sur votre ordinateur.",
   "desktop.download": "Télécharger",
@@ -434,7 +434,7 @@ const de: Dict = {
   "err.signin": "Anmeldung fehlgeschlagen",
   "err.signup": "Registrierung fehlgeschlagen",
   "desktop.kicker": "Desktop-App",
-  "desktop.title": "MailCripty außerhalb des Browsers",
+  "desktop.title": "MailCripty außerhalb der Browser. Kein Tracking.",
   "desktop.desc":
     "Eigenes Fenster, dauerhafte Sitzung und keine Adressleiste. Die Ende-zu-Ende-Verschlüsselung bleibt gleich: die Schlüssel bleiben auf deinem Rechner.",
   "desktop.download": "Herunterladen",
@@ -527,7 +527,7 @@ const pt: Dict = {
   "err.signin": "Falha ao entrar",
   "err.signup": "Falha no registo",
   "desktop.kicker": "App de desktop",
-  "desktop.title": "MailCripty fora do navegador",
+  "desktop.title": "MailCripty fora dos navegadores. Sem rastreamento.",
   "desktop.desc":
     "Janela dedicada, sessão persistente e sem barra de endereços. A cifragem ponta a ponta é idêntica: as chaves ficam no teu computador.",
   "desktop.download": "Transferir",
@@ -620,7 +620,7 @@ const ru: Dict = {
   "err.signin": "Не удалось войти",
   "err.signup": "Не удалось зарегистрироваться",
   "desktop.kicker": "Десктоп-приложение",
-  "desktop.title": "MailCripty вне браузера",
+  "desktop.title": "MailCripty вне браузеров. Без слежки.",
   "desktop.desc":
     "Отдельное окно, постоянная сессия и никакой адресной строки. Сквозное шифрование не меняется: ключи остаются на вашем компьютере.",
   "desktop.download": "Скачать",
@@ -713,7 +713,7 @@ const zh: Dict = {
   "err.signin": "登录失败",
   "err.signup": "注册失败",
   "desktop.kicker": "桌面应用",
-  "desktop.title": "在浏览器之外使用 MailCripty",
+  "desktop.title": "在浏览器之外使用 MailCripty，无跟踪。",
   "desktop.desc": "独立窗口、持久会话、没有地址栏。端到端加密完全相同：密钥始终留在你的电脑上。",
   "desktop.download": "下载",
   "desktop.win": "解压并运行 MailCripty.exe",
@@ -804,7 +804,7 @@ const hi: Dict = {
   "err.signin": "साइन इन विफल",
   "err.signup": "पंजीकरण विफल",
   "desktop.kicker": "डेस्कटॉप ऐप",
-  "desktop.title": "ब्राउज़र के बाहर MailCripty",
+  "desktop.title": "ब्राउज़रों के बाहर MailCripty। कोई ट्रैकिंग नहीं।",
   "desktop.desc":
     "अलग विंडो, स्थायी सत्र और कोई एड्रेस बार नहीं। एंड-टू-एंड एन्क्रिप्शन वही रहता है: कुंजियाँ आपके कंप्यूटर पर ही रहती हैं।",
   "desktop.download": "डाउनलोड",
@@ -898,7 +898,7 @@ const bn: Dict = {
   "err.signin": "সাইন ইন ব্যর্থ",
   "err.signup": "নিবন্ধন ব্যর্থ",
   "desktop.kicker": "ডেস্কটপ অ্যাপ",
-  "desktop.title": "ব্রাউজারের বাইরে MailCripty",
+  "desktop.title": "ব্রাউজারের বাইরে MailCripty। কোনো ট্র্যাকিং নেই।",
   "desktop.desc":
     "আলাদা উইন্ডো, স্থায়ী সেশন, কোনো অ্যাড্রেস বার নেই। এন্ড-টু-এন্ড এনক্রিপশন একই থাকে: কী আপনার কম্পিউটারেই থাকে।",
   "desktop.download": "ডাউনলোড",
