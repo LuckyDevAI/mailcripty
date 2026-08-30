@@ -1,24 +1,238 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { KeyRound, Lock, MailCheck, ServerOff, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "MAILCRIPTY — Posta cifrata end-to-end" },
+      {
+        name: "description",
+        content:
+          "MAILCRIPTY protegge i tuoi messaggi con cifratura end-to-end: le chiavi restano nel tuo browser, il server conserva solo blob illeggibili.",
+      },
+      { property: "og:title", content: "MAILCRIPTY — Posta cifrata end-to-end" },
+      {
+        property: "og:description",
+        content:
+          "Accedi con email, Google o Apple e sblocca la tua cassaforte con la Master Password. Architettura zero-knowledge.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Landing,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const features = [
+  { icon: ShieldCheck, title: "Cifratura ibrida", text: "AES-256-GCM per il testo, RSA-OAEP 2048 per le chiavi." },
+  { icon: ServerOff, title: "Zero-knowledge", text: "La chiave privata è cifrata con la tua Master Password." },
+  { icon: KeyRound, title: "Chiavi in RAM", text: "Al logout la chiave privata sparisce dalla memoria." },
+];
+
+function Landing() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [confirmSent, setConfirmSent] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (data.session) navigate({ to: "/mail", replace: true });
+      else setChecking(false);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        navigate({ to: "/mail", replace: true });
+      }
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [navigate]);
+
+  const handleOAuth = async (provider: "google" | "apple") => {
+    setLoading(true);
+    const result = await lovable.auth.signInWithOAuth(provider, {
+      redirect_uri: window.location.origin,
+    });
+    if (result.error) {
+      setLoading(false);
+      toast.error("Accesso non riuscito", { description: result.error.message });
+      return;
+    }
+    if (result.redirected) return;
+    navigate({ to: "/mail", replace: true });
+  };
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      toast.error("Inserisci email e password");
+      return;
+    }
+    setLoading(true);
+    if (mode === "signup") {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      setLoading(false);
+      if (error) {
+        toast.error("Registrazione non riuscita", { description: error.message });
+        return;
+      }
+      if (!data.session) {
+        setConfirmSent(true);
+        return;
+      }
+      navigate({ to: "/mail", replace: true });
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      setLoading(false);
+      if (error) {
+        toast.error("Accesso non riuscito", { description: error.message });
+        return;
+      }
+      navigate({ to: "/mail", replace: true });
+    }
+  };
+
+  if (checking) {
+    return (
+      <main className="flex min-h-screen items-center justify-center">
+        <p className="font-mono text-sm text-muted-foreground">Verifica sessione…</p>
+      </main>
+    );
+  }
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="grid-lines min-h-screen">
+      <div className="mx-auto grid min-h-screen w-full max-w-6xl gap-12 px-6 py-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+        <section>
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <Lock className="size-3" /> end-to-end encrypted
+          </span>
+          <h1 className="mt-6 font-mono text-5xl font-bold tracking-tight sm:text-6xl">
+            <span className="text-gradient">MAILCRIPTY</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
+            Posta elettronica con cifratura end-to-end reale. Le chiavi si generano nel tuo browser:
+            il server custodisce soltanto blob cifrati che nessuno — nemmeno noi — può leggere.
+          </p>
+
+          <ul className="mt-10 space-y-4">
+            {features.map((f) => (
+              <li key={f.title} className="flex items-start gap-4">
+                <span className="mt-0.5 rounded-lg border border-border bg-surface-raised p-2 text-primary">
+                  <f.icon className="size-5" />
+                </span>
+                <div>
+                  <p className="font-medium">{f.title}</p>
+                  <p className="text-sm text-muted-foreground">{f.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="panel p-8">
+          {confirmSent ? (
+            <div className="space-y-4 text-center">
+              <MailCheck className="mx-auto size-10 text-success" />
+              <h2 className="text-xl font-semibold">Conferma la tua email</h2>
+              <p className="text-sm text-muted-foreground">
+                Ti abbiamo inviato un link a <span className="font-mono">{email}</span>. Aprilo per
+                attivare l'account, poi torna qui per generare le tue chiavi.
+              </p>
+              <Button variant="outline" className="w-full" onClick={() => setConfirmSent(false)}>
+                Torna al login
+              </Button>
+            </div>
+          ) : (
+            <>
+              <h2 className="text-2xl font-semibold">
+                {mode === "signup" ? "Crea il tuo account" : "Accedi alla cassaforte"}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                L'accesso identifica te; la Master Password sblocca le chiavi.
+              </p>
+
+              <div className="mt-6 grid gap-3">
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  disabled={loading}
+                  onClick={() => handleOAuth("google")}
+                >
+                  Continua con Google
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  disabled={loading}
+                  onClick={() => handleOAuth("apple")}
+                >
+                  Continua con Apple
+                </Button>
+              </div>
+
+              <div className="my-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="h-px flex-1 bg-border" /> oppure <span className="h-px flex-1 bg-border" />
+              </div>
+
+              <form className="space-y-4" onSubmit={handleEmailAuth}>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="tu@dominio.it"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password account</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? "Attendere…" : mode === "signup" ? "Registrati" : "Accedi"}
+                </Button>
+              </form>
+
+              <button
+                type="button"
+                className="mt-5 w-full text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
+              >
+                {mode === "signup" ? "Ho già un account" : "Sono un nuovo utente"}
+              </button>
+            </>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }
