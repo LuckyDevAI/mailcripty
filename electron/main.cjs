@@ -41,7 +41,7 @@ function fetchJson(url) {
 // Chiave pubblica Ed25519 (SPKI base64) delle release MailCripty.
 // È pinnata nell'app: la chiave inviata dal server NON viene mai usata.
 const UPDATE_PUBLIC_KEY_SPKI =
-  "MCowBQYDK2VwAyEADTf5hXiVE8HR9l4J1ezmIpco4pbWxcQ+bztaMHhDxSI=";
+  "MCowBQYDK2VwAyEABbwabdej3HTWs8V8BDF3H7JxICUQtEV1f7lbMcePX4E=";
 
 function verifySignature(message, signatureB64) {
   try {
@@ -262,7 +262,9 @@ function createWindow() {
     minHeight: 620,
     title: "MailCripty",
     backgroundColor: "#060d1c",
-    icon: path.join(__dirname, "..", "build", "icon.png"),
+    icon: process.platform === "win32"
+      ? path.join(__dirname, "..", "build", "icon.ico")
+      : path.join(__dirname, "..", "build", "icon.png"),
     autoHideMenuBar: process.platform !== "darwin",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -365,6 +367,8 @@ if (!gotLock) {
       mainWindow.focus();
     }
   });
+
+  if (process.platform === "win32") app.setAppUserModelId("com.mailcripty.desktop");
 
   app.whenReady().then(() => {
     // Sessione persistente: nessuna esecuzione di permessi non richiesti
