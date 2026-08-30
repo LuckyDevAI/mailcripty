@@ -9,6 +9,8 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
+import { useServerFn } from "@tanstack/react-start";
+import { openCustomerPortal } from "@/utils/payments.functions";
 import { fingerprint } from "@/lib/crypto";
 import { formatBytes } from "@/lib/plans";
 import { MAIL_DOMAIN, HANDLE_RE, normalizeHandle } from "@/components/auth/HandleField";
@@ -258,6 +260,29 @@ function DashboardPage() {
             <Button asChild variant="gold" className="mt-4 w-full">
               <Link to="/piani">Gestisci il piano</Link>
             </Button>
+            {planInfo.tier !== "free" && (
+              <Button
+                variant="secondary"
+                className="mt-2 w-full"
+                onClick={async () => {
+                  try {
+                    const url = await openPortal({});
+                    window.open(url, "_blank", "noopener");
+                  } catch (e) {
+                    toast.error("Portale non disponibile", {
+                      description: e instanceof Error ? e.message : "Riprova tra poco.",
+                    });
+                  }
+                }}
+              >
+                Fatture e disdetta
+              </Button>
+            )}
+            {planInfo.expiresAt && (
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                Attivo fino al {new Date(planInfo.expiresAt).toLocaleDateString("it-IT")}
+              </p>
+            )}
           </section>
         </div>
 
