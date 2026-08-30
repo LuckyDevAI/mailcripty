@@ -208,6 +208,11 @@ function buildMenu() {
       label: "Aiuto",
       submenu: [
         {
+          label: "Controlla aggiornamenti…",
+          click: () => checkForUpdates({ silent: false }),
+        },
+        { type: "separator" },
+        {
           label: "Sito MailCripty",
           click: () => shell.openExternal("https://mailcripty.lovable.app"),
         },
