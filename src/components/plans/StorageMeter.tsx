@@ -24,7 +24,7 @@ export function StorageMeter({
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
         <div
           className={`h-full rounded-full transition-all ${
-            percent >= 90 ? "bg-destructive" : percent >= 70 ? "bg-warning" : "bg-primary"
+            percent >= 90 ? "bg-destructive" : percent >= 70 ? "bg-gold" : "bg-primary"
           }`}
           style={{ width: `${Math.max(percent, 1)}%` }}
         />
