@@ -1,17 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { verifyWebhook, EventName, type PaddleEnv } from "@/lib/paddle.server";
+import { verifyWebhook, EventName, gatewayFetch, type PaddleEnv } from "@/lib/paddle.server";
+import { sendTemplateEmail } from "@/lib/email-templates/send-email";
+import { PLAN_LIST } from "@/lib/plans";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _supabase: any = null;
-function subscriptionsTable() {
+function admin() {
   if (!_supabase) {
     _supabase = createClient(
       process.env["SUPABASE_URL"]!,
       process.env["SUPABASE_SERVICE_ROLE_KEY"]!,
     );
   }
-  return _supabase.from("subscriptions");
+  return _supabase;
+}
+function subscriptionsTable() {
+  return admin().from("subscriptions");
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
