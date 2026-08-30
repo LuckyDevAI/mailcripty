@@ -1,0 +1,515 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import {
+  decryptMessage,
+  decryptPrivateKey,
+  encryptMessage,
+  encryptPrivateKey,
+  exportKey,
+  fingerprint,
+  generateKeyPair,
+  type EncryptedBlob,
+  type EncryptedMessage,
+} from "@/lib/crypto";
+import { Inbox, KeyRound, Loader2, LockKeyhole, LogOut, Send, ShieldCheck, Trash2, Unlock } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/mail")({
+  head: () => ({
+    meta: [
+      { title: "Cassaforte — MAILCRIPTY" },
+      {
+        name: "description",
+        content: "Leggi e invia messaggi cifrati end-to-end. Le chiavi restano nel tuo browser.",
+      },
+      { property: "og:title", content: "Cassaforte — MAILCRIPTY" },
+      {
+        property: "og:description",
+        content: "Posta cifrata end-to-end: sblocca la cassaforte con la Master Password.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: MailPage,
+});
+
+type Profile = {
+  id: string;
+  email: string;
+  public_key_jwk: string | null;
+  encrypted_private_key: EncryptedBlob | null;
+};
+
+type MessageRow = {
+  id: string;
+  sender_id: string;
+  recipient_id: string;
+  sender_email: string;
+  recipient_email: string;
+  iv: string;
+  ciphertext: string;
+  encrypted_aes_key: string;
+  sender_iv: string | null;
+  sender_ciphertext: string | null;
+  sender_encrypted_aes_key: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
+function MailPage() {
+  const navigate = useNavigate();
+  const [userId, setUserId] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [master, setMaster] = useState("");
+  const [masterConfirm, setMasterConfirm] = useState("");
+  const [working, setWorking] = useState(false);
+  const privateKeyRef = useRef<CryptoKey | null>(null);
+  const [unlocked, setUnlocked] = useState(false);
+
+  const [messages, setMessages] = useState<MessageRow[]>([]);
+  const [openTab, setOpenTab] = useState<"inbox" | "sent">("inbox");
+  const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
+  const [to, setTo] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const loadProfile = useCallback(async () => {
+    const { data: userData } = await supabase.auth.getUser();
+    const uid = userData.user?.id ?? null;
+    setUserId(uid);
+    if (!uid) return;
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, email, public_key_jwk, encrypted_private_key")
+      .eq("id", uid)
+      .maybeSingle();
+    if (error) toast.error("Profilo non caricato", { description: error.message });
+    setProfile((data as Profile | null) ?? null);
+    setLoadingProfile(false);
+  }, []);
+
+  const loadMessages = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("messages")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Messaggi non caricati", { description: error.message });
+      return;
+    }
+    setMessages((data as MessageRow[]) ?? []);
+  }, []);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  useEffect(() => {
+    if (!unlocked) return;
+    void loadMessages();
+    const channel = supabase
+      .channel("mailcripty-messages")
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        void loadMessages();
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [unlocked, loadMessages]);
+
+  const hasVault = Boolean(profile?.public_key_jwk && profile?.encrypted_private_key);
+
+  const handleCreateVault = async () => {
+    if (master.length < 8) {
+      toast.error("La Master Password deve avere almeno 8 caratteri");
+      return;
+    }
+    if (master !== masterConfirm) {
+      toast.error("Le due Master Password non coincidono");
+      return;
+    }
+    setWorking(true);
+    try {
+      const keyPair = await generateKeyPair();
+      const publicKeyJwk = await exportKey(keyPair.publicKey);
+      const encryptedPrivateKey = await encryptPrivateKey(keyPair.privateKey, master);
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          public_key_jwk: publicKeyJwk,
+          encrypted_private_key: encryptedPrivateKey as unknown as never,
+        })
+        .eq("id", userId!);
+      if (error) throw new Error(error.message);
+      privateKeyRef.current = keyPair.privateKey;
+      setProfile((p) =>
+        p ? { ...p, public_key_jwk: publicKeyJwk, encrypted_private_key: encryptedPrivateKey } : p,
+      );
+      setMaster("");
+      setMasterConfirm("");
+      setUnlocked(true);
+      toast.success("Chiavi generate", { description: "La chiave privata è cifrata sul server." });
+    } catch (e) {
+      toast.error("Generazione chiavi fallita", {
+        description: e instanceof Error ? e.message : "Errore sconosciuto",
+      });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleUnlock = async () => {
+    if (!profile?.encrypted_private_key) return;
+    setWorking(true);
+    try {
+      privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, master);
+      setMaster("");
+      setUnlocked(true);
+    } catch {
+      toast.error("Master Password errata");
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleLock = () => {
+    privateKeyRef.current = null;
+    setDecrypted({});
+    setUnlocked(false);
+  };
+
+  const handleSignOut = async () => {
+    handleLock();
+    await supabase.auth.signOut();
+    navigate({ to: "/", replace: true });
+  };
+
+  const handleSend = async () => {
+    if (!to || !subject || !body) {
+      toast.error("Compila destinatario, oggetto e messaggio");
+      return;
+    }
+    setSending(true);
+    try {
+      const { data: recipient, error } = await supabase
+        .from("profiles")
+        .select("id, email, public_key_jwk")
+        .eq("email", to.trim().toLowerCase())
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!recipient) throw new Error("Destinatario non registrato su MAILCRIPTY");
+      if (!recipient.public_key_jwk) throw new Error("Il destinatario non ha ancora generato le chiavi");
+
+      const payload = JSON.stringify({ subject, body });
+      const forRecipient = await encryptMessage(payload, recipient.public_key_jwk);
+      const forSender = profile?.public_key_jwk
+        ? await encryptMessage(payload, profile.public_key_jwk)
+        : null;
+
+      const { error: insertError } = await supabase.from("messages").insert({
+        sender_id: userId!,
+        recipient_id: recipient.id,
+        sender_email: profile?.email ?? "",
+        recipient_email: recipient.email,
+        iv: forRecipient.iv,
+        ciphertext: forRecipient.ciphertext,
+        encrypted_aes_key: forRecipient.encryptedAesKey,
+        sender_iv: forSender?.iv ?? null,
+        sender_ciphertext: forSender?.ciphertext ?? null,
+        sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
+      });
+      if (insertError) throw new Error(insertError.message);
+
+      setTo("");
+      setSubject("");
+      setBody("");
+      toast.success("Messaggio cifrato e inviato");
+      void loadMessages();
+    } catch (e) {
+      toast.error("Invio non riuscito", {
+        description: e instanceof Error ? e.message : "Errore sconosciuto",
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleDecrypt = async (row: MessageRow) => {
+    if (decrypted[row.id] || !privateKeyRef.current) return;
+    const isMine = row.sender_id === userId && row.recipient_id !== userId;
+    const envelope: EncryptedMessage | null = isMine
+      ? row.sender_ciphertext && row.sender_iv && row.sender_encrypted_aes_key
+        ? {
+            iv: row.sender_iv,
+            ciphertext: row.sender_ciphertext,
+            encryptedAesKey: row.sender_encrypted_aes_key,
+          }
+        : null
+      : { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key };
+    if (!envelope) {
+      toast.error("Nessuna copia leggibile di questo messaggio inviato");
+      return;
+    }
+    try {
+      const plain = JSON.parse(await decryptMessage(envelope, privateKeyRef.current)) as {
+        subject: string;
+        body: string;
+      };
+      setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+      if (row.recipient_id === userId && !row.read_at) {
+        await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("id", row.id);
+      }
+    } catch {
+      toast.error("Impossibile decifrare: chiave non valida per questo messaggio");
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("messages").delete().eq("id", id);
+    if (error) {
+      toast.error("Eliminazione non riuscita", { description: error.message });
+      return;
+    }
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+  };
+
+  const visible = useMemo(
+    () =>
+      messages.filter((m) =>
+        openTab === "inbox" ? m.recipient_id === userId : m.sender_id === userId,
+      ),
+    [messages, openTab, userId],
+  );
+
+  if (loadingProfile) {
+    return (
+      <main className="flex min-h-screen items-center justify-center">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </main>
+    );
+  }
+
+  if (!unlocked) {
+    return (
+      <main className="grid-lines flex min-h-screen items-center justify-center px-6 py-12">
+        <div className="panel w-full max-w-md p-8">
+          <div className="mb-6 flex items-center gap-3">
+            <span className="rounded-lg border border-border bg-surface-raised p-2 text-primary">
+              {hasVault ? <LockKeyhole className="size-5" /> : <KeyRound className="size-5" />}
+            </span>
+            <div>
+              <h1 className="text-lg font-semibold">
+                {hasVault ? "Sblocca la cassaforte" : "Genera le tue chiavi"}
+              </h1>
+              <p className="font-mono text-xs text-muted-foreground">{profile?.email}</p>
+            </div>
+          </div>
+
+          <p className="mb-6 text-sm text-muted-foreground">
+            {hasVault
+              ? "La Master Password decifra localmente la tua chiave privata. Non viene mai inviata al server."
+              : "Creiamo una coppia di chiavi RSA nel tuo browser. La chiave privata verrà cifrata con la Master Password: se la perdi, i messaggi sono irrecuperabili."}
+          </p>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="master">Master Password</Label>
+              <Input
+                id="master"
+                type="password"
+                autoComplete="off"
+                value={master}
+                onChange={(e) => setMaster(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && hasVault) void handleUnlock();
+                }}
+              />
+            </div>
+            {!hasVault && (
+              <div className="space-y-2">
+                <Label htmlFor="master2">Conferma Master Password</Label>
+                <Input
+                  id="master2"
+                  type="password"
+                  autoComplete="off"
+                  value={masterConfirm}
+                  onChange={(e) => setMasterConfirm(e.target.value)}
+                />
+              </div>
+            )}
+            <Button
+              className="w-full"
+              disabled={working || !master}
+              onClick={() => (hasVault ? void handleUnlock() : void handleCreateVault())}
+            >
+              {working ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : hasVault ? (
+                <Unlock className="size-4" />
+              ) : (
+                <ShieldCheck className="size-4" />
+              )}
+              {hasVault ? "Sblocca" : "Genera e cifra le chiavi"}
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={() => void handleSignOut()}>
+              <LogOut className="size-4" /> Esci
+            </Button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen">
+      <header className="border-b border-border bg-surface/70 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div>
+            <p className="font-mono text-sm font-semibold tracking-[0.18em]">MAILCRIPTY</p>
+            <p className="text-xs text-muted-foreground">
+              {profile?.email} · impronta chiave{" "}
+              <span className="font-mono">
+                {profile?.public_key_jwk ? fingerprint(profile.public_key_jwk) : "—"}
+              </span>
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={handleLock}>
+              <LockKeyhole className="size-4" /> Blocca
+            </Button>
+            <Button variant="destructive" size="sm" onClick={() => void handleSignOut()}>
+              <LogOut className="size-4" /> Esci
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid w-full max-w-6xl gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
+        <section className="panel h-fit p-6">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <Send className="size-4 text-primary" /> Nuovo messaggio
+          </h2>
+          <div className="mt-5 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="to">Destinatario</Label>
+              <Input
+                id="to"
+                type="email"
+                placeholder="destinatario@dominio.it"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="subject">Oggetto</Label>
+              <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="body">Messaggio</Label>
+              <Textarea
+                id="body"
+                rows={7}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+              />
+            </div>
+            <Button className="w-full" disabled={sending} onClick={() => void handleSend()}>
+              {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
+              Cifra e invia
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Oggetto e corpo vengono cifrati prima di lasciare il dispositivo.
+            </p>
+          </div>
+        </section>
+
+        <section className="panel p-6">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <Inbox className="size-4 text-primary" /> Messaggi
+            </h2>
+            <div className="flex gap-1 rounded-lg border border-border bg-surface p-1">
+              {(["inbox", "sent"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setOpenTab(tab)}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    openTab === tab
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab === "inbox" ? "In arrivo" : "Inviati"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            {visible.length === 0 && (
+              <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                Nessun messaggio. Prova a scriverti da solo per testare la cifratura.
+              </p>
+            )}
+            {visible.map((m) => {
+              const open = decrypted[m.id];
+              return (
+                <article key={m.id} className="rounded-xl border border-border bg-surface p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-xs text-muted-foreground">
+                      {openTab === "inbox" ? `da ${m.sender_email}` : `a ${m.recipient_email}`}
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <time className="font-mono text-xs text-muted-foreground">
+                        {new Date(m.created_at).toLocaleString("it-IT")}
+                      </time>
+                      <button
+                        onClick={() => void handleDelete(m.id)}
+                        aria-label="Elimina messaggio"
+                        className="text-muted-foreground transition-colors hover:text-destructive"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {open ? (
+                    <div className="mt-3 rounded-lg border border-border bg-surface-raised p-4">
+                      <h3 className="font-semibold">{open.subject}</h3>
+                      <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
+                        {open.body}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="mt-3 rounded-lg border border-border bg-background/60 p-4">
+                      <p className="truncate font-mono text-xs text-muted-foreground">
+                        {m.ciphertext.slice(0, 96)}…
+                      </p>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="mt-3"
+                        onClick={() => void handleDecrypt(m)}
+                      >
+                        <Unlock className="size-4" /> Decifra con la chiave privata
+                      </Button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
