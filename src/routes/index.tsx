@@ -248,6 +248,8 @@ function Landing() {
           )}
         </section>
       </div>
-    </main>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
