@@ -27,9 +27,9 @@ function b64(buf: ArrayBuffer | Uint8Array): string {
   return btoa(s);
 }
 
-function unb64(value: string): Uint8Array {
+function unb64(value: string): Uint8Array<ArrayBuffer> {
   const bin = atob(value);
-  const out = new Uint8Array(bin.length);
+  const out = new Uint8Array(new ArrayBuffer(bin.length));
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
@@ -38,7 +38,7 @@ function b64url(buf: ArrayBuffer): string {
   return b64(buf).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function unb64url(value: string): Uint8Array {
+function unb64url(value: string): Uint8Array<ArrayBuffer> {
   const pad = value.length % 4 === 0 ? "" : "=".repeat(4 - (value.length % 4));
   return unb64(value.replace(/-/g, "+").replace(/_/g, "/") + pad);
 }
