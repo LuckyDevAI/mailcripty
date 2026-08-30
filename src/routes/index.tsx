@@ -227,7 +227,7 @@ function Landing() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="password">Password account</Label>
+                  <Label htmlFor="password">{t("auth.passLabel")}</Label>
                   <Input
                     id="password"
                     type="password"
@@ -238,7 +238,7 @@ function Landing() {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Attendere…" : mode === "signup" ? "Registrati" : "Accedi"}
+                  {loading ? t("auth.wait") : mode === "signup" ? t("auth.signup") : t("auth.signin")}
                 </Button>
               </form>
 
@@ -248,11 +248,11 @@ function Landing() {
                 className="mt-5 w-full"
                 onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
               >
-                {mode === "signup" ? "Ho già un account" : "Registrati nuovo Utente"}
+                {mode === "signup" ? t("auth.haveAccount") : t("auth.newUser")}
               </Button>
 
               <div className="my-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                <span className="h-px flex-1 bg-border" /> oppure <span className="h-px flex-1 bg-border" />
+                <span className="h-px flex-1 bg-border" /> {t("auth.or")} <span className="h-px flex-1 bg-border" />
               </div>
 
               <div className="grid gap-3">
@@ -262,7 +262,7 @@ function Landing() {
                   disabled={loading}
                   onClick={() => handleOAuth("google")}
                 >
-                  Continua con Google
+                  {t("auth.google")}
                 </Button>
                 <Button
                   variant="secondary"
@@ -270,7 +270,7 @@ function Landing() {
                   disabled={loading}
                   onClick={() => handleOAuth("apple")}
                 >
-                  Continua con Apple
+                  {t("auth.apple")}
                 </Button>
               </div>
             </>
