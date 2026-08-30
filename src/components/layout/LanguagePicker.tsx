@@ -22,13 +22,15 @@ export function LanguagePicker({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    const system = (navigator.language || "it").slice(0, 2).toLowerCase();
+    const full = navigator.language || "it";
+    const exact = LANGUAGES.find(
+      (l) => l.code.toLowerCase() === full.toLowerCase(),
+    )?.code;
+    const base = full.slice(0, 2).toLowerCase();
     const initial =
       saved && LANGUAGES.some((l) => l.code === saved)
         ? saved
-        : LANGUAGES.some((l) => l.code === system)
-          ? system
-          : "it";
+        : (exact ?? (LANGUAGES.some((l) => l.code === base) ? base : "it"));
     setLang(initial);
   }, []);
 
