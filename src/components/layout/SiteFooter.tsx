@@ -3,6 +3,9 @@ import { Github, KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Spar
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { useI18n } from "@/lib/i18n";
+import winAsset from "@/assets/desktop-win.zip.asset.json";
+import macAsset from "@/assets/desktop-mac.zip.asset.json";
+import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
 
 const START_YEAR = 2020;
 
@@ -10,6 +13,13 @@ export function SiteFooter() {
   const { t } = useI18n();
   const currentYear = new Date().getFullYear();
   const endYear = Math.max(currentYear + 4, 2030);
+
+  const platformLinks = [
+    { label: t("footer.web"), href: "/" },
+    { label: "Windows", href: winAsset.url },
+    { label: "macOS", href: macAsset.url },
+    { label: "Linux", href: linuxAsset.url },
+  ];
 
   const columns: { title: string; items: string[] }[] = [
     {
@@ -23,10 +33,6 @@ export function SiteFooter() {
     {
       title: t("footer.plans"),
       items: [t("footer.pl1"), t("footer.pl2"), t("footer.pl3")],
-    },
-    {
-      title: t("footer.platforms"),
-      items: [t("footer.web"), "Windows", "macOS", "Linux"],
     },
   ];
 
@@ -74,6 +80,33 @@ export function SiteFooter() {
               </ul>
             </div>
           ))}
+
+          <div>
+            <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
+              {t("footer.platforms")}
+            </h3>
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              {platformLinks.map((p) =>
+                p.href === "/" ? (
+                  <li key={p.label}>
+                    <Link to="/" className="transition-colors hover:text-foreground">
+                      {p.label}
+                    </Link>
+                  </li>
+                ) : (
+                  <li key={p.label}>
+                    <a
+                      href={p.href}
+                      download
+                      className="transition-colors hover:text-foreground"
+                    >
+                      {p.label}
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
 
           <div>
             <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
