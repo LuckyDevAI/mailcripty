@@ -11,6 +11,7 @@ import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
 import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
+import { InvoicesSection } from "@/components/billing/InvoicesSection";
 import { fingerprint } from "@/lib/crypto";
 import { formatBytes } from "@/lib/plans";
 import { MAIL_DOMAIN, HANDLE_RE, normalizeHandle } from "@/components/auth/HandleField";
@@ -286,6 +287,8 @@ function DashboardPage() {
             )}
           </section>
         </div>
+
+        <InvoicesSection />
 
         <section className="panel p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
