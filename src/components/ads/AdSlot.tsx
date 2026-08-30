@@ -38,8 +38,11 @@ export function AdSlot({ client, slot, className, label = "Spazio pubblicitario"
       aria-label={label}
       className={`w-full overflow-hidden rounded-xl border border-dashed border-border bg-surface-raised/60 ${className ?? ""}`}
     >
-      <p className="border-b border-border/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-        {label}
+      <p className="flex flex-wrap items-center gap-x-2 border-b border-border/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+        <span>{label}</span>
+        <span className="normal-case tracking-normal text-gold">
+          (scompare con i piani PRO e TOP)
+        </span>
       </p>
       {client && slot ? (
         <ins
