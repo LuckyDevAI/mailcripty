@@ -33,7 +33,7 @@ Poi in **Workspace Settings -> Build Secrets** aggiungi:
 
 | Nome | Valore |
 | --- | --- |
-| `WINDOWS_CERT_P12_BASE64` | contenuto di `codesign.pfx.b64` (una riga) |
+| `WINDOWS_CERT_P12_BASE64` | contenuto di `cert_base64.txt` (una riga) |
 | `WINDOWS_CERT_PASSWORD` | password del certificato |
 | `WINDOWS_CERT_TIMESTAMP_URL` *(opzionale)* | default `http://timestamp.digicert.com` |
 
