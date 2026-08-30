@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
+import { offerCredentialSave } from "@/lib/passkey";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -105,6 +106,7 @@ function Landing() {
         setConfirmSent(true);
         return;
       }
+      await offerCredentialSave(email, password);
       navigate({ to: "/mail", replace: true });
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -113,6 +115,7 @@ function Landing() {
         toast.error(t("err.signin"), { description: error.message });
         return;
       }
+      await offerCredentialSave(email, password);
       navigate({ to: "/mail", replace: true });
     }
   };
@@ -229,8 +232,9 @@ function Landing() {
                   <Label htmlFor="email">{t("auth.emailLabel")}</Label>
                   <Input
                     id="email"
+                    name="username"
                     type="email"
-                    autoComplete="email"
+                    autoComplete="username webauthn"
                     placeholder="info@domain.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -240,6 +244,7 @@ function Landing() {
                   <Label htmlFor="password">{t("auth.passLabel")}</Label>
                   <Input
                     id="password"
+                    name="password"
                     type="password"
                     autoComplete={mode === "signup" ? "new-password" : "current-password"}
                     placeholder="••••••••"
