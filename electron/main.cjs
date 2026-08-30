@@ -41,7 +41,7 @@ function fetchJson(url) {
 // Chiave pubblica Ed25519 (SPKI base64) delle release MailCripty.
 // È pinnata nell'app: la chiave inviata dal server NON viene mai usata.
 const UPDATE_PUBLIC_KEY_SPKI =
-  "MCowBQYDK2VwAyEADTf5hXiVE8HR9l4J1ezmIpco4pbWxcQ+bztaMHhDxSI=";
+  "MCowBQYDK2VwAyEABbwabdej3HTWs8V8BDF3H7JxICUQtEV1f7lbMcePX4E=";
 
 function verifySignature(message, signatureB64) {
   try {
