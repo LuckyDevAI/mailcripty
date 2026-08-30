@@ -21,13 +21,20 @@ const columns: { title: string; items: string[] }[] = [
   },
 ];
 
+const legalLinks = [
+  { to: "/eula", label: "EULA" },
+  { to: "/cookie", label: "Cookie" },
+  { to: "/gdpr", label: "GDPR europeo" },
+  { to: "/privacy", label: "Privacy" },
+] as const;
+
 export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
     <footer className="border-t border-border bg-surface/60">
       <div className="mx-auto w-full max-w-6xl px-6 py-12">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
           <div>
             <Logo size={44} withWordmark tagline />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -62,6 +69,21 @@ export function SiteFooter() {
               </ul>
             </div>
           ))}
+
+          <div>
+            <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
+              Legale
+            </h3>
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              {legalLinks.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="transition-colors hover:text-foreground">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">

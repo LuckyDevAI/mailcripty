@@ -1,0 +1,89 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { LegalPage, LegalSection } from "@/components/layout/LegalPage";
+
+export const Route = createFileRoute("/eula")({
+  head: () => ({
+    meta: [
+      { title: "EULA — Licenza d'uso MAILCRIPTY" },
+      {
+        name: "description",
+        content:
+          "Contratto di licenza con l'utente finale di MAILCRIPTY: uso consentito, account, piani a pagamento, app desktop e limitazioni di responsabilità.",
+      },
+      { property: "og:title", content: "EULA — Licenza d'uso MAILCRIPTY" },
+      {
+        property: "og:description",
+        content: "Termini di licenza per il servizio web e l'app desktop MAILCRIPTY.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: EulaPage,
+});
+
+function EulaPage() {
+  return (
+    <LegalPage
+      eyebrow="Legale"
+      title="EULA — Contratto di licenza con l'utente finale"
+      intro="Utilizzando MAILCRIPTY, via web o tramite l'app desktop, accetti i termini che seguono."
+    >
+      <LegalSection title="1. Licenza">
+        <p>
+          Ti viene concessa una licenza personale, non esclusiva, non trasferibile e revocabile per
+          usare MAILCRIPTY e la relativa app desktop secondo il piano attivo. Il software resta di
+          proprietà del titolare.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="2. Account e credenziali">
+        <p>
+          Sei responsabile della riservatezza delle credenziali e della Master Password. Il servizio
+          non conosce la Master Password e non può recuperarla né decifrare i tuoi messaggi.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="3. Uso consentito">
+        <p>
+          È vietato usare il servizio per attività illecite, invio di spam o malware, tentativi di
+          accesso non autorizzato, reverse engineering delle protezioni o rivendita non autorizzata
+          del servizio.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="4. Piani e pagamenti">
+        <p>
+          Il piano Free include 1 GB di spazio cifrato. I piani Pro (10 GB, 10 €/anno) e Top (50 GB,
+          40 €/anno) hanno durata annuale. Al superamento della quota l'invio di nuovi messaggi
+          viene bloccato fino a liberazione di spazio o passaggio a un piano superiore.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="5. App desktop e aggiornamenti">
+        <p>
+          L'app desktop è un guscio nativo che carica il servizio MAILCRIPTY. Può verificare
+          automaticamente la disponibilità di nuove versioni e proporne il download. I pacchetti
+          non firmati possono generare avvisi del sistema operativo al primo avvio.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="6. Garanzie e responsabilità">
+        <p>
+          Il servizio è fornito "così com'è", senza garanzia di disponibilità ininterrotta. Nei
+          limiti consentiti dalla legge, il titolare non risponde di perdite di dati derivanti dallo
+          smarrimento della Master Password o da un uso improprio del servizio. Restano impregiudicati
+          i diritti inderogabili riconosciuti ai consumatori dell'Unione europea.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="7. Risoluzione e legge applicabile">
+        <p>
+          La licenza cessa con la cancellazione dell'account o in caso di violazione dei presenti
+          termini. Il contratto è regolato dalla legge italiana, con foro competente quello del
+          consumatore ove applicabile.
+        </p>
+      </LegalSection>
+    </LegalPage>
+  );
+}
