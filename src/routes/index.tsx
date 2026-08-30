@@ -219,12 +219,12 @@ function Landing() {
 
               <form className="mt-6 space-y-4" onSubmit={handleEmailAuth}>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">Email Cript</Label>
                   <Input
                     id="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="info@demain.com"
+                    placeholder="info@domain.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
