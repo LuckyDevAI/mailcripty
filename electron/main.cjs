@@ -4,6 +4,13 @@ const fs = require("fs");
 const os = require("os");
 const crypto = require("crypto");
 
+// Passkey / Windows Hello (WebAuthn) e integrazione con i gestori di password
+app.commandLine.appendSwitch(
+  "enable-features",
+  "WebAuthenticationWindowsHello,WebAuthenticationPRF,AutofillEnableAccountWalletStorage,PasswordManagerEnableReceiverService",
+);
+app.commandLine.appendSwitch("enable-blink-features", "CredentialManagement");
+
 const APP_URL = process.env.MAILCRIPTY_URL || "https://mailcripty.lovable.app";
 const UPDATE_FEED = `${APP_URL}/api/public/desktop-version`;
 const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 ore
@@ -373,8 +380,19 @@ if (!gotLock) {
   app.whenReady().then(() => {
     // Sessione persistente: nessuna esecuzione di permessi non richiesti
     session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
-      callback(permission === "clipboard-read" || permission === "notifications");
+      callback(
+        permission === "clipboard-read" ||
+          permission === "notifications" ||
+          // necessari per le passkey: Windows Hello e chiavi FIDO2 USB/NFC
+          permission === "hid" ||
+          permission === "usb",
+      );
     });
+
+    // Consenti l'uso di chiavi di sicurezza FIDO2 collegate via USB/HID
+    session.defaultSession.setDevicePermissionHandler((details) =>
+      details.deviceType === "hid" || details.deviceType === "usb",
+    );
     buildMenu();
     createWindow();
 
