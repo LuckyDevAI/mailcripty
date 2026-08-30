@@ -50,8 +50,9 @@ Comportamento dello script:
 - legge i secret dall'ambiente; se mancano, **non fallisce** e lascia il binario
   non firmato (come oggi);
 - scrive il `.p12` in una directory temporanea di sistema (fuori dal repo, permessi `600`);
-- firma con `osslsigncode` in SHA-256 con marca temporale (la firma resta valida
-  anche dopo la scadenza del certificato);
+- firma in SHA-256 con marca temporale RFC 3161 (la firma resta valida anche
+  dopo la scadenza del certificato), usando `signtool` su Windows e
+  `osslsigncode` su Linux/macOS;
 - cancella sempre certificato e directory temporanea, anche in caso di errore.
 
 Nel sandbox `osslsigncode` si ottiene con `nix run nixpkgs#osslsigncode -- ...`.
