@@ -30,15 +30,19 @@ export function DesktopDownloads() {
               download
               className="group rounded-xl border border-border bg-surface-raised p-3 transition-colors hover:border-primary"
             >
-              <span className="inline-flex rounded-lg border border-border bg-surface p-1.5 text-primary">
-                <b.icon className="size-4" />
-              </span>
-              <p className="mt-1.5 font-mono text-sm font-semibold">{b.name}</p>
-              <p className="text-[11px] text-muted-foreground">{b.detail}</p>
-              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-primary">
-                <Download className="size-3" /> {t("desktop.download")}
-              </p>
-              <p className="mt-1 text-[10px] text-muted-foreground">{b.hint}</p>
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex shrink-0 rounded-lg border border-border bg-surface p-1.5 text-primary">
+                  <b.icon className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-sm font-semibold leading-tight">{b.name}</p>
+                  <p className="text-[11px] text-muted-foreground">{b.detail}</p>
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-primary">
+                    <Download className="size-3" /> {t("desktop.download")}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">{b.hint}</p>
+                </div>
+              </div>
             </a>
           ))}
         </div>
