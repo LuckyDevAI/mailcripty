@@ -47,6 +47,18 @@ function storageKey(userId: string) {
   return STORAGE_PREFIX + userId;
 }
 
+/** L'anteprima gira dentro un iframe: WebAuthn è bloccato dalla Permissions Policy. */
+export function isEmbedded(): boolean {
+  try {
+    return typeof window !== "undefined" && window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+export const EMBEDDED_PASSKEY_MESSAGE =
+  "Le passkey non funzionano nell'anteprima incorporata. Apri MailCripty in una scheda del browser (o nell'app desktop) e riprova.";
+
 export function isPasskeySupported(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -54,6 +66,7 @@ export function isPasskeySupported(): boolean {
     typeof navigator.credentials?.create === "function"
   );
 }
+
 
 export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
   if (!isPasskeySupported()) return false;
@@ -110,6 +123,7 @@ export async function enrollPasskey(opts: {
   email: string;
   master: string;
 }): Promise<void> {
+  if (isEmbedded()) throw new Error(EMBEDDED_PASSKEY_MESSAGE);
   if (!isPasskeySupported()) throw new Error("Le passkey non sono supportate su questo dispositivo.");
 
   const prfSalt = crypto.getRandomValues(new Uint8Array(32));
@@ -181,6 +195,7 @@ export async function enrollPasskey(opts: {
 
 /** Sblocca con la passkey e restituisce la Master Password in chiaro (solo in RAM). */
 export async function unlockWithPasskey(userId: string): Promise<string> {
+  if (isEmbedded()) throw new Error(EMBEDDED_PASSKEY_MESSAGE);
   const record = getPasskeyRecord(userId);
   if (!record) throw new Error("Nessuna passkey registrata su questo dispositivo.");
 
