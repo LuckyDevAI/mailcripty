@@ -21,6 +21,13 @@ const columns: { title: string; items: string[] }[] = [
   },
 ];
 
+const legalLinks = [
+  { to: "/eula", label: "EULA" },
+  { to: "/cookie", label: "Cookie" },
+  { to: "/gdpr", label: "GDPR europeo" },
+  { to: "/privacy", label: "Privacy" },
+] as const;
+
 export function SiteFooter() {
   const year = new Date().getFullYear();
 
