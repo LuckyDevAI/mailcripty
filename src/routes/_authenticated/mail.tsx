@@ -300,8 +300,10 @@ function MailPage() {
 
   if (!unlocked) {
     return (
-      <main className="grid-lines flex min-h-screen items-center justify-center px-6 py-12">
+      <div className="flex min-h-screen flex-col">
+      <main className="grid-lines flex flex-1 items-center justify-center px-6 py-12">
         <div className="panel w-full max-w-md p-8">
+          <Logo className="mb-6" size={44} withWordmark tagline />
           <div className="mb-6 flex items-center gap-3">
             <span className="rounded-lg border border-border bg-surface-raised p-2 text-primary">
               {hasVault ? <LockKeyhole className="size-5" /> : <KeyRound className="size-5" />}
