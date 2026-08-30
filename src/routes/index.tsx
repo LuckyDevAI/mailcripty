@@ -152,7 +152,14 @@ function Landing() {
             </h1>
           </div>
           <p className="mt-5 max-w-lg whitespace-pre-line text-lg leading-relaxed text-muted-foreground [text-wrap:normal]">
-            {t("hero.desc")}
+            {t("hero.desc")
+              .split("\n")
+              .map((line, i, arr) => (
+                <span key={i} className={i === arr.length - 1 && arr.length > 1 ? "font-bold text-foreground" : undefined}>
+                  {line}
+                  {i < arr.length - 1 ? "\n" : null}
+                </span>
+              ))}
           </p>
 
           <ul className="mt-10 space-y-4">
