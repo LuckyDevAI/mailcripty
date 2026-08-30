@@ -1,5 +1,8 @@
 const { app, BrowserWindow, Menu, shell, session, dialog, net } = require("electron");
 const path = require("path");
+const fs = require("fs");
+const os = require("os");
+const crypto = require("crypto");
 
 const APP_URL = process.env.MAILCRIPTY_URL || "https://mailcripty.lovable.app";
 const UPDATE_FEED = `${APP_URL}/api/public/desktop-version`;
@@ -34,6 +37,72 @@ function fetchJson(url) {
     request.end();
   });
 }
+
+// Chiave pubblica Ed25519 (SPKI base64) delle release MailCripty.
+// È pinnata nell'app: la chiave inviata dal server NON viene mai usata.
+const UPDATE_PUBLIC_KEY_SPKI =
+  "MCowBQYDK2VwAyEADTf5hXiVE8HR9l4J1ezmIpco4pbWxcQ+bztaMHhDxSI=";
+
+function verifySignature(message, signatureB64) {
+  try {
+    const key = crypto.createPublicKey({
+      key: Buffer.from(UPDATE_PUBLIC_KEY_SPKI, "base64"),
+      format: "der",
+      type: "spki",
+    });
+    return crypto.verify(
+      null,
+      Buffer.from(message, "utf8"),
+      key,
+      Buffer.from(signatureB64, "base64"),
+    );
+  } catch {
+    return false;
+  }
+}
+
+// Scarica in una cartella temporanea calcolando lo SHA-256 in streaming.
+function downloadFile(url) {
+  return new Promise((resolve, reject) => {
+    let target;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") {
+        reject(new Error("insecure-url"));
+        return;
+      }
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mailcripty-update-"));
+      const name = path.basename(parsed.pathname) || "mailcripty-update";
+      target = path.join(dir, name);
+    } catch (err) {
+      reject(err);
+      return;
+    }
+
+    const hash = crypto.createHash("sha256");
+    const out = fs.createWriteStream(target);
+    const request = net.request(url);
+
+    request.on("response", (response) => {
+      if (response.statusCode >= 400) {
+        out.destroy();
+        reject(new Error(`http-${response.statusCode}`));
+        return;
+      }
+      response.on("data", (chunk) => {
+        hash.update(chunk);
+        out.write(chunk);
+      });
+      response.on("end", () => {
+        out.end(() => resolve({ path: target, sha256: hash.digest("hex") }));
+      });
+      response.on("error", reject);
+    });
+    request.on("error", reject);
+    request.end();
+  });
+}
+
 
 async function checkForUpdates({ silent = true } = {}) {
   let info;
@@ -73,19 +142,83 @@ async function checkForUpdates({ silent = true } = {}) {
   const url =
     (info.downloads && info.downloads[process.platform]) || `${APP_URL}/#desktop`;
 
+  const pkg = (info.packages && info.packages[process.platform]) || null;
+
   const { response } = await dialog.showMessageBox(mainWindow ?? undefined, {
     type: "info",
     title: "Aggiornamento disponibile",
     message: `È disponibile MailCripty ${latest}.`,
     detail:
       (info.notes ? `${info.notes}\n\n` : "") +
-      `Versione installata: ${current}. Scarica il nuovo pacchetto e sostituisci l'app: i tuoi dati e la sessione restano invariati.`,
-    buttons: ["Scarica ora", "Più tardi"],
+      `Versione installata: ${current}. Il pacchetto viene scaricato e verificato (checksum SHA-256 + firma Ed25519) prima dell'installazione.`,
+    buttons: ["Scarica e verifica", "Più tardi"],
     defaultId: 0,
     cancelId: 1,
   });
 
-  if (response === 0) shell.openExternal(url);
+  if (response !== 0) return;
+
+  if (!pkg || !pkg.url || !pkg.sha256 || !pkg.signature) {
+    dialog.showMessageBox(mainWindow ?? undefined, {
+      type: "error",
+      title: "Aggiornamento non verificabile",
+      message: "Il manifest di aggiornamento non contiene checksum e firma.",
+      detail: "Per sicurezza l'installazione è stata annullata.",
+      buttons: ["OK"],
+    });
+    return;
+  }
+
+  let file;
+  try {
+    file = await downloadFile(pkg.url);
+  } catch {
+    dialog.showMessageBox(mainWindow ?? undefined, {
+      type: "error",
+      title: "Download non riuscito",
+      message: "Impossibile scaricare il pacchetto di aggiornamento.",
+      buttons: ["OK"],
+    });
+    return;
+  }
+
+  const checksumOk = file.sha256.toLowerCase() === String(pkg.sha256).toLowerCase();
+  const signatureOk =
+    checksumOk && verifySignature(`${latest}|${process.platform}|${file.sha256}`, pkg.signature);
+
+  if (!checksumOk || !signatureOk) {
+    try {
+      fs.unlinkSync(file.path);
+    } catch {
+      /* ignore */
+    }
+    dialog.showMessageBox(mainWindow ?? undefined, {
+      type: "error",
+      title: "Verifica fallita",
+      message: !checksumOk
+        ? "Checksum del pacchetto non valido."
+        : "Firma digitale del pacchetto non valida.",
+      detail:
+        "Il file scaricato non corrisponde alla release firmata da MailCripty ed è stato eliminato. Nessun aggiornamento è stato installato.",
+      buttons: ["OK"],
+    });
+    return;
+  }
+
+  const { response: after } = await dialog.showMessageBox(mainWindow ?? undefined, {
+    type: "info",
+    title: "Pacchetto verificato",
+    message: `MailCripty ${latest} verificato con successo.`,
+    detail:
+      `Checksum SHA-256 e firma Ed25519 corrispondono alla release ufficiale.\n\n` +
+      `SHA-256: ${file.sha256}\n\nFile: ${file.path}\n\n` +
+      `Chiudi MailCripty e sostituisci l'applicazione con il pacchetto scaricato: dati e sessione restano invariati.`,
+    buttons: ["Apri cartella", "OK"],
+    defaultId: 0,
+    cancelId: 1,
+  });
+
+  if (after === 0) shell.showItemInFolder(file.path);
 }
 const ALLOWED_HOSTS = new Set([
   "mailcripty.lovable.app",
