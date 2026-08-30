@@ -387,6 +387,7 @@ function MailPage() {
                 {profile?.public_key_jwk ? fingerprint(profile.public_key_jwk) : "—"}
               </span>
             </p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={handleLock}>
@@ -399,7 +400,7 @@ function MailPage() {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-6xl gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
         <section className="panel h-fit p-6">
           <h2 className="flex items-center gap-2 text-base font-semibold">
             <Send className="size-4 text-primary" /> Nuovo messaggio
@@ -516,6 +517,7 @@ function MailPage() {
           </div>
         </section>
       </div>
-    </main>
+      <SiteFooter />
+    </div>
   );
 }
