@@ -17,16 +17,20 @@ declare global {
 
 export function AdSlot({ client, slot, className, label = "Spazio pubblicitario" }: AdSlotProps) {
   const pushed = useRef(false);
+  const { visible, resolved } = useAdsVisible();
 
   useEffect(() => {
-    if (!client || !slot || pushed.current) return;
+    if (!visible || !client || !slot || pushed.current) return;
     pushed.current = true;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
       /* adsense non disponibile */
     }
-  }, [client, slot]);
+  }, [visible, client, slot]);
+
+  if (!resolved || !visible) return null;
+
 
   return (
     <aside
