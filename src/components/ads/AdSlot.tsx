@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useAdsVisible } from "@/hooks/useAdsVisible";
 
 type AdSlotProps = {
   /** Google AdSense publisher id, es. "ca-pub-XXXXXXXXXXXXXXXX" */
