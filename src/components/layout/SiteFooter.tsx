@@ -11,6 +11,13 @@ export function SiteFooter() {
   const currentYear = new Date().getFullYear();
   const endYear = Math.max(currentYear + 4, 2030);
 
+  const platformLinks = [
+    { label: t("footer.web"), href: "/" },
+    { label: "Windows", href: winAsset.url },
+    { label: "macOS", href: macAsset.url },
+    { label: "Linux", href: linuxAsset.url },
+  ];
+
   const columns: { title: string; items: string[] }[] = [
     {
       title: t("footer.product"),
