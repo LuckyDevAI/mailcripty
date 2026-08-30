@@ -50,55 +50,73 @@ export function PasswordField({
   return (
     <div className="space-y-2">
       <Label htmlFor="password">{t("auth.passLabel")}</Label>
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Input
-            id="password"
-            name="password"
-            type={show ? "text" : "password"}
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            placeholder="••••••••"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className="pr-10"
-          />
-          <button
-            type="button"
-            onClick={() => setShow((s) => !s)}
-            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
-            aria-label={show ? t("auth.hidePass") : t("auth.showPass")}
-          >
-            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-          </button>
+      <div className="flex items-start gap-2">
+        <div className="flex-1">
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={show ? "text" : "password"}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              placeholder="••••••••"
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShow((s) => !s)}
+              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
+              aria-label={show ? t("auth.hidePass") : t("auth.showPass")}
+            >
+              {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
+          <p className="mt-1 text-right text-[10px] leading-tight text-muted-foreground">
+            {show ? t("auth.hidePass") : t("auth.showPass")}
+          </p>
         </div>
         {mode === "signup" && (
           <>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                onChange(generatePassword(24));
-                setShow(true);
-              }}
-              title={t("auth.genPass")}
-            >
-              <Wand2 className="size-4" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!value}
-              onClick={async () => {
-                await navigator.clipboard.writeText(value);
-                toast.success(t("auth.copied"));
-              }}
-              title={t("auth.copyPass")}
-            >
-              <Copy className="size-4" />
-            </Button>
+            <div className="flex w-20 flex-col items-center">
+              <Button
+                type="button"
+                variant="secondary"
+                className="w-full"
+                onClick={() => {
+                  onChange(generatePassword(24));
+                  setShow(true);
+                }}
+                title={t("auth.genPass")}
+              >
+                <Wand2 className="size-4" />
+              </Button>
+              <span className="mt-1 text-center text-[10px] leading-tight text-muted-foreground">
+                {t("auth.genPass")}
+              </span>
+            </div>
+            <div className="flex w-20 flex-col items-center">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={!value}
+                onClick={async () => {
+                  await navigator.clipboard.writeText(value);
+                  toast.success(t("auth.copied"));
+                }}
+                title={t("auth.copyPass")}
+              >
+                <Copy className="size-4" />
+              </Button>
+              <span className="mt-1 text-center text-[10px] leading-tight text-muted-foreground">
+                {t("auth.copyPass")}
+              </span>
+            </div>
           </>
         )}
       </div>
+
       {mode === "signup" && (
         <p className={"text-xs " + (value && strong ? "text-success" : "text-muted-foreground")}>
           {value && strong ? t("auth.passStrong") : t("auth.passHint")}
