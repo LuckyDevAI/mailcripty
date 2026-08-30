@@ -19,8 +19,8 @@ export function DesktopDownloads() {
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
           {t("desktop.kicker")}
         </p>
-        <h2 className="mt-1 text-xl font-semibold">{t("desktop.title")}</h2>
-        <p className="mt-1 max-w-2xl text-xs text-muted-foreground">{t("desktop.desc")}</p>
+        <h2 className="mt-1 text-balance text-xl font-semibold">{t("desktop.title")}</h2>
+        <p className="mt-1 max-w-2xl text-pretty text-xs text-muted-foreground">{t("desktop.desc")}</p>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {builds.map((b) => (
