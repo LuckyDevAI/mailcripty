@@ -598,7 +598,7 @@ function MailPage() {
         </section>
 
         <section className="panel p-6">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
