@@ -139,14 +139,6 @@ export function SiteFooter() {
             >
               <Mail className="size-4" /> info@mailcripty.com
             </a>
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-            >
-              <Github className="size-4" /> {t("footer.code")}
-            </a>
             <Link to="/piani" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Sparkles className="size-4" /> {t("footer.pricing")}
             </Link>
