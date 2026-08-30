@@ -3,6 +3,9 @@ import { Github, KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Spar
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { useI18n } from "@/lib/i18n";
+import winAsset from "@/assets/desktop-win.zip.asset.json";
+import macAsset from "@/assets/desktop-mac.zip.asset.json";
+import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
 
 const START_YEAR = 2020;
 
