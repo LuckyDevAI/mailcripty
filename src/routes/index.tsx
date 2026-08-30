@@ -120,7 +120,7 @@ function Landing() {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4">
         <Logo size={64} />
-        <p className="font-mono text-sm text-muted-foreground">Verifica sessione…</p>
+        <p className="font-mono text-sm text-muted-foreground">{t("auth.checking")}</p>
       </main>
     );
   }
@@ -131,7 +131,7 @@ function Landing() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Logo size={36} withWordmark tagline />
           <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground sm:inline">
-            zero-knowledge
+            {t("nav.zk")}
           </span>
         </div>
       </header>
@@ -142,7 +142,7 @@ function Landing() {
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 pb-14 pt-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <section>
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <Lock className="size-3" /> end-to-end encrypted
+            <Lock className="size-3" /> {t("hero.badge")}
           </span>
           <div className="mt-6 flex items-center gap-4">
             <Logo size={64} />
@@ -151,19 +151,18 @@ function Landing() {
             </h1>
           </div>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
-            Posta elettronica con cifratura end-to-end reale. Le chiavi si generano nel tuo browser:
-            il server custodisce soltanto blob cifrati che nessuno — nemmeno noi — può leggere.
+            {t("hero.desc")}
           </p>
 
           <ul className="mt-10 space-y-4">
             {features.map((f) => (
-              <li key={f.title} className="flex items-start gap-4">
+              <li key={f.key} className="flex items-start gap-4">
                 <span className="mt-0.5 rounded-lg border border-border bg-surface-raised p-2 text-primary">
                   <f.icon className="size-5" />
                 </span>
                 <div>
-                  <p className="font-medium">{f.title}</p>
-                  <p className="text-sm text-muted-foreground">{f.text}</p>
+                  <p className="font-medium">{t(`feat.${f.key}.t`)}</p>
+                  <p className="text-sm text-muted-foreground">{t(`feat.${f.key}.d`)}</p>
                 </div>
               </li>
             ))}
@@ -171,7 +170,7 @@ function Landing() {
 
           <div className="mt-10 rounded-xl border border-border bg-surface-raised p-5">
             <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              Piani di spazio
+              {t("plans.block")}
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
               {PLAN_LIST.map((p) => (
@@ -190,7 +189,7 @@ function Landing() {
               to="/piani"
               className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-primary hover:underline"
             >
-              Confronta i piani <Sparkles className="size-3.5" />
+              {t("plans.compare")} <Sparkles className="size-3.5" />
             </Link>
           </div>
         </section>
