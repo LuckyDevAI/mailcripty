@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { KeyRound, Lock, MailCheck, ServerOff, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { Logo } from "@/components/brand/Logo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -113,22 +115,35 @@ function Landing() {
 
   if (checking) {
     return (
-      <main className="flex min-h-screen items-center justify-center">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <Logo size={64} />
         <p className="font-mono text-sm text-muted-foreground">Verifica sessione…</p>
       </main>
     );
   }
 
   return (
-    <main className="grid-lines min-h-screen">
-      <div className="mx-auto grid min-h-screen w-full max-w-6xl gap-12 px-6 py-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-border bg-surface/60 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
+          <Logo size={36} withWordmark tagline />
+          <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground sm:inline">
+            zero-knowledge
+          </span>
+        </div>
+      </header>
+      <main className="grid-lines flex-1">
+      <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <section>
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <Lock className="size-3" /> end-to-end encrypted
           </span>
-          <h1 className="mt-6 font-mono text-5xl font-bold tracking-tight sm:text-6xl">
-            <span className="text-gradient">MAILCRIPTY</span>
-          </h1>
+          <div className="mt-6 flex items-center gap-4">
+            <Logo size={64} />
+            <h1 className="font-mono text-5xl font-bold tracking-tight sm:text-6xl">
+              <span className="text-gradient">MAILCRIPTY</span>
+            </h1>
+          </div>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
             Posta elettronica con cifratura end-to-end reale. Le chiavi si generano nel tuo browser:
             il server custodisce soltanto blob cifrati che nessuno — nemmeno noi — può leggere.
@@ -233,6 +248,8 @@ function Landing() {
           )}
         </section>
       </div>
-    </main>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

@@ -18,6 +18,8 @@ import {
   type EncryptedMessage,
 } from "@/lib/crypto";
 import { Inbox, KeyRound, Loader2, LockKeyhole, LogOut, Send, ShieldCheck, Trash2, Unlock } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export const Route = createFileRoute("/_authenticated/mail")({
   head: () => ({
@@ -300,8 +302,10 @@ function MailPage() {
 
   if (!unlocked) {
     return (
-      <main className="grid-lines flex min-h-screen items-center justify-center px-6 py-12">
+      <div className="flex min-h-screen flex-col">
+      <main className="grid-lines flex flex-1 items-center justify-center px-6 py-12">
         <div className="panel w-full max-w-md p-8">
+          <Logo className="mb-6" size={44} withWordmark tagline />
           <div className="mb-6 flex items-center gap-3">
             <span className="rounded-lg border border-border bg-surface-raised p-2 text-primary">
               {hasVault ? <LockKeyhole className="size-5" /> : <KeyRound className="size-5" />}
@@ -366,14 +370,18 @@ function MailPage() {
           </div>
         </div>
       </main>
+      <SiteFooter />
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/70 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div>
+          <div className="flex items-center gap-3">
+            <Logo size={38} />
+            <div>
             <p className="font-mono text-sm font-semibold tracking-[0.18em]">MAILCRIPTY</p>
             <p className="text-xs text-muted-foreground">
               {profile?.email} · impronta chiave{" "}
@@ -381,6 +389,7 @@ function MailPage() {
                 {profile?.public_key_jwk ? fingerprint(profile.public_key_jwk) : "—"}
               </span>
             </p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={handleLock}>
@@ -393,7 +402,7 @@ function MailPage() {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-6xl gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
         <section className="panel h-fit p-6">
           <h2 className="flex items-center gap-2 text-base font-semibold">
             <Send className="size-4 text-primary" /> Nuovo messaggio
@@ -510,6 +519,7 @@ function MailPage() {
           </div>
         </section>
       </div>
-    </main>
+      <SiteFooter />
+    </div>
   );
 }
