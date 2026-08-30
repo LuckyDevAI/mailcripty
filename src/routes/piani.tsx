@@ -134,15 +134,10 @@ function PricingPage() {
                   <Button
                     className="mt-7 w-full"
                     variant={plan.highlight ? "default" : "gold"}
-                    onClick={() =>
-                      toast.info(t("pricing.soonTitle"), {
-                        description: t("pricing.soonDesc", {
-                          plan: plan.name,
-                          price: plan.priceLabel,
-                        }),
-                      })
-                    }
+                    disabled={busy === plan.tier}
+                    onClick={() => void buy(plan)}
                   >
+                    {busy === plan.tier && <Loader2 className="size-4 animate-spin" />}
                     {t("pricing.upgrade", { plan: plan.name })}
                   </Button>
                 )}
