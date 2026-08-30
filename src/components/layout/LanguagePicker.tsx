@@ -47,7 +47,7 @@ export function LanguagePicker({ className = "" }: { className?: string }) {
               height={10}
               className="h-[10px] w-[20px] rounded-[2px] object-cover"
             />
-            <span className="font-mono text-[10px] uppercase leading-none tracking-[0.08em]">
+            <span className="font-mono text-[15px] uppercase leading-none tracking-[0.08em]">
               {cc}
             </span>
           </button>
