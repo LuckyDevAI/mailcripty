@@ -76,6 +76,7 @@ function MailPage() {
   const [working, setWorking] = useState(false);
   const privateKeyRef = useRef<CryptoKey | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+  const planInfo = usePlan(userId);
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<"inbox" | "sent">("inbox");
