@@ -24,7 +24,7 @@ export const PLANS: Record<PlanTier, PlanDef> = {
     priceEurYear: 0,
     tagline: "Per iniziare con la posta cifrata",
     features: [
-      "1 GB di spazio cifrato",
+      "500 MB di spazio cifrato",
       "Cifratura E2EE AES-256-GCM",
       "Chiavi RSA-2048 nel browser",
       "Posta in arrivo realtime",
