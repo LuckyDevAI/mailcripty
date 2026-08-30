@@ -1,0 +1,289 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+import { Loader2, ShieldAlert, ShieldCheck, Users } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({
+    meta: [
+      { title: "Pannello admin — MAILCRIPTY" },
+      {
+        name: "description",
+        content:
+          "Pannello di amministrazione MAILCRIPTY: gestione utenti, piani di spazio e ruoli.",
+      },
+      { property: "og:title", content: "Pannello admin — MAILCRIPTY" },
+      {
+        property: "og:description",
+        content: "Gestisci utenti, piani Free/Pro/Top e permessi amministratore.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: AdminPage,
+});
+
+type Row = {
+  id: string;
+  email: string;
+  created_at: string;
+  tier: PlanTier;
+  expiresAt: string | null;
+  isAdmin: boolean;
+};
+
+function AdminPage() {
+  const navigate = useNavigate();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const { data: sess } = await supabase.auth.getSession();
+    const uid = sess.session?.user.id;
+    if (!uid) return;
+
+    const { data: myRoles } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid);
+    const admin = (myRoles ?? []).some((r) => r.role === "admin");
+    setIsAdmin(admin);
+    if (!admin) {
+      setLoading(false);
+      return;
+    }
+
+    const [{ data: profiles }, { data: plans }, { data: roles }] = await Promise.all([
+      supabase.from("profiles").select("id, email, created_at").order("created_at"),
+      supabase.from("user_plans").select("user_id, plan, expires_at"),
+      supabase.from("user_roles").select("user_id, role"),
+    ]);
+
+    const planMap = new Map((plans ?? []).map((p) => [p.user_id, p]));
+    const adminSet = new Set(
+      (roles ?? []).filter((r) => r.role === "admin").map((r) => r.user_id),
+    );
+
+    setRows(
+      (profiles ?? []).map((p) => {
+        const plan = planMap.get(p.id);
+        const active =
+          plan && (!plan.expires_at || new Date(plan.expires_at) > new Date())
+            ? (plan.plan as PlanTier)
+            : "free";
+        return {
+          id: p.id,
+          email: p.email,
+          created_at: p.created_at,
+          tier: active,
+          expiresAt: plan?.expires_at ?? null,
+          isAdmin: adminSet.has(p.id),
+        };
+      }),
+    );
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? rows.filter((r) => r.email.toLowerCase().includes(q)) : rows;
+  }, [rows, query]);
+
+  const stats = useMemo(
+    () => ({
+      total: rows.length,
+      free: rows.filter((r) => r.tier === "free").length,
+      pro: rows.filter((r) => r.tier === "pro").length,
+      top: rows.filter((r) => r.tier === "top").length,
+    }),
+    [rows],
+  );
+
+  const setPlan = async (userId: string, tier: PlanTier) => {
+    setBusy(userId);
+    const expires =
+      tier === "free"
+        ? null
+        : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    const { error } = await supabase
+      .from("user_plans")
+      .upsert({ user_id: userId, plan: tier, expires_at: expires }, { onConflict: "user_id" });
+    setBusy(null);
+    if (error) {
+      toast.error("Aggiornamento piano non riuscito", { description: error.message });
+      return;
+    }
+    toast.success(`Piano aggiornato: ${PLANS[tier].name}`);
+    void load();
+  };
+
+  const toggleAdmin = async (row: Row) => {
+    setBusy(row.id);
+    const { error } = row.isAdmin
+      ? await supabase.from("user_roles").delete().eq("user_id", row.id).eq("role", "admin")
+      : await supabase.from("user_roles").insert({ user_id: row.id, role: "admin" });
+    setBusy(null);
+    if (error) {
+      toast.error("Modifica ruolo non riuscita", { description: error.message });
+      return;
+    }
+    toast.success(row.isAdmin ? "Ruolo admin rimosso" : "Ruolo admin assegnato");
+    void load();
+  };
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <Logo size={56} />
+        <p className="inline-flex items-center gap-2 font-mono text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Carico il pannello…
+        </p>
+      </main>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+        <ShieldAlert className="size-10 text-destructive" />
+        <h1 className="text-2xl font-semibold">Accesso riservato</h1>
+        <p className="max-w-md text-sm text-muted-foreground">
+          Questa area è visibile solo agli amministratori di MAILCRIPTY.
+        </p>
+        <Button onClick={() => navigate({ to: "/mail" })}>Torna alla cassaforte</Button>
+      </main>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-border bg-surface/60 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <Logo size={36} withWordmark />
+            <span className="rounded-full border border-border bg-surface-raised px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">
+              admin
+            </span>
+          </div>
+          <Link
+            to="/mail"
+            className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground"
+          >
+            Cassaforte
+          </Link>
+        </div>
+      </header>
+
+      <main className="grid-lines flex-1">
+        <div className="mx-auto w-full max-w-6xl px-6 py-10">
+          <h1 className="text-2xl font-semibold">Pannello di amministrazione</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Gestisci utenti, piani di spazio e permessi. Nessun contenuto delle email è
+            accessibile: restano cifrati end-to-end.
+          </p>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-4">
+            {[
+              { label: "Utenti", value: stats.total, icon: Users },
+              { label: "Free", value: stats.free, icon: ShieldCheck },
+              { label: "Pro", value: stats.pro, icon: ShieldCheck },
+              { label: "Top", value: stats.top, icon: ShieldCheck },
+            ].map((s) => (
+              <div key={s.label} className="panel p-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  {s.label}
+                </p>
+                <p className="mt-1 text-2xl font-semibold">{s.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 panel p-5">
+            <Input
+              placeholder="Cerca per email…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="max-w-sm"
+            />
+
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full min-w-[720px] text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                    <th className="py-2 pr-4">Utente</th>
+                    <th className="py-2 pr-4">Registrato</th>
+                    <th className="py-2 pr-4">Piano</th>
+                    <th className="py-2 pr-4">Scadenza</th>
+                    <th className="py-2">Ruolo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((r) => (
+                    <tr key={r.id} className="border-b border-border/60">
+                      <td className="py-3 pr-4 font-mono text-xs">{r.email}</td>
+                      <td className="py-3 pr-4 text-muted-foreground">
+                        {new Date(r.created_at).toLocaleDateString("it-IT")}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <div className="flex flex-wrap gap-1.5">
+                          {PLAN_LIST.map((p) => (
+                            <Button
+                              key={p.tier}
+                              size="sm"
+                              variant={r.tier === p.tier ? "default" : "secondary"}
+                              disabled={busy === r.id}
+                              onClick={() => setPlan(r.id, p.tier)}
+                            >
+                              {p.name}
+                            </Button>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="py-3 pr-4 text-muted-foreground">
+                        {r.expiresAt
+                          ? new Date(r.expiresAt).toLocaleDateString("it-IT")
+                          : "—"}
+                      </td>
+                      <td className="py-3">
+                        <Button
+                          size="sm"
+                          variant={r.isAdmin ? "gold" : "outline"}
+                          disabled={busy === r.id}
+                          onClick={() => toggleAdmin(r)}
+                        >
+                          {r.isAdmin ? "Admin" : "Rendi admin"}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-6 text-center text-muted-foreground">
+                        Nessun utente trovato.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
