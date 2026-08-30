@@ -86,14 +86,19 @@ function Landing() {
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
+    const signupEmail = mode === "signup" ? handle + MAIL_DOMAIN : email;
+    if (!signupEmail || !password) {
       toast.error(t("err.missing"));
+      return;
+    }
+    if (mode === "signup" && handleStatus !== "free") {
+      toast.error(t("auth.handleTaken"));
       return;
     }
     setLoading(true);
     if (mode === "signup") {
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: signupEmail,
         password,
         options: { emailRedirectTo: window.location.origin },
       });

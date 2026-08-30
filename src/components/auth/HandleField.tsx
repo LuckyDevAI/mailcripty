@@ -1,0 +1,97 @@
+import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+
+export const MAIL_DOMAIN = "@mailcripty.com";
+export const HANDLE_RE = /^[a-z0-9][a-z0-9._-]{1,28}[a-z0-9]$/;
+
+export type HandleStatus = "idle" | "invalid" | "checking" | "free" | "taken" | "error";
+
+export function normalizeHandle(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 30);
+}
+
+export function HandleField({
+  value,
+  onChange,
+  status,
+  onStatusChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  status: HandleStatus;
+  onStatusChange: (s: HandleStatus) => void;
+}) {
+  const { t } = useI18n();
+
+  useEffect(() => {
+    if (!value) {
+      onStatusChange("idle");
+      return;
+    }
+    if (!HANDLE_RE.test(value)) {
+      onStatusChange("invalid");
+      return;
+    }
+    onStatusChange("checking");
+    let active = true;
+    const timer = setTimeout(async () => {
+      const { data, error } = await supabase.rpc("is_handle_available", { _handle: value });
+      if (!active) return;
+      if (error) onStatusChange("error");
+      else onStatusChange(data ? "free" : "taken");
+    }, 450);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [value, onStatusChange]);
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="handle">{t("auth.handleLabel")}</Label>
+      <div className="flex items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
+        <Input
+          id="handle"
+          value={value}
+          onChange={(e) => onChange(normalizeHandle(e.target.value))}
+          placeholder={t("auth.handlePlaceholder")}
+          autoComplete="off"
+          spellCheck={false}
+          className="border-0 bg-transparent focus-visible:ring-0"
+        />
+        <span className="flex select-none items-center gap-2 border-l border-border px-3 font-mono text-sm text-muted-foreground">
+          {MAIL_DOMAIN}
+          {status === "checking" && <Loader2 className="size-4 animate-spin" />}
+          {status === "free" && <CheckCircle2 className="size-4 text-success" />}
+          {(status === "taken" || status === "invalid") && (
+            <XCircle className="size-4 text-destructive" />
+          )}
+        </span>
+      </div>
+      <p
+        className={
+          "text-xs " +
+          (status === "free"
+            ? "text-success"
+            : status === "taken" || status === "invalid" || status === "error"
+              ? "text-destructive"
+              : "text-muted-foreground")
+        }
+      >
+        {status === "free"
+          ? t("auth.handleFree", { address: value + MAIL_DOMAIN })
+          : status === "taken"
+            ? t("auth.handleTaken")
+            : status === "invalid"
+              ? t("auth.handleRules")
+              : status === "error"
+                ? t("auth.handleError")
+                : t("auth.handleRules")}
+      </p>
+    </div>
+  );
+}

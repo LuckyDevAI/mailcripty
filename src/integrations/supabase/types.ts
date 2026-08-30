@@ -69,6 +69,7 @@ export type Database = {
           email: string
           encrypted_private_key: Json | null
           id: string
+          mailcripty_address: string | null
           public_key_jwk: string | null
           updated_at: string
         }
@@ -78,6 +79,7 @@ export type Database = {
           email: string
           encrypted_private_key?: Json | null
           id: string
+          mailcripty_address?: string | null
           public_key_jwk?: string | null
           updated_at?: string
         }
@@ -87,8 +89,24 @@ export type Database = {
           email?: string
           encrypted_private_key?: Json | null
           id?: string
+          mailcripty_address?: string | null
           public_key_jwk?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      reserved_handles: {
+        Row: {
+          created_at: string
+          handle: string
+        }
+        Insert: {
+          created_at?: string
+          handle: string
+        }
+        Update: {
+          created_at?: string
+          handle?: string
         }
         Relationships: []
       }
@@ -153,6 +171,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_handle_available: { Args: { _handle: string }; Returns: boolean }
       plan_quota_bytes: {
         Args: { _plan: Database["public"]["Enums"]["plan_tier"] }
         Returns: number
