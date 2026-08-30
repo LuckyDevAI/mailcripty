@@ -3,6 +3,8 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
+  "main": "electron/main.cjs",
+  "productName": "MailCripty",
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
