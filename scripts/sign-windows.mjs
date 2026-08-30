@@ -2,24 +2,22 @@
 /**
  * Firma digitale (Authenticode) dei binari Windows di MailCripty.
  *
- * Il certificato NON viene mai salvato nel repository: viene letto a runtime
- * dai build secret del workspace e scritto in una directory temporanea fuori
- * dal progetto, che viene cancellata anche in caso di errore.
+ * Certificato e password NON stanno mai nel repository: vengono letti a runtime
+ * dai build secret del workspace e scritti in una directory temporanea di
+ * sistema (permessi 600), cancellata sempre, anche in caso di errore.
  *
- * Build secret richiesti (Workspace Settings -> Build Secrets):
- *   WINDOWS_CERT_P12_BASE64  -> contenuto del .pfx/.p12 codificato in base64
- *   WINDOWS_CERT_PASSWORD    -> password del certificato
- * Opzionali:
- *   WINDOWS_CERT_TIMESTAMP_URL (default: http://timestamp.digicert.com)
+ * Build secret (Workspace Settings -> Build Secrets):
+ *   WINDOWS_CERT_P12_BASE64     -> .pfx/.p12 codificato in base64
+ *   WINDOWS_CERT_PASSWORD       -> password del certificato
+ *   WINDOWS_CERT_TIMESTAMP_URL  -> opzionale (default: http://timestamp.digicert.com)
  *
  * Uso:
  *   node scripts/sign-windows.mjs <file.exe> [altri file...]
  *
- * Se i secret non sono configurati lo script esce con codice 0 e lascia il
- * binario non firmato (build "portable" come oggi), così la pipeline non si
- * rompe finché il certificato non è disponibile.
+ * Firma con `signtool` su Windows, con `osslsigncode` su Linux/macOS.
+ * Se i secret mancano esce con codice 0 lasciando i binari non firmati.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -48,35 +46,83 @@ for (const f of files) {
   }
 }
 
-// Directory temporanea fuori dal repo -> il .pfx non finisce mai in git né nei bundle.
+function hasCommand(cmd) {
+  try {
+    execSync(process.platform === "win32" ? `where ${cmd}` : `command -v ${cmd}`, {
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const useSigntool = process.platform === "win32" && hasCommand("signtool");
+if (!useSigntool && !hasCommand("osslsigncode")) {
+  console.error(
+    "[sign-windows] Nessun firmatario disponibile: serve `signtool` (Windows) oppure `osslsigncode` (Linux/macOS).",
+  );
+  process.exit(1);
+}
+
+// Directory temporanea fuori dal repo -> il .p12 non finisce mai in git né nei bundle.
 const workDir = mkdtempSync(join(tmpdir(), "mc-sign-"));
 const certPath = join(workDir, "codesign.p12");
 
 try {
-  writeFileSync(certPath, Buffer.from(b64, "base64"), { mode: 0o600 });
+  writeFileSync(certPath, Buffer.from(b64.trim(), "base64"), { mode: 0o600 });
 
   for (const file of files) {
-    const signed = `${file}.signed`;
     console.log(`[sign-windows] Firma di ${file}...`);
-    execFileSync(
-      "osslsigncode",
-      [
-        "sign",
-        "-pkcs12", certPath,
-        "-readpass", "/dev/stdin",
-        "-h", "sha256",
-        "-n", "MailCripty",
-        "-i", "https://mailcripty.com",
-        "-ts", timestampUrl,
-        "-in", file,
-        "-out", signed,
-      ],
-      { input: `${password}\n`, stdio: ["pipe", "inherit", "inherit"] },
-    );
-    execFileSync("mv", [signed, file]);
+
+    if (useSigntool) {
+      // La password passa come argomento del processo, non nel log del comando.
+      execFileSync(
+        "signtool",
+        [
+          "sign",
+          "/f", certPath,
+          "/p", password,
+          "/tr", timestampUrl,
+          "/td", "sha256",
+          "/fd", "sha256",
+          "/d", "MailCripty",
+          "/du", "https://mailcripty.com",
+          file,
+        ],
+        { stdio: ["ignore", "inherit", "inherit"] },
+      );
+    } else {
+      const signed = `${file}.signed`;
+      execFileSync(
+        "osslsigncode",
+        [
+          "sign",
+          "-pkcs12", certPath,
+          "-readpass", "/dev/stdin",
+          "-h", "sha256",
+          "-n", "MailCripty",
+          "-i", "https://mailcripty.com",
+          "-ts", timestampUrl,
+          "-in", file,
+          "-out", signed,
+        ],
+        { input: `${password}\n`, stdio: ["pipe", "inherit", "inherit"] },
+      );
+      execFileSync("mv", [signed, file]);
+    }
+
     console.log(`[sign-windows] OK: ${file}`);
   }
+} catch (error) {
+  console.error("[sign-windows] Errore durante la firma:", error.message);
+  process.exitCode = 1;
 } finally {
   // Cancella sempre certificato e directory temporanea, anche su errore.
-  rmSync(workDir, { recursive: true, force: true });
+  try {
+    rmSync(workDir, { recursive: true, force: true });
+    console.log("[sign-windows] Certificato temporaneo rimosso.");
+  } catch (cleanupError) {
+    console.warn("[sign-windows] Pulizia temporanei fallita:", cleanupError.message);
+  }
 }
