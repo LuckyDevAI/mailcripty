@@ -1,0 +1,109 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Copy, Eye, EyeOff, Wand2 } from "lucide-react";
+import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
+
+const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const LOWER = "abcdefghijkmnopqrstuvwxyz";
+const DIGITS = "23456789";
+const SYMBOLS = "!@#$%&*?-_=+";
+
+function pick(set: string): string {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return set[buf[0] % set.length];
+}
+
+export function generatePassword(length = 24): string {
+  const all = UPPER + LOWER + DIGITS + SYMBOLS;
+  const chars = [pick(UPPER), pick(LOWER), pick(DIGITS), pick(SYMBOLS)];
+  while (chars.length < length) chars.push(pick(all));
+  for (let i = chars.length - 1; i > 0; i--) {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    const j = buf[0] % (i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+}
+
+export function passwordStrong(pw: string): boolean {
+  return pw.length >= 20 && /\d/.test(pw) && /[^A-Za-z0-9]/.test(pw);
+}
+
+export function PasswordField({
+  value,
+  onChange,
+  mode,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  mode: "signin" | "signup";
+}) {
+  const { t } = useI18n();
+  const [show, setShow] = useState(false);
+  const strong = passwordStrong(value);
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="password">{t("auth.passLabel")}</Label>
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Input
+            id="password"
+            name="password"
+            type={show ? "text" : "password"}
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            placeholder="••••••••"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="pr-10"
+          />
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
+            aria-label={show ? t("auth.hidePass") : t("auth.showPass")}
+          >
+            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          </button>
+        </div>
+        {mode === "signup" && (
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                onChange(generatePassword(24));
+                setShow(true);
+              }}
+              title={t("auth.genPass")}
+            >
+              <Wand2 className="size-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!value}
+              onClick={async () => {
+                await navigator.clipboard.writeText(value);
+                toast.success(t("auth.copied"));
+              }}
+              title={t("auth.copyPass")}
+            >
+              <Copy className="size-4" />
+            </Button>
+          </>
+        )}
+      </div>
+      {mode === "signup" && (
+        <p className={"text-xs " + (value && strong ? "text-success" : "text-muted-foreground")}>
+          {value && strong ? t("auth.passStrong") : t("auth.passHint")}
+        </p>
+      )}
+    </div>
+  );
+}
