@@ -224,7 +224,7 @@ function Landing() {
                     id="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="tu@dominio.it"
+                    placeholder="info@demain.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
