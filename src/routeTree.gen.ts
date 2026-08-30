@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as PianiRouteImport } from './routes/piani'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
@@ -28,6 +29,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const PianiRoute = PianiRouteImport.update({
   id: '/piani',
   path: '/piani',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -49,6 +55,7 @@ const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/piani': typeof PianiRoute
+  '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/mail': typeof AuthenticatedMailRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
@@ -56,6 +63,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/piani': typeof PianiRoute
+  '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/mail': typeof AuthenticatedMailRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
@@ -65,20 +73,34 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/piani': typeof PianiRoute
+  '/privacy': typeof PrivacyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/piani' | '/admin' | '/mail' | '/api/public/desktop-version'
+  fullPaths:
+    | '/'
+    | '/piani'
+    | '/privacy'
+    | '/admin'
+    | '/mail'
+    | '/api/public/desktop-version'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/piani' | '/admin' | '/mail' | '/api/public/desktop-version'
+  to:
+    | '/'
+    | '/piani'
+    | '/privacy'
+    | '/admin'
+    | '/mail'
+    | '/api/public/desktop-version'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/piani'
+    | '/privacy'
     | '/_authenticated/admin'
     | '/_authenticated/mail'
     | '/api/public/desktop-version'
@@ -88,6 +110,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   PianiRoute: typeof PianiRoute
+  PrivacyRoute: typeof PrivacyRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
 }
 
@@ -112,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/piani'
       fullPath: '/piani'
       preLoaderRoute: typeof PianiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -155,6 +185,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   PianiRoute: PianiRoute,
+  PrivacyRoute: PrivacyRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
 }
 export const routeTree = rootRouteImport
