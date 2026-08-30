@@ -253,6 +253,29 @@ function Landing() {
               >
                 {mode === "signup" ? "Ho già un account" : "Registrati nuovo Utente"}
               </Button>
+
+              <div className="my-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="h-px flex-1 bg-border" /> oppure <span className="h-px flex-1 bg-border" />
+              </div>
+
+              <div className="grid gap-3">
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  disabled={loading}
+                  onClick={() => handleOAuth("google")}
+                >
+                  Continua con Google
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  disabled={loading}
+                  onClick={() => handleOAuth("apple")}
+                >
+                  Continua con Apple
+                </Button>
+              </div>
             </>
           )}
         </section>
