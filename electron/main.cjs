@@ -1,5 +1,8 @@
 const { app, BrowserWindow, Menu, shell, session, dialog, net } = require("electron");
 const path = require("path");
+const fs = require("fs");
+const os = require("os");
+const crypto = require("crypto");
 
 const APP_URL = process.env.MAILCRIPTY_URL || "https://mailcripty.lovable.app";
 const UPDATE_FEED = `${APP_URL}/api/public/desktop-version`;
