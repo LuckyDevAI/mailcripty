@@ -6,7 +6,7 @@ export const LANGUAGES = [
   { code: "hi", flag: "🇮🇳", label: "हिन्दी" },
   { code: "es", flag: "🇪🇸", label: "Español" },
   { code: "fr", flag: "🇫🇷", label: "Français" },
-  { code: "ar", flag: "🇸🇦", label: "العربية" },
+  { code: "en-US", flag: "🇺🇸", label: "English (US)" },
   { code: "bn", flag: "🇧🇩", label: "বাংলা" },
   { code: "pt", flag: "🇵🇹", label: "Português" },
   { code: "ru", flag: "🇷🇺", label: "Русский" },
