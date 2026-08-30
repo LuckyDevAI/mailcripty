@@ -22,6 +22,14 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
+import {
+  enrollPasskey,
+  hasPasskey,
+  isPlatformAuthenticatorAvailable,
+  removePasskey,
+  unlockWithPasskey,
+} from "@/lib/passkey";
+import { Fingerprint } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/mail")({
   head: () => ({
@@ -76,6 +84,8 @@ function MailPage() {
   const [working, setWorking] = useState(false);
   const privateKeyRef = useRef<CryptoKey | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+  const [passkeyReady, setPasskeyReady] = useState(false);
+  const [passkeySaved, setPasskeySaved] = useState(false);
   const planInfo = usePlan(userId);
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
@@ -116,6 +126,71 @@ function MailPage() {
   useEffect(() => {
     void loadProfile();
   }, [loadProfile]);
+
+  useEffect(() => {
+    void isPlatformAuthenticatorAvailable().then(setPasskeyReady);
+  }, []);
+
+  useEffect(() => {
+    if (userId) setPasskeySaved(hasPasskey(userId));
+  }, [userId]);
+
+  const unlockVault = useCallback(
+    async (secret: string) => {
+      if (!profile?.encrypted_private_key) return false;
+      privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, secret);
+      setUnlocked(true);
+      return true;
+    },
+    [profile],
+  );
+
+  const handlePasskeyUnlock = async () => {
+    if (!userId) return;
+    setWorking(true);
+    try {
+      const secret = await unlockWithPasskey(userId);
+      await unlockVault(secret);
+      setMaster("");
+    } catch (e) {
+      toast.error("Sblocco con passkey non riuscito", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handlePasskeyEnroll = async () => {
+    if (!userId || !profile?.encrypted_private_key) return;
+    if (master.length < 8) {
+      toast.error("Inserisci la Master Password per collegarla alla passkey");
+      return;
+    }
+    setWorking(true);
+    try {
+      // verifica che la Master Password sia corretta prima di legarla alla passkey
+      await decryptPrivateKey(profile.encrypted_private_key, master);
+      await enrollPasskey({ userId, email: profile.email ?? "", master });
+      setPasskeySaved(true);
+      toast.success("Passkey attivata", {
+        description: "Da ora puoi sbloccare la cassaforte con Windows Hello o la tua chiave di sicurezza.",
+      });
+    } catch (e) {
+      toast.error("Attivazione passkey non riuscita", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handlePasskeyRemove = () => {
+    if (!userId) return;
+    removePasskey(userId);
+    setPasskeySaved(false);
+    toast.success("Passkey rimossa da questo dispositivo");
+  };
 
   useEffect(() => {
     if (!unlocked) return;
@@ -334,7 +409,8 @@ function MailPage() {
               <Input
                 id="master"
                 type="password"
-                autoComplete="off"
+                autoComplete="current-password"
+                name="master-password"
                 value={master}
                 onChange={(e) => setMaster(e.target.value)}
                 onKeyDown={(e) => {
@@ -368,6 +444,35 @@ function MailPage() {
               )}
               {hasVault ? "Sblocca" : "Genera e cifra le chiavi"}
             </Button>
+            {hasVault && passkeyReady && passkeySaved && (
+              <Button
+                variant="gold"
+                className="w-full"
+                disabled={working}
+                onClick={() => void handlePasskeyUnlock()}
+              >
+                <Fingerprint className="size-4" /> Sblocca con passkey
+              </Button>
+            )}
+            {hasVault && passkeyReady && !passkeySaved && (
+              <Button
+                variant="outline"
+                className="w-full"
+                disabled={working || master.length < 8}
+                onClick={() => void handlePasskeyEnroll()}
+              >
+                <Fingerprint className="size-4" /> Attiva passkey (Windows Hello)
+              </Button>
+            )}
+            {hasVault && passkeySaved && (
+              <button
+                type="button"
+                className="w-full text-xs text-muted-foreground underline-offset-4 hover:underline"
+                onClick={handlePasskeyRemove}
+              >
+                Rimuovi la passkey da questo dispositivo
+              </button>
+            )}
             <Button variant="ghost" className="w-full" onClick={() => void handleSignOut()}>
               <LogOut className="size-4" /> Esci
             </Button>
