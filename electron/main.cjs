@@ -1,0 +1,166 @@
+const { app, BrowserWindow, Menu, shell, session } = require("electron");
+const path = require("path");
+
+const APP_URL = process.env.MAILCRIPTY_URL || "https://mailcripty.lovable.app";
+const ALLOWED_HOSTS = new Set([
+  "mailcripty.lovable.app",
+  "accounts.google.com",
+  "appleid.apple.com",
+]);
+
+function isAllowed(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+    return ALLOWED_HOSTS.has(u.hostname) || u.hostname.endsWith(".supabase.co");
+  } catch {
+    return false;
+  }
+}
+
+const OFFLINE_PAGE = `data:text/html;charset=utf-8,${encodeURIComponent(`
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>MailCripty</title>
+<style>
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:#060d1c;color:#dbe6ff;
+font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
+.box{max-width:420px;padding:32px}
+h1{font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:#7fb0ff}
+p{opacity:.75;line-height:1.6}
+button{margin-top:20px;padding:10px 22px;border:0;border-radius:10px;background:#2f6bff;color:#fff;font-size:14px;cursor:pointer}
+</style></head><body><div class="box">
+<h1>Connessione assente</h1>
+<p>MailCripty non riesce a raggiungere i server sicuri. Controlla la connessione a internet e riprova.</p>
+<button onclick="location.reload()">Riprova</button>
+</div></body></html>`)}`;
+
+let mainWindow = null;
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 860,
+    minWidth: 940,
+    minHeight: 620,
+    title: "MailCripty",
+    backgroundColor: "#060d1c",
+    icon: path.join(__dirname, "..", "build", "icon.png"),
+    autoHideMenuBar: process.platform !== "darwin",
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: true,
+    },
+  });
+
+  mainWindow.loadURL(APP_URL);
+
+  mainWindow.webContents.on("did-fail-load", (_e, code, _desc, url, isMainFrame) => {
+    if (isMainFrame && code !== -3) {
+      mainWindow.loadURL(OFFLINE_PAGE);
+    }
+  });
+
+  // Link esterni nel browser di sistema
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: "deny" };
+  });
+
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    if (!isAllowed(url) && !url.startsWith("data:")) {
+      event.preventDefault();
+      shell.openExternal(url);
+    }
+  });
+
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
+}
+
+function buildMenu() {
+  const isMac = process.platform === "darwin";
+  const template = [
+    ...(isMac ? [{ role: "appMenu" }] : []),
+    {
+      label: "File",
+      submenu: [
+        {
+          label: "Ricarica",
+          accelerator: "CmdOrCtrl+R",
+          click: () => mainWindow && mainWindow.loadURL(APP_URL),
+        },
+        { type: "separator" },
+        isMac ? { role: "close", label: "Chiudi" } : { role: "quit", label: "Esci" },
+      ],
+    },
+    {
+      label: "Modifica",
+      submenu: [
+        { role: "undo", label: "Annulla" },
+        { role: "redo", label: "Ripeti" },
+        { type: "separator" },
+        { role: "cut", label: "Taglia" },
+        { role: "copy", label: "Copia" },
+        { role: "paste", label: "Incolla" },
+        { role: "selectAll", label: "Seleziona tutto" },
+      ],
+    },
+    {
+      label: "Visualizza",
+      submenu: [
+        { role: "resetZoom", label: "Zoom normale" },
+        { role: "zoomIn", label: "Aumenta zoom" },
+        { role: "zoomOut", label: "Riduci zoom" },
+        { type: "separator" },
+        { role: "togglefullscreen", label: "Schermo intero" },
+      ],
+    },
+    {
+      label: "Aiuto",
+      submenu: [
+        {
+          label: "Sito MailCripty",
+          click: () => shell.openExternal("https://mailcripty.lovable.app"),
+        },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+
+  app.whenReady().then(() => {
+    // Sessione persistente: nessuna esecuzione di permessi non richiesti
+    session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
+      callback(permission === "clipboard-read" || permission === "notifications");
+    });
+    buildMenu();
+    createWindow();
+
+    app.on("activate", () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+  });
+
+  app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") app.quit();
+  });
+
+  app.on("web-contents-created", (_e, contents) => {
+    contents.on("will-attach-webview", (event) => event.preventDefault());
+  });
+}
