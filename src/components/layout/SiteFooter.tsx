@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Github, KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { LanguagePicker } from "@/components/layout/LanguagePicker";
 
 const columns: { title: string; items: string[] }[] = [
   {
