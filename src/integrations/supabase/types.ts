@@ -187,6 +187,14 @@ export type Database = {
         Returns: boolean
       }
       is_handle_available: { Args: { _handle: string }; Returns: boolean }
+      lookup_recipient: {
+        Args: { _address: string }
+        Returns: {
+          email: string
+          id: string
+          public_key_jwk: string
+        }[]
+      }
       plan_quota_bytes: {
         Args: { _plan: Database["public"]["Enums"]["plan_tier"] }
         Returns: number
