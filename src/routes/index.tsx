@@ -35,13 +35,13 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const features = [
-  { icon: ShieldCheck, title: "Cifratura ibrida", text: "AES-256-GCM per il testo, RSA-OAEP 2048 per le chiavi." },
-  { icon: ServerOff, title: "Zero-knowledge", text: "La chiave privata è cifrata con la tua Master Password." },
-  { icon: KeyRound, title: "Chiavi in RAM", text: "Al logout la chiave privata sparisce dalla memoria." },
-];
-
 function Landing() {
+  const { t } = useI18n();
+  const features = [
+    { icon: ShieldCheck, key: "hybrid" },
+    { icon: ServerOff, key: "zk" },
+    { icon: KeyRound, key: "ram" },
+  ] as const;
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
