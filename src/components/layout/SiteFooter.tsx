@@ -118,6 +118,7 @@ export function SiteFooter() {
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> Accedi
             </Link>
+            <LanguagePicker />
           </div>
         </div>
       </div>
