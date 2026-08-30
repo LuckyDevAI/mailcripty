@@ -237,13 +237,14 @@ function Landing() {
                 </Button>
               </form>
 
-              <button
+              <Button
                 type="button"
-                className="mt-5 w-full text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                variant="gold"
+                className="mt-5 w-full"
                 onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
               >
-                {mode === "signup" ? "Ho già un account" : "Sono un nuovo utente"}
-              </button>
+                {mode === "signup" ? "Ho già un account" : "Registrati nuovo Utente"}
+              </Button>
             </>
           )}
         </section>
