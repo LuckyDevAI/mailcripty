@@ -262,7 +262,9 @@ function createWindow() {
     minHeight: 620,
     title: "MailCripty",
     backgroundColor: "#060d1c",
-    icon: path.join(__dirname, "..", "build", "icon.png"),
+    icon: process.platform === "win32"
+      ? path.join(__dirname, "..", "build", "icon.ico")
+      : path.join(__dirname, "..", "build", "icon.png"),
     autoHideMenuBar: process.platform !== "darwin",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -365,6 +367,8 @@ if (!gotLock) {
       mainWindow.focus();
     }
   });
+
+  if (process.platform === "win32") app.setAppUserModelId("com.mailcripty.desktop");
 
   app.whenReady().then(() => {
     // Sessione persistente: nessuna esecuzione di permessi non richiesti
