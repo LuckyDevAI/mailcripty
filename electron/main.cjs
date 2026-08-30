@@ -1,7 +1,92 @@
-const { app, BrowserWindow, Menu, shell, session } = require("electron");
+const { app, BrowserWindow, Menu, shell, session, dialog, net } = require("electron");
 const path = require("path");
 
 const APP_URL = process.env.MAILCRIPTY_URL || "https://mailcripty.lovable.app";
+const UPDATE_FEED = `${APP_URL}/api/public/desktop-version`;
+const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 ore
+let updateNotifiedFor = null;
+
+function compareVersions(a, b) {
+  const pa = String(a).split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d !== 0) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+function fetchJson(url) {
+  return new Promise((resolve, reject) => {
+    const request = net.request(url);
+    let body = "";
+    request.on("response", (response) => {
+      response.on("data", (chunk) => (body += chunk.toString()));
+      response.on("end", () => {
+        try {
+          resolve(JSON.parse(body));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    });
+    request.on("error", reject);
+    request.end();
+  });
+}
+
+async function checkForUpdates({ silent = true } = {}) {
+  let info;
+  try {
+    info = await fetchJson(UPDATE_FEED);
+  } catch {
+    if (!silent) {
+      dialog.showMessageBox(mainWindow ?? undefined, {
+        type: "warning",
+        title: "MailCripty",
+        message: "Impossibile verificare gli aggiornamenti.",
+        detail: "Controlla la connessione a internet e riprova.",
+        buttons: ["OK"],
+      });
+    }
+    return;
+  }
+
+  const current = app.getVersion();
+  const latest = info && info.version;
+  if (!latest || compareVersions(latest, current) <= 0) {
+    if (!silent) {
+      dialog.showMessageBox(mainWindow ?? undefined, {
+        type: "info",
+        title: "MailCripty",
+        message: "MailCripty è aggiornato.",
+        detail: `Versione installata ${current}.`,
+        buttons: ["OK"],
+      });
+    }
+    return;
+  }
+
+  if (silent && updateNotifiedFor === latest) return;
+  updateNotifiedFor = latest;
+
+  const url =
+    (info.downloads && info.downloads[process.platform]) || `${APP_URL}/#desktop`;
+
+  const { response } = await dialog.showMessageBox(mainWindow ?? undefined, {
+    type: "info",
+    title: "Aggiornamento disponibile",
+    message: `È disponibile MailCripty ${latest}.`,
+    detail:
+      (info.notes ? `${info.notes}\n\n` : "") +
+      `Versione installata: ${current}. Scarica il nuovo pacchetto e sostituisci l'app: i tuoi dati e la sessione restano invariati.`,
+    buttons: ["Scarica ora", "Più tardi"],
+    defaultId: 0,
+    cancelId: 1,
+  });
+
+  if (response === 0) shell.openExternal(url);
+}
 const ALLOWED_HOSTS = new Set([
   "mailcripty.lovable.app",
   "accounts.google.com",
@@ -123,6 +208,11 @@ function buildMenu() {
       label: "Aiuto",
       submenu: [
         {
+          label: "Controlla aggiornamenti…",
+          click: () => checkForUpdates({ silent: false }),
+        },
+        { type: "separator" },
+        {
           label: "Sito MailCripty",
           click: () => shell.openExternal("https://mailcripty.lovable.app"),
         },
@@ -150,6 +240,11 @@ if (!gotLock) {
     });
     buildMenu();
     createWindow();
+
+    // Aggiornamenti: controllo all'avvio e ogni 6 ore
+    setTimeout(() => checkForUpdates({ silent: true }), 8000);
+    setInterval(() => checkForUpdates({ silent: true }), UPDATE_INTERVAL_MS);
+
 
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
