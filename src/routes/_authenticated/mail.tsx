@@ -616,15 +616,28 @@ function MailPage() {
                 <button
                   key={tab}
                   onClick={() => setOpenTab(tab)}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                     openTab === tab
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {tab === "inbox" ? "In arrivo" : "Inviati"}
+                  {unread[tab] > 0 && (
+                    <span
+                      aria-label={`${unread[tab]} non letti`}
+                      className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                        openTab === tab
+                          ? "bg-primary-foreground text-primary"
+                          : "bg-primary text-primary-foreground"
+                      }`}
+                    >
+                      {unread[tab] > 99 ? "99+" : unread[tab]}
+                    </span>
+                  )}
                 </button>
               ))}
+
             </div>
           </div>
 
