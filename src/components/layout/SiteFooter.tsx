@@ -83,6 +83,9 @@ export function SiteFooter() {
             >
               <Github className="size-4" /> Codice
             </a>
+            <Link to="/piani" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
+              <Sparkles className="size-4" /> Piani e prezzi
+            </Link>
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> Accedi
             </Link>
