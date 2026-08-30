@@ -12,6 +12,10 @@ const columns: { title: string; items: string[] }[] = [
     items: ["AES-256-GCM", "RSA-OAEP 2048", "PBKDF2 · 250k iterazioni", "Architettura zero-knowledge"],
   },
   {
+    title: "Piani",
+    items: ["Free · 1 GB gratis", "Pro · 10 GB · 10 €/anno", "Top · 50 GB · 40 €/anno"],
+  },
+  {
     title: "Piattaforme",
     items: ["Web app", "Windows", "macOS", "Linux"],
   },
