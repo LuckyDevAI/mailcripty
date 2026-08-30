@@ -135,9 +135,11 @@ function Landing() {
         </div>
       </header>
       <main className="grid-lines flex-1">
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+      <div className="mx-auto w-full max-w-6xl px-6 pt-4">
+        <AdSlot />
+      </div>
+      <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 pb-14 pt-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <section>
-          <AdSlot className="mb-6" />
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <Lock className="size-3" /> end-to-end encrypted
           </span>
