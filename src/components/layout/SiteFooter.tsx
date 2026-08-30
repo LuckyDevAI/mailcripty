@@ -69,6 +69,21 @@ export function SiteFooter() {
               </ul>
             </div>
           ))}
+
+          <div>
+            <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
+              Legale
+            </h3>
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              {legalLinks.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="transition-colors hover:text-foreground">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
