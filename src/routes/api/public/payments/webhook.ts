@@ -1,17 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { verifyWebhook, EventName, type PaddleEnv } from "@/lib/paddle.server";
+import { verifyWebhook, EventName, gatewayFetch, type PaddleEnv } from "@/lib/paddle.server";
+import { sendTemplateEmail } from "@/lib/email-templates/send-email";
+import { PLAN_LIST } from "@/lib/plans";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _supabase: any = null;
-function subscriptionsTable() {
+function admin() {
   if (!_supabase) {
     _supabase = createClient(
       process.env["SUPABASE_URL"]!,
       process.env["SUPABASE_SERVICE_ROLE_KEY"]!,
     );
   }
-  return _supabase.from("subscriptions");
+  return _supabase;
+}
+function subscriptionsTable() {
+  return admin().from("subscriptions");
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -82,6 +87,76 @@ async function handleSubscriptionCanceled(data: any, env: PaddleEnv) {
     .eq("paddle_subscription_id", data.id)
     .eq("environment", env);
 }
+function formatAmount(total?: string | null, currency?: string | null): string {
+  if (!total || !currency) return "—";
+  const value = Number(total) / 100;
+  if (Number.isNaN(value)) return "—";
+  try {
+    return new Intl.NumberFormat("it-IT", { style: "currency", currency }).format(value);
+  } catch {
+    return `${value.toFixed(2)} ${currency}`;
+  }
+}
+
+/** Invia la fattura in PDF appena il pagamento è completato. */
+async function handleTransactionCompleted(data: any, env: PaddleEnv) {
+  const transactionId: string = data.id;
+  const customerId: string | undefined = data.customerId;
+  let userId: string | undefined = data.customData?.userId;
+
+  if (!userId && (data.subscriptionId || customerId)) {
+    const query = subscriptionsTable().select("user_id").eq("environment", env).limit(1);
+    const { data: rows } = data.subscriptionId
+      ? await query.eq("paddle_subscription_id", data.subscriptionId)
+      : await query.eq("paddle_customer_id", customerId);
+    userId = rows?.[0]?.user_id;
+  }
+  if (!userId) {
+    console.warn("Fattura non inviata: utente non identificato", { transactionId });
+    return;
+  }
+
+  const { data: profile } = await admin()
+    .from("profiles")
+    .select("email")
+    .eq("id", userId)
+    .maybeSingle();
+  const email: string | undefined = profile?.email;
+  if (!email) {
+    console.warn("Fattura non inviata: email mancante", { transactionId });
+    return;
+  }
+
+  let pdfUrl: string | undefined;
+  try {
+    const res = await gatewayFetch(
+      env,
+      `/transactions/${transactionId}/invoice?disposition=attachment`,
+    );
+    if (res.ok) {
+      const json = (await res.json()) as { data?: { url?: string } };
+      pdfUrl = json.data?.url;
+    }
+  } catch (e) {
+    console.warn("PDF fattura non disponibile", e);
+  }
+
+  const priceExternalId: string | undefined = data.items?.[0]?.price?.importMeta?.externalId;
+  const plan = PLAN_LIST.find((p) => p.priceId && p.priceId === priceExternalId);
+
+  await sendTemplateEmail("invoice", email, {
+    idempotencyKey: `invoice-${transactionId}`,
+    templateData: {
+      invoiceNumber: data.invoiceNumber ?? transactionId,
+      amount: formatAmount(data.details?.totals?.total, data.currencyCode),
+      billedAt: data.billedAt
+        ? new Date(data.billedAt).toLocaleDateString("it-IT")
+        : new Date().toLocaleDateString("it-IT"),
+      planName: plan ? `MailCripty ${plan.name} · ${plan.quotaLabel}` : "Abbonamento MailCripty",
+      pdfUrl,
+    },
+  });
+}
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 async function handleWebhook(req: Request, env: PaddleEnv) {
@@ -96,6 +171,9 @@ async function handleWebhook(req: Request, env: PaddleEnv) {
       break;
     case EventName.SubscriptionCanceled:
       await handleSubscriptionCanceled(event.data, env);
+      break;
+    case EventName.TransactionCompleted:
+      await handleTransactionCompleted(event.data, env);
       break;
     default:
       console.log("Unhandled event:", event.eventType);
