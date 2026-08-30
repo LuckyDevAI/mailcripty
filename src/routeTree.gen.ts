@@ -18,6 +18,7 @@ import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
+import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -68,6 +69,11 @@ const AuthenticatedMailRoute = AuthenticatedMailRouteImport.update({
   path: '/mail',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMailcriptyRoute = AuthenticatedMailcriptyRouteImport.update({
+  id: '/mailcripty',
+  path: '/mailcripty',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
   id: '/api/public/desktop-version',
   path: '/api/public/desktop-version',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/mail': typeof AuthenticatedMailRoute
+  '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/mail': typeof AuthenticatedMailRoute
+  '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
+  '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/admin'
     | '/mail'
+    | '/mailcripty'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/lovable/email/auth/preview'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/admin'
     | '/mail'
+    | '/mailcripty'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/lovable/email/auth/preview'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/_authenticated/admin'
     | '/_authenticated/mail'
+    | '/_authenticated/mailcripty'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/lovable/email/auth/preview'
@@ -271,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMailRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mailcripty': {
+      id: '/_authenticated/mailcripty'
+      path: '/mailcripty'
+      fullPath: '/mailcripty'
+      preLoaderRoute: typeof AuthenticatedMailcriptyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/desktop-version': {
       id: '/api/public/desktop-version'
       path: '/api/public/desktop-version'
@@ -312,11 +331,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
+  AuthenticatedMailcriptyRoute: typeof AuthenticatedMailcriptyRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
+  AuthenticatedMailcriptyRoute: AuthenticatedMailcriptyRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

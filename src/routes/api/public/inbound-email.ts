@@ -37,11 +37,28 @@ export const Route = createFileRoute('/api/public/inbound-email')({
 
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
 
-        const { data: profile } = await supabaseAdmin
+        let { data: profile } = await supabaseAdmin
           .from('profiles')
           .select('id, email, mailcripty_address')
           .or(`mailcripty_address.eq.${parsed.to},email.eq.${parsed.to}`)
           .maybeSingle()
+
+        if (!profile) {
+          // L'indirizzo può essere uno dei 4 alias dell'account.
+          const { data: alias } = await supabaseAdmin
+            .from('user_aliases')
+            .select('user_id')
+            .eq('address', parsed.to)
+            .maybeSingle()
+          if (alias) {
+            const { data: owner } = await supabaseAdmin
+              .from('profiles')
+              .select('id, email, mailcripty_address')
+              .eq('id', alias.user_id)
+              .maybeSingle()
+            profile = owner
+          }
+        }
 
         if (!profile) {
           return Response.json({ error: 'Recipient unknown' }, { status: 404 })
