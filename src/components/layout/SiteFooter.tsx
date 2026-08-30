@@ -30,7 +30,7 @@ const legalLinks = [
 ] as const;
 
 export function SiteFooter() {
-  const year = new Date().getFullYear();
+  
 
   return (
     <footer className="border-t border-border bg-surface/60">
