@@ -38,6 +38,72 @@ function fetchJson(url) {
   });
 }
 
+// Chiave pubblica Ed25519 (SPKI base64) delle release MailCripty.
+// È pinnata nell'app: la chiave inviata dal server NON viene mai usata.
+const UPDATE_PUBLIC_KEY_SPKI =
+  "MCowBQYDK2VwAyEADTf5hXiVE8HR9l4J1ezmIpco4pbWxcQ+bztaMHhDxSI=";
+
+function verifySignature(message, signatureB64) {
+  try {
+    const key = crypto.createPublicKey({
+      key: Buffer.from(UPDATE_PUBLIC_KEY_SPKI, "base64"),
+      format: "der",
+      type: "spki",
+    });
+    return crypto.verify(
+      null,
+      Buffer.from(message, "utf8"),
+      key,
+      Buffer.from(signatureB64, "base64"),
+    );
+  } catch {
+    return false;
+  }
+}
+
+// Scarica in una cartella temporanea calcolando lo SHA-256 in streaming.
+function downloadFile(url) {
+  return new Promise((resolve, reject) => {
+    let target;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") {
+        reject(new Error("insecure-url"));
+        return;
+      }
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mailcripty-update-"));
+      const name = path.basename(parsed.pathname) || "mailcripty-update";
+      target = path.join(dir, name);
+    } catch (err) {
+      reject(err);
+      return;
+    }
+
+    const hash = crypto.createHash("sha256");
+    const out = fs.createWriteStream(target);
+    const request = net.request(url);
+
+    request.on("response", (response) => {
+      if (response.statusCode >= 400) {
+        out.destroy();
+        reject(new Error(`http-${response.statusCode}`));
+        return;
+      }
+      response.on("data", (chunk) => {
+        hash.update(chunk);
+        out.write(chunk);
+      });
+      response.on("end", () => {
+        out.end(() => resolve({ path: target, sha256: hash.digest("hex") }));
+      });
+      response.on("error", reject);
+    });
+    request.on("error", reject);
+    request.end();
+  });
+}
+
+
 async function checkForUpdates({ silent = true } = {}) {
   let info;
   try {
