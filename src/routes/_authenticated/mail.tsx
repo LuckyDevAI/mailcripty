@@ -20,6 +20,8 @@ import {
 import { Inbox, KeyRound, Loader2, LockKeyhole, LogOut, Send, ShieldCheck, Trash2, Unlock } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { StorageMeter } from "@/components/plans/StorageMeter";
+import { usePlan } from "@/hooks/usePlan";
 
 export const Route = createFileRoute("/_authenticated/mail")({
   head: () => ({
