@@ -293,12 +293,11 @@ function MailPage() {
     }
     setSending(true);
     try {
-      const { data: recipient, error } = await supabase
-        .from("profiles")
-        .select("id, email, public_key_jwk")
-        .eq("email", to.trim().toLowerCase())
-        .maybeSingle();
+      const { data: found, error } = await supabase.rpc("lookup_recipient", {
+        _address: to.trim().toLowerCase(),
+      });
       if (error) throw new Error(error.message);
+      const recipient = (found as { id: string; email: string; public_key_jwk: string }[] | null)?.[0] ?? null;
       if (!recipient) {
         // Destinatario esterno: invio in chiaro con avviso di non criptatura.
         const res = await sendExternal({ data: { to: to.trim().toLowerCase(), subject, body } });
