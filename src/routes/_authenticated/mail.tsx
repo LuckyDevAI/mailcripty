@@ -150,8 +150,10 @@ function MailPage() {
     setWorking(true);
     try {
       const secret = await unlockWithPasskey(userId);
-      await unlockVault(secret);
+      const ok = await unlockVault(secret);
+      if (!ok) throw new Error("Cassaforte non disponibile su questo account.");
       setMaster("");
+      toast.success("Cassaforte sbloccata con passkey");
     } catch (e) {
       toast.error("Sblocco con passkey non riuscito", {
         description: e instanceof Error ? e.message : undefined,
