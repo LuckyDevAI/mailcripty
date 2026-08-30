@@ -14,6 +14,8 @@ import { AdSlot } from "@/components/ads/AdSlot";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
 import { offerCredentialSave } from "@/lib/passkey";
+import { HandleField, MAIL_DOMAIN, type HandleStatus } from "@/components/auth/HandleField";
+import { PasswordField } from "@/components/auth/PasswordField";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -51,6 +53,8 @@ function Landing() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [confirmSent, setConfirmSent] = useState(false);
+  const [handle, setHandle] = useState("");
+  const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
 
   useEffect(() => {
     let active = true;
@@ -111,7 +115,7 @@ function Landing() {
         setConfirmSent(true);
         return;
       }
-      await offerCredentialSave(email, password);
+      await offerCredentialSave(signupEmail, password);
       navigate({ to: "/mail", replace: true });
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -233,31 +237,42 @@ function Landing() {
               )}
 
               <form className="mt-6 space-y-4" onSubmit={handleEmailAuth}>
-                <div className="space-y-2">
-                  <Label htmlFor="email">{t("auth.emailLabel")}</Label>
-                  <Input
-                    id="email"
-                    name="username"
-                    type="email"
-                    autoComplete="username webauthn"
-                    placeholder="info@domain.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">{t("auth.passLabel")}</Label>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
+                {mode === "signup" ? (
+                  <>
+                    <HandleField
+                      value={handle}
+                      onChange={setHandle}
+                      status={handleStatus}
+                      onStatusChange={setHandleStatus}
+                    />
+                    <input
+                      type="hidden"
+                      name="username"
+                      autoComplete="username"
+                      value={handle ? handle + MAIL_DOMAIN : ""}
+                      readOnly
+                    />
+                  </>
+                ) : (
+                  <div className="space-y-2">
+                    <Label htmlFor="email">{t("auth.emailLabel")}</Label>
+                    <Input
+                      id="email"
+                      name="username"
+                      type="email"
+                      autoComplete="username webauthn"
+                      placeholder="info@domain.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                )}
+                <PasswordField value={password} onChange={setPassword} mode={mode} />
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={loading || (mode === "signup" && handleStatus !== "free")}
+                >
                   {loading ? t("auth.wait") : mode === "signup" ? t("auth.signup") : t("auth.signin")}
                 </Button>
               </form>
