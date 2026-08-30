@@ -41,7 +41,7 @@ I build secret vivono a livello di workspace, sono cifrati e vengono iniettati
 solo come variabili d'ambiente durante la build: non compaiono nel codice, nei
 commit, nel bundle client né nei log dell'app.
 
-Dopo il caricamento **cancella i file locali** (`codesign.pfx`, `codesign.pfx.b64`).
+Dopo il caricamento **cancella i file locali** (`codesign.p12`, `cert_base64.txt`).
 
 ## 3. Firma in fase di build
 
