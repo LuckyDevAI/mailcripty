@@ -32,7 +32,7 @@ function PrivacyPage() {
       <LegalSection title="1. Titolare del trattamento">
         <p>
           Il titolare del trattamento è il gestore del servizio MAILCRIPTY, contattabile
-          all'indirizzo <strong>support@mailcripty.app</strong> per qualsiasi richiesta relativa
+          all'indirizzo <strong>info@mailcripty.com</strong> per qualsiasi richiesta relativa
           ai dati personali.
         </p>
       </LegalSection>
@@ -78,7 +78,7 @@ function PrivacyPage() {
       <LegalSection title="6. Diritti dell'interessato">
         <p>
           Puoi esercitare in ogni momento i diritti di accesso, rettifica, cancellazione,
-          limitazione, portabilità e opposizione scrivendo a <strong>support@mailcripty.app</strong>,
+          limitazione, portabilità e opposizione scrivendo a <strong>info@mailcripty.com</strong>,
           oltre al diritto di reclamo all'autorità di controllo competente.
         </p>
       </LegalSection>

@@ -101,10 +101,10 @@ export function SiteFooter() {
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <a
-              href="mailto:support@mailcripty.app"
+              href="mailto:info@mailcripty.com"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
             >
-              <Mail className="size-4" /> support@mailcripty.app
+              <Mail className="size-4" /> info@mailcripty.com
             </a>
             <a
               href="https://github.com"
