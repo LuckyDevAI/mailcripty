@@ -241,6 +241,11 @@ if (!gotLock) {
     buildMenu();
     createWindow();
 
+    // Aggiornamenti: controllo all'avvio e ogni 6 ore
+    setTimeout(() => checkForUpdates({ silent: true }), 8000);
+    setInterval(() => checkForUpdates({ silent: true }), UPDATE_INTERVAL_MS);
+
+
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
