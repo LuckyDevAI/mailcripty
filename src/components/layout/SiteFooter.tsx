@@ -2,41 +2,40 @@ import { Link } from "@tanstack/react-router";
 import { Github, KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
-
-const columns: { title: string; items: string[] }[] = [
-  {
-    title: "Prodotto",
-    items: ["Cassaforte cifrata", "Posta in arrivo realtime", "Rubrica a chiave pubblica", "Impronte di verifica"],
-  },
-  {
-    title: "Sicurezza",
-    items: ["AES-256-GCM", "RSA-OAEP 2048", "PBKDF2 · 250k iterazioni", "Architettura zero-knowledge"],
-  },
-  {
-    title: "Piani",
-    items: ["Free · 1 GB gratis", "Pro · 10 GB · 10 €/anno", "Top · 50 GB · 40 €/anno"],
-  },
-  {
-    title: "Piattaforme",
-    items: ["Web app", "Windows", "macOS", "Linux"],
-  },
-];
-
-const legalLinks = [
-  { to: "/eula", label: "EULA" },
-  { to: "/cookie", label: "Cookie" },
-  { to: "/gdpr", label: "GDPR europeo" },
-  { to: "/privacy", label: "Privacy" },
-] as const;
+import { useI18n } from "@/lib/i18n";
 
 const START_YEAR = 2020;
 
 export function SiteFooter() {
+  const { t } = useI18n();
   const currentYear = new Date().getFullYear();
   const endYear = Math.max(currentYear + 4, 2030);
 
+  const columns: { title: string; items: string[] }[] = [
+    {
+      title: t("footer.product"),
+      items: [t("footer.p1"), t("footer.p2"), t("footer.p3"), t("footer.p4")],
+    },
+    {
+      title: t("footer.security"),
+      items: ["AES-256-GCM", "RSA-OAEP 2048", "PBKDF2 · 250k", t("footer.s4")],
+    },
+    {
+      title: t("footer.plans"),
+      items: [t("footer.pl1"), t("footer.pl2"), t("footer.pl3")],
+    },
+    {
+      title: t("footer.platforms"),
+      items: [t("footer.web"), "Windows", "macOS", "Linux"],
+    },
+  ];
 
-  
+  const legalLinks = [
+    { to: "/eula", label: "EULA" },
+    { to: "/cookie", label: t("footer.cookie") },
+    { to: "/gdpr", label: t("footer.gdpr") },
+    { to: "/privacy", label: t("footer.privacy") },
+  ] as const;
 
   return (
     <footer className="border-t border-border bg-surface/60">
@@ -45,14 +44,13 @@ export function SiteFooter() {
           <div>
             <Logo size={44} withWordmark tagline />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Posta elettronica cifrata end-to-end. Le chiavi si generano e restano nel tuo
-              dispositivo: il server conserva soltanto blob illeggibili.
+              {t("footer.desc")}
             </p>
             <ul className="mt-5 flex flex-wrap gap-2">
               {[
                 { icon: ShieldCheck, label: "E2EE" },
                 { icon: ServerOff, label: "Zero-knowledge" },
-                { icon: KeyRound, label: "Chiavi locali" },
+                { icon: KeyRound, label: t("footer.localKeys") },
               ].map((b) => (
                 <li
                   key={b.label}
@@ -79,7 +77,7 @@ export function SiteFooter() {
 
           <div>
             <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
-              Legale
+              {t("footer.legal")}
             </h3>
             <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
               {legalLinks.map((l) => (
@@ -99,7 +97,7 @@ export function SiteFooter() {
             <br />
             © {START_YEAR}-{endYear}
             <br />
-            Tutti i diritti riservati
+            {t("footer.rights")}
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <a
@@ -114,20 +112,20 @@ export function SiteFooter() {
               rel="noreferrer noopener"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
             >
-              <Github className="size-4" /> Codice
+              <Github className="size-4" /> {t("footer.code")}
             </a>
             <Link to="/piani" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
-              <Sparkles className="size-4" /> Piani e prezzi
+              <Sparkles className="size-4" /> {t("footer.pricing")}
             </Link>
             <Link
               to="/"
               hash="desktop"
               className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
             >
-              <MonitorDown className="size-4" /> App desktop
+              <MonitorDown className="size-4" /> {t("footer.desktopApp")}
             </Link>
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
-              <Lock className="size-4" /> Accedi
+              <Lock className="size-4" /> {t("nav.signin")}
             </Link>
             <LanguagePicker />
           </div>
