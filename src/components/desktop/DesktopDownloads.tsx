@@ -14,36 +14,36 @@ export function DesktopDownloads() {
   ];
 
   return (
-    <section id="desktop" className="mx-auto w-full max-w-6xl px-6 pb-16">
-      <div className="panel p-8">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+    <section id="desktop" className="mx-auto w-full max-w-6xl px-6 pb-8">
+      <div className="panel p-4">
+        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
           {t("desktop.kicker")}
         </p>
-        <h2 className="mt-2 text-2xl font-semibold">{t("desktop.title")}</h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{t("desktop.desc")}</p>
+        <h2 className="mt-1 text-xl font-semibold">{t("desktop.title")}</h2>
+        <p className="mt-1 max-w-2xl text-xs text-muted-foreground">{t("desktop.desc")}</p>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {builds.map((b) => (
             <a
               key={b.name}
               href={b.url}
               download
-              className="group rounded-xl border border-border bg-surface-raised p-5 transition-colors hover:border-primary"
+              className="group rounded-xl border border-border bg-surface-raised p-3 transition-colors hover:border-primary"
             >
-              <span className="inline-flex rounded-lg border border-border bg-surface p-2 text-primary">
-                <b.icon className="size-5" />
+              <span className="inline-flex rounded-lg border border-border bg-surface p-1.5 text-primary">
+                <b.icon className="size-4" />
               </span>
-              <p className="mt-3 font-mono font-semibold">{b.name}</p>
-              <p className="text-xs text-muted-foreground">{b.detail}</p>
-              <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-primary">
-                <Download className="size-3.5" /> {t("desktop.download")}
+              <p className="mt-1.5 font-mono text-sm font-semibold">{b.name}</p>
+              <p className="text-[11px] text-muted-foreground">{b.detail}</p>
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-primary">
+                <Download className="size-3" /> {t("desktop.download")}
               </p>
-              <p className="mt-2 text-[11px] text-muted-foreground">{b.hint}</p>
+              <p className="mt-1 text-[10px] text-muted-foreground">{b.hint}</p>
             </a>
           ))}
         </div>
 
-        <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+        <p className="mt-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
           {t("desktop.unsigned")}
         </p>
       </div>
