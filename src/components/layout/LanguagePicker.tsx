@@ -1,44 +1,8 @@
-import { useEffect, useState } from "react";
-
-export const LANGUAGES = [
-  { code: "en", flag: "🇬🇧", label: "English" },
-  { code: "zh", flag: "🇨🇳", label: "中文" },
-  { code: "hi", flag: "🇮🇳", label: "हिन्दी" },
-  { code: "es", flag: "🇪🇸", label: "Español" },
-  { code: "fr", flag: "🇫🇷", label: "Français" },
-  { code: "en-US", flag: "🇺🇸", label: "English (US)" },
-  { code: "bn", flag: "🇧🇩", label: "বাংলা" },
-  { code: "pt", flag: "🇵🇹", label: "Português" },
-  { code: "ru", flag: "🇷🇺", label: "Русский" },
-  { code: "de", flag: "🇩🇪", label: "Deutsch" },
-  { code: "it", flag: "🇮🇹", label: "Italiano" },
-] as const;
-
-const STORAGE_KEY = "mailcripty.lang";
+import { LANGUAGES, useI18n } from "@/lib/i18n";
 
 /** Selettore lingua: riconosce la lingua di sistema al primo avvio. */
 export function LanguagePicker({ className = "" }: { className?: string }) {
-  const [lang, setLang] = useState<string | null>(null);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const full = navigator.language || "it";
-    const exact = LANGUAGES.find(
-      (l) => l.code.toLowerCase() === full.toLowerCase(),
-    )?.code;
-    const base = full.slice(0, 2).toLowerCase();
-    const initial =
-      saved && LANGUAGES.some((l) => l.code === saved)
-        ? saved
-        : (exact ?? (LANGUAGES.some((l) => l.code === base) ? base : "it"));
-    setLang(initial);
-  }, []);
-
-  useEffect(() => {
-    if (!lang) return;
-    localStorage.setItem(STORAGE_KEY, lang);
-    document.documentElement.lang = lang;
-  }, [lang]);
+  const { lang, setLang } = useI18n();
 
   return (
     <div className={`flex flex-wrap items-center gap-1 ${className}`} role="group" aria-label="Lingua">
