@@ -34,10 +34,6 @@ export function SiteFooter() {
       title: t("footer.plans"),
       items: [t("footer.pl1"), t("footer.pl2"), t("footer.pl3")],
     },
-    {
-      title: t("footer.platforms"),
-      items: [t("footer.web"), "Windows", "macOS", "Linux"],
-    },
   ];
 
   const legalLinks = [
