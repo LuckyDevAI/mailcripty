@@ -16,48 +16,63 @@ export type Database = {
     Tables: {
       messages: {
         Row: {
-          ciphertext: string
+          ciphertext: string | null
           created_at: string
-          encrypted_aes_key: string
+          direction: string
+          encrypted_aes_key: string | null
+          external_address: string | null
           id: string
-          iv: string
+          is_encrypted: boolean
+          iv: string | null
+          plain_body: string | null
+          plain_subject: string | null
           read_at: string | null
           recipient_email: string
-          recipient_id: string
+          recipient_id: string | null
           sender_ciphertext: string | null
           sender_email: string
           sender_encrypted_aes_key: string | null
-          sender_id: string
+          sender_id: string | null
           sender_iv: string | null
         }
         Insert: {
-          ciphertext: string
+          ciphertext?: string | null
           created_at?: string
-          encrypted_aes_key: string
+          direction?: string
+          encrypted_aes_key?: string | null
+          external_address?: string | null
           id?: string
-          iv: string
+          is_encrypted?: boolean
+          iv?: string | null
+          plain_body?: string | null
+          plain_subject?: string | null
           read_at?: string | null
           recipient_email: string
-          recipient_id: string
+          recipient_id?: string | null
           sender_ciphertext?: string | null
           sender_email: string
           sender_encrypted_aes_key?: string | null
-          sender_id: string
+          sender_id?: string | null
           sender_iv?: string | null
         }
         Update: {
-          ciphertext?: string
+          ciphertext?: string | null
           created_at?: string
-          encrypted_aes_key?: string
+          direction?: string
+          encrypted_aes_key?: string | null
+          external_address?: string | null
           id?: string
-          iv?: string
+          is_encrypted?: boolean
+          iv?: string | null
+          plain_body?: string | null
+          plain_subject?: string | null
           read_at?: string | null
           recipient_email?: string
-          recipient_id?: string
+          recipient_id?: string | null
           sender_ciphertext?: string | null
           sender_email?: string
           sender_encrypted_aes_key?: string | null
-          sender_id?: string
+          sender_id?: string | null
           sender_iv?: string | null
         }
         Relationships: []
