@@ -29,7 +29,13 @@ const legalLinks = [
   { to: "/privacy", label: "Privacy" },
 ] as const;
 
+const START_YEAR = 2020;
+
 export function SiteFooter() {
+  const currentYear = new Date().getFullYear();
+  const endYear = Math.max(currentYear + 4, 2030);
+
+
   
 
   return (
