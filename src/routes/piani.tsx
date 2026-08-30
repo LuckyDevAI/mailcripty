@@ -1,11 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ShieldCheck, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { PLAN_LIST } from "@/lib/plans";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
+import { PLAN_LIST, type PlanDef } from "@/lib/plans";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
+import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 
 export const Route = createFileRoute("/piani")({
   head: () => ({
