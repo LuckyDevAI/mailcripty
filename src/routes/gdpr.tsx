@@ -48,7 +48,7 @@ function GdprPage() {
         <p>
           Accesso, rettifica, cancellazione (diritto all'oblio), limitazione, portabilità,
           opposizione e diritto a non essere sottoposti a decisioni automatizzate. Le richieste
-          vanno inviate a <strong>support@mailcripty.app</strong> e ricevono riscontro entro 30
+          vanno inviate a <strong>info@mailcripty.com</strong> e ricevono riscontro entro 30
           giorni.
         </p>
       </LegalSection>
