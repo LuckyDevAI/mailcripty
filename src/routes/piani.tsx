@@ -34,8 +34,43 @@ export const Route = createFileRoute("/piani")({
 
 function PricingPage() {
   const { t } = useI18n();
+  const { openCheckout } = usePaddleCheckout();
+  const [user, setUser] = useState<{ id: string; email: string | null } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user ? { id: data.user.id, email: data.user.email ?? null } : null);
+    });
+  }, []);
+
+  const buy = async (plan: PlanDef) => {
+    if (!plan.priceId) return;
+    if (!user) {
+      toast.info("Accedi per abbonarti", {
+        description: "Entra nel tuo account MailCripty e poi scegli il piano.",
+      });
+      return;
+    }
+    setBusy(plan.tier);
+    try {
+      await openCheckout({
+        priceId: plan.priceId,
+        customerEmail: user.email ?? undefined,
+        customData: { userId: user.id },
+      });
+    } catch (e) {
+      toast.error("Checkout non disponibile", {
+        description: e instanceof Error ? e.message : "Riprova tra poco.",
+      });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
+      <PaymentTestModeBanner />
       <header className="border-b border-border bg-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Link to="/">
