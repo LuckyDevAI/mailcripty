@@ -54,7 +54,7 @@ function EulaPage() {
 
       <LegalSection title="4. Piani e pagamenti">
         <p>
-          Il piano Free include 1 GB di spazio cifrato. I piani Pro (10 GB, 10 €/anno) e Top (50 GB,
+          Il piano Free include 500 MB di spazio cifrato. I piani Pro (10 GB, 10 €/anno) e Top (50 GB,
           40 €/anno) hanno durata annuale. Al superamento della quota l'invio di nuovi messaggi
           viene bloccato fino a liberazione di spazio o passaggio a un piano superiore.
         </p>
