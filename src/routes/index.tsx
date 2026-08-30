@@ -1,11 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { PLAN_LIST } from "@/lib/plans";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { KeyRound, Lock, MailCheck, ServerOff, ShieldCheck } from "lucide-react";
+import { KeyRound, Lock, MailCheck, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -162,6 +163,31 @@ function Landing() {
               </li>
             ))}
           </ul>
+
+          <div className="mt-10 rounded-xl border border-border bg-surface-raised p-5">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              Piani di spazio
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {PLAN_LIST.map((p) => (
+                <span
+                  key={p.tier}
+                  className="rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                >
+                  <span className="font-mono font-semibold">{p.name}</span>{" "}
+                  <span className="text-muted-foreground">
+                    {p.quotaLabel} · {p.priceLabel}
+                  </span>
+                </span>
+              ))}
+            </div>
+            <Link
+              to="/piani"
+              className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-primary hover:underline"
+            >
+              Confronta i piani <Sparkles className="size-3.5" />
+            </Link>
+          </div>
         </section>
 
         <section className="panel p-8">

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Github, KeyRound, Lock, Mail, ServerOff, ShieldCheck } from "lucide-react";
+import { Github, KeyRound, Lock, Mail, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 
 const columns: { title: string; items: string[] }[] = [
@@ -10,6 +10,10 @@ const columns: { title: string; items: string[] }[] = [
   {
     title: "Sicurezza",
     items: ["AES-256-GCM", "RSA-OAEP 2048", "PBKDF2 · 250k iterazioni", "Architettura zero-knowledge"],
+  },
+  {
+    title: "Piani",
+    items: ["Free · 1 GB gratis", "Pro · 10 GB · 10 €/anno", "Top · 50 GB · 40 €/anno"],
   },
   {
     title: "Piattaforme",
@@ -23,7 +27,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface/60">
       <div className="mx-auto w-full max-w-6xl px-6 py-12">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div>
             <Logo size={44} withWordmark tagline />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -79,6 +83,9 @@ export function SiteFooter() {
             >
               <Github className="size-4" /> Codice
             </a>
+            <Link to="/piani" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
+              <Sparkles className="size-4" /> Piani e prezzi
+            </Link>
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> Accedi
             </Link>

@@ -1,0 +1,78 @@
+export type PlanTier = "free" | "pro" | "top";
+
+export type PlanDef = {
+  tier: PlanTier;
+  name: string;
+  quotaBytes: number;
+  quotaLabel: string;
+  priceLabel: string;
+  priceEurYear: number;
+  tagline: string;
+  features: string[];
+  highlight?: boolean;
+};
+
+const GB = 1024 ** 3;
+
+export const PLANS: Record<PlanTier, PlanDef> = {
+  free: {
+    tier: "free",
+    name: "Free",
+    quotaBytes: 1 * GB,
+    quotaLabel: "1 GB",
+    priceLabel: "0 €",
+    priceEurYear: 0,
+    tagline: "Per iniziare con la posta cifrata",
+    features: [
+      "1 GB di spazio cifrato",
+      "Cifratura E2EE AES-256-GCM",
+      "Chiavi RSA-2048 nel browser",
+      "Posta in arrivo realtime",
+    ],
+  },
+  pro: {
+    tier: "pro",
+    name: "Pro",
+    quotaBytes: 10 * GB,
+    quotaLabel: "10 GB",
+    priceLabel: "10 €/anno",
+    priceEurYear: 10,
+    tagline: "Per un uso quotidiano intenso",
+    highlight: true,
+    features: [
+      "10 GB di spazio cifrato",
+      "Tutto quello incluso in Free",
+      "Allegati e archivi più grandi",
+      "Supporto prioritario via email",
+    ],
+  },
+  top: {
+    tier: "top",
+    name: "Top",
+    quotaBytes: 50 * GB,
+    quotaLabel: "50 GB",
+    priceLabel: "40 €/anno",
+    priceEurYear: 40,
+    tagline: "Per professionisti e team",
+    features: [
+      "50 GB di spazio cifrato",
+      "Tutto quello incluso in Pro",
+      "Archiviazione a lungo termine",
+      "Supporto dedicato",
+    ],
+  },
+};
+
+export const PLAN_LIST: PlanDef[] = [PLANS.free, PLANS.pro, PLANS.top];
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let value = bytes / 1024;
+  let i = 0;
+  while (value >= 1024 && i < units.length - 1) {
+    value /= 1024;
+    i++;
+  }
+  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[i]}`;
+}

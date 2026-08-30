@@ -20,6 +20,8 @@ import {
 import { Inbox, KeyRound, Loader2, LockKeyhole, LogOut, Send, ShieldCheck, Trash2, Unlock } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { StorageMeter } from "@/components/plans/StorageMeter";
+import { usePlan } from "@/hooks/usePlan";
 
 export const Route = createFileRoute("/_authenticated/mail")({
   head: () => ({
@@ -74,6 +76,7 @@ function MailPage() {
   const [working, setWorking] = useState(false);
   const privateKeyRef = useRef<CryptoKey | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+  const planInfo = usePlan(userId);
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<"inbox" | "sent">("inbox");
@@ -236,6 +239,7 @@ function MailPage() {
       setBody("");
       toast.success("Messaggio cifrato e inviato");
       void loadMessages();
+      void planInfo.refresh();
     } catch (e) {
       toast.error("Invio non riuscito", {
         description: e instanceof Error ? e.message : "Errore sconosciuto",
@@ -391,7 +395,8 @@ function MailPage() {
             </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <StorageMeter plan={planInfo.plan} usedBytes={planInfo.usedBytes} percent={planInfo.percent} />
             <Button variant="secondary" size="sm" onClick={handleLock}>
               <LockKeyhole className="size-4" /> Blocca
             </Button>
