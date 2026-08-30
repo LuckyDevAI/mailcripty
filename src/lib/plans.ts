@@ -18,8 +18,8 @@ export const PLANS: Record<PlanTier, PlanDef> = {
   free: {
     tier: "free",
     name: "Free",
-    quotaBytes: 1 * GB,
-    quotaLabel: "1 GB",
+    quotaBytes: 512 * 1024 * 1024,
+    quotaLabel: "500 MB",
     priceLabel: "0 €",
     priceEurYear: 0,
     tagline: "Per iniziare con la posta cifrata",
