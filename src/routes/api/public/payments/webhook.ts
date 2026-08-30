@@ -35,8 +35,7 @@ async function handleSubscriptionCreated(data: any, env: PaddleEnv) {
     return;
   }
 
-  await getSupabase()
-    .from("subscriptions")
+  await subscriptionsTable()
     .upsert(
       {
         user_id: userId,
@@ -61,8 +60,7 @@ async function handleSubscriptionUpdated(data: any, env: PaddleEnv) {
   const priceId = item?.price?.importMeta?.externalId;
   const productId = item?.product?.importMeta?.externalId;
 
-  await getSupabase()
-    .from("subscriptions")
+  await subscriptionsTable()
     .update({
       status,
       // Upgrade/downgrade: il piano segue subito il nuovo prodotto acquistato.
@@ -79,8 +77,7 @@ async function handleSubscriptionUpdated(data: any, env: PaddleEnv) {
 
 async function handleSubscriptionCanceled(data: any, env: PaddleEnv) {
   // Accesso mantenuto fino a current_period_end (gestito lato database).
-  await getSupabase()
-    .from("subscriptions")
+  await subscriptionsTable()
     .update({ status: "canceled", updated_at: new Date().toISOString() })
     .eq("paddle_subscription_id", data.id)
     .eq("environment", env);
