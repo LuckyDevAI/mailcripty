@@ -21,12 +21,17 @@ import {
   CalendarDays,
   Clock,
   FolderPlus,
+  Forward,
   Inbox,
   KeyRound,
   LayoutDashboard,
   Loader2,
   LockKeyhole,
   LogOut,
+  Paperclip,
+  Reply,
+  ReplyAll,
+  Search,
   Send,
   ShieldCheck,
   Star,
@@ -34,9 +39,19 @@ import {
   Undo2,
   Unlock,
   Users,
+  X,
 } from "lucide-react";
 import { useFolders } from "@/hooks/useFolders";
 import { useContacts } from "@/hooks/useContacts";
+import { useDrafts } from "@/hooks/useDrafts";
+import { useMailSettings } from "@/hooks/useMailSettings";
+import {
+  downloadAttachment,
+  formatBytes,
+  uploadEncryptedAttachment,
+  MAX_ATTACHMENTS_BYTES,
+  type AttachmentRow,
+} from "@/lib/attachments";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
@@ -51,6 +66,7 @@ import {
 import { Fingerprint, AlertTriangle } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
+
 
 export const Route = createFileRoute("/_authenticated/mail")({
   head: () => ({
