@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   Copy,
   Inbox,
+  KeyRound,
   Loader2,
   LogOut,
   Mail,
