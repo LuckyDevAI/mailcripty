@@ -1304,6 +1304,37 @@ function MailPage() {
                       <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
                         {open.body}
                       </p>
+                      {(attachments[m.id]?.length ?? 0) > 0 && (
+                        <ul className="mt-3 space-y-1 border-t border-border pt-3">
+                          {attachments[m.id]!.map((a) => (
+                            <li key={a.id} className="flex items-center justify-between gap-2 text-xs">
+                              <span className="flex min-w-0 items-center gap-2">
+                                <Paperclip className="size-3 shrink-0 text-primary" />
+                                <span className="truncate">{a.filename}</span>
+                                <span className="text-muted-foreground">{formatBytes(a.size_bytes)}</span>
+                              </span>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => void handleDownloadAttachment(a)}
+                              >
+                                <Download className="size-4" /> Scarica
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                        <Button size="sm" variant="secondary" onClick={() => openReply(m, false, false)}>
+                          <Reply className="size-4" /> Rispondi
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => openReply(m, true, false)}>
+                          <ReplyAll className="size-4" /> Rispondi a tutti
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => openReply(m, false, true)}>
+                          <Forward className="size-4" /> Inoltra
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <div className="mt-3 rounded-lg border border-border bg-background/60 p-4">
@@ -1324,6 +1355,8 @@ function MailPage() {
               );
             })}
           </div>
+          )}
+
         </section>
       </div>
       <SiteFooter />
