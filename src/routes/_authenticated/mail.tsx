@@ -759,35 +759,83 @@ function MailPage() {
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
-            <div className="flex gap-1 rounded-lg border border-border bg-surface p-1">
-              {(["inbox", "sent"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setOpenTab(tab)}
-                  className={`flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    openTab === tab
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tab === "inbox" ? "In arrivo" : "Inviati"}
-                  {unread[tab] > 0 && (
-                    <span
-                      aria-label={`${unread[tab]} non letti`}
-                      className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                        openTab === tab
-                          ? "bg-primary-foreground text-primary"
-                          : "bg-primary text-primary-foreground"
-                      }`}
-                    >
-                      {unread[tab] > 99 ? "99+" : unread[tab]}
-                    </span>
-                  )}
-                </button>
-              ))}
-
+            <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
+              {(["inbox", "sent", "starred", "scheduled", "trash"] as const).map((tab) => {
+                const active = openTab === tab && !activeFolder;
+                const labels = {
+                  inbox: "In arrivo",
+                  sent: "Inviati",
+                  starred: "Speciali",
+                  scheduled: "Programmati",
+                  trash: "Cestino",
+                } as const;
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => {
+                      setActiveFolder(null);
+                      setOpenTab(tab);
+                    }}
+                    className={`flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {labels[tab]}
+                    {unread[tab] > 0 && (
+                      <span
+                        aria-label={`${unread[tab]} elementi`}
+                        className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                          active
+                            ? "bg-primary-foreground text-primary"
+                            : "bg-primary text-primary-foreground"
+                        }`}
+                      >
+                        {unread[tab] > 99 ? "99+" : unread[tab]}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {folders.folders.map((f) => (
+              <span
+                key={f.id}
+                className={`flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors ${
+                  activeFolder === f.id
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground"
+                }`}
+              >
+                <button onClick={() => setActiveFolder(activeFolder === f.id ? null : f.id)}>
+                  {f.name}
+                </button>
+                <button
+                  aria-label={`Elimina cartella ${f.name}`}
+                  onClick={() => void folders.remove(f.id)}
+                  className="hover:text-destructive"
+                >
+                  <Trash2 className="size-3" />
+                </button>
+              </span>
+            ))}
+            <span className="flex items-center gap-1">
+              <Input
+                className="h-8 w-36 text-xs"
+                placeholder="Nuova cartella"
+                value={newFolder}
+                onChange={(e) => setNewFolder(e.target.value)}
+              />
+              <Button variant="secondary" size="sm" onClick={() => void handleCreateFolder()}>
+                <FolderPlus className="size-4" />
+              </Button>
+            </span>
+          </div>
+
 
           <div className="mt-5 space-y-3">
             {visible.length === 0 && (
