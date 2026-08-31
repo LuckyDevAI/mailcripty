@@ -437,26 +437,87 @@ function MailPage() {
   };
 
   const handleDelete = async (id: string) => {
+    const { error } = await supabase
+      .from("messages")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) {
+      toast.error("Spostamento nel cestino non riuscito", { description: error.message });
+      return;
+    }
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, deleted_at: new Date().toISOString() } : m)),
+    );
+  };
+
+  const handleRestore = async (id: string) => {
+    await supabase.from("messages").update({ deleted_at: null }).eq("id", id);
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
+  };
+
+  const handlePurge = async (id: string) => {
     const { error } = await supabase.from("messages").delete().eq("id", id);
     if (error) {
       toast.error("Eliminazione non riuscita", { description: error.message });
       return;
     }
     setMessages((prev) => prev.filter((m) => m.id !== id));
+    void planInfo.refresh();
   };
 
-  const visible = useMemo(
-    () =>
-      messages.filter((m) =>
-        openTab === "inbox" ? m.recipient_id === userId : m.sender_id === userId,
-      ),
-    [messages, openTab, userId],
-  );
+  const handleToggleStar = async (row: MessageRow) => {
+    const next = !row.is_starred;
+    await supabase.from("messages").update({ is_starred: next }).eq("id", row.id);
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, is_starred: next } : m)));
+  };
+
+  const handleMoveToFolder = async (id: string, folderId: string | null) => {
+    await supabase.from("messages").update({ folder_id: folderId }).eq("id", id);
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, folder_id: folderId } : m)));
+  };
+
+  const handleCreateFolder = async () => {
+    if (newFolder.trim().length < 2) {
+      toast.error("Il nome della cartella è troppo corto");
+      return;
+    }
+    const { error } = await folders.create(newFolder);
+    if (error) {
+      toast.error("Cartella non creata", { description: error });
+      return;
+    }
+    setNewFolder("");
+    toast.success("Cartella creata");
+  };
+
+  const visible = useMemo(() => {
+    const live = messages.filter((m) => !m.deleted_at);
+    if (activeFolder) return live.filter((m) => m.folder_id === activeFolder);
+    switch (openTab) {
+      case "trash":
+        return messages.filter((m) => m.deleted_at);
+      case "starred":
+        return live.filter((m) => m.is_starred);
+      case "scheduled":
+        return live.filter((m) => m.status === "scheduled");
+      case "sent":
+        return live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
+      default:
+        return live.filter((m) => m.recipient_id === userId && m.status !== "scheduled");
+    }
+  }, [messages, openTab, userId, activeFolder]);
 
   const unread = useMemo(
     () => ({
-      inbox: messages.filter((m) => m.recipient_id === userId && !m.read_at).length,
-      sent: messages.filter((m) => m.sender_id === userId && !m.read_at).length,
+      inbox: messages.filter(
+        (m) => m.recipient_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
+      ).length,
+      sent: messages.filter(
+        (m) => m.sender_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
+      ).length,
+      starred: messages.filter((m) => m.is_starred && !m.deleted_at && !m.read_at).length,
+      scheduled: messages.filter((m) => m.status === "scheduled" && !m.deleted_at).length,
+      trash: 0,
     }),
     [messages, userId],
   );
