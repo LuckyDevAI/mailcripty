@@ -700,20 +700,63 @@ function MailPage() {
 
   const visible = useMemo(() => {
     const live = messages.filter((m) => !m.deleted_at);
-    if (activeFolder) return live.filter((m) => m.folder_id === activeFolder);
-    switch (openTab) {
-      case "trash":
-        return messages.filter((m) => m.deleted_at);
-      case "starred":
-        return live.filter((m) => m.is_starred);
-      case "scheduled":
-        return live.filter((m) => m.status === "scheduled");
-      case "sent":
-        return live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
-      default:
-        return live.filter((m) => m.recipient_id === userId && m.status !== "scheduled");
+    let list: MessageRow[];
+    if (activeFolder) {
+      list = live.filter((m) => m.folder_id === activeFolder);
+    } else {
+      switch (openTab) {
+        case "trash":
+          list = messages.filter((m) => m.deleted_at);
+          break;
+        case "starred":
+          list = live.filter((m) => m.is_starred);
+          break;
+        case "scheduled":
+          list = live.filter((m) => m.status === "scheduled");
+          break;
+        case "sent":
+          list = live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
+          break;
+        case "drafts":
+          list = [];
+          break;
+        default:
+          list = live.filter((m) => m.recipient_id === userId && m.status !== "scheduled");
+      }
     }
-  }, [messages, openTab, userId, activeFolder]);
+    if (onlyUnread) list = list.filter((m) => !m.read_at && m.recipient_id === userId);
+    if (onlyAttachments) list = list.filter((m) => (attachments[m.id]?.length ?? 0) > 0);
+    const q = query.trim().toLowerCase();
+    if (q.length > 0) {
+      list = list.filter((m) => {
+        const plain = m.is_encrypted
+          ? decrypted[m.id]
+          : { subject: m.plain_subject ?? "", body: m.plain_body ?? "" };
+        const haystack = [
+          m.sender_email,
+          m.recipient_email,
+          new Date(m.created_at).toLocaleString("it-IT"),
+          plain?.subject ?? "",
+          plain?.body ?? "",
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+    return list;
+  }, [
+    messages,
+    openTab,
+    userId,
+    activeFolder,
+    query,
+    decrypted,
+    onlyUnread,
+    onlyAttachments,
+    attachments,
+  ]);
+
 
   const unread = useMemo(
     () => ({
