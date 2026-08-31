@@ -716,6 +716,17 @@ function MailPage() {
                 onChange={(e) => setBody(e.target.value)}
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="schedule" className="flex items-center gap-2">
+                <Clock className="size-4 text-primary" /> Invio differito (opzionale)
+              </Label>
+              <Input
+                id="schedule"
+                type="datetime-local"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+              />
+            </div>
             {isExternalRecipient && (
               <div className="flex items-start gap-2 rounded-lg border-2 border-destructive bg-destructive/10 p-3">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
@@ -729,11 +740,16 @@ function MailPage() {
             )}
             <Button className="w-full" disabled={sending} onClick={() => void handleSend()}>
               {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-              {isExternalRecipient ? "Invia in chiaro" : "Cifra e invia"}
+              {scheduledAt
+                ? "Programma invio"
+                : isExternalRecipient
+                  ? "Invia in chiaro"
+                  : "Cifra e invia"}
             </Button>
             <p className="text-xs text-muted-foreground">
               Verso account MailCripty oggetto e corpo vengono cifrati prima di lasciare il
-              dispositivo. Verso indirizzi esterni l'email parte in chiaro con avviso.
+              dispositivo. Verso indirizzi esterni l'email parte in chiaro con avviso. Con l'invio
+              differito il messaggio resta in "Programmati" fino all'orario scelto.
             </p>
           </div>
         </section>
