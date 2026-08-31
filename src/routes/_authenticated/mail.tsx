@@ -366,13 +366,34 @@ function MailPage() {
     navigate({ to: "/", replace: true });
   };
 
+  const resetComposer = () => {
+    setTo("");
+    setSubject("");
+    setBody("");
+    setScheduledAt("");
+    setFiles([]);
+    setReplyTo(null);
+    if (draftId) void draftStore.remove(draftId);
+    setDraftId(null);
+  };
+
+  const withSignature = (text: string) =>
+    useSignature && settings.signature_enabled && settings.signature.trim()
+      ? `${text}\n\n--\n${settings.signature.trim()}`
+      : text;
+
   const handleSend = async () => {
     if (!to || !subject || !body) {
       toast.error("Compila destinatario, oggetto e messaggio");
       return;
     }
+    if (attachedBytes > MAX_ATTACHMENTS_BYTES) {
+      toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
+      return;
+    }
     setSending(true);
     try {
+      const finalBody = withSignature(body);
       const { data: found, error } = await supabase.rpc("lookup_recipient", {
         _address: to.trim().toLowerCase(),
       });
@@ -384,13 +405,16 @@ function MailPage() {
           : null;
       if (!recipient) {
         // Destinatario esterno: invio in chiaro con avviso di non criptatura.
+        if (files.length > 0) {
+          toast.warning("Allegati non inviati", {
+            description:
+              "Verso indirizzi esterni l'email viaggia in chiaro: gli allegati cifrati non vengono inviati.",
+          });
+        }
         const res = await sendExternal({
-          data: { to: to.trim().toLowerCase(), subject, body, scheduledAt: scheduleIso },
+          data: { to: to.trim().toLowerCase(), subject, body: finalBody, scheduledAt: scheduleIso },
         });
-        setTo("");
-        setSubject("");
-        setBody("");
-        setScheduledAt("");
+        resetComposer();
         if ((res as { scheduled?: boolean }).scheduled) {
           toast.success("Email programmata", {
             description: `Partirà il ${new Date(scheduleIso!).toLocaleString("it-IT")} in chiaro.`,
@@ -410,38 +434,60 @@ function MailPage() {
       }
       if (!recipient.public_key_jwk) throw new Error("Il destinatario non ha ancora generato le chiavi");
 
-      const payload = JSON.stringify({ subject, body });
+      const payload = JSON.stringify({ subject, body: finalBody });
       const forRecipient = await encryptMessage(payload, recipient.public_key_jwk);
       const forSender = profile?.public_key_jwk
         ? await encryptMessage(payload, profile.public_key_jwk)
         : null;
 
-      const { error: insertError } = await supabase.from("messages").insert({
-        sender_id: userId!,
-        recipient_id: recipient.id,
-        sender_email: profile?.email ?? "",
-        recipient_email: recipient.email,
-        iv: forRecipient.iv,
-        ciphertext: forRecipient.ciphertext,
-        encrypted_aes_key: forRecipient.encryptedAesKey,
-        sender_iv: forSender?.iv ?? null,
-        sender_ciphertext: forSender?.ciphertext ?? null,
-        sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
-        status: scheduleIso ? "scheduled" : "sent",
-        scheduled_at: scheduleIso,
-      });
+      const { data: inserted, error: insertError } = await supabase
+        .from("messages")
+        .insert({
+          sender_id: userId!,
+          recipient_id: recipient.id,
+          sender_email: profile?.email ?? "",
+          recipient_email: recipient.email,
+          iv: forRecipient.iv,
+          ciphertext: forRecipient.ciphertext,
+          encrypted_aes_key: forRecipient.encryptedAesKey,
+          sender_iv: forSender?.iv ?? null,
+          sender_ciphertext: forSender?.ciphertext ?? null,
+          sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
+          status: scheduleIso ? "scheduled" : "sent",
+          scheduled_at: scheduleIso,
+          in_reply_to: replyTo?.id ?? null,
+          thread_id: replyTo?.threadId ?? null,
+          has_attachments: files.length > 0,
+        })
+        .select("id, thread_id")
+        .single();
       if (insertError) throw new Error(insertError.message);
 
-      setTo("");
-      setSubject("");
-      setBody("");
-      setScheduledAt("");
+      const messageId = inserted.id as string;
+      if (!replyTo) {
+        await supabase.from("messages").update({ thread_id: messageId }).eq("id", messageId);
+      }
+
+      for (const file of files) {
+        const { error: upError } = await uploadEncryptedAttachment({
+          file,
+          userId: userId!,
+          messageId,
+          recipientId: recipient.id,
+          recipientPublicKeyJwk: recipient.public_key_jwk,
+          senderPublicKeyJwk: profile?.public_key_jwk ?? null,
+        });
+        if (upError) toast.error(`Allegato "${file.name}" non caricato`, { description: upError });
+      }
+
+      resetComposer();
       toast.success(
         scheduleIso
           ? `Messaggio cifrato e programmato per il ${new Date(scheduleIso).toLocaleString("it-IT")}`
           : "Messaggio cifrato e inviato",
       );
       void loadMessages();
+      void loadAttachments();
       void planInfo.refresh();
     } catch (e) {
       toast.error("Invio non riuscito", {
@@ -452,38 +498,151 @@ function MailPage() {
     }
   };
 
+  const decryptRow = useCallback(
+    async (row: MessageRow): Promise<{ subject: string; body: string } | null> => {
+      if (!privateKeyRef.current) return null;
+      const isMine = row.sender_id === userId && row.recipient_id !== userId;
+      const envelope: EncryptedMessage | null = isMine
+        ? row.sender_ciphertext && row.sender_iv && row.sender_encrypted_aes_key
+          ? {
+              iv: row.sender_iv,
+              ciphertext: row.sender_ciphertext,
+              encryptedAesKey: row.sender_encrypted_aes_key,
+            }
+          : null
+        : row.iv && row.ciphertext && row.encrypted_aes_key
+          ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
+          : null;
+      if (!envelope) return null;
+      try {
+        return JSON.parse(await decryptMessage(envelope, privateKeyRef.current)) as {
+          subject: string;
+          body: string;
+        };
+      } catch {
+        return null;
+      }
+    },
+    [userId],
+  );
+
   const handleDecrypt = async (row: MessageRow) => {
     if (!row.is_encrypted) return;
     if (decrypted[row.id] || !privateKeyRef.current) return;
-    const isMine = row.sender_id === userId && row.recipient_id !== userId;
-    const envelope: EncryptedMessage | null = isMine
-      ? row.sender_ciphertext && row.sender_iv && row.sender_encrypted_aes_key
-        ? {
-            iv: row.sender_iv,
-            ciphertext: row.sender_ciphertext,
-            encryptedAesKey: row.sender_encrypted_aes_key,
-          }
-        : null
-      : row.iv && row.ciphertext && row.encrypted_aes_key
-        ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
-        : null;
-    if (!envelope) {
-      toast.error("Nessuna copia leggibile di questo messaggio inviato");
+    const plain = await decryptRow(row);
+    if (!plain) {
+      toast.error("Impossibile decifrare questo messaggio con la tua chiave");
       return;
     }
-    try {
-      const plain = JSON.parse(await decryptMessage(envelope, privateKeyRef.current)) as {
-        subject: string;
-        body: string;
-      };
-      setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
-      if (row.recipient_id === userId && !row.read_at) {
-        await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("id", row.id);
-      }
-    } catch {
-      toast.error("Impossibile decifrare: chiave non valida per questo messaggio");
+    setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+    if (row.recipient_id === userId && !row.read_at) {
+      await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("id", row.id);
     }
   };
+
+  // Ricerca locale completa: decifra in memoria tutti i messaggi quando si cerca.
+  useEffect(() => {
+    if (!unlocked || query.trim().length < 2) return;
+    let cancelled = false;
+    void (async () => {
+      const pending = messages.filter((m) => m.is_encrypted && !decrypted[m.id]);
+      for (const row of pending) {
+        const plain = await decryptRow(row);
+        if (cancelled) return;
+        if (plain) setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, unlocked, messages, decryptRow]);
+
+  const openReply = (row: MessageRow, all: boolean, forward: boolean) => {
+    const content = row.is_encrypted
+      ? decrypted[row.id]
+      : { subject: row.plain_subject ?? "", body: row.plain_body ?? "" };
+    if (!content) {
+      toast.error("Decifra prima il messaggio per rispondere o inoltrarlo");
+      return;
+    }
+    const others = all
+      ? [row.sender_email, row.recipient_email]
+          .filter((a) => a && a !== profile?.email)
+          .join(", ")
+      : row.sender_email;
+    setTo(forward ? "" : others);
+    setSubject(
+      forward
+        ? content.subject.startsWith("Fwd:")
+          ? content.subject
+          : `Fwd: ${content.subject}`
+        : content.subject.startsWith("Re:")
+          ? content.subject
+          : `Re: ${content.subject}`,
+    );
+    setBody(
+      `\n\n----- ${forward ? "Messaggio inoltrato" : "Messaggio originale"} -----\nDa: ${
+        row.sender_email
+      }\nData: ${new Date(row.created_at).toLocaleString("it-IT")}\n\n${content.body}`,
+    );
+    setReplyTo(forward ? null : { id: row.id, threadId: row.thread_id ?? row.id });
+    setFiles([]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleDownloadAttachment = async (row: AttachmentRow) => {
+    if (!privateKeyRef.current || !userId) return;
+    try {
+      await downloadAttachment(row, userId, privateKeyRef.current);
+    } catch (e) {
+      toast.error("Allegato non scaricato", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+  };
+
+  // Bozze automatiche: salvataggio cifrato mentre si scrive.
+  useEffect(() => {
+    if (!unlocked || !profile?.public_key_jwk) return;
+    if (!to && !subject && !body) return;
+    const timer = setTimeout(() => {
+      void draftStore
+        .save(
+          { to, subject, body },
+          profile.public_key_jwk!,
+          draftId,
+          scheduledAt ? new Date(scheduledAt).toISOString() : null,
+        )
+        .then((id) => {
+          if (id && id !== draftId) setDraftId(id);
+        });
+    }, 3000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to, subject, body, scheduledAt, unlocked, profile?.public_key_jwk]);
+
+  const openDraft = async (id: string) => {
+    const row = draftStore.drafts.find((d) => d.id === id);
+    if (!row || !row.iv || !row.ciphertext || !row.encrypted_aes_key || !privateKeyRef.current) return;
+    try {
+      const plain = JSON.parse(
+        await decryptMessage(
+          { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key },
+          privateKeyRef.current,
+        ),
+      ) as { to: string; subject: string; body: string };
+      setTo(plain.to);
+      setSubject(plain.subject);
+      setBody(plain.body);
+      setDraftId(id);
+      setScheduledAt(row.scheduled_at ? row.scheduled_at.slice(0, 16) : "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      toast.error("Bozza non leggibile con questa chiave");
+    }
+  };
+
 
   const handleDelete = async (id: string) => {
     const { error } = await supabase
