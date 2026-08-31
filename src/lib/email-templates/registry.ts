@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { template as externalMessageTemplate } from './external-message'
 import { template as invoiceTemplate } from './invoice'
+import { template as eventReminderTemplate } from './event-reminder'
 
 export interface TemplateEntry {
   component: ComponentType<any>
