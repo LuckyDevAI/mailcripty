@@ -1,0 +1,196 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { Logo } from "@/components/brand/Logo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { useContacts } from "@/hooks/useContacts";
+import { Inbox, Loader2, Mail, ShieldCheck, Star, Trash2, UserPlus, Users } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/rubrica")({
+  head: () => ({
+    meta: [
+      { title: "Rubrica — MAILCRIPTY" },
+      {
+        name: "description",
+        content:
+          "Gestisci i tuoi contatti MailCripty ed esterni: nomi, indirizzi, preferiti e note.",
+      },
+      { property: "og:title", content: "Rubrica — MAILCRIPTY" },
+      {
+        property: "og:description",
+        content: "Contatti cifrati e indirizzi esterni sempre a portata di mano.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ContactsPage,
+});
+
+function ContactsPage() {
+  const [userId, setUserId] = useState<string | null>(null);
+  const { contacts, loading, add, update, remove } = useContacts(userId);
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+  const [notes, setNotes] = useState("");
+  const [query, setQuery] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return contacts;
+    return contacts.filter(
+      (c) => c.display_name.toLowerCase().includes(q) || c.address.toLowerCase().includes(q),
+    );
+  }, [contacts, query]);
+
+  const handleAdd = async () => {
+    if (name.trim().length < 2 || !address.includes("@")) {
+      toast.error("Inserisci nome e indirizzo email validi");
+      return;
+    }
+    setSaving(true);
+    const { error } = await add({ display_name: name, address, notes });
+    setSaving(false);
+    if (error) {
+      toast.error("Contatto non salvato", { description: error });
+      return;
+    }
+    setName("");
+    setAddress("");
+    setNotes("");
+    toast.success("Contatto aggiunto");
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-border bg-surface/70 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <Logo size={38} />
+            <div>
+              <p className="font-mono text-sm font-semibold tracking-[0.18em]">RUBRICA</p>
+              <p className="text-xs text-muted-foreground">Contatti MailCripty ed esterni</p>
+            </div>
+          </div>
+          <Button asChild variant="secondary" size="sm">
+            <Link to="/mail">
+              <Inbox className="size-4" /> Torna alla posta
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto grid w-full max-w-5xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[340px_1fr]">
+        <section className="panel h-fit p-6">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <UserPlus className="size-4 text-primary" /> Nuovo contatto
+          </h2>
+          <div className="mt-5 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="c-name">Nome</Label>
+              <Input id="c-name" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="c-address">Indirizzo</Label>
+              <Input
+                id="c-address"
+                type="email"
+                placeholder="nome@mailcripty.com"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="c-notes">Note</Label>
+              <Input id="c-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </div>
+            <Button className="w-full" disabled={saving} onClick={() => void handleAdd()}>
+              {saving ? <Loader2 className="size-4 animate-spin" /> : <UserPlus className="size-4" />}
+              Aggiungi
+            </Button>
+          </div>
+        </section>
+
+        <section className="panel p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <Users className="size-4 text-primary" /> Contatti ({contacts.length})
+            </h2>
+            <Input
+              className="max-w-56"
+              placeholder="Cerca…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="mt-5 space-y-3">
+            {loading && <Loader2 className="size-5 animate-spin text-primary" />}
+            {!loading && filtered.length === 0 && (
+              <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                Nessun contatto in rubrica.
+              </p>
+            )}
+            {filtered.map((c) => {
+              const encrypted = c.address.toLowerCase().endsWith("@mailcripty.com");
+              return (
+                <article
+                  key={c.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"
+                >
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 font-semibold">
+                      {c.display_name}
+                      {encrypted ? (
+                        <span className="flex items-center gap-1 rounded-md border border-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                          <ShieldCheck className="size-3" /> Cifrabile
+                        </span>
+                      ) : (
+                        <span className="rounded-md border border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                          Esterno
+                        </span>
+                      )}
+                    </p>
+                    <p className="truncate font-mono text-xs text-muted-foreground">{c.address}</p>
+                    {c.notes && <p className="mt-1 text-xs text-muted-foreground">{c.notes}</p>}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      aria-label="Preferito"
+                      onClick={() => void update(c.id, { is_favorite: !c.is_favorite })}
+                      className={c.is_favorite ? "text-gold" : "text-muted-foreground"}
+                    >
+                      <Star className={`size-4 ${c.is_favorite ? "fill-current" : ""}`} />
+                    </button>
+                    <Button asChild variant="secondary" size="sm">
+                      <Link to="/mail">
+                        <Mail className="size-4" /> Scrivi
+                      </Link>
+                    </Button>
+                    <button
+                      aria-label="Elimina contatto"
+                      onClick={() => void remove(c.id)}
+                      className="text-muted-foreground transition-colors hover:text-destructive"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
