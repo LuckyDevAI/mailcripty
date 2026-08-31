@@ -119,6 +119,9 @@ type MessageRow = {
   deleted_at: string | null;
   status: string;
   scheduled_at: string | null;
+  in_reply_to: string | null;
+  thread_id: string | null;
+  has_attachments: boolean;
 };
 
 function MailPage() {
@@ -136,23 +139,35 @@ function MailPage() {
   const planInfo = usePlan(userId);
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [openTab, setOpenTab] = useState<"inbox" | "sent" | "starred" | "scheduled" | "trash">(
-    "inbox",
-  );
+  const [openTab, setOpenTab] = useState<
+    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "trash"
+  >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
   const folders = useFolders(userId);
   const { contacts } = useContacts(userId);
+  const draftStore = useDrafts(userId);
+  const { settings } = useMailSettings(userId);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
+  const [attachments, setAttachments] = useState<Record<string, AttachmentRow[]>>({});
+  const [query, setQuery] = useState("");
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const [onlyAttachments, setOnlyAttachments] = useState(false);
   const [to, setTo] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
   const sendExternal = useServerFn(sendExternalMail);
   const isExternalRecipient = Boolean(
     to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
   );
+  const attachedBytes = files.reduce((s, f) => s + f.size, 0);
+
 
   const loadProfile = useCallback(async () => {
     const { data: userData } = await supabase.auth.getUser();
