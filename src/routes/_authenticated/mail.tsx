@@ -935,8 +935,10 @@ function MailPage() {
       <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
         <section className="panel h-fit p-6">
           <h2 className="flex items-center gap-2 text-base font-semibold">
-            <Send className="size-4 text-primary" /> Nuovo messaggio
+            <Send className="size-4 text-primary" />{" "}
+            {replyTo ? "Risposta" : draftId ? "Bozza in corso" : "Nuovo messaggio"}
           </h2>
+
           <div className="mt-5 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="to">Destinatario</Label>
