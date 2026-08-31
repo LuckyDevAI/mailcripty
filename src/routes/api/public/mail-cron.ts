@@ -92,9 +92,82 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           }
         }
 
-        return new Response(JSON.stringify({ delivered, reminders }), {
+        // 3. Risposte automatiche (fuori sede)
+        let autoreplies = 0;
+        const { data: activeSettings } = await supabaseAdmin
+          .from("user_settings")
+          .select("user_id, autoreply_subject, autoreply_body, autoreply_from, autoreply_to")
+          .eq("autoreply_enabled", true)
+          .limit(200);
+
+        for (const s of activeSettings ?? []) {
+          const from = s.autoreply_from ? new Date(s.autoreply_from).getTime() : null;
+          const until = s.autoreply_to ? new Date(s.autoreply_to).getTime() : null;
+          if (from && Date.now() < from) continue;
+          if (until && Date.now() > until) continue;
+
+          const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+          const { data: incoming } = await supabaseAdmin
+            .from("messages")
+            .select("id, sender_id, sender_email, recipient_email, is_encrypted")
+            .eq("recipient_id", s.user_id)
+            .eq("status", "sent")
+            .is("deleted_at", null)
+            .gte("created_at", since)
+            .limit(50);
+
+          for (const msg of incoming ?? []) {
+            const senderAddress = (msg.sender_email ?? "").toLowerCase();
+            if (!senderAddress || senderAddress.includes("mailer-daemon")) continue;
+            const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+            const { data: already } = await supabaseAdmin
+              .from("autoreply_log")
+              .select("id")
+              .eq("user_id", s.user_id)
+              .eq("sender_email", senderAddress)
+              .gte("sent_at", dayAgo)
+              .maybeSingle();
+            if (already) continue;
+
+            try {
+              if (msg.sender_id) {
+                // Mittente interno: la risposta automatica non è segreta, viaggia in chiaro.
+                await supabaseAdmin.from("messages").insert({
+                  sender_id: null,
+                  recipient_id: msg.sender_id,
+                  sender_email: msg.recipient_email,
+                  recipient_email: senderAddress,
+                  is_encrypted: false,
+                  direction: "internal",
+                  plain_subject: s.autoreply_subject,
+                  plain_body: s.autoreply_body,
+                  status: "sent",
+                });
+              } else {
+                await sendTemplateEmail("external-message", senderAddress, {
+                  templateData: {
+                    senderAddress: msg.recipient_email,
+                    subject: s.autoreply_subject,
+                    body: s.autoreply_body,
+                  },
+                  idempotencyKey: `autoreply-${s.user_id}-${msg.id}`,
+                  ...(msg.recipient_email ? { replyTo: msg.recipient_email } : {}),
+                });
+              }
+              await supabaseAdmin
+                .from("autoreply_log")
+                .insert({ user_id: s.user_id, sender_email: senderAddress });
+              autoreplies += 1;
+            } catch (e) {
+              console.error("autoreply failed", msg.id, e);
+            }
+          }
+        }
+
+        return new Response(JSON.stringify({ delivered, reminders, autoreplies }), {
           headers: { "content-type": "application/json" },
         });
+
       },
     },
   },
