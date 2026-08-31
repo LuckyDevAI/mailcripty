@@ -17,7 +17,26 @@ import {
   type EncryptedBlob,
   type EncryptedMessage,
 } from "@/lib/crypto";
-import { Inbox, KeyRound, LayoutDashboard, Loader2, LockKeyhole, LogOut, Send, ShieldCheck, Trash2, Unlock } from "lucide-react";
+import {
+  CalendarDays,
+  Clock,
+  FolderPlus,
+  Inbox,
+  KeyRound,
+  LayoutDashboard,
+  Loader2,
+  LockKeyhole,
+  LogOut,
+  Send,
+  ShieldCheck,
+  Star,
+  Trash2,
+  Undo2,
+  Unlock,
+  Users,
+} from "lucide-react";
+import { useFolders } from "@/hooks/useFolders";
+import { useContacts } from "@/hooks/useContacts";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
