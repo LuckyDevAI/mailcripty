@@ -196,6 +196,21 @@ function MailPage() {
     setMessages((data as MessageRow[]) ?? []);
   }, []);
 
+  const loadAttachments = useCallback(async () => {
+    const { data } = await supabase
+      .from("attachments")
+      .select(
+        "id, message_id, owner_id, recipient_id, storage_path, filename, mime_type, size_bytes, iv, key_for_recipient, key_for_sender",
+      );
+    const grouped: Record<string, AttachmentRow[]> = {};
+    for (const row of (data as AttachmentRow[] | null) ?? []) {
+      if (!row.message_id) continue;
+      (grouped[row.message_id] ??= []).push(row);
+    }
+    setAttachments(grouped);
+  }, []);
+
+
   useEffect(() => {
     void loadProfile();
   }, [loadProfile]);
