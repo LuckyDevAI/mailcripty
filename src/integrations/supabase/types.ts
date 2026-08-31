@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      attachments: {
+        Row: {
+          created_at: string
+          filename: string
+          id: string
+          iv: string
+          key_for_recipient: string | null
+          key_for_sender: string | null
+          message_id: string | null
+          mime_type: string
+          owner_id: string
+          recipient_id: string | null
+          size_bytes: number
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          filename: string
+          id?: string
+          iv: string
+          key_for_recipient?: string | null
+          key_for_sender?: string | null
+          message_id?: string | null
+          mime_type?: string
+          owner_id: string
+          recipient_id?: string | null
+          size_bytes?: number
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          filename?: string
+          id?: string
+          iv?: string
+          key_for_recipient?: string | null
+          key_for_sender?: string | null
+          message_id?: string | null
+          mime_type?: string
+          owner_id?: string
+          recipient_id?: string | null
+          size_bytes?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attachments_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      autoreply_log: {
+        Row: {
+          id: string
+          sender_email: string
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          sender_email: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          sender_email?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       calendar_events: {
         Row: {
           all_day: boolean
@@ -92,6 +166,39 @@ export type Database = {
         }
         Relationships: []
       }
+      drafts: {
+        Row: {
+          ciphertext: string | null
+          created_at: string
+          encrypted_aes_key: string | null
+          id: string
+          iv: string | null
+          scheduled_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ciphertext?: string | null
+          created_at?: string
+          encrypted_aes_key?: string | null
+          id?: string
+          iv?: string | null
+          scheduled_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ciphertext?: string | null
+          created_at?: string
+          encrypted_aes_key?: string | null
+          id?: string
+          iv?: string | null
+          scheduled_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mail_folders: {
         Row: {
           color: string
@@ -125,7 +232,9 @@ export type Database = {
           encrypted_aes_key: string | null
           external_address: string | null
           folder_id: string | null
+          has_attachments: boolean
           id: string
+          in_reply_to: string | null
           is_encrypted: boolean
           is_starred: boolean
           iv: string | null
@@ -141,6 +250,7 @@ export type Database = {
           sender_id: string | null
           sender_iv: string | null
           status: string
+          thread_id: string | null
         }
         Insert: {
           ciphertext?: string | null
@@ -150,7 +260,9 @@ export type Database = {
           encrypted_aes_key?: string | null
           external_address?: string | null
           folder_id?: string | null
+          has_attachments?: boolean
           id?: string
+          in_reply_to?: string | null
           is_encrypted?: boolean
           is_starred?: boolean
           iv?: string | null
@@ -166,6 +278,7 @@ export type Database = {
           sender_id?: string | null
           sender_iv?: string | null
           status?: string
+          thread_id?: string | null
         }
         Update: {
           ciphertext?: string | null
@@ -175,7 +288,9 @@ export type Database = {
           encrypted_aes_key?: string | null
           external_address?: string | null
           folder_id?: string | null
+          has_attachments?: boolean
           id?: string
+          in_reply_to?: string | null
           is_encrypted?: boolean
           is_starred?: boolean
           iv?: string | null
@@ -191,6 +306,7 @@ export type Database = {
           sender_id?: string | null
           sender_iv?: string | null
           status?: string
+          thread_id?: string | null
         }
         Relationships: [
           {
@@ -360,6 +476,45 @@ export type Database = {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          autoreply_body: string
+          autoreply_enabled: boolean
+          autoreply_from: string | null
+          autoreply_subject: string
+          autoreply_to: string | null
+          created_at: string
+          signature: string
+          signature_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          autoreply_body?: string
+          autoreply_enabled?: boolean
+          autoreply_from?: string | null
+          autoreply_subject?: string
+          autoreply_to?: string | null
+          created_at?: string
+          signature?: string
+          signature_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          autoreply_body?: string
+          autoreply_enabled?: boolean
+          autoreply_from?: string | null
+          autoreply_subject?: string
+          autoreply_to?: string | null
+          created_at?: string
+          signature?: string
+          signature_enabled?: boolean
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
