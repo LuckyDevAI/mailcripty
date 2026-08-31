@@ -329,13 +329,24 @@ function MailPage() {
       });
       if (error) throw new Error(error.message);
       const recipient = (found as { id: string; email: string; public_key_jwk: string }[] | null)?.[0] ?? null;
+      const scheduleIso =
+        scheduledAt && new Date(scheduledAt) > new Date()
+          ? new Date(scheduledAt).toISOString()
+          : null;
       if (!recipient) {
         // Destinatario esterno: invio in chiaro con avviso di non criptatura.
-        const res = await sendExternal({ data: { to: to.trim().toLowerCase(), subject, body } });
+        const res = await sendExternal({
+          data: { to: to.trim().toLowerCase(), subject, body, scheduledAt: scheduleIso },
+        });
         setTo("");
         setSubject("");
         setBody("");
-        if (res.sent) {
+        setScheduledAt("");
+        if ((res as { scheduled?: boolean }).scheduled) {
+          toast.success("Email programmata", {
+            description: `Partirà il ${new Date(scheduleIso!).toLocaleString("it-IT")} in chiaro.`,
+          });
+        } else if (res.sent) {
           toast.warning("Email inviata NON CIFRATA", {
             description: "Il destinatario non è su MailCripty: il messaggio è partito in chiaro con l'avviso in rosso.",
           });
@@ -367,13 +378,20 @@ function MailPage() {
         sender_iv: forSender?.iv ?? null,
         sender_ciphertext: forSender?.ciphertext ?? null,
         sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
+        status: scheduleIso ? "scheduled" : "sent",
+        scheduled_at: scheduleIso,
       });
       if (insertError) throw new Error(insertError.message);
 
       setTo("");
       setSubject("");
       setBody("");
-      toast.success("Messaggio cifrato e inviato");
+      setScheduledAt("");
+      toast.success(
+        scheduleIso
+          ? `Messaggio cifrato e programmato per il ${new Date(scheduleIso).toLocaleString("it-IT")}`
+          : "Messaggio cifrato e inviato",
+      );
       void loadMessages();
       void planInfo.refresh();
     } catch (e) {
