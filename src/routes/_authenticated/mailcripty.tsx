@@ -12,6 +12,8 @@ import { usePlan } from "@/hooks/usePlan";
 import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
+import { MailSettingsSection } from "@/components/mail/MailSettingsSection";
+
 import { fingerprint } from "@/lib/crypto";
 import { formatBytes } from "@/lib/plans";
 import { MAIL_DOMAIN, HANDLE_RE, normalizeHandle } from "@/components/auth/HandleField";
