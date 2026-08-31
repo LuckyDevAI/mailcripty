@@ -170,6 +170,37 @@ export async function decryptMessage(
   return buf2str(plaintext);
 }
 
+/** Cifra dati binari (allegati) con AES-GCM; la chiave AES viene protetta con RSA per ogni destinatario. */
+export async function encryptBytes(
+  data: ArrayBuffer,
+  publicKeysJwk: string[],
+): Promise<{ bytes: ArrayBuffer; iv: string; wrappedKeys: string[] }> {
+  const aesKey = await subtle().generateKey({ name: "AES-GCM", length: 256 }, true, [
+    "encrypt",
+    "decrypt",
+  ]);
+  const iv = window.crypto.getRandomValues(new Uint8Array(12));
+  const bytes = await subtle().encrypt({ name: "AES-GCM", iv: iv }, aesKey, data);
+  const rawAes = await subtle().exportKey("raw", aesKey);
+  const wrappedKeys: string[] = [];
+  for (const jwk of publicKeysJwk) {
+    const pub = await importPublicKey(jwk);
+    wrappedKeys.push(buf2b64(await subtle().encrypt({ name: "RSA-OAEP" }, pub, rawAes)));
+  }
+  return { bytes, iv: buf2b64(iv), wrappedKeys };
+}
+
+export async function decryptBytes(
+  bytes: ArrayBuffer,
+  iv: string,
+  wrappedKey: string,
+  privateKey: CryptoKey,
+): Promise<ArrayBuffer> {
+  const rawAes = await subtle().decrypt({ name: "RSA-OAEP" }, privateKey, b642buf(wrappedKey));
+  const aesKey = await subtle().importKey("raw", rawAes, { name: "AES-GCM" }, false, ["decrypt"]);
+  return subtle().decrypt({ name: "AES-GCM", iv: b642buf(iv) }, aesKey, bytes);
+}
+
 export function fingerprint(publicKeyJwk: string): string {
   const jwk = JSON.parse(publicKeyJwk) as { n?: string };
   const n = jwk.n ?? "";
@@ -179,3 +210,4 @@ export function fingerprint(publicKeyJwk: string): string {
     .match(/.{1,4}/g)
     ?.join(" ") ?? "—";
 }
+
