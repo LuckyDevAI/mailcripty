@@ -120,11 +120,18 @@ function MailPage() {
   const planInfo = usePlan(userId);
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [openTab, setOpenTab] = useState<"inbox" | "sent">("inbox");
+  const [openTab, setOpenTab] = useState<"inbox" | "sent" | "starred" | "scheduled" | "trash">(
+    "inbox",
+  );
+  const [activeFolder, setActiveFolder] = useState<string | null>(null);
+  const [newFolder, setNewFolder] = useState("");
+  const folders = useFolders(userId);
+  const { contacts } = useContacts(userId);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
   const [to, setTo] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [scheduledAt, setScheduledAt] = useState("");
   const [sending, setSending] = useState(false);
   const sendExternal = useServerFn(sendExternalMail);
   const isExternalRecipient = Boolean(
