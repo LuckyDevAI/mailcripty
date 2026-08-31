@@ -30,6 +30,8 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
       throw new Error('Indirizzo MailCripty: usa l’invio cifrato.')
     }
 
+    const scheduled = data.scheduledAt && new Date(data.scheduledAt) > new Date()
+
     const { data: inserted, error } = await supabase
       .from('messages')
       .insert({
@@ -42,11 +44,17 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
         is_encrypted: false,
         plain_subject: data.subject,
         plain_body: data.body,
+        status: scheduled ? 'scheduled' : 'sent',
+        scheduled_at: scheduled ? data.scheduledAt : null,
       })
       .select('id')
       .single()
 
     if (error) throw new Error(error.message)
+
+    if (scheduled) {
+      return { id: inserted.id as string, sent: false, scheduled: true, reason: null }
+    }
 
     const result = await sendTemplateEmail('external-message', data.to, {
       templateData: { senderAddress, subject: data.subject, body: data.body },
@@ -54,5 +62,10 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
       ...(senderAddress ? { replyTo: senderAddress } : {}),
     })
 
-    return { id: inserted.id as string, sent: result.sent, reason: (result as any).reason ?? null }
+    return {
+      id: inserted.id as string,
+      sent: result.sent,
+      scheduled: false,
+      reason: (result as any).reason ?? null,
+    }
   })
