@@ -294,6 +294,20 @@ function DashboardPage() {
 
         <MailSettingsSection userId={userId} />
 
+        <section className="panel flex flex-wrap items-center justify-between gap-3 p-6">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <KeyRound className="size-4 text-primary" /> Firma digitale
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Carica la chiave privata cifrata, scarica il backup e gestisci le firme salvate.
+            </p>
+          </div>
+          <Button asChild variant="secondary">
+            <Link to="/firma-digitale">Apri gestione firma</Link>
+          </Button>
+        </section>
+
 
         <section className="panel p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">

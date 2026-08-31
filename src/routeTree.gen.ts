@@ -18,6 +18,7 @@ import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
+import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
@@ -73,6 +74,12 @@ const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
   path: '/calendario',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFirmaDigitaleRoute =
+  AuthenticatedFirmaDigitaleRouteImport.update({
+    id: '/firma-digitale',
+    path: '/firma-digitale',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMailRoute = AuthenticatedMailRouteImport.update({
   id: '/mail',
   path: '/mail',
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
+  '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
@@ -155,6 +163,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
+  '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
@@ -177,6 +186,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
+  '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/admin'
     | '/calendario'
+    | '/firma-digitale'
     | '/mail'
     | '/mailcripty'
     | '/rubrica'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/admin'
     | '/calendario'
+    | '/firma-digitale'
     | '/mail'
     | '/mailcripty'
     | '/rubrica'
@@ -240,6 +252,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/_authenticated/admin'
     | '/_authenticated/calendario'
+    | '/_authenticated/firma-digitale'
     | '/_authenticated/mail'
     | '/_authenticated/mailcripty'
     | '/_authenticated/rubrica'
@@ -334,6 +347,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCalendarioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/firma-digitale': {
+      id: '/_authenticated/firma-digitale'
+      path: '/firma-digitale'
+      fullPath: '/firma-digitale'
+      preLoaderRoute: typeof AuthenticatedFirmaDigitaleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mail': {
       id: '/_authenticated/mail'
       path: '/mail'
@@ -410,6 +430,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
+  AuthenticatedFirmaDigitaleRoute: typeof AuthenticatedFirmaDigitaleRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMailcriptyRoute: typeof AuthenticatedMailcriptyRoute
   AuthenticatedRubricaRoute: typeof AuthenticatedRubricaRoute
@@ -418,6 +439,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
+  AuthenticatedFirmaDigitaleRoute: AuthenticatedFirmaDigitaleRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMailcriptyRoute: AuthenticatedMailcriptyRoute,
   AuthenticatedRubricaRoute: AuthenticatedRubricaRoute,
