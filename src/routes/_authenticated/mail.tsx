@@ -20,13 +20,20 @@ import {
 import {
   CalendarDays,
   Clock,
+  Download,
   FolderPlus,
+
+  Forward,
   Inbox,
   KeyRound,
   LayoutDashboard,
   Loader2,
   LockKeyhole,
   LogOut,
+  Paperclip,
+  Reply,
+  ReplyAll,
+  Search,
   Send,
   ShieldCheck,
   Star,
@@ -34,9 +41,19 @@ import {
   Undo2,
   Unlock,
   Users,
+  X,
 } from "lucide-react";
 import { useFolders } from "@/hooks/useFolders";
 import { useContacts } from "@/hooks/useContacts";
+import { useDrafts } from "@/hooks/useDrafts";
+import { useMailSettings } from "@/hooks/useMailSettings";
+import {
+  downloadAttachment,
+  formatBytes,
+  uploadEncryptedAttachment,
+  MAX_ATTACHMENTS_BYTES,
+  type AttachmentRow,
+} from "@/lib/attachments";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
@@ -51,6 +68,7 @@ import {
 import { Fingerprint, AlertTriangle } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
+
 
 export const Route = createFileRoute("/_authenticated/mail")({
   head: () => ({
@@ -103,6 +121,9 @@ type MessageRow = {
   deleted_at: string | null;
   status: string;
   scheduled_at: string | null;
+  in_reply_to: string | null;
+  thread_id: string | null;
+  has_attachments: boolean;
 };
 
 function MailPage() {
@@ -120,23 +141,35 @@ function MailPage() {
   const planInfo = usePlan(userId);
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [openTab, setOpenTab] = useState<"inbox" | "sent" | "starred" | "scheduled" | "trash">(
-    "inbox",
-  );
+  const [openTab, setOpenTab] = useState<
+    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "trash"
+  >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
   const folders = useFolders(userId);
   const { contacts } = useContacts(userId);
+  const draftStore = useDrafts(userId);
+  const { settings } = useMailSettings(userId);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
+  const [attachments, setAttachments] = useState<Record<string, AttachmentRow[]>>({});
+  const [query, setQuery] = useState("");
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const [onlyAttachments, setOnlyAttachments] = useState(false);
   const [to, setTo] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
   const sendExternal = useServerFn(sendExternalMail);
   const isExternalRecipient = Boolean(
     to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
   );
+  const attachedBytes = files.reduce((s, f) => s + f.size, 0);
+
 
   const loadProfile = useCallback(async () => {
     const { data: userData } = await supabase.auth.getUser();
@@ -164,6 +197,21 @@ function MailPage() {
     }
     setMessages((data as MessageRow[]) ?? []);
   }, []);
+
+  const loadAttachments = useCallback(async () => {
+    const { data } = await supabase
+      .from("attachments")
+      .select(
+        "id, message_id, owner_id, recipient_id, storage_path, filename, mime_type, size_bytes, iv, key_for_recipient, key_for_sender",
+      );
+    const grouped: Record<string, AttachmentRow[]> = {};
+    for (const row of (data as AttachmentRow[] | null) ?? []) {
+      if (!row.message_id) continue;
+      (grouped[row.message_id] ??= []).push(row);
+    }
+    setAttachments(grouped);
+  }, []);
+
 
   useEffect(() => {
     void loadProfile();
@@ -239,16 +287,19 @@ function MailPage() {
   useEffect(() => {
     if (!unlocked) return;
     void loadMessages();
+    void loadAttachments();
     const channel = supabase
       .channel("mailcripty-messages")
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
         void loadMessages();
+        void loadAttachments();
       })
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [unlocked, loadMessages]);
+  }, [unlocked, loadMessages, loadAttachments]);
+
 
   const hasVault = Boolean(profile?.public_key_jwk && profile?.encrypted_private_key);
 
@@ -317,13 +368,34 @@ function MailPage() {
     navigate({ to: "/", replace: true });
   };
 
+  const resetComposer = () => {
+    setTo("");
+    setSubject("");
+    setBody("");
+    setScheduledAt("");
+    setFiles([]);
+    setReplyTo(null);
+    if (draftId) void draftStore.remove(draftId);
+    setDraftId(null);
+  };
+
+  const withSignature = (text: string) =>
+    useSignature && settings.signature_enabled && settings.signature.trim()
+      ? `${text}\n\n--\n${settings.signature.trim()}`
+      : text;
+
   const handleSend = async () => {
     if (!to || !subject || !body) {
       toast.error("Compila destinatario, oggetto e messaggio");
       return;
     }
+    if (attachedBytes > MAX_ATTACHMENTS_BYTES) {
+      toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
+      return;
+    }
     setSending(true);
     try {
+      const finalBody = withSignature(body);
       const { data: found, error } = await supabase.rpc("lookup_recipient", {
         _address: to.trim().toLowerCase(),
       });
@@ -335,13 +407,16 @@ function MailPage() {
           : null;
       if (!recipient) {
         // Destinatario esterno: invio in chiaro con avviso di non criptatura.
+        if (files.length > 0) {
+          toast.warning("Allegati non inviati", {
+            description:
+              "Verso indirizzi esterni l'email viaggia in chiaro: gli allegati cifrati non vengono inviati.",
+          });
+        }
         const res = await sendExternal({
-          data: { to: to.trim().toLowerCase(), subject, body, scheduledAt: scheduleIso },
+          data: { to: to.trim().toLowerCase(), subject, body: finalBody, scheduledAt: scheduleIso },
         });
-        setTo("");
-        setSubject("");
-        setBody("");
-        setScheduledAt("");
+        resetComposer();
         if ((res as { scheduled?: boolean }).scheduled) {
           toast.success("Email programmata", {
             description: `Partirà il ${new Date(scheduleIso!).toLocaleString("it-IT")} in chiaro.`,
@@ -361,38 +436,60 @@ function MailPage() {
       }
       if (!recipient.public_key_jwk) throw new Error("Il destinatario non ha ancora generato le chiavi");
 
-      const payload = JSON.stringify({ subject, body });
+      const payload = JSON.stringify({ subject, body: finalBody });
       const forRecipient = await encryptMessage(payload, recipient.public_key_jwk);
       const forSender = profile?.public_key_jwk
         ? await encryptMessage(payload, profile.public_key_jwk)
         : null;
 
-      const { error: insertError } = await supabase.from("messages").insert({
-        sender_id: userId!,
-        recipient_id: recipient.id,
-        sender_email: profile?.email ?? "",
-        recipient_email: recipient.email,
-        iv: forRecipient.iv,
-        ciphertext: forRecipient.ciphertext,
-        encrypted_aes_key: forRecipient.encryptedAesKey,
-        sender_iv: forSender?.iv ?? null,
-        sender_ciphertext: forSender?.ciphertext ?? null,
-        sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
-        status: scheduleIso ? "scheduled" : "sent",
-        scheduled_at: scheduleIso,
-      });
+      const { data: inserted, error: insertError } = await supabase
+        .from("messages")
+        .insert({
+          sender_id: userId!,
+          recipient_id: recipient.id,
+          sender_email: profile?.email ?? "",
+          recipient_email: recipient.email,
+          iv: forRecipient.iv,
+          ciphertext: forRecipient.ciphertext,
+          encrypted_aes_key: forRecipient.encryptedAesKey,
+          sender_iv: forSender?.iv ?? null,
+          sender_ciphertext: forSender?.ciphertext ?? null,
+          sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
+          status: scheduleIso ? "scheduled" : "sent",
+          scheduled_at: scheduleIso,
+          in_reply_to: replyTo?.id ?? null,
+          thread_id: replyTo?.threadId ?? null,
+          has_attachments: files.length > 0,
+        })
+        .select("id, thread_id")
+        .single();
       if (insertError) throw new Error(insertError.message);
 
-      setTo("");
-      setSubject("");
-      setBody("");
-      setScheduledAt("");
+      const messageId = inserted.id as string;
+      if (!replyTo) {
+        await supabase.from("messages").update({ thread_id: messageId }).eq("id", messageId);
+      }
+
+      for (const file of files) {
+        const { error: upError } = await uploadEncryptedAttachment({
+          file,
+          userId: userId!,
+          messageId,
+          recipientId: recipient.id,
+          recipientPublicKeyJwk: recipient.public_key_jwk,
+          senderPublicKeyJwk: profile?.public_key_jwk ?? null,
+        });
+        if (upError) toast.error(`Allegato "${file.name}" non caricato`, { description: upError });
+      }
+
+      resetComposer();
       toast.success(
         scheduleIso
           ? `Messaggio cifrato e programmato per il ${new Date(scheduleIso).toLocaleString("it-IT")}`
           : "Messaggio cifrato e inviato",
       );
       void loadMessages();
+      void loadAttachments();
       void planInfo.refresh();
     } catch (e) {
       toast.error("Invio non riuscito", {
@@ -403,38 +500,151 @@ function MailPage() {
     }
   };
 
+  const decryptRow = useCallback(
+    async (row: MessageRow): Promise<{ subject: string; body: string } | null> => {
+      if (!privateKeyRef.current) return null;
+      const isMine = row.sender_id === userId && row.recipient_id !== userId;
+      const envelope: EncryptedMessage | null = isMine
+        ? row.sender_ciphertext && row.sender_iv && row.sender_encrypted_aes_key
+          ? {
+              iv: row.sender_iv,
+              ciphertext: row.sender_ciphertext,
+              encryptedAesKey: row.sender_encrypted_aes_key,
+            }
+          : null
+        : row.iv && row.ciphertext && row.encrypted_aes_key
+          ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
+          : null;
+      if (!envelope) return null;
+      try {
+        return JSON.parse(await decryptMessage(envelope, privateKeyRef.current)) as {
+          subject: string;
+          body: string;
+        };
+      } catch {
+        return null;
+      }
+    },
+    [userId],
+  );
+
   const handleDecrypt = async (row: MessageRow) => {
     if (!row.is_encrypted) return;
     if (decrypted[row.id] || !privateKeyRef.current) return;
-    const isMine = row.sender_id === userId && row.recipient_id !== userId;
-    const envelope: EncryptedMessage | null = isMine
-      ? row.sender_ciphertext && row.sender_iv && row.sender_encrypted_aes_key
-        ? {
-            iv: row.sender_iv,
-            ciphertext: row.sender_ciphertext,
-            encryptedAesKey: row.sender_encrypted_aes_key,
-          }
-        : null
-      : row.iv && row.ciphertext && row.encrypted_aes_key
-        ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
-        : null;
-    if (!envelope) {
-      toast.error("Nessuna copia leggibile di questo messaggio inviato");
+    const plain = await decryptRow(row);
+    if (!plain) {
+      toast.error("Impossibile decifrare questo messaggio con la tua chiave");
       return;
     }
-    try {
-      const plain = JSON.parse(await decryptMessage(envelope, privateKeyRef.current)) as {
-        subject: string;
-        body: string;
-      };
-      setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
-      if (row.recipient_id === userId && !row.read_at) {
-        await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("id", row.id);
-      }
-    } catch {
-      toast.error("Impossibile decifrare: chiave non valida per questo messaggio");
+    setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+    if (row.recipient_id === userId && !row.read_at) {
+      await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("id", row.id);
     }
   };
+
+  // Ricerca locale completa: decifra in memoria tutti i messaggi quando si cerca.
+  useEffect(() => {
+    if (!unlocked || query.trim().length < 2) return;
+    let cancelled = false;
+    void (async () => {
+      const pending = messages.filter((m) => m.is_encrypted && !decrypted[m.id]);
+      for (const row of pending) {
+        const plain = await decryptRow(row);
+        if (cancelled) return;
+        if (plain) setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, unlocked, messages, decryptRow]);
+
+  const openReply = (row: MessageRow, all: boolean, forward: boolean) => {
+    const content = row.is_encrypted
+      ? decrypted[row.id]
+      : { subject: row.plain_subject ?? "", body: row.plain_body ?? "" };
+    if (!content) {
+      toast.error("Decifra prima il messaggio per rispondere o inoltrarlo");
+      return;
+    }
+    const others = all
+      ? [row.sender_email, row.recipient_email]
+          .filter((a) => a && a !== profile?.email)
+          .join(", ")
+      : row.sender_email;
+    setTo(forward ? "" : others);
+    setSubject(
+      forward
+        ? content.subject.startsWith("Fwd:")
+          ? content.subject
+          : `Fwd: ${content.subject}`
+        : content.subject.startsWith("Re:")
+          ? content.subject
+          : `Re: ${content.subject}`,
+    );
+    setBody(
+      `\n\n----- ${forward ? "Messaggio inoltrato" : "Messaggio originale"} -----\nDa: ${
+        row.sender_email
+      }\nData: ${new Date(row.created_at).toLocaleString("it-IT")}\n\n${content.body}`,
+    );
+    setReplyTo(forward ? null : { id: row.id, threadId: row.thread_id ?? row.id });
+    setFiles([]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleDownloadAttachment = async (row: AttachmentRow) => {
+    if (!privateKeyRef.current || !userId) return;
+    try {
+      await downloadAttachment(row, userId, privateKeyRef.current);
+    } catch (e) {
+      toast.error("Allegato non scaricato", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+  };
+
+  // Bozze automatiche: salvataggio cifrato mentre si scrive.
+  useEffect(() => {
+    if (!unlocked || !profile?.public_key_jwk) return;
+    if (!to && !subject && !body) return;
+    const timer = setTimeout(() => {
+      void draftStore
+        .save(
+          { to, subject, body },
+          profile.public_key_jwk!,
+          draftId,
+          scheduledAt ? new Date(scheduledAt).toISOString() : null,
+        )
+        .then((id) => {
+          if (id && id !== draftId) setDraftId(id);
+        });
+    }, 3000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to, subject, body, scheduledAt, unlocked, profile?.public_key_jwk]);
+
+  const openDraft = async (id: string) => {
+    const row = draftStore.drafts.find((d) => d.id === id);
+    if (!row || !row.iv || !row.ciphertext || !row.encrypted_aes_key || !privateKeyRef.current) return;
+    try {
+      const plain = JSON.parse(
+        await decryptMessage(
+          { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key },
+          privateKeyRef.current,
+        ),
+      ) as { to: string; subject: string; body: string };
+      setTo(plain.to);
+      setSubject(plain.subject);
+      setBody(plain.body);
+      setDraftId(id);
+      setScheduledAt(row.scheduled_at ? row.scheduled_at.slice(0, 16) : "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      toast.error("Bozza non leggibile con questa chiave");
+    }
+  };
+
 
   const handleDelete = async (id: string) => {
     const { error } = await supabase
@@ -492,20 +702,63 @@ function MailPage() {
 
   const visible = useMemo(() => {
     const live = messages.filter((m) => !m.deleted_at);
-    if (activeFolder) return live.filter((m) => m.folder_id === activeFolder);
-    switch (openTab) {
-      case "trash":
-        return messages.filter((m) => m.deleted_at);
-      case "starred":
-        return live.filter((m) => m.is_starred);
-      case "scheduled":
-        return live.filter((m) => m.status === "scheduled");
-      case "sent":
-        return live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
-      default:
-        return live.filter((m) => m.recipient_id === userId && m.status !== "scheduled");
+    let list: MessageRow[];
+    if (activeFolder) {
+      list = live.filter((m) => m.folder_id === activeFolder);
+    } else {
+      switch (openTab) {
+        case "trash":
+          list = messages.filter((m) => m.deleted_at);
+          break;
+        case "starred":
+          list = live.filter((m) => m.is_starred);
+          break;
+        case "scheduled":
+          list = live.filter((m) => m.status === "scheduled");
+          break;
+        case "sent":
+          list = live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
+          break;
+        case "drafts":
+          list = [];
+          break;
+        default:
+          list = live.filter((m) => m.recipient_id === userId && m.status !== "scheduled");
+      }
     }
-  }, [messages, openTab, userId, activeFolder]);
+    if (onlyUnread) list = list.filter((m) => !m.read_at && m.recipient_id === userId);
+    if (onlyAttachments) list = list.filter((m) => (attachments[m.id]?.length ?? 0) > 0);
+    const q = query.trim().toLowerCase();
+    if (q.length > 0) {
+      list = list.filter((m) => {
+        const plain = m.is_encrypted
+          ? decrypted[m.id]
+          : { subject: m.plain_subject ?? "", body: m.plain_body ?? "" };
+        const haystack = [
+          m.sender_email,
+          m.recipient_email,
+          new Date(m.created_at).toLocaleString("it-IT"),
+          plain?.subject ?? "",
+          plain?.body ?? "",
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+    return list;
+  }, [
+    messages,
+    openTab,
+    userId,
+    activeFolder,
+    query,
+    decrypted,
+    onlyUnread,
+    onlyAttachments,
+    attachments,
+  ]);
+
 
   const unread = useMemo(
     () => ({
@@ -516,11 +769,13 @@ function MailPage() {
         (m) => m.sender_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
       ).length,
       starred: messages.filter((m) => m.is_starred && !m.deleted_at && !m.read_at).length,
+      drafts: draftStore.drafts.length,
       scheduled: messages.filter((m) => m.status === "scheduled" && !m.deleted_at).length,
       trash: 0,
     }),
-    [messages, userId],
+    [messages, userId, draftStore.drafts],
   );
+
 
 
   if (loadingProfile) {
@@ -682,8 +937,10 @@ function MailPage() {
       <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
         <section className="panel h-fit p-6">
           <h2 className="flex items-center gap-2 text-base font-semibold">
-            <Send className="size-4 text-primary" /> Nuovo messaggio
+            <Send className="size-4 text-primary" />{" "}
+            {replyTo ? "Risposta" : draftId ? "Bozza in corso" : "Nuovo messaggio"}
           </h2>
+
           <div className="mt-5 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="to">Destinatario</Label>
@@ -727,7 +984,58 @@ function MailPage() {
                 onChange={(e) => setScheduledAt(e.target.value)}
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="files" className="flex items-center gap-2">
+                <Paperclip className="size-4 text-primary" /> Allegati cifrati (max 25 MB)
+              </Label>
+              <Input
+                id="files"
+                type="file"
+                multiple
+                onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+              />
+              {files.length > 0 && (
+                <ul className="space-y-1 text-xs text-muted-foreground">
+                  {files.map((f) => (
+                    <li key={f.name} className="flex items-center justify-between gap-2">
+                      <span className="truncate">{f.name}</span>
+                      <span>{formatBytes(f.size)}</span>
+                    </li>
+                  ))}
+                  <li
+                    className={
+                      attachedBytes > MAX_ATTACHMENTS_BYTES
+                        ? "font-semibold text-destructive"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    Totale {formatBytes(attachedBytes)} / 25 MB
+                  </li>
+                </ul>
+              )}
+            </div>
+            {settings.signature_enabled && settings.signature.trim() && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={useSignature}
+                  onChange={(e) => setUseSignature(e.target.checked)}
+                  className="size-4 accent-[hsl(var(--primary))]"
+                />
+                Aggiungi la mia firma in fondo al messaggio
+              </label>
+            )}
+            {replyTo && (
+              <button
+                type="button"
+                onClick={resetComposer}
+                className="text-xs text-muted-foreground underline"
+              >
+                Annulla risposta e svuota il modulo
+              </button>
+            )}
             {isExternalRecipient && (
+
               <div className="flex items-start gap-2 rounded-lg border-2 border-destructive bg-destructive/10 p-3">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
                 <p className="text-xs font-bold text-destructive">
@@ -760,15 +1068,17 @@ function MailPage() {
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
             <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
-              {(["inbox", "sent", "starred", "scheduled", "trash"] as const).map((tab) => {
+              {(["inbox", "sent", "drafts", "starred", "scheduled", "trash"] as const).map((tab) => {
                 const active = openTab === tab && !activeFolder;
                 const labels = {
                   inbox: "In arrivo",
                   sent: "Inviati",
+                  drafts: "Bozze",
                   starred: "Speciali",
                   scheduled: "Programmati",
                   trash: "Cestino",
                 } as const;
+
                 return (
                   <button
                     key={tab}
@@ -837,6 +1147,71 @@ function MailPage() {
           </div>
 
 
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="h-9 pl-9 text-sm"
+                placeholder="Cerca in mittente, oggetto e testo (anche cifrato)"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={onlyUnread}
+                onChange={(e) => setOnlyUnread(e.target.checked)}
+                className="size-4 accent-[hsl(var(--primary))]"
+              />
+              Solo non letti
+            </label>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={onlyAttachments}
+                onChange={(e) => setOnlyAttachments(e.target.checked)}
+                className="size-4 accent-[hsl(var(--primary))]"
+              />
+              Con allegati
+            </label>
+          </div>
+
+          {openTab === "drafts" && !activeFolder ? (
+            <div className="mt-5 space-y-3">
+              {draftStore.drafts.length === 0 && (
+                <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  Nessuna bozza salvata. Le email non inviate vengono salvate cifrate automaticamente.
+                </p>
+              )}
+              {draftStore.drafts.map((d) => (
+                <article
+                  key={d.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">Bozza cifrata</p>
+                    <p className="font-mono text-xs text-muted-foreground">
+                      aggiornata il {new Date(d.updated_at).toLocaleString("it-IT")}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => void openDraft(d.id)}>
+                      Riprendi
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label="Elimina bozza"
+                      onClick={() => void draftStore.remove(d.id)}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
           <div className="mt-5 space-y-3">
             {visible.length === 0 && (
               <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
@@ -845,6 +1220,7 @@ function MailPage() {
             )}
             {visible.map((m) => {
               const open = m.is_encrypted
+
                 ? decrypted[m.id]
                 : { subject: m.plain_subject ?? "", body: m.plain_body ?? "" };
               return (
@@ -930,6 +1306,37 @@ function MailPage() {
                       <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
                         {open.body}
                       </p>
+                      {(attachments[m.id]?.length ?? 0) > 0 && (
+                        <ul className="mt-3 space-y-1 border-t border-border pt-3">
+                          {attachments[m.id]!.map((a) => (
+                            <li key={a.id} className="flex items-center justify-between gap-2 text-xs">
+                              <span className="flex min-w-0 items-center gap-2">
+                                <Paperclip className="size-3 shrink-0 text-primary" />
+                                <span className="truncate">{a.filename}</span>
+                                <span className="text-muted-foreground">{formatBytes(a.size_bytes)}</span>
+                              </span>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => void handleDownloadAttachment(a)}
+                              >
+                                <Download className="size-4" /> Scarica
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                        <Button size="sm" variant="secondary" onClick={() => openReply(m, false, false)}>
+                          <Reply className="size-4" /> Rispondi
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => openReply(m, true, false)}>
+                          <ReplyAll className="size-4" /> Rispondi a tutti
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => openReply(m, false, true)}>
+                          <Forward className="size-4" /> Inoltra
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <div className="mt-3 rounded-lg border border-border bg-background/60 p-4">
@@ -950,6 +1357,8 @@ function MailPage() {
               );
             })}
           </div>
+          )}
+
         </section>
       </div>
       <SiteFooter />

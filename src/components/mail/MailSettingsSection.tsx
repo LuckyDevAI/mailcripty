@@ -1,0 +1,139 @@
+import { useEffect, useState } from "react";
+import { PenLine, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useMailSettings } from "@/hooks/useMailSettings";
+
+/** Firma personale e risposta automatica (fuori sede). */
+export function MailSettingsSection({ userId }: { userId: string | null }) {
+  const { settings, loading, save } = useMailSettings(userId);
+  const [signature, setSignature] = useState("");
+  const [signatureEnabled, setSignatureEnabled] = useState(false);
+  const [autoEnabled, setAutoEnabled] = useState(false);
+  const [autoSubject, setAutoSubject] = useState("Risposta automatica");
+  const [autoBody, setAutoBody] = useState("");
+  const [autoFrom, setAutoFrom] = useState("");
+  const [autoTo, setAutoTo] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    setSignature(settings.signature);
+    setSignatureEnabled(settings.signature_enabled);
+    setAutoEnabled(settings.autoreply_enabled);
+    setAutoSubject(settings.autoreply_subject);
+    setAutoBody(settings.autoreply_body);
+    setAutoFrom(settings.autoreply_from ? settings.autoreply_from.slice(0, 16) : "");
+    setAutoTo(settings.autoreply_to ? settings.autoreply_to.slice(0, 16) : "");
+  }, [loading, settings]);
+
+  const handleSave = async () => {
+    if (autoEnabled && !autoBody.trim()) {
+      toast.error("Scrivi il testo della risposta automatica");
+      return;
+    }
+    setSaving(true);
+    const { error } = await save({
+      signature,
+      signature_enabled: signatureEnabled,
+      autoreply_enabled: autoEnabled,
+      autoreply_subject: autoSubject.trim() || "Risposta automatica",
+      autoreply_body: autoBody,
+      autoreply_from: autoFrom ? new Date(autoFrom).toISOString() : null,
+      autoreply_to: autoTo ? new Date(autoTo).toISOString() : null,
+    });
+    setSaving(false);
+    if (error) toast.error("Impostazioni non salvate", { description: error });
+    else toast.success("Impostazioni salvate");
+  };
+
+  return (
+    <section className="panel p-6">
+      <h2 className="flex items-center gap-2 text-base font-semibold">
+        <PenLine className="size-4 text-primary" /> Firma e risposta automatica
+      </h2>
+      <p className="mt-2 text-sm text-muted-foreground">
+        La firma viene aggiunta in fondo ai messaggi prima della cifratura. La risposta automatica
+        viene inviata al massimo una volta al giorno per ogni mittente e viaggia sempre in chiaro.
+      </p>
+
+      <div className="mt-5 grid gap-6 md:grid-cols-2">
+        <div className="space-y-3">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={signatureEnabled}
+              onChange={(e) => setSignatureEnabled(e.target.checked)}
+              className="size-4 accent-[hsl(var(--primary))]"
+            />
+            Attiva firma personale
+          </label>
+          <Textarea
+            rows={5}
+            value={signature}
+            placeholder={"Mario Rossi\nMailCripty · comunicazioni cifrate"}
+            onChange={(e) => setSignature(e.target.value)}
+          />
+        </div>
+
+        <div className="space-y-3">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={autoEnabled}
+              onChange={(e) => setAutoEnabled(e.target.checked)}
+              className="size-4 accent-[hsl(var(--primary))]"
+            />
+            Attiva risposta automatica (fuori sede)
+          </label>
+          <div className="space-y-2">
+            <Label htmlFor="auto-subject">Oggetto</Label>
+            <Input
+              id="auto-subject"
+              value={autoSubject}
+              onChange={(e) => setAutoSubject(e.target.value)}
+            />
+          </div>
+          <Textarea
+            rows={4}
+            value={autoBody}
+            placeholder="Sono fuori sede fino al 30 settembre, risponderò al rientro."
+            onChange={(e) => setAutoBody(e.target.value)}
+          />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="auto-from" className="text-xs">
+                Dal (opzionale)
+              </Label>
+              <Input
+                id="auto-from"
+                type="datetime-local"
+                value={autoFrom}
+                onChange={(e) => setAutoFrom(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="auto-to" className="text-xs">
+                Al (opzionale)
+              </Label>
+              <Input
+                id="auto-to"
+                type="datetime-local"
+                value={autoTo}
+                onChange={(e) => setAutoTo(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Button className="mt-5" disabled={saving || loading} onClick={() => void handleSave()}>
+        {saving ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}
+        Salva impostazioni
+      </Button>
+    </section>
+  );
+}
