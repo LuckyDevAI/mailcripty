@@ -767,11 +767,13 @@ function MailPage() {
         (m) => m.sender_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
       ).length,
       starred: messages.filter((m) => m.is_starred && !m.deleted_at && !m.read_at).length,
+      drafts: draftStore.drafts.length,
       scheduled: messages.filter((m) => m.status === "scheduled" && !m.deleted_at).length,
       trash: 0,
     }),
-    [messages, userId],
+    [messages, userId, draftStore.drafts],
   );
+
 
 
   if (loadingProfile) {
