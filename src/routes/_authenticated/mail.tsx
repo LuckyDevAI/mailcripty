@@ -982,7 +982,58 @@ function MailPage() {
                 onChange={(e) => setScheduledAt(e.target.value)}
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="files" className="flex items-center gap-2">
+                <Paperclip className="size-4 text-primary" /> Allegati cifrati (max 25 MB)
+              </Label>
+              <Input
+                id="files"
+                type="file"
+                multiple
+                onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+              />
+              {files.length > 0 && (
+                <ul className="space-y-1 text-xs text-muted-foreground">
+                  {files.map((f) => (
+                    <li key={f.name} className="flex items-center justify-between gap-2">
+                      <span className="truncate">{f.name}</span>
+                      <span>{formatBytes(f.size)}</span>
+                    </li>
+                  ))}
+                  <li
+                    className={
+                      attachedBytes > MAX_ATTACHMENTS_BYTES
+                        ? "font-semibold text-destructive"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    Totale {formatBytes(attachedBytes)} / 25 MB
+                  </li>
+                </ul>
+              )}
+            </div>
+            {settings.signature_enabled && settings.signature.trim() && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={useSignature}
+                  onChange={(e) => setUseSignature(e.target.checked)}
+                  className="size-4 accent-[hsl(var(--primary))]"
+                />
+                Aggiungi la mia firma in fondo al messaggio
+              </label>
+            )}
+            {replyTo && (
+              <button
+                type="button"
+                onClick={resetComposer}
+                className="text-xs text-muted-foreground underline"
+              >
+                Annulla risposta e svuota il modulo
+              </button>
+            )}
             {isExternalRecipient && (
+
               <div className="flex items-start gap-2 rounded-lg border-2 border-destructive bg-destructive/10 p-3">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
                 <p className="text-xs font-bold text-destructive">
