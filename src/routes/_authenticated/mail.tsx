@@ -98,6 +98,11 @@ type MessageRow = {
   sender_encrypted_aes_key: string | null;
   read_at: string | null;
   created_at: string;
+  folder_id: string | null;
+  is_starred: boolean;
+  deleted_at: string | null;
+  status: string;
+  scheduled_at: string | null;
 };
 
 function MailPage() {
