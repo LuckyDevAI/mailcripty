@@ -17,7 +17,26 @@ import {
   type EncryptedBlob,
   type EncryptedMessage,
 } from "@/lib/crypto";
-import { Inbox, KeyRound, LayoutDashboard, Loader2, LockKeyhole, LogOut, Send, ShieldCheck, Trash2, Unlock } from "lucide-react";
+import {
+  CalendarDays,
+  Clock,
+  FolderPlus,
+  Inbox,
+  KeyRound,
+  LayoutDashboard,
+  Loader2,
+  LockKeyhole,
+  LogOut,
+  Send,
+  ShieldCheck,
+  Star,
+  Trash2,
+  Undo2,
+  Unlock,
+  Users,
+} from "lucide-react";
+import { useFolders } from "@/hooks/useFolders";
+import { useContacts } from "@/hooks/useContacts";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
@@ -79,6 +98,11 @@ type MessageRow = {
   sender_encrypted_aes_key: string | null;
   read_at: string | null;
   created_at: string;
+  folder_id: string | null;
+  is_starred: boolean;
+  deleted_at: string | null;
+  status: string;
+  scheduled_at: string | null;
 };
 
 function MailPage() {
@@ -96,11 +120,18 @@ function MailPage() {
   const planInfo = usePlan(userId);
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [openTab, setOpenTab] = useState<"inbox" | "sent">("inbox");
+  const [openTab, setOpenTab] = useState<"inbox" | "sent" | "starred" | "scheduled" | "trash">(
+    "inbox",
+  );
+  const [activeFolder, setActiveFolder] = useState<string | null>(null);
+  const [newFolder, setNewFolder] = useState("");
+  const folders = useFolders(userId);
+  const { contacts } = useContacts(userId);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
   const [to, setTo] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [scheduledAt, setScheduledAt] = useState("");
   const [sending, setSending] = useState(false);
   const sendExternal = useServerFn(sendExternalMail);
   const isExternalRecipient = Boolean(
@@ -298,13 +329,24 @@ function MailPage() {
       });
       if (error) throw new Error(error.message);
       const recipient = (found as { id: string; email: string; public_key_jwk: string }[] | null)?.[0] ?? null;
+      const scheduleIso =
+        scheduledAt && new Date(scheduledAt) > new Date()
+          ? new Date(scheduledAt).toISOString()
+          : null;
       if (!recipient) {
         // Destinatario esterno: invio in chiaro con avviso di non criptatura.
-        const res = await sendExternal({ data: { to: to.trim().toLowerCase(), subject, body } });
+        const res = await sendExternal({
+          data: { to: to.trim().toLowerCase(), subject, body, scheduledAt: scheduleIso },
+        });
         setTo("");
         setSubject("");
         setBody("");
-        if (res.sent) {
+        setScheduledAt("");
+        if ((res as { scheduled?: boolean }).scheduled) {
+          toast.success("Email programmata", {
+            description: `Partirà il ${new Date(scheduleIso!).toLocaleString("it-IT")} in chiaro.`,
+          });
+        } else if (res.sent) {
           toast.warning("Email inviata NON CIFRATA", {
             description: "Il destinatario non è su MailCripty: il messaggio è partito in chiaro con l'avviso in rosso.",
           });
@@ -336,13 +378,20 @@ function MailPage() {
         sender_iv: forSender?.iv ?? null,
         sender_ciphertext: forSender?.ciphertext ?? null,
         sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
+        status: scheduleIso ? "scheduled" : "sent",
+        scheduled_at: scheduleIso,
       });
       if (insertError) throw new Error(insertError.message);
 
       setTo("");
       setSubject("");
       setBody("");
-      toast.success("Messaggio cifrato e inviato");
+      setScheduledAt("");
+      toast.success(
+        scheduleIso
+          ? `Messaggio cifrato e programmato per il ${new Date(scheduleIso).toLocaleString("it-IT")}`
+          : "Messaggio cifrato e inviato",
+      );
       void loadMessages();
       void planInfo.refresh();
     } catch (e) {
@@ -388,26 +437,87 @@ function MailPage() {
   };
 
   const handleDelete = async (id: string) => {
+    const { error } = await supabase
+      .from("messages")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) {
+      toast.error("Spostamento nel cestino non riuscito", { description: error.message });
+      return;
+    }
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, deleted_at: new Date().toISOString() } : m)),
+    );
+  };
+
+  const handleRestore = async (id: string) => {
+    await supabase.from("messages").update({ deleted_at: null }).eq("id", id);
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
+  };
+
+  const handlePurge = async (id: string) => {
     const { error } = await supabase.from("messages").delete().eq("id", id);
     if (error) {
       toast.error("Eliminazione non riuscita", { description: error.message });
       return;
     }
     setMessages((prev) => prev.filter((m) => m.id !== id));
+    void planInfo.refresh();
   };
 
-  const visible = useMemo(
-    () =>
-      messages.filter((m) =>
-        openTab === "inbox" ? m.recipient_id === userId : m.sender_id === userId,
-      ),
-    [messages, openTab, userId],
-  );
+  const handleToggleStar = async (row: MessageRow) => {
+    const next = !row.is_starred;
+    await supabase.from("messages").update({ is_starred: next }).eq("id", row.id);
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, is_starred: next } : m)));
+  };
+
+  const handleMoveToFolder = async (id: string, folderId: string | null) => {
+    await supabase.from("messages").update({ folder_id: folderId }).eq("id", id);
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, folder_id: folderId } : m)));
+  };
+
+  const handleCreateFolder = async () => {
+    if (newFolder.trim().length < 2) {
+      toast.error("Il nome della cartella è troppo corto");
+      return;
+    }
+    const { error } = await folders.create(newFolder);
+    if (error) {
+      toast.error("Cartella non creata", { description: error });
+      return;
+    }
+    setNewFolder("");
+    toast.success("Cartella creata");
+  };
+
+  const visible = useMemo(() => {
+    const live = messages.filter((m) => !m.deleted_at);
+    if (activeFolder) return live.filter((m) => m.folder_id === activeFolder);
+    switch (openTab) {
+      case "trash":
+        return messages.filter((m) => m.deleted_at);
+      case "starred":
+        return live.filter((m) => m.is_starred);
+      case "scheduled":
+        return live.filter((m) => m.status === "scheduled");
+      case "sent":
+        return live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
+      default:
+        return live.filter((m) => m.recipient_id === userId && m.status !== "scheduled");
+    }
+  }, [messages, openTab, userId, activeFolder]);
 
   const unread = useMemo(
     () => ({
-      inbox: messages.filter((m) => m.recipient_id === userId && !m.read_at).length,
-      sent: messages.filter((m) => m.sender_id === userId && !m.read_at).length,
+      inbox: messages.filter(
+        (m) => m.recipient_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
+      ).length,
+      sent: messages.filter(
+        (m) => m.sender_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
+      ).length,
+      starred: messages.filter((m) => m.is_starred && !m.deleted_at && !m.read_at).length,
+      scheduled: messages.filter((m) => m.status === "scheduled" && !m.deleted_at).length,
+      trash: 0,
     }),
     [messages, userId],
   );
@@ -545,6 +655,16 @@ function MailPage() {
           <div className="flex flex-wrap items-center gap-3">
             <StorageMeter plan={planInfo.plan} usedBytes={planInfo.usedBytes} percent={planInfo.percent} />
             <Button asChild variant="secondary" size="sm">
+              <Link to="/rubrica">
+                <Users className="size-4" /> Rubrica
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/calendario">
+                <CalendarDays className="size-4" /> Calendario
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
               <Link to="/mailcripty">
                 <LayoutDashboard className="size-4" /> Dashboard
               </Link>
@@ -570,10 +690,18 @@ function MailPage() {
               <Input
                 id="to"
                 type="email"
+                list="mailcripty-contacts"
                 placeholder="destinatario@dominio.it"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
               />
+              <datalist id="mailcripty-contacts">
+                {contacts.map((c) => (
+                  <option key={c.id} value={c.address}>
+                    {c.display_name}
+                  </option>
+                ))}
+              </datalist>
             </div>
             <div className="space-y-2">
               <Label htmlFor="subject">Oggetto</Label>
@@ -586,6 +714,17 @@ function MailPage() {
                 rows={7}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="schedule" className="flex items-center gap-2">
+                <Clock className="size-4 text-primary" /> Invio differito (opzionale)
+              </Label>
+              <Input
+                id="schedule"
+                type="datetime-local"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
               />
             </div>
             {isExternalRecipient && (
@@ -601,11 +740,16 @@ function MailPage() {
             )}
             <Button className="w-full" disabled={sending} onClick={() => void handleSend()}>
               {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-              {isExternalRecipient ? "Invia in chiaro" : "Cifra e invia"}
+              {scheduledAt
+                ? "Programma invio"
+                : isExternalRecipient
+                  ? "Invia in chiaro"
+                  : "Cifra e invia"}
             </Button>
             <p className="text-xs text-muted-foreground">
               Verso account MailCripty oggetto e corpo vengono cifrati prima di lasciare il
-              dispositivo. Verso indirizzi esterni l'email parte in chiaro con avviso.
+              dispositivo. Verso indirizzi esterni l'email parte in chiaro con avviso. Con l'invio
+              differito il messaggio resta in "Programmati" fino all'orario scelto.
             </p>
           </div>
         </section>
@@ -615,35 +759,83 @@ function MailPage() {
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
-            <div className="flex gap-1 rounded-lg border border-border bg-surface p-1">
-              {(["inbox", "sent"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setOpenTab(tab)}
-                  className={`flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    openTab === tab
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tab === "inbox" ? "In arrivo" : "Inviati"}
-                  {unread[tab] > 0 && (
-                    <span
-                      aria-label={`${unread[tab]} non letti`}
-                      className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                        openTab === tab
-                          ? "bg-primary-foreground text-primary"
-                          : "bg-primary text-primary-foreground"
-                      }`}
-                    >
-                      {unread[tab] > 99 ? "99+" : unread[tab]}
-                    </span>
-                  )}
-                </button>
-              ))}
-
+            <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
+              {(["inbox", "sent", "starred", "scheduled", "trash"] as const).map((tab) => {
+                const active = openTab === tab && !activeFolder;
+                const labels = {
+                  inbox: "In arrivo",
+                  sent: "Inviati",
+                  starred: "Speciali",
+                  scheduled: "Programmati",
+                  trash: "Cestino",
+                } as const;
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => {
+                      setActiveFolder(null);
+                      setOpenTab(tab);
+                    }}
+                    className={`flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {labels[tab]}
+                    {unread[tab] > 0 && (
+                      <span
+                        aria-label={`${unread[tab]} elementi`}
+                        className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                          active
+                            ? "bg-primary-foreground text-primary"
+                            : "bg-primary text-primary-foreground"
+                        }`}
+                      >
+                        {unread[tab] > 99 ? "99+" : unread[tab]}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {folders.folders.map((f) => (
+              <span
+                key={f.id}
+                className={`flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors ${
+                  activeFolder === f.id
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground"
+                }`}
+              >
+                <button onClick={() => setActiveFolder(activeFolder === f.id ? null : f.id)}>
+                  {f.name}
+                </button>
+                <button
+                  aria-label={`Elimina cartella ${f.name}`}
+                  onClick={() => void folders.remove(f.id)}
+                  className="hover:text-destructive"
+                >
+                  <Trash2 className="size-3" />
+                </button>
+              </span>
+            ))}
+            <span className="flex items-center gap-1">
+              <Input
+                className="h-8 w-36 text-xs"
+                placeholder="Nuova cartella"
+                value={newFolder}
+                onChange={(e) => setNewFolder(e.target.value)}
+              />
+              <Button variant="secondary" size="sm" onClick={() => void handleCreateFolder()}>
+                <FolderPlus className="size-4" />
+              </Button>
+            </span>
+          </div>
+
 
           <div className="mt-5 space-y-3">
             {visible.length === 0 && (
@@ -661,7 +853,13 @@ function MailPage() {
                     <p className="font-mono text-xs text-muted-foreground">
                       {openTab === "inbox" ? `da ${m.sender_email}` : `a ${m.recipient_email}`}
                     </p>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      {m.status === "scheduled" && m.scheduled_at && (
+                        <span className="flex items-center gap-1 rounded-md border border-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                          <Clock className="size-3" />
+                          {new Date(m.scheduled_at).toLocaleString("it-IT")}
+                        </span>
+                      )}
                       {!m.is_encrypted && (
                         <span className="flex items-center gap-1 rounded-md border border-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
                           <AlertTriangle className="size-3" /> Non cifrata
@@ -671,12 +869,53 @@ function MailPage() {
                         {new Date(m.created_at).toLocaleString("it-IT")}
                       </time>
                       <button
-                        onClick={() => void handleDelete(m.id)}
-                        aria-label="Elimina messaggio"
-                        className="text-muted-foreground transition-colors hover:text-destructive"
+                        onClick={() => void handleToggleStar(m)}
+                        aria-label={m.is_starred ? "Togli da speciali" : "Segna come speciale"}
+                        className={m.is_starred ? "text-gold" : "text-muted-foreground"}
                       >
-                        <Trash2 className="size-4" />
+                        <Star className={`size-4 ${m.is_starred ? "fill-current" : ""}`} />
                       </button>
+                      {folders.folders.length > 0 && (
+                        <select
+                          aria-label="Sposta in cartella"
+                          value={m.folder_id ?? ""}
+                          onChange={(e) => void handleMoveToFolder(m.id, e.target.value || null)}
+                          className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-muted-foreground"
+                        >
+                          <option value="">Nessuna cartella</option>
+                          {folders.folders.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      {m.deleted_at ? (
+                        <>
+                          <button
+                            onClick={() => void handleRestore(m.id)}
+                            aria-label="Ripristina messaggio"
+                            className="text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            <Undo2 className="size-4" />
+                          </button>
+                          <button
+                            onClick={() => void handlePurge(m.id)}
+                            aria-label="Elimina definitivamente"
+                            className="text-destructive"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          onClick={() => void handleDelete(m.id)}
+                          aria-label="Sposta nel cestino"
+                          className="text-muted-foreground transition-colors hover:text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
 

@@ -17,10 +17,13 @@ import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
+import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
+import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -65,6 +68,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMailRoute = AuthenticatedMailRouteImport.update({
   id: '/mail',
   path: '/mail',
@@ -75,6 +83,11 @@ const AuthenticatedMailcriptyRoute = AuthenticatedMailcriptyRouteImport.update({
   path: '/mailcripty',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRubricaRoute = AuthenticatedRubricaRouteImport.update({
+  id: '/rubrica',
+  path: '/rubrica',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
   id: '/api/public/desktop-version',
   path: '/api/public/desktop-version',
@@ -83,6 +96,11 @@ const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
 const ApiPublicInboundEmailRoute = ApiPublicInboundEmailRouteImport.update({
   id: '/api/public/inbound-email',
   path: '/api/public/inbound-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMailCronRoute = ApiPublicMailCronRouteImport.update({
+  id: '/api/public/mail-cron',
+  path: '/api/public/mail-cron',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentsWebhookRoute =
@@ -116,10 +134,13 @@ export interface FileRoutesByFullPath {
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/calendario': typeof AuthenticatedCalendarioRoute
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
+  '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
+  '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -133,10 +154,13 @@ export interface FileRoutesByTo {
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/calendario': typeof AuthenticatedCalendarioRoute
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
+  '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
+  '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -152,10 +176,13 @@ export interface FileRoutesById {
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
+  '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
+  '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -171,10 +198,13 @@ export interface FileRouteTypes {
     | '/piani'
     | '/privacy'
     | '/admin'
+    | '/calendario'
     | '/mail'
     | '/mailcripty'
+    | '/rubrica'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
+    | '/api/public/mail-cron'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -188,10 +218,13 @@ export interface FileRouteTypes {
     | '/piani'
     | '/privacy'
     | '/admin'
+    | '/calendario'
     | '/mail'
     | '/mailcripty'
+    | '/rubrica'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
+    | '/api/public/mail-cron'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -206,10 +239,13 @@ export interface FileRouteTypes {
     | '/piani'
     | '/privacy'
     | '/_authenticated/admin'
+    | '/_authenticated/calendario'
     | '/_authenticated/mail'
     | '/_authenticated/mailcripty'
+    | '/_authenticated/rubrica'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
+    | '/api/public/mail-cron'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -226,6 +262,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
+  ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -290,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/calendario': {
+      id: '/_authenticated/calendario'
+      path: '/calendario'
+      fullPath: '/calendario'
+      preLoaderRoute: typeof AuthenticatedCalendarioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mail': {
       id: '/_authenticated/mail'
       path: '/mail'
@@ -304,6 +348,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMailcriptyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rubrica': {
+      id: '/_authenticated/rubrica'
+      path: '/rubrica'
+      fullPath: '/rubrica'
+      preLoaderRoute: typeof AuthenticatedRubricaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/desktop-version': {
       id: '/api/public/desktop-version'
       path: '/api/public/desktop-version'
@@ -316,6 +367,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/inbound-email'
       fullPath: '/api/public/inbound-email'
       preLoaderRoute: typeof ApiPublicInboundEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mail-cron': {
+      id: '/api/public/mail-cron'
+      path: '/api/public/mail-cron'
+      fullPath: '/api/public/mail-cron'
+      preLoaderRoute: typeof ApiPublicMailCronRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/payments/webhook': {
@@ -351,14 +409,18 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMailcriptyRoute: typeof AuthenticatedMailcriptyRoute
+  AuthenticatedRubricaRoute: typeof AuthenticatedRubricaRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMailcriptyRoute: AuthenticatedMailcriptyRoute,
+  AuthenticatedRubricaRoute: AuthenticatedRubricaRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -374,6 +436,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
+  ApiPublicMailCronRoute: ApiPublicMailCronRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

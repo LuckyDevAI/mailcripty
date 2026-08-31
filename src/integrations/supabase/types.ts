@@ -14,68 +14,193 @@ export type Database = {
   }
   public: {
     Tables: {
+      calendar_events: {
+        Row: {
+          all_day: boolean
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          id: string
+          location: string | null
+          reminder_minutes: number | null
+          reminder_sent_at: string | null
+          starts_at: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          all_day?: boolean
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          reminder_minutes?: number | null
+          reminder_sent_at?: string | null
+          starts_at: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          all_day?: boolean
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          reminder_minutes?: number | null
+          reminder_sent_at?: string | null
+          starts_at?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      contacts: {
+        Row: {
+          address: string
+          created_at: string
+          display_name: string
+          id: string
+          is_favorite: boolean
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          display_name: string
+          id?: string
+          is_favorite?: boolean
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          is_favorite?: boolean
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mail_folders: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           ciphertext: string | null
           created_at: string
+          deleted_at: string | null
           direction: string
           encrypted_aes_key: string | null
           external_address: string | null
+          folder_id: string | null
           id: string
           is_encrypted: boolean
+          is_starred: boolean
           iv: string | null
           plain_body: string | null
           plain_subject: string | null
           read_at: string | null
           recipient_email: string
           recipient_id: string | null
+          scheduled_at: string | null
           sender_ciphertext: string | null
           sender_email: string
           sender_encrypted_aes_key: string | null
           sender_id: string | null
           sender_iv: string | null
+          status: string
         }
         Insert: {
           ciphertext?: string | null
           created_at?: string
+          deleted_at?: string | null
           direction?: string
           encrypted_aes_key?: string | null
           external_address?: string | null
+          folder_id?: string | null
           id?: string
           is_encrypted?: boolean
+          is_starred?: boolean
           iv?: string | null
           plain_body?: string | null
           plain_subject?: string | null
           read_at?: string | null
           recipient_email: string
           recipient_id?: string | null
+          scheduled_at?: string | null
           sender_ciphertext?: string | null
           sender_email: string
           sender_encrypted_aes_key?: string | null
           sender_id?: string | null
           sender_iv?: string | null
+          status?: string
         }
         Update: {
           ciphertext?: string | null
           created_at?: string
+          deleted_at?: string | null
           direction?: string
           encrypted_aes_key?: string | null
           external_address?: string | null
+          folder_id?: string | null
           id?: string
           is_encrypted?: boolean
+          is_starred?: boolean
           iv?: string | null
           plain_body?: string | null
           plain_subject?: string | null
           read_at?: string | null
           recipient_email?: string
           recipient_id?: string | null
+          scheduled_at?: string | null
           sender_ciphertext?: string | null
           sender_email?: string
           sender_encrypted_aes_key?: string | null
           sender_id?: string | null
           sender_iv?: string | null
+          status?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "messages_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "mail_folders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
