@@ -290,6 +290,9 @@ function DashboardPage() {
 
         <InvoicesSection />
 
+        <MailSettingsSection userId={userId} />
+
+
         <section className="panel p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-base font-semibold">
