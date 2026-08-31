@@ -655,6 +655,16 @@ function MailPage() {
           <div className="flex flex-wrap items-center gap-3">
             <StorageMeter plan={planInfo.plan} usedBytes={planInfo.usedBytes} percent={planInfo.percent} />
             <Button asChild variant="secondary" size="sm">
+              <Link to="/rubrica">
+                <Users className="size-4" /> Rubrica
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/calendario">
+                <CalendarDays className="size-4" /> Calendario
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
               <Link to="/mailcripty">
                 <LayoutDashboard className="size-4" /> Dashboard
               </Link>
