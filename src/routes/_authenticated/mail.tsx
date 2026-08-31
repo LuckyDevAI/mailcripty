@@ -853,7 +853,13 @@ function MailPage() {
                     <p className="font-mono text-xs text-muted-foreground">
                       {openTab === "inbox" ? `da ${m.sender_email}` : `a ${m.recipient_email}`}
                     </p>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      {m.status === "scheduled" && m.scheduled_at && (
+                        <span className="flex items-center gap-1 rounded-md border border-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                          <Clock className="size-3" />
+                          {new Date(m.scheduled_at).toLocaleString("it-IT")}
+                        </span>
+                      )}
                       {!m.is_encrypted && (
                         <span className="flex items-center gap-1 rounded-md border border-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
                           <AlertTriangle className="size-3" /> Non cifrata
@@ -863,12 +869,53 @@ function MailPage() {
                         {new Date(m.created_at).toLocaleString("it-IT")}
                       </time>
                       <button
-                        onClick={() => void handleDelete(m.id)}
-                        aria-label="Elimina messaggio"
-                        className="text-muted-foreground transition-colors hover:text-destructive"
+                        onClick={() => void handleToggleStar(m)}
+                        aria-label={m.is_starred ? "Togli da speciali" : "Segna come speciale"}
+                        className={m.is_starred ? "text-gold" : "text-muted-foreground"}
                       >
-                        <Trash2 className="size-4" />
+                        <Star className={`size-4 ${m.is_starred ? "fill-current" : ""}`} />
                       </button>
+                      {folders.folders.length > 0 && (
+                        <select
+                          aria-label="Sposta in cartella"
+                          value={m.folder_id ?? ""}
+                          onChange={(e) => void handleMoveToFolder(m.id, e.target.value || null)}
+                          className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-muted-foreground"
+                        >
+                          <option value="">Nessuna cartella</option>
+                          {folders.folders.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      {m.deleted_at ? (
+                        <>
+                          <button
+                            onClick={() => void handleRestore(m.id)}
+                            aria-label="Ripristina messaggio"
+                            className="text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            <Undo2 className="size-4" />
+                          </button>
+                          <button
+                            onClick={() => void handlePurge(m.id)}
+                            aria-label="Elimina definitivamente"
+                            className="text-destructive"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          onClick={() => void handleDelete(m.id)}
+                          aria-label="Sposta nel cestino"
+                          className="text-muted-foreground transition-colors hover:text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
 
