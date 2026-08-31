@@ -23,4 +23,5 @@ export interface TemplateEntry {
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'external-message': externalMessageTemplate,
   invoice: invoiceTemplate,
+  'event-reminder': eventReminderTemplate,
 }
