@@ -690,10 +690,18 @@ function MailPage() {
               <Input
                 id="to"
                 type="email"
+                list="mailcripty-contacts"
                 placeholder="destinatario@dominio.it"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
               />
+              <datalist id="mailcripty-contacts">
+                {contacts.map((c) => (
+                  <option key={c.id} value={c.address}>
+                    {c.display_name}
+                  </option>
+                ))}
+              </datalist>
             </div>
             <div className="space-y-2">
               <Label htmlFor="subject">Oggetto</Label>
