@@ -285,16 +285,19 @@ function MailPage() {
   useEffect(() => {
     if (!unlocked) return;
     void loadMessages();
+    void loadAttachments();
     const channel = supabase
       .channel("mailcripty-messages")
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
         void loadMessages();
+        void loadAttachments();
       })
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [unlocked, loadMessages]);
+  }, [unlocked, loadMessages, loadAttachments]);
+
 
   const hasVault = Boolean(profile?.public_key_jwk && profile?.encrypted_private_key);
 
