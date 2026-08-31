@@ -1145,6 +1145,71 @@ function MailPage() {
           </div>
 
 
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="h-9 pl-9 text-sm"
+                placeholder="Cerca in mittente, oggetto e testo (anche cifrato)"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={onlyUnread}
+                onChange={(e) => setOnlyUnread(e.target.checked)}
+                className="size-4 accent-[hsl(var(--primary))]"
+              />
+              Solo non letti
+            </label>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={onlyAttachments}
+                onChange={(e) => setOnlyAttachments(e.target.checked)}
+                className="size-4 accent-[hsl(var(--primary))]"
+              />
+              Con allegati
+            </label>
+          </div>
+
+          {openTab === "drafts" && !activeFolder ? (
+            <div className="mt-5 space-y-3">
+              {draftStore.drafts.length === 0 && (
+                <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  Nessuna bozza salvata. Le email non inviate vengono salvate cifrate automaticamente.
+                </p>
+              )}
+              {draftStore.drafts.map((d) => (
+                <article
+                  key={d.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">Bozza cifrata</p>
+                    <p className="font-mono text-xs text-muted-foreground">
+                      aggiornata il {new Date(d.updated_at).toLocaleString("it-IT")}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => void openDraft(d.id)}>
+                      Riprendi
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label="Elimina bozza"
+                      onClick={() => void draftStore.remove(d.id)}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
           <div className="mt-5 space-y-3">
             {visible.length === 0 && (
               <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
@@ -1153,6 +1218,7 @@ function MailPage() {
             )}
             {visible.map((m) => {
               const open = m.is_encrypted
+
                 ? decrypted[m.id]
                 : { subject: m.plain_subject ?? "", body: m.plain_body ?? "" };
               return (
