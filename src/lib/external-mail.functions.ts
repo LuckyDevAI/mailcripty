@@ -6,6 +6,7 @@ const schema = z.object({
   to: z.string().trim().toLowerCase().email().max(255),
   subject: z.string().trim().min(1).max(200),
   body: z.string().trim().min(1).max(20000),
+  scheduledAt: z.string().datetime().optional().nullable(),
 })
 
 export const sendExternalMail = createServerFn({ method: 'POST' })
