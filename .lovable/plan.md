@@ -17,9 +17,11 @@ Tre livelli, dal più economico al più costoso, applicati in ordine:
 
 1. **Reputazione** — tabella di punteggio per mittente e dominio, aggiornata a ogni segnalazione dell'utente. Un dominio già segnalato più volte viene bloccato subito, senza chiamare l'AI.
 2. **Regole apprese** — parole chiave e schemi (link accorciati, allegati eseguibili, mittente che non corrisponde al dominio del reply-to) con pesi che si aggiornano automaticamente.
-3. **Classificatore AI** — solo per i messaggi che i primi due livelli non risolvono: il testo in chiaro del messaggio esterno viene inviato al modello di Lovable AI, che restituisce punteggio 0-100, categoria (phishing, pubblicità, truffa, legittimo) e una motivazione breve.
+3. **Somiglianza semantica (embeddings)** — di ogni spam confermato viene salvata un'impronta numerica del testo. Un nuovo messaggio riscritto ma con lo stesso contenuto viene riconosciuto per somiglianza, senza bisogno di interrogare l'LLM. È il livello che rende il filtro davvero "autoaggiornante": ogni segnalazione allarga subito la memoria delle campagne note.
+4. **Classificatore LLM** — solo per i messaggi che i livelli precedenti non risolvono: il testo in chiaro del messaggio esterno viene inviato al modello di Lovable AI, che restituisce punteggio 0-100, categoria (phishing, pubblicità, truffa, legittimo) e una motivazione breve.
 
-**Autoaggiornamento**: un'attività pianificata giornaliera rilegge le segnalazioni delle ultime 24 ore, ricalcola i punteggi di reputazione, promuove a regola automatica gli schemi ricorrenti e ritara le soglie. Le regole così apprese sono visibili e cancellabili dal pannello `/admin`.
+**Autoaggiornamento**: un'attività pianificata giornaliera rilegge le segnalazioni delle ultime 24 ore, ricalcola i punteggi di reputazione, calcola le impronte dei nuovi spam confermati, promuove a regola automatica gli schemi ricorrenti, ritara le soglie ed elimina le impronte vecchie o smentite. Le regole così apprese sono visibili e cancellabili dal pannello `/admin`.
+
 
 ## Limite dovuto alla cifratura
 
@@ -27,9 +29,11 @@ I messaggi tra account MailCripty sono end-to-end: il server non può leggerli, 
 
 ## Dettagli tecnici
 
-- Nuove tabelle: `spam_reputation` (mittente/dominio, punteggio, conteggi), `spam_rules` (schema, peso, origine manuale/appresa), `spam_feedback` (messaggio, utente, verdetto, timestamp), colonne `spam_score`, `spam_reason`, `is_spam` su `messages`. RLS per proprietario + GRANT espliciti; le tabelle di reputazione e regole sono lette solo dal service role.
+- Nuove tabelle: `spam_reputation` (mittente/dominio, punteggio, conteggi), `spam_rules` (schema, peso, origine manuale/appresa), `spam_feedback` (messaggio, utente, verdetto, timestamp), `spam_signatures` (testo normalizzato + colonna `vector` con l'impronta), colonne `spam_score`, `spam_reason`, `is_spam` su `messages`. RLS per proprietario + GRANT espliciti; reputazione, regole e impronte sono lette solo dal service role.
+- Estensione `pgvector` abilitata; `spam_signatures.embedding vector(1536)` con indice HNSW e funzione `match_spam_signatures(query_embedding, threshold)`; corrispondenza sopra ~0.90 di similarità coseno = spam certo, tra 0.80 e 0.90 = sospetto.
 - Classificazione all'ingresso in `src/routes/api/public/inbound-email.ts`, subito prima dell'insert.
-- Chiamata al modello via Lovable AI Gateway (Gemini Flash, risposta JSON strutturata), con gestione degli stati 402/403/429: in caso di blocco il filtro degrada ai soli livelli 1 e 2 e non blocca la consegna della posta.
-- Riaddestramento: nuovo endpoint `src/routes/api/public/spam-retrain.ts` chiamato una volta al giorno dall'attività pianificata già esistente, con lotto limitato, lock a riga singola e stato di pausa persistito.
+- Chiamate via Lovable AI Gateway: `openai/text-embedding-3-small` per le impronte (economico, alto volume) e un modello Gemini Flash con risposta JSON strutturata per la classificazione; gestione degli stati 402/403/429 con degradazione ai soli livelli di reputazione e regole — la consegna della posta non viene mai bloccata.
+- Riaddestramento: nuovo endpoint `src/routes/api/public/spam-retrain.ts` chiamato una volta al giorno dall'attività pianificata già esistente, con lotto limitato, lock a riga singola, deduplica delle impronte e stato di pausa persistito.
+
 - Funzioni server `reportSpam` / `reportNotSpam` in `src/lib/spam.functions.ts` con autenticazione.
 - UI: scheda Spam e voci di menu in `src/routes/_authenticated/mail.tsx` e `MessageActionsMenu.tsx`; impostazioni in `MailSettingsSection.tsx`.
