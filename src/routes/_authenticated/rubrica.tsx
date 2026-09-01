@@ -90,30 +90,31 @@ function ContactsPage() {
       </header>
 
       <main className="mx-auto grid w-full max-w-5xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[340px_1fr]">
-        <section className="panel h-fit p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold">
+        <section className="panel h-fit p-4">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
             <UserPlus className="size-4 text-primary" /> Nuovo contatto
           </h2>
-          <div className="mt-5 space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="c-name">Nome</Label>
-              <Input id="c-name" value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="mt-3 space-y-2">
+            <div className="space-y-1">
+              <Label htmlFor="c-name" className="text-xs">Nome</Label>
+              <Input id="c-name" className="h-8 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="c-address">Indirizzo</Label>
+            <div className="space-y-1">
+              <Label htmlFor="c-address" className="text-xs">Indirizzo</Label>
               <Input
                 id="c-address"
                 type="email"
+                className="h-8 text-sm"
                 placeholder="nome@mailcripty.com"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="c-notes">Note</Label>
-              <Input id="c-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <div className="space-y-1">
+              <Label htmlFor="c-notes" className="text-xs">Note</Label>
+              <Input id="c-notes" className="h-8 text-sm" value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
-            <Button className="w-full" disabled={saving} onClick={() => void handleAdd()}>
+            <Button size="sm" className="w-full" disabled={saving} onClick={() => void handleAdd()}>
               {saving ? <Loader2 className="size-4 animate-spin" /> : <UserPlus className="size-4" />}
               Aggiungi
             </Button>
