@@ -1035,10 +1035,10 @@ function MailPage() {
                 <LayoutDashboard className="size-4" /> Dashboard
               </Link>
             </Button>
-            <Button variant="secondary" size="sm" onClick={handleLock}>
-              <LockKeyhole className="size-4" /> Blocca
-            </Button>
             <DeleteAccountButton />
+            <Button variant="secondary" size="sm" onClick={handleLock}>
+              <LockKeyhole className="size-4" /> Blocca account
+            </Button>
             <Button variant="destructive" size="sm" onClick={() => void handleSignOut()}>
               <LogOut className="size-4" /> Esci
             </Button>
