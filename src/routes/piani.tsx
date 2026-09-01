@@ -123,10 +123,6 @@ function PricingPage() {
                   )}
                 </span>
                 <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} {t("pricing.storage")}</p>
-                <p className="mt-1 font-mono text-sm text-primary">{plan.tier === "top" ? "+ 6 ALIAS" : "+ 4 ALIAS"}</p>
-
-
-
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
                   {[1, 2, 3, 4].map((n) => (
@@ -135,7 +131,16 @@ function PricingPage() {
                       <span className="text-muted-foreground">{t(`plan.${plan.tier}.f${n}`)}</span>
                     </li>
                   ))}
+                  {plan.tier !== "free" && (
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 size-4 shrink-0 text-success" />
+                      <span className="text-muted-foreground">
+                        {plan.tier === "top" ? "+ 6 alias" : "+ 4 alias"}
+                      </span>
+                    </li>
+                  )}
                 </ul>
+
 
                 {plan.tier === "free" ? (
                   <Button asChild className="mt-7 w-full" variant="secondary">
