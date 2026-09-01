@@ -36,7 +36,7 @@ export function DeleteAccountButton({ className }: { className?: string }) {
     <>
       <span className="group relative inline-flex">
         <Button
-          variant="gold"
+          variant="danger"
           size="sm"
           className={className}
           onClick={() => setStep("disclaimer")}

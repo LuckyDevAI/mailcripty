@@ -34,6 +34,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
   --color-border: var(--border);
@@ -81,6 +83,8 @@
   --destructive-foreground: oklch(0.98 0.008 250);
   --success: oklch(0.72 0.16 162);
   --success-foreground: oklch(0.17 0.04 262);
+  --danger: rgb(255 5 3);
+  --danger-foreground: oklch(0.99 0 0);
   --gold: oklch(0.79 0.145 85);
   --gold-foreground: oklch(0.22 0.045 262);
   --border: oklch(0.35 0.048 260);
