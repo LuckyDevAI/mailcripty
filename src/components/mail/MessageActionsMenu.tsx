@@ -15,6 +15,8 @@ type Props = {
   snoozedUntil: string | null;
   onSetRead: (read: boolean) => void;
   onSnooze: (iso: string | null) => void;
+  /** "dots" = menu completo con i tre puntini, "snooze" = solo pulsante Posticipa */
+  mode?: "dots" | "snooze";
 };
 
 function toLocalInput(date: Date) {
