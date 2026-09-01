@@ -9,6 +9,10 @@ export type MailSettings = {
   autoreply_body: string;
   autoreply_from: string | null;
   autoreply_to: string | null;
+  spam_filter_enabled: boolean;
+  spam_severity: "permissive" | "normal" | "strict";
+  spam_blocklist: string[];
+  spam_safelist: string[];
 };
 
 const EMPTY: MailSettings = {
@@ -19,6 +23,10 @@ const EMPTY: MailSettings = {
   autoreply_body: "",
   autoreply_from: null,
   autoreply_to: null,
+  spam_filter_enabled: true,
+  spam_severity: "normal",
+  spam_blocklist: [],
+  spam_safelist: [],
 };
 
 export function useMailSettings(userId: string | null) {
@@ -30,7 +38,7 @@ export function useMailSettings(userId: string | null) {
     const { data } = await supabase
       .from("user_settings")
       .select(
-        "signature, signature_enabled, autoreply_enabled, autoreply_subject, autoreply_body, autoreply_from, autoreply_to",
+        "signature, signature_enabled, autoreply_enabled, autoreply_subject, autoreply_body, autoreply_from, autoreply_to, spam_filter_enabled, spam_severity, spam_blocklist, spam_safelist",
       )
       .eq("user_id", userId)
       .maybeSingle();

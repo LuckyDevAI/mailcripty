@@ -77,6 +77,7 @@ import {
 import { Fingerprint, AlertTriangle, Mail, MailOpen } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
+import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
 
 
 export const Route = createFileRoute("/_authenticated/mail")({
@@ -134,6 +135,9 @@ type MessageRow = {
   thread_id: string | null;
   has_attachments: boolean;
   snoozed_until: string | null;
+  is_spam: boolean;
+  spam_score: number | null;
+  spam_reason: string | null;
 };
 
 function MailPage() {
@@ -152,7 +156,7 @@ function MailPage() {
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<
-    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "snoozed" | "trash"
+    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "snoozed" | "spam" | "trash"
   >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
@@ -175,6 +179,8 @@ function MailPage() {
   const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
   const sendExternal = useServerFn(sendExternalMail);
+  const markSpam = useServerFn(reportSpam);
+  const markNotSpam = useServerFn(reportNotSpam);
   const isExternalRecipient = Boolean(
     to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
   );
@@ -747,6 +753,32 @@ function MailPage() {
     toast.success(read ? "Segnata come già letta" : "Segnata da leggere");
   };
 
+  const handleReportSpam = async (row: MessageRow, spam: boolean) => {
+    try {
+      if (spam) await markSpam({ data: { messageId: row.id } });
+      else await markNotSpam({ data: { messageId: row.id } });
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === row.id
+            ? {
+                ...m,
+                is_spam: spam,
+                spam_score: spam ? 100 : 0,
+                spam_reason: spam ? "Segnalato da te" : null,
+              }
+            : m,
+        ),
+      );
+      toast.success(
+        spam ? "Spostata in Spam: il filtro impara dal tuo feedback" : "Messaggio ripristinato",
+      );
+    } catch (e) {
+      toast.error("Segnalazione non riuscita", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+  };
+
   const handleSnooze = async (row: MessageRow, iso: string | null) => {
     if (iso && new Date(iso).getTime() <= Date.now()) {
       toast.error("Scegli una data e un'ora future");
@@ -807,6 +839,9 @@ function MailPage() {
               new Date(m.snoozed_until).getTime() > Date.now(),
           );
           break;
+        case "spam":
+          list = live.filter((m) => m.recipient_id === userId && m.is_spam);
+          break;
         case "sent":
           list = live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
           break;
@@ -817,6 +852,7 @@ function MailPage() {
           list = live.filter(
             (m) =>
               m.recipient_id === userId &&
+              !m.is_spam &&
               m.status !== "scheduled" &&
               (!m.snoozed_until || new Date(m.snoozed_until).getTime() <= Date.now()),
           );
@@ -859,7 +895,15 @@ function MailPage() {
   const unread = useMemo(
     () => ({
       inbox: messages.filter(
-        (m) => m.recipient_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
+        (m) =>
+          m.recipient_id === userId &&
+          !m.read_at &&
+          !m.deleted_at &&
+          !m.is_spam &&
+          m.status !== "scheduled",
+      ).length,
+      spam: messages.filter(
+        (m) => m.recipient_id === userId && m.is_spam && !m.deleted_at && !m.read_at,
       ).length,
       sent: messages.filter(
         (m) => m.sender_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
@@ -1187,7 +1231,7 @@ function MailPage() {
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
             <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
-              {(["inbox", "sent", "drafts", "starred", "scheduled", "snoozed", "trash"] as const).map((tab) => {
+              {(["inbox", "sent", "drafts", "starred", "scheduled", "snoozed", "spam", "trash"] as const).map((tab) => {
                 const active = openTab === tab && !activeFolder;
                 const labels = {
                   inbox: "In arrivo",
@@ -1196,6 +1240,7 @@ function MailPage() {
                   starred: "Speciali",
                   scheduled: "Programmati",
                   snoozed: "Posticipati",
+                  spam: "Spam",
                   trash: "Cestino",
                 } as const;
 
@@ -1395,6 +1440,18 @@ function MailPage() {
                           <AlertTriangle className="size-3" /> Non cifrata
                         </span>
                       )}
+                      {m.is_spam && (
+                        <span className="flex items-center gap-1 rounded-md border border-destructive bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
+                          <AlertTriangle className="size-3" /> Spam
+                          {m.spam_reason ? ` · ${m.spam_reason}` : ""}
+                        </span>
+                      )}
+                      {!m.is_spam && (m.spam_score ?? 0) >= 45 && (
+                        <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
+                          <AlertTriangle className="size-3" /> Sospetta
+                          {m.spam_reason ? ` · ${m.spam_reason}` : ""}
+                        </span>
+                      )}
                       <time className="font-mono text-xs text-muted-foreground">
                         {new Date(m.created_at).toLocaleString("it-IT")}
                       </time>
@@ -1409,8 +1466,11 @@ function MailPage() {
                         <MessageActionsMenu
                           isRead={!!m.read_at}
                           snoozedUntil={m.snoozed_until}
+                          isSpam={m.is_spam}
                           onSetRead={(read) => void handleSetRead(m, read)}
                           onSnooze={(iso) => void handleSnooze(m, iso)}
+                          onReportSpam={() => void handleReportSpam(m, true)}
+                          onReportNotSpam={() => void handleReportSpam(m, false)}
                         />
                       )}
                       {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (

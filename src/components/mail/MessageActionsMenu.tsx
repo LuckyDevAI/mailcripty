@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlarmClock, Check, MailOpen, Mail, MoreHorizontal } from "lucide-react";
+import { AlarmClock, Check, MailOpen, Mail, MoreHorizontal, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,6 +17,10 @@ type Props = {
   onSnooze: (iso: string | null) => void;
   /** "dots" = menu completo con i tre puntini, "snooze" = solo pulsante Posticipa */
   mode?: "dots" | "snooze";
+  /** Il messaggio è attualmente marcato come spam */
+  isSpam?: boolean;
+  onReportSpam?: () => void;
+  onReportNotSpam?: () => void;
 };
 
 function toLocalInput(date: Date) {
@@ -31,6 +35,9 @@ export function MessageActionsMenu({
   onSetRead,
   onSnooze,
   mode = "dots",
+  isSpam = false,
+  onReportSpam,
+  onReportNotSpam,
 }: Props) {
   const [custom, setCustom] = useState("");
 
@@ -77,6 +84,22 @@ export function MessageActionsMenu({
             <DropdownMenuItem onSelect={() => onSetRead(false)} disabled={!isRead}>
               <Mail className="size-4" /> Segna da leggere
             </DropdownMenuItem>
+            {(onReportSpam || onReportNotSpam) && (
+              <>
+                <DropdownMenuLabel>Antispam</DropdownMenuLabel>
+                {isSpam
+                  ? onReportNotSpam && (
+                      <DropdownMenuItem onSelect={() => onReportNotSpam()}>
+                        <ShieldCheck className="size-4 text-primary" /> Non è spam
+                      </DropdownMenuItem>
+                    )
+                  : onReportSpam && (
+                      <DropdownMenuItem onSelect={() => onReportSpam()}>
+                        <ShieldAlert className="size-4 text-destructive" /> Segnala spam
+                      </DropdownMenuItem>
+                    )}
+              </>
+            )}
             <DropdownMenuSeparator />
           </>
         )}

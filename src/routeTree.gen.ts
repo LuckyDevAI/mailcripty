@@ -27,6 +27,7 @@ import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authen
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
+import { Route as ApiPublicSpamRetrainRouteImport } from './routes/api/public/spam-retrain'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -123,6 +124,11 @@ const ApiPublicMailCronRoute = ApiPublicMailCronRouteImport.update({
   path: '/api/public/mail-cron',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSpamRetrainRoute = ApiPublicSpamRetrainRouteImport.update({
+  id: '/api/public/spam-retrain',
+  path: '/api/public/spam-retrain',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/api/public/spam-retrain'
     | '/admin/'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -259,6 +269,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/api/public/spam-retrain'
     | '/admin'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -283,6 +294,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/api/public/spam-retrain'
     | '/_authenticated/admin/'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -302,6 +314,7 @@ export interface RootRouteChildren {
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
+  ApiPublicSpamRetrainRoute: typeof ApiPublicSpamRetrainRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -436,6 +449,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMailCronRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/spam-retrain': {
+      id: '/api/public/spam-retrain'
+      path: '/api/public/spam-retrain'
+      fullPath: '/api/public/spam-retrain'
+      preLoaderRoute: typeof ApiPublicSpamRetrainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -502,6 +522,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,
+  ApiPublicSpamRetrainRoute: ApiPublicSpamRetrainRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

@@ -64,21 +64,51 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           return Response.json({ error: 'Recipient unknown' }, { status: 404 })
         }
 
-        const { error } = await supabaseAdmin.from('messages').insert({
-          sender_id: null,
-          recipient_id: profile.id,
-          sender_email: parsed.from,
-          recipient_email: parsed.to,
-          external_address: parsed.from,
-          direction: 'inbound',
-          is_encrypted: false,
-          plain_subject: parsed.subject || '(nessun oggetto)',
-          plain_body: parsed.text || '',
-        } as never)
+        // Filtro antispam: non deve mai impedire la consegna.
+        let verdict: Awaited<ReturnType<typeof import('@/lib/spam.server')['classifyIncoming']>> | null =
+          null
+        try {
+          const { classifyIncoming } = await import('@/lib/spam.server')
+          verdict = await classifyIncoming({
+            userId: profile.id,
+            sender: parsed.from,
+            subject: parsed.subject,
+            body: parsed.text,
+          })
+        } catch (e) {
+          console.error('spam classification failed', e)
+        }
+
+        const { data: inserted, error } = await supabaseAdmin
+          .from('messages')
+          .insert({
+            sender_id: null,
+            recipient_id: profile.id,
+            sender_email: parsed.from,
+            recipient_email: parsed.to,
+            external_address: parsed.from,
+            direction: 'inbound',
+            is_encrypted: false,
+            plain_subject: parsed.subject || '(nessun oggetto)',
+            plain_body: parsed.text || '',
+            spam_score: verdict?.score ?? null,
+            spam_reason: verdict?.reason || null,
+            is_spam: verdict?.isSpam ?? false,
+          } as never)
+          .select('id')
+          .maybeSingle()
 
         if (error) {
           console.error('inbound-email insert failed', error.message)
           return Response.json({ error: 'Storage failed' }, { status: 500 })
+        }
+
+        // Impronta semantica della campagna spam, per riconoscere i cloni futuri.
+        if (verdict?.isSpam && verdict.embedding && inserted) {
+          await supabaseAdmin.from('spam_signatures').insert({
+            sample: `${parsed.subject}\n${parsed.text}`.slice(0, 1000),
+            embedding: verdict.embedding as unknown as string,
+          } as never)
         }
 
         return Response.json({ ok: true })
