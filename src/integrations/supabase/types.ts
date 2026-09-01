@@ -370,6 +370,7 @@ export type Database = {
           id: string
           in_reply_to: string | null
           is_encrypted: boolean
+          is_spam: boolean
           is_starred: boolean
           iv: string | null
           plain_body: string | null
@@ -384,6 +385,8 @@ export type Database = {
           sender_id: string | null
           sender_iv: string | null
           snoozed_until: string | null
+          spam_reason: string | null
+          spam_score: number | null
           status: string
           thread_id: string | null
         }
@@ -399,6 +402,7 @@ export type Database = {
           id?: string
           in_reply_to?: string | null
           is_encrypted?: boolean
+          is_spam?: boolean
           is_starred?: boolean
           iv?: string | null
           plain_body?: string | null
@@ -413,6 +417,8 @@ export type Database = {
           sender_id?: string | null
           sender_iv?: string | null
           snoozed_until?: string | null
+          spam_reason?: string | null
+          spam_score?: number | null
           status?: string
           thread_id?: string | null
         }
@@ -428,6 +434,7 @@ export type Database = {
           id?: string
           in_reply_to?: string | null
           is_encrypted?: boolean
+          is_spam?: boolean
           is_starred?: boolean
           iv?: string | null
           plain_body?: string | null
@@ -442,6 +449,8 @@ export type Database = {
           sender_id?: string | null
           sender_iv?: string | null
           snoozed_until?: string | null
+          spam_reason?: string | null
+          spam_score?: number | null
           status?: string
           thread_id?: string | null
         }
@@ -500,6 +509,161 @@ export type Database = {
         Update: {
           created_at?: string
           handle?: string
+        }
+        Relationships: []
+      }
+      spam_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string | null
+          processed_at: string | null
+          sender_email: string
+          user_id: string
+          verdict: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id?: string | null
+          processed_at?: string | null
+          sender_email: string
+          user_id: string
+          verdict: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string | null
+          processed_at?: string | null
+          sender_email?: string
+          user_id?: string
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spam_feedback_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spam_job_state: {
+        Row: {
+          id: string
+          last_result: Json | null
+          last_run_at: string | null
+          lease_until: string | null
+          paused_at: string | null
+          paused_reason: string | null
+        }
+        Insert: {
+          id?: string
+          last_result?: Json | null
+          last_run_at?: string | null
+          lease_until?: string | null
+          paused_at?: string | null
+          paused_reason?: string | null
+        }
+        Update: {
+          id?: string
+          last_result?: Json | null
+          last_run_at?: string | null
+          lease_until?: string | null
+          paused_at?: string | null
+          paused_reason?: string | null
+        }
+        Relationships: []
+      }
+      spam_reputation: {
+        Row: {
+          ham_count: number
+          id: string
+          kind: string
+          score: number
+          spam_count: number
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          ham_count?: number
+          id?: string
+          kind: string
+          score?: number
+          spam_count?: number
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          ham_count?: number
+          id?: string
+          kind?: string
+          score?: number
+          spam_count?: number
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      spam_rules: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          hits: number
+          id: string
+          is_regex: boolean
+          origin: string
+          pattern: string
+          weight: number
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          hits?: number
+          id?: string
+          is_regex?: boolean
+          origin?: string
+          pattern: string
+          weight?: number
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          hits?: number
+          id?: string
+          is_regex?: boolean
+          origin?: string
+          pattern?: string
+          weight?: number
+        }
+        Relationships: []
+      }
+      spam_signatures: {
+        Row: {
+          created_at: string
+          embedding: string
+          hits: number
+          id: string
+          last_seen_at: string
+          sample: string
+        }
+        Insert: {
+          created_at?: string
+          embedding: string
+          hits?: number
+          id?: string
+          last_seen_at?: string
+          sample: string
+        }
+        Update: {
+          created_at?: string
+          embedding?: string
+          hits?: number
+          id?: string
+          last_seen_at?: string
+          sample?: string
         }
         Relationships: []
       }
@@ -654,6 +818,10 @@ export type Database = {
           created_at: string
           signature: string
           signature_enabled: boolean
+          spam_blocklist: string[]
+          spam_filter_enabled: boolean
+          spam_safelist: string[]
+          spam_severity: string
           updated_at: string
           user_id: string
         }
@@ -666,6 +834,10 @@ export type Database = {
           created_at?: string
           signature?: string
           signature_enabled?: boolean
+          spam_blocklist?: string[]
+          spam_filter_enabled?: boolean
+          spam_safelist?: string[]
+          spam_severity?: string
           updated_at?: string
           user_id: string
         }
@@ -678,6 +850,10 @@ export type Database = {
           created_at?: string
           signature?: string
           signature_enabled?: boolean
+          spam_blocklist?: string[]
+          spam_filter_enabled?: boolean
+          spam_safelist?: string[]
+          spam_severity?: string
           updated_at?: string
           user_id?: string
         }
@@ -710,6 +886,14 @@ export type Database = {
           email: string
           id: string
           public_key_jwk: string
+        }[]
+      }
+      match_spam_signatures: {
+        Args: { match_count?: number; query_embedding: string }
+        Returns: {
+          id: string
+          sample: string
+          similarity: number
         }[]
       }
       plan_quota_bytes: {
