@@ -204,15 +204,21 @@ function Landing() {
               {PLAN_LIST.map((p) => (
                 <span
                   key={p.tier}
-                  className="rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                  className="group relative inline-flex rounded-lg border border-border bg-surface px-3 py-2 text-sm"
                 >
                   <span className="font-mono font-semibold">{p.name}</span>{" "}
                   <span className="text-muted-foreground">
-                    {p.quotaLabel} · {p.priceLabel}
+                    &nbsp;{p.quotaLabel} · {p.priceLabel}
                   </span>
+                  {p.tier !== "free" && (
+                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                      Promo per il primo anno. (poi ogni 6 mesi)
+                    </span>
+                  )}
                 </span>
               ))}
             </div>
+
             <Link
               to="/piani"
               className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-primary hover:underline"
