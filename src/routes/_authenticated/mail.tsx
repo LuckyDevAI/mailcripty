@@ -1214,8 +1214,27 @@ function MailPage() {
                   </button>
                 );
               })}
+              <span className="group relative inline-flex">
+                <button
+                  aria-label="Nuova cartella"
+                  title="Nuova cartella"
+                  onClick={() => {
+                    const name = window.prompt("Nome della nuova cartella");
+                    if (name === null) return;
+                    setNewFolder(name);
+                    void handleCreateFolder(name);
+                  }}
+                  className="flex items-center rounded-md px-3 py-1 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+                >
+                  <FolderPlus className="size-4" />
+                </button>
+                <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                  Nuova cartella
+                </span>
+              </span>
             </div>
           </div>
+
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {folders.folders.map((f) => (
@@ -1239,26 +1258,8 @@ function MailPage() {
                 </button>
               </span>
             ))}
-            <span className="group relative inline-flex">
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-label="Nuova cartella"
-                title="Nuova cartella"
-                onClick={() => {
-                  const name = window.prompt("Nome della nuova cartella");
-                  if (name === null) return;
-                  setNewFolder(name);
-                  void handleCreateFolder(name);
-                }}
-              >
-                <FolderPlus className="size-4" />
-              </Button>
-              <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
-                Nuova cartella
-              </span>
-            </span>
           </div>
+
 
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
