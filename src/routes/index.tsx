@@ -56,6 +56,14 @@ function Landing() {
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
 
+  // Sulle app desktop mostriamo sempre la creazione dell'indirizzo @mailcripty.com
+  useEffect(() => {
+    if (typeof window !== "undefined" && (window as unknown as { mailcriptyDesktop?: unknown }).mailcriptyDesktop) {
+      setMode("signup");
+    }
+  }, []);
+
+
   useEffect(() => {
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
