@@ -17,12 +17,12 @@ import { Route as EulaRouteImport } from './routes/eula'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
@@ -70,11 +70,6 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
   id: '/calendario',
   path: '/calendario',
@@ -99,6 +94,11 @@ const AuthenticatedMailcriptyRoute = AuthenticatedMailcriptyRouteImport.update({
 const AuthenticatedRubricaRoute = AuthenticatedRubricaRouteImport.update({
   id: '/rubrica',
   path: '/rubrica',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
@@ -147,7 +147,6 @@ export interface FileRoutesByFullPath {
   '/gdpr': typeof GdprRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
-  '/admin': typeof AuthenticatedAdminRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -156,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -169,7 +169,6 @@ export interface FileRoutesByTo {
   '/gdpr': typeof GdprRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
-  '/admin': typeof AuthenticatedAdminRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -178,6 +177,7 @@ export interface FileRoutesByTo {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -193,7 +193,6 @@ export interface FileRoutesById {
   '/gdpr': typeof GdprRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
@@ -202,6 +201,7 @@ export interface FileRoutesById {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -217,7 +217,6 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/piani'
     | '/privacy'
-    | '/admin'
     | '/calendario'
     | '/firma-digitale'
     | '/mail'
@@ -226,6 +225,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/admin/'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -239,7 +239,6 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/piani'
     | '/privacy'
-    | '/admin'
     | '/calendario'
     | '/firma-digitale'
     | '/mail'
@@ -248,6 +247,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/admin'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -262,7 +262,6 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/piani'
     | '/privacy'
-    | '/_authenticated/admin'
     | '/_authenticated/calendario'
     | '/_authenticated/firma-digitale'
     | '/_authenticated/mail'
@@ -271,6 +270,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/_authenticated/admin/'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -353,13 +353,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/calendario': {
       id: '/_authenticated/calendario'
       path: '/calendario'
@@ -393,6 +386,13 @@ declare module '@tanstack/react-router' {
       path: '/rubrica'
       fullPath: '/rubrica'
       preLoaderRoute: typeof AuthenticatedRubricaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/desktop-version': {
@@ -448,21 +448,21 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedFirmaDigitaleRoute: typeof AuthenticatedFirmaDigitaleRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMailcriptyRoute: typeof AuthenticatedMailcriptyRoute
   AuthenticatedRubricaRoute: typeof AuthenticatedRubricaRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedFirmaDigitaleRoute: AuthenticatedFirmaDigitaleRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMailcriptyRoute: AuthenticatedMailcriptyRoute,
   AuthenticatedRubricaRoute: AuthenticatedRubricaRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
