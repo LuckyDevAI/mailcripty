@@ -67,6 +67,12 @@ import {
   removePasskey,
   unlockWithPasskey,
 } from "@/lib/passkey";
+import {
+  VAULT_SESSION_HOURS,
+  clearVaultSession,
+  readVaultSession,
+  saveVaultSession,
+} from "@/lib/vaultSession";
 import { Fingerprint, AlertTriangle } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
@@ -229,14 +235,57 @@ function MailPage() {
   }, [userId]);
 
   const unlockVault = useCallback(
-    async (secret: string) => {
+    async (secret: string, remember = true) => {
       if (!profile?.encrypted_private_key) return false;
       privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, secret);
       setUnlocked(true);
+      if (remember && userId) saveVaultSession(userId, secret);
       return true;
     },
-    [profile],
+    [profile, userId],
   );
+
+  // Ripristino automatico della sessione cassaforte (max 5 ore)
+  useEffect(() => {
+    if (unlocked || !userId || !profile?.encrypted_private_key) return;
+    const saved = readVaultSession(userId);
+    if (!saved) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const key = await decryptPrivateKey(profile.encrypted_private_key!, saved.secret);
+        if (cancelled) return;
+        privateKeyRef.current = key;
+        setUnlocked(true);
+      } catch {
+        clearVaultSession();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [unlocked, userId, profile]);
+
+  // Blocco automatico allo scadere delle 5 ore
+  useEffect(() => {
+    if (!unlocked || !userId) return;
+    const saved = readVaultSession(userId);
+    if (!saved) return;
+    const timer = window.setTimeout(
+      () => {
+        clearVaultSession();
+        privateKeyRef.current = null;
+        setDecrypted({});
+        setUnlocked(false);
+        toast.info("Cassaforte bloccata", {
+          description: `Per sicurezza la Master Password va reinserita ogni ${VAULT_SESSION_HOURS} ore.`,
+        });
+      },
+      Math.max(1000, saved.expiresAt - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [unlocked, userId]);
+
 
   const handlePasskeyUnlock = async () => {
     if (!userId) return;
@@ -350,6 +399,7 @@ function MailPage() {
     setWorking(true);
     try {
       privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, master);
+      if (userId) saveVaultSession(userId, master);
       setMaster("");
       setUnlocked(true);
     } catch {
@@ -360,6 +410,7 @@ function MailPage() {
   };
 
   const handleLock = () => {
+    clearVaultSession();
     privateKeyRef.current = null;
     setDecrypted({});
     setUnlocked(false);
@@ -874,6 +925,9 @@ function MailPage() {
                   if (e.key === "Enter" && hasVault) void handleUnlock();
                 }}
               />
+              <p className="text-xs text-muted-foreground">
+                Per sicurezza almeno ogni {VAULT_SESSION_HOURS} ore reinserire la "MASTERPASSWORD"
+              </p>
             </div>
             {!hasVault && (
               <div className="space-y-2">
