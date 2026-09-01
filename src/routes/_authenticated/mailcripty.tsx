@@ -295,6 +295,8 @@ function DashboardPage() {
 
         <MailSettingsSection userId={userId} />
 
+        <MasterPasswordSection userId={userId} />
+
         <section className="panel flex flex-wrap items-center justify-between gap-3 p-6">
           <div>
             <h2 className="flex items-center gap-2 text-base font-semibold">
