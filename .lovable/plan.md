@@ -27,6 +27,10 @@ Tre livelli, dal più economico al più costoso, applicati in ordine:
 
 I messaggi tra account MailCripty sono end-to-end: il server non può leggerli, quindi non vengono analizzati dall'AI lato server. Per questi si applica solo il livello di reputazione del mittente (e la segnalazione dell'utente) — corretto, perché lo spam reale arriva da fuori.
 
+## Nota sul componente di esempio
+
+Le espressioni di riconoscimento del componente demo (parole tipiche dello spam, domini sospetti .ru/.cn/.tk/.xyz, caratteri ripetuti, stringhe casuali) vengono riprese come regole iniziali del livello 2. Non viene invece usato il suo impianto: la memoria dello spam sta nel database, non nel `localStorage` del singolo browser (altrimenti si perde a ogni pulizia e non protegge gli altri utenti), l'analisi avviene alla consegna sul server e non al momento della scrittura, e la grafica segue i token di stile del progetto invece degli stili inline.
+
 ## Dettagli tecnici
 
 - Nuove tabelle: `spam_reputation` (mittente/dominio, punteggio, conteggi), `spam_rules` (schema, peso, origine manuale/appresa), `spam_feedback` (messaggio, utente, verdetto, timestamp), `spam_signatures` (testo normalizzato + colonna `vector` con l'impronta), colonne `spam_score`, `spam_reason`, `is_spam` su `messages`. RLS per proprietario + GRANT espliciti; reputazione, regole e impronte sono lette solo dal service role.
