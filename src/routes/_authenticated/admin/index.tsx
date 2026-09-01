@@ -344,6 +344,20 @@ function AdminPage() {
             </div>
           </div>
 
+          <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+            <div>
+              <p className="font-mono text-sm uppercase tracking-[0.16em] text-muted-foreground">
+                App desktop
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Carica i pacchetti Windows/macOS/Linux e pubblica manualmente un aggiornamento.
+              </p>
+            </div>
+            <Link to="/admin/versioni">
+              <Button size="sm">Gestisci versioni</Button>
+            </Link>
+          </div>
+
           <TranslationsSection />
 
         </div>
