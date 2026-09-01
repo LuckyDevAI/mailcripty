@@ -145,10 +145,17 @@ export function SiteFooter() {
             <Link
               to="/"
               hash="desktop"
+              onClick={() => {
+                // Assicura lo scroll anche quando siamo già sulla home
+                setTimeout(() => {
+                  document.getElementById("desktop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 80);
+              }}
               className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
             >
               <MonitorDown className="size-4" /> {t("footer.desktopApp")}
             </Link>
+
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> {t("nav.signin")}
             </Link>
