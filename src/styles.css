@@ -117,9 +117,16 @@
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-background);
+    scrollbar-color: color-mix(in oklab, var(--color-border) 80%, transparent) transparent;
+  }
+
   * {
     border-color: var(--color-border);
   }
+
 
   h1,
   h2,
