@@ -29,9 +29,11 @@ I messaggi tra account MailCripty sono end-to-end: il server non può leggerli, 
 
 ## Dettagli tecnici
 
-- Nuove tabelle: `spam_reputation` (mittente/dominio, punteggio, conteggi), `spam_rules` (schema, peso, origine manuale/appresa), `spam_feedback` (messaggio, utente, verdetto, timestamp), colonne `spam_score`, `spam_reason`, `is_spam` su `messages`. RLS per proprietario + GRANT espliciti; le tabelle di reputazione e regole sono lette solo dal service role.
+- Nuove tabelle: `spam_reputation` (mittente/dominio, punteggio, conteggi), `spam_rules` (schema, peso, origine manuale/appresa), `spam_feedback` (messaggio, utente, verdetto, timestamp), `spam_signatures` (testo normalizzato + colonna `vector` con l'impronta), colonne `spam_score`, `spam_reason`, `is_spam` su `messages`. RLS per proprietario + GRANT espliciti; reputazione, regole e impronte sono lette solo dal service role.
+- Estensione `pgvector` abilitata; `spam_signatures.embedding vector(1536)` con indice HNSW e funzione `match_spam_signatures(query_embedding, threshold)`; corrispondenza sopra ~0.90 di similarità coseno = spam certo, tra 0.80 e 0.90 = sospetto.
 - Classificazione all'ingresso in `src/routes/api/public/inbound-email.ts`, subito prima dell'insert.
-- Chiamata al modello via Lovable AI Gateway (Gemini Flash, risposta JSON strutturata), con gestione degli stati 402/403/429: in caso di blocco il filtro degrada ai soli livelli 1 e 2 e non blocca la consegna della posta.
-- Riaddestramento: nuovo endpoint `src/routes/api/public/spam-retrain.ts` chiamato una volta al giorno dall'attività pianificata già esistente, con lotto limitato, lock a riga singola e stato di pausa persistito.
+- Chiamate via Lovable AI Gateway: `openai/text-embedding-3-small` per le impronte (economico, alto volume) e un modello Gemini Flash con risposta JSON strutturata per la classificazione; gestione degli stati 402/403/429 con degradazione ai soli livelli di reputazione e regole — la consegna della posta non viene mai bloccata.
+- Riaddestramento: nuovo endpoint `src/routes/api/public/spam-retrain.ts` chiamato una volta al giorno dall'attività pianificata già esistente, con lotto limitato, lock a riga singola, deduplica delle impronte e stato di pausa persistito.
+
 - Funzioni server `reportSpam` / `reportNotSpam` in `src/lib/spam.functions.ts` con autenticazione.
 - UI: scheda Spam e voci di menu in `src/routes/_authenticated/mail.tsx` e `MessageActionsMenu.tsx`; impostazioni in `MailSettingsSection.tsx`.
