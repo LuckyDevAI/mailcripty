@@ -1035,19 +1035,21 @@ function MailPage() {
                 <LayoutDashboard className="size-4" /> Dashboard
               </Link>
             </Button>
-            <div className="flex flex-nowrap items-center gap-3">
-              <DeleteAccountButton />
-              <Button variant="exit" size="sm" onClick={() => void handleSignOut()}>
-                <LogOut className="size-4" /> Esci account
+            <div className="flex flex-nowrap items-center gap-2">
+              <DeleteAccountButton className="h-6 gap-1 px-2 text-[0.65rem] [&_svg]:size-3" />
+              <Button variant="exit" size="sm" onClick={() => void handleSignOut()} className="h-6 gap-1 px-2 text-[0.65rem]">
+                <LogOut className="size-3" /> Esci account
               </Button>
               <span className="group relative inline-flex">
-                <Button variant="success" size="sm" onClick={handleLock} className="whitespace-nowrap">
-                  <LockKeyhole className="size-4" /> Blocca account
+                <Button variant="success" size="sm" onClick={handleLock} className="h-6 gap-1 whitespace-nowrap px-2 text-[0.65rem]">
+                  <LockKeyhole className="size-3" /> Blocca account
                 </Button>
                 <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
                   Rientra con Master Password
                 </span>
               </span>
+            </div>
+
             </div>
           </div>
         </div>
