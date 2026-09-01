@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PenLine, Loader2 } from "lucide-react";
+import { PenLine, Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,24 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useMailSettings } from "@/hooks/useMailSettings";
 
-/** Firma personale e risposta automatica (fuori sede). */
+const SEVERITIES = [
+  { value: "permissive", label: "Permissivo" },
+  { value: "normal", label: "Normale" },
+  { value: "strict", label: "Severo" },
+] as const;
+
+function toList(text: string) {
+  return Array.from(
+    new Set(
+      text
+        .split(/[\s,;\n]+/)
+        .map((v) => v.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  );
+}
+
+/** Firma personale, risposta automatica (fuori sede) e filtro antispam. */
 export function MailSettingsSection({ userId }: { userId: string | null }) {
   const { settings, loading, save } = useMailSettings(userId);
   const [signature, setSignature] = useState("");
@@ -17,6 +34,11 @@ export function MailSettingsSection({ userId }: { userId: string | null }) {
   const [autoBody, setAutoBody] = useState("");
   const [autoFrom, setAutoFrom] = useState("");
   const [autoTo, setAutoTo] = useState("");
+  const [spamEnabled, setSpamEnabled] = useState(true);
+  const [spamSeverity, setSpamSeverity] =
+    useState<(typeof SEVERITIES)[number]["value"]>("normal");
+  const [blocklist, setBlocklist] = useState("");
+  const [safelist, setSafelist] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -28,6 +50,10 @@ export function MailSettingsSection({ userId }: { userId: string | null }) {
     setAutoBody(settings.autoreply_body);
     setAutoFrom(settings.autoreply_from ? settings.autoreply_from.slice(0, 16) : "");
     setAutoTo(settings.autoreply_to ? settings.autoreply_to.slice(0, 16) : "");
+    setSpamEnabled(settings.spam_filter_enabled);
+    setSpamSeverity(settings.spam_severity);
+    setBlocklist((settings.spam_blocklist ?? []).join("\n"));
+    setSafelist((settings.spam_safelist ?? []).join("\n"));
   }, [loading, settings]);
 
   const handleSave = async () => {
@@ -44,6 +70,10 @@ export function MailSettingsSection({ userId }: { userId: string | null }) {
       autoreply_body: autoBody,
       autoreply_from: autoFrom ? new Date(autoFrom).toISOString() : null,
       autoreply_to: autoTo ? new Date(autoTo).toISOString() : null,
+      spam_filter_enabled: spamEnabled,
+      spam_severity: spamSeverity,
+      spam_blocklist: toList(blocklist),
+      spam_safelist: toList(safelist),
     });
     setSaving(false);
     if (error) toast.error("Impostazioni non salvate", { description: error });
