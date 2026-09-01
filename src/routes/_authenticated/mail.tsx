@@ -54,6 +54,7 @@ import {
   MAX_ATTACHMENTS_BYTES,
   type AttachmentRow,
 } from "@/lib/attachments";
+import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
@@ -1310,7 +1311,14 @@ function MailPage() {
                         <ul className="mt-3 space-y-1 border-t border-border pt-3">
                           {attachments[m.id]!.map((a) => (
                             <li key={a.id} className="flex items-center justify-between gap-2 text-xs">
-                              <span className="flex min-w-0 items-center gap-2">
+                              <span className="flex min-w-0 items-center gap-3">
+                                {a.mime_type.startsWith("image/") && userId && privateKeyRef.current ? (
+                                  <AttachmentPreview
+                                    row={a}
+                                    userId={userId}
+                                    privateKey={privateKeyRef.current}
+                                  />
+                                ) : null}
                                 <Paperclip className="size-3 shrink-0 text-primary" />
                                 <span className="truncate">{a.filename}</span>
                                 <span className="text-muted-foreground">{formatBytes(a.size_bytes)}</span>
