@@ -59,12 +59,6 @@ import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { usePlan } from "@/hooks/usePlan";
 import {
   enrollPasskey,
@@ -1245,26 +1239,25 @@ function MailPage() {
                 </button>
               </span>
             ))}
-            <TooltipProvider delayDuration={200}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-label="Nuova cartella"
-                    onClick={() => {
-                      const name = window.prompt("Nome della nuova cartella");
-                      if (name === null) return;
-                      setNewFolder(name);
-                      void handleCreateFolder(name);
-                    }}
-                  >
-                    <FolderPlus className="size-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">Nuova cartella</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <span className="group relative inline-flex">
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label="Nuova cartella"
+                title="Nuova cartella"
+                onClick={() => {
+                  const name = window.prompt("Nome della nuova cartella");
+                  if (name === null) return;
+                  setNewFolder(name);
+                  void handleCreateFolder(name);
+                }}
+              >
+                <FolderPlus className="size-4" />
+              </Button>
+              <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                Nuova cartella
+              </span>
+            </span>
           </div>
 
 
