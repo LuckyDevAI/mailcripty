@@ -1141,11 +1141,47 @@ const DICTS: Record<string, Dict> = {
   bn,
 };
 
+/** Dizionari di base (codice) — usati dal pannello admin come riferimento. */
+export const BASE_DICTS = DICTS;
+
+/** Elenco completo delle chiavi traducibili. */
+export const TRANSLATION_KEYS = Object.keys(en).sort();
+
+/** Testo di default (da codice) per una lingua/chiave. */
+export function baseTranslation(lang: string, key: string): string {
+  return DICTS[lang]?.[key] ?? en[key] ?? "";
+}
+
+/** Override caricati dal database (modificabili dal pannello /admin). */
+let OVERRIDES: Record<string, Dict> = {};
+
+export function setTranslationOverrides(next: Record<string, Dict>): void {
+  OVERRIDES = next;
+}
+
+/** Scarica dal database le traduzioni personalizzate dal pannello /admin. */
+export async function fetchTranslationOverrides(): Promise<Record<string, Dict>> {
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const { data } = await supabase.from("translation_overrides").select("lang, key, value");
+    const out: Record<string, Dict> = {};
+    for (const row of data ?? []) {
+      (out[row.lang] ??= {})[row.key] = row.value;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+
 export function translate(lang: string, key: string, vars?: Record<string, string>): string {
-  const raw = DICTS[lang]?.[key] ?? en[key] ?? key;
+  const raw =
+    OVERRIDES[lang]?.[key] ?? DICTS[lang]?.[key] ?? OVERRIDES["en"]?.[key] ?? en[key] ?? key;
   if (!vars) return raw;
   return Object.entries(vars).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`, v), raw);
 }
+
 
 export function detectLang(): LangCode {
   if (typeof navigator === "undefined") return "it";
@@ -1167,12 +1203,26 @@ const I18nContext = createContext<I18nValue | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<LangCode>("it");
+  const [overridesVersion, setOverridesVersion] = useState(0);
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     const initial =
       saved && LANGUAGES.some((l) => l.code === saved) ? (saved as LangCode) : detectLang();
     setLangState(initial);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const rows = await fetchTranslationOverrides();
+      if (cancelled) return;
+      setTranslationOverrides(rows);
+      setOverridesVersion((v) => v + 1);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -1183,12 +1233,14 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const setLang = useCallback((l: LangCode) => setLangState(l), []);
   const t = useCallback(
     (key: string, vars?: Record<string, string>) => translate(lang, key, vars),
-    [lang],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang, overridesVersion],
   );
 
   const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
+
 
 export function useI18n(): I18nValue {
   const ctx = useContext(I18nContext);
