@@ -1141,11 +1141,31 @@ const DICTS: Record<string, Dict> = {
   bn,
 };
 
+/** Dizionari di base (codice) — usati dal pannello admin come riferimento. */
+export const BASE_DICTS = DICTS;
+
+/** Elenco completo delle chiavi traducibili. */
+export const TRANSLATION_KEYS = Object.keys(en).sort();
+
+/** Testo di default (da codice) per una lingua/chiave. */
+export function baseTranslation(lang: string, key: string): string {
+  return DICTS[lang]?.[key] ?? en[key] ?? "";
+}
+
+/** Override caricati dal database (modificabili dal pannello /admin). */
+let OVERRIDES: Record<string, Dict> = {};
+
+export function setTranslationOverrides(next: Record<string, Dict>): void {
+  OVERRIDES = next;
+}
+
 export function translate(lang: string, key: string, vars?: Record<string, string>): string {
-  const raw = DICTS[lang]?.[key] ?? en[key] ?? key;
+  const raw =
+    OVERRIDES[lang]?.[key] ?? DICTS[lang]?.[key] ?? OVERRIDES["en"]?.[key] ?? en[key] ?? key;
   if (!vars) return raw;
   return Object.entries(vars).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`, v), raw);
 }
+
 
 export function detectLang(): LangCode {
   if (typeof navigator === "undefined") return "it";
