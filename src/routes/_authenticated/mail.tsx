@@ -767,12 +767,13 @@ function MailPage() {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, folder_id: folderId } : m)));
   };
 
-  const handleCreateFolder = async () => {
-    if (newFolder.trim().length < 2) {
+  const handleCreateFolder = async (nameArg?: string) => {
+    const name = (nameArg ?? newFolder).trim();
+    if (name.length < 2) {
       toast.error("Il nome della cartella è troppo corto");
       return;
     }
-    const { error } = await folders.create(newFolder);
+    const { error } = await folders.create(name);
     if (error) {
       toast.error("Cartella non creata", { description: error });
       return;
