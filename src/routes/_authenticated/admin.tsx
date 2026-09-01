@@ -299,6 +299,48 @@ function AdminPage() {
               </table>
             </div>
           </div>
+
+          <div className="mt-8 panel p-5">
+            <h2 className="text-lg font-semibold">Log eliminazioni account</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Registro delle cancellazioni definitive richieste dagli utenti (ultime 100).
+            </p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[720px] text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                    <th className="py-2 pr-4">Data</th>
+                    <th className="py-2 pr-4">Email</th>
+                    <th className="py-2 pr-4">Esito</th>
+                    <th className="py-2 pr-4">IP</th>
+                    <th className="py-2">Dispositivo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {deletions.map((d) => (
+                    <tr key={d.id} className="border-b border-border/60">
+                      <td className="py-3 pr-4 text-muted-foreground">
+                        {new Date(d.created_at).toLocaleString("it-IT")}
+                      </td>
+                      <td className="py-3 pr-4 font-mono text-xs">{d.email ?? "—"}</td>
+                      <td className="py-3 pr-4">{d.status}</td>
+                      <td className="py-3 pr-4 font-mono text-xs">{d.ip ?? "—"}</td>
+                      <td className="max-w-[280px] truncate py-3 text-xs text-muted-foreground">
+                        {d.user_agent ?? "—"}
+                      </td>
+                    </tr>
+                  ))}
+                  {deletions.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-6 text-center text-muted-foreground">
+                        Nessuna eliminazione registrata.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </main>
       <SiteFooter />
