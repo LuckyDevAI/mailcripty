@@ -8,6 +8,8 @@ import { Loader2, ShieldAlert, ShieldCheck, Users } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
+import { TranslationsSection } from "@/components/admin/TranslationsSection";
+
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
