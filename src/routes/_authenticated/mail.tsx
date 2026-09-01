@@ -1037,9 +1037,14 @@ function MailPage() {
             </Button>
             <div className="flex flex-nowrap items-center gap-3">
               <DeleteAccountButton />
-              <Button variant="secondary" size="sm" onClick={handleLock} className="whitespace-nowrap">
-                <LockKeyhole className="size-4" /> Blocca account
-              </Button>
+              <span className="group relative inline-flex">
+                <Button variant="success" size="sm" onClick={handleLock} className="whitespace-nowrap">
+                  <LockKeyhole className="size-4" /> Blocca account
+                </Button>
+                <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                  Rientra con Master Password
+                </span>
+              </span>
               <Button variant="destructive" size="sm" onClick={() => void handleSignOut()}>
                 <LogOut className="size-4" /> Esci account
               </Button>
