@@ -25,7 +25,13 @@ function toLocalInput(date: Date) {
 }
 
 /** Menu azioni per le email ricevute: stato di lettura e rinvio programmato. */
-export function MessageActionsMenu({ isRead, snoozedUntil, onSetRead, onSnooze }: Props) {
+export function MessageActionsMenu({
+  isRead,
+  snoozedUntil,
+  onSetRead,
+  onSnooze,
+  mode = "dots",
+}: Props) {
   const [custom, setCustom] = useState("");
 
   const quick = (hours: number) => {
