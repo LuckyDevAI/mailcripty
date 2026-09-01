@@ -55,6 +55,7 @@ import {
   type AttachmentRow,
 } from "@/lib/attachments";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
+import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
@@ -125,6 +126,7 @@ type MessageRow = {
   in_reply_to: string | null;
   thread_id: string | null;
   has_attachments: boolean;
+  snoozed_until: string | null;
 };
 
 function MailPage() {
@@ -143,7 +145,7 @@ function MailPage() {
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<
-    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "trash"
+    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "snoozed" | "trash"
   >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
@@ -682,6 +684,33 @@ function MailPage() {
     setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, is_starred: next } : m)));
   };
 
+  const handleSetRead = async (row: MessageRow, read: boolean) => {
+    const value = read ? new Date().toISOString() : null;
+    const { error } = await supabase.from("messages").update({ read_at: value }).eq("id", row.id);
+    if (error) {
+      toast.error("Stato di lettura non aggiornato", { description: error.message });
+      return;
+    }
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, read_at: value } : m)));
+    toast.success(read ? "Segnata come già letta" : "Segnata da leggere");
+  };
+
+  const handleSnooze = async (row: MessageRow, iso: string | null) => {
+    if (iso && new Date(iso).getTime() <= Date.now()) {
+      toast.error("Scegli una data e un'ora future");
+      return;
+    }
+    const { error } = await supabase.from("messages").update({ snoozed_until: iso }).eq("id", row.id);
+    if (error) {
+      toast.error("Rinvio non riuscito", { description: error.message });
+      return;
+    }
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, snoozed_until: iso } : m)));
+    toast.success(
+      iso ? `Posticipata al ${new Date(iso).toLocaleString("it-IT")}` : "Rinvio annullato",
+    );
+  };
+
   const handleMoveToFolder = async (id: string, folderId: string | null) => {
     await supabase.from("messages").update({ folder_id: folderId }).eq("id", id);
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, folder_id: folderId } : m)));
@@ -717,6 +746,14 @@ function MailPage() {
         case "scheduled":
           list = live.filter((m) => m.status === "scheduled");
           break;
+        case "snoozed":
+          list = live.filter(
+            (m) =>
+              m.recipient_id === userId &&
+              !!m.snoozed_until &&
+              new Date(m.snoozed_until).getTime() > Date.now(),
+          );
+          break;
         case "sent":
           list = live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
           break;
@@ -724,7 +761,12 @@ function MailPage() {
           list = [];
           break;
         default:
-          list = live.filter((m) => m.recipient_id === userId && m.status !== "scheduled");
+          list = live.filter(
+            (m) =>
+              m.recipient_id === userId &&
+              m.status !== "scheduled" &&
+              (!m.snoozed_until || new Date(m.snoozed_until).getTime() <= Date.now()),
+          );
       }
     }
     if (onlyUnread) list = list.filter((m) => !m.read_at && m.recipient_id === userId);
@@ -772,6 +814,13 @@ function MailPage() {
       starred: messages.filter((m) => m.is_starred && !m.deleted_at && !m.read_at).length,
       drafts: draftStore.drafts.length,
       scheduled: messages.filter((m) => m.status === "scheduled" && !m.deleted_at).length,
+      snoozed: messages.filter(
+        (m) =>
+          m.recipient_id === userId &&
+          !m.deleted_at &&
+          !!m.snoozed_until &&
+          new Date(m.snoozed_until).getTime() > Date.now(),
+      ).length,
       trash: 0,
     }),
     [messages, userId, draftStore.drafts],
@@ -1069,7 +1118,7 @@ function MailPage() {
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
             <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
-              {(["inbox", "sent", "drafts", "starred", "scheduled", "trash"] as const).map((tab) => {
+              {(["inbox", "sent", "drafts", "starred", "scheduled", "snoozed", "trash"] as const).map((tab) => {
                 const active = openTab === tab && !activeFolder;
                 const labels = {
                   inbox: "In arrivo",
@@ -1077,6 +1126,7 @@ function MailPage() {
                   drafts: "Bozze",
                   starred: "Speciali",
                   scheduled: "Programmati",
+                  snoozed: "Posticipati",
                   trash: "Cestino",
                 } as const;
 
@@ -1252,6 +1302,20 @@ function MailPage() {
                       >
                         <Star className={`size-4 ${m.is_starred ? "fill-current" : ""}`} />
                       </button>
+                      {m.recipient_id === userId && !m.deleted_at && (
+                        <MessageActionsMenu
+                          isRead={!!m.read_at}
+                          snoozedUntil={m.snoozed_until}
+                          onSetRead={(read) => void handleSetRead(m, read)}
+                          onSnooze={(iso) => void handleSnooze(m, iso)}
+                        />
+                      )}
+                      {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (
+                        <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
+                          <Clock className="size-3" />
+                          {new Date(m.snoozed_until).toLocaleString("it-IT")}
+                        </span>
+                      )}
                       {folders.folders.length > 0 && (
                         <select
                           aria-label="Sposta in cartella"

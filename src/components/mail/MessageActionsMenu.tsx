@@ -1,0 +1,109 @@
+import { useState } from "react";
+import { AlarmClock, Check, MailOpen, Mail, MoreHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+type Props = {
+  isRead: boolean;
+  snoozedUntil: string | null;
+  onSetRead: (read: boolean) => void;
+  onSnooze: (iso: string | null) => void;
+};
+
+function toLocalInput(date: Date) {
+  const off = date.getTimezoneOffset();
+  return new Date(date.getTime() - off * 60000).toISOString().slice(0, 16);
+}
+
+/** Menu azioni per le email ricevute: stato di lettura e rinvio programmato. */
+export function MessageActionsMenu({ isRead, snoozedUntil, onSetRead, onSnooze }: Props) {
+  const [custom, setCustom] = useState("");
+
+  const quick = (hours: number) => {
+    const d = new Date(Date.now() + hours * 3600_000);
+    onSnooze(d.toISOString());
+  };
+
+  const tomorrowMorning = () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    d.setHours(8, 0, 0, 0);
+    onSnooze(d.toISOString());
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          aria-label="Altre azioni"
+          className="text-muted-foreground transition-colors hover:text-primary"
+        >
+          <MoreHorizontal className="size-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64 bg-popover">
+        <DropdownMenuLabel>Stato</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => onSetRead(true)} disabled={isRead}>
+          <MailOpen className="size-4" /> Segna già letta
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onSetRead(false)} disabled={!isRead}>
+          <Mail className="size-4" /> Segna da leggere
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="flex items-center gap-2">
+          <AlarmClock className="size-4 text-primary" /> Posticipa
+        </DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => quick(1)}>Tra 1 ora</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => quick(3)}>Tra 3 ore</DropdownMenuItem>
+        <DropdownMenuItem onSelect={tomorrowMorning}>Domani mattina (08:00)</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => quick(24 * 7)}>Tra una settimana</DropdownMenuItem>
+
+        <div
+          className="flex items-end gap-2 px-2 py-2"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <label className="flex-1 space-y-1 text-[11px] text-muted-foreground">
+            Data e ora
+            <input
+              type="datetime-local"
+              min={toLocalInput(new Date())}
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              className="w-full rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
+            />
+          </label>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={!custom}
+            onClick={() => {
+              if (!custom) return;
+              onSnooze(new Date(custom).toISOString());
+              setCustom("");
+            }}
+          >
+            <Check className="size-4" />
+          </Button>
+        </div>
+
+        {snoozedUntil && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => onSnooze(null)}>
+              Annulla rinvio ({new Date(snoozedUntil).toLocaleString("it-IT")})
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
