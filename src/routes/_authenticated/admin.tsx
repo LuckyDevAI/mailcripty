@@ -39,10 +39,20 @@ type Row = {
   isAdmin: boolean;
 };
 
+type DeletionLog = {
+  id: string;
+  email: string | null;
+  status: string;
+  ip: string | null;
+  user_agent: string | null;
+  created_at: string;
+};
+
 function AdminPage() {
   const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
+  const [deletions, setDeletions] = useState<DeletionLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
