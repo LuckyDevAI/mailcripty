@@ -17,9 +17,11 @@ Tre livelli, dal più economico al più costoso, applicati in ordine:
 
 1. **Reputazione** — tabella di punteggio per mittente e dominio, aggiornata a ogni segnalazione dell'utente. Un dominio già segnalato più volte viene bloccato subito, senza chiamare l'AI.
 2. **Regole apprese** — parole chiave e schemi (link accorciati, allegati eseguibili, mittente che non corrisponde al dominio del reply-to) con pesi che si aggiornano automaticamente.
-3. **Classificatore AI** — solo per i messaggi che i primi due livelli non risolvono: il testo in chiaro del messaggio esterno viene inviato al modello di Lovable AI, che restituisce punteggio 0-100, categoria (phishing, pubblicità, truffa, legittimo) e una motivazione breve.
+3. **Somiglianza semantica (embeddings)** — di ogni spam confermato viene salvata un'impronta numerica del testo. Un nuovo messaggio riscritto ma con lo stesso contenuto viene riconosciuto per somiglianza, senza bisogno di interrogare l'LLM. È il livello che rende il filtro davvero "autoaggiornante": ogni segnalazione allarga subito la memoria delle campagne note.
+4. **Classificatore LLM** — solo per i messaggi che i livelli precedenti non risolvono: il testo in chiaro del messaggio esterno viene inviato al modello di Lovable AI, che restituisce punteggio 0-100, categoria (phishing, pubblicità, truffa, legittimo) e una motivazione breve.
 
-**Autoaggiornamento**: un'attività pianificata giornaliera rilegge le segnalazioni delle ultime 24 ore, ricalcola i punteggi di reputazione, promuove a regola automatica gli schemi ricorrenti e ritara le soglie. Le regole così apprese sono visibili e cancellabili dal pannello `/admin`.
+**Autoaggiornamento**: un'attività pianificata giornaliera rilegge le segnalazioni delle ultime 24 ore, ricalcola i punteggi di reputazione, calcola le impronte dei nuovi spam confermati, promuove a regola automatica gli schemi ricorrenti, ritara le soglie ed elimina le impronte vecchie o smentite. Le regole così apprese sono visibili e cancellabili dal pannello `/admin`.
+
 
 ## Limite dovuto alla cifratura
 
