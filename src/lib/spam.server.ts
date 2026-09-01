@@ -215,7 +215,7 @@ export async function classifyIncoming(params: {
       if (new RegExp(rule.pattern, 'i').test(haystack)) {
         score += rule.weight
         reasons.push('schema sospetto nel testo')
-        void supabaseAdmin.rpc as unknown
+        
       }
     } catch {
       // pattern non valido: ignorato
