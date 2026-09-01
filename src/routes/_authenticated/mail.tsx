@@ -55,6 +55,7 @@ import {
   type AttachmentRow,
 } from "@/lib/attachments";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
+import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
@@ -1301,6 +1302,20 @@ function MailPage() {
                       >
                         <Star className={`size-4 ${m.is_starred ? "fill-current" : ""}`} />
                       </button>
+                      {m.recipient_id === userId && !m.deleted_at && (
+                        <MessageActionsMenu
+                          isRead={!!m.read_at}
+                          snoozedUntil={m.snoozed_until}
+                          onSetRead={(read) => void handleSetRead(m, read)}
+                          onSnooze={(iso) => void handleSnooze(m, iso)}
+                        />
+                      )}
+                      {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (
+                        <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
+                          <Clock className="size-3" />
+                          {new Date(m.snoozed_until).toLocaleString("it-IT")}
+                        </span>
+                      )}
                       {folders.folders.length > 0 && (
                         <select
                           aria-label="Sposta in cartella"
