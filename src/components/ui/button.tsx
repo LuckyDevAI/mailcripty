@@ -17,6 +17,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         danger: "bg-danger text-danger-foreground shadow hover:bg-danger/90",
+        exit: "bg-exit text-exit-foreground border border-border shadow hover:bg-exit/90",
         gold: "bg-gold text-gold-foreground shadow hover:bg-gold/90",
         success: "bg-success text-success-foreground shadow hover:bg-success/90",
       },

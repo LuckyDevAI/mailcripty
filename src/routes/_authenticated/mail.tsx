@@ -1045,7 +1045,7 @@ function MailPage() {
                   Rientra con Master Password
                 </span>
               </span>
-              <Button variant="destructive" size="sm" onClick={() => void handleSignOut()}>
+              <Button variant="exit" size="sm" onClick={() => void handleSignOut()}>
                 <LogOut className="size-4" /> Esci account
               </Button>
             </div>
