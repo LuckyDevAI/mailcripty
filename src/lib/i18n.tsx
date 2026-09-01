@@ -1159,6 +1159,22 @@ export function setTranslationOverrides(next: Record<string, Dict>): void {
   OVERRIDES = next;
 }
 
+/** Scarica dal database le traduzioni personalizzate dal pannello /admin. */
+export async function fetchTranslationOverrides(): Promise<Record<string, Dict>> {
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    const { data } = await supabase.from("translation_overrides").select("lang, key, value");
+    const out: Record<string, Dict> = {};
+    for (const row of data ?? []) {
+      (out[row.lang] ??= {})[row.key] = row.value;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+
 export function translate(lang: string, key: string, vars?: Record<string, string>): string {
   const raw =
     OVERRIDES[lang]?.[key] ?? DICTS[lang]?.[key] ?? OVERRIDES["en"]?.[key] ?? en[key] ?? key;
