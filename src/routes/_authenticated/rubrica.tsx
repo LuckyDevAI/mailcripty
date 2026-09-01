@@ -90,32 +90,38 @@ function ContactsPage() {
       </header>
 
       <main className="mx-auto grid w-full max-w-5xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[340px_1fr]">
-        <section className="panel h-fit p-4">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <UserPlus className="size-4 text-primary" /> Nuovo contatto
+        <section className="panel h-fit p-2.5">
+          <h2 className="flex items-center gap-1.5 text-xs font-semibold">
+            <UserPlus className="size-3.5 text-primary" /> Nuovo contatto
           </h2>
-          <div className="mt-3 space-y-2">
-            <div className="space-y-1">
-              <Label htmlFor="c-name" className="text-xs">Nome</Label>
-              <Input id="c-name" className="h-8 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="c-address" className="text-xs">Indirizzo</Label>
-              <Input
-                id="c-address"
-                type="email"
-                className="h-8 text-sm"
-                placeholder="nome@mailcripty.com"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="c-notes" className="text-xs">Note</Label>
-              <Input id="c-notes" className="h-8 text-sm" value={notes} onChange={(e) => setNotes(e.target.value)} />
-            </div>
-            <Button size="sm" className="w-full" disabled={saving} onClick={() => void handleAdd()}>
-              {saving ? <Loader2 className="size-4 animate-spin" /> : <UserPlus className="size-4" />}
+          <div className="mt-1.5 space-y-1.5">
+            <Label htmlFor="c-name" className="sr-only">Nome</Label>
+            <Input
+              id="c-name"
+              className="h-7 text-xs"
+              placeholder="Nome"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <Label htmlFor="c-address" className="sr-only">Indirizzo</Label>
+            <Input
+              id="c-address"
+              type="email"
+              className="h-7 text-xs"
+              placeholder="nome@mailcripty.com"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+            <Label htmlFor="c-notes" className="sr-only">Note</Label>
+            <Input
+              id="c-notes"
+              className="h-7 text-xs"
+              placeholder="Note"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+            <Button size="sm" className="h-7 w-full text-xs" disabled={saving} onClick={() => void handleAdd()}>
+              {saving ? <Loader2 className="size-3.5 animate-spin" /> : <UserPlus className="size-3.5" />}
               Aggiungi
             </Button>
           </div>
