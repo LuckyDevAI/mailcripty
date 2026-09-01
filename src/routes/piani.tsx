@@ -114,14 +114,20 @@ function PricingPage() {
                   {plan.tier === "free" ? "Free 6 mesi" : plan.name}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{t(`plan.${plan.tier}.tagline`)}</p>
-                <span className="group relative mt-6 inline-flex w-fit flex-col">
-                  <span className="font-mono text-4xl font-bold">{plan.priceLabel}</span>
+                <span className="mt-6 inline-flex w-fit items-center gap-3">
+                  <span className="font-mono text-4xl font-bold">
+                    {plan.tier === "free" ? plan.priceLabel : plan.priceLabel.replace("/anno", "")}
+                  </span>
                   {plan.tier !== "free" && (
-                    <span className="pointer-events-none absolute bottom-full left-0 z-50 mb-2 whitespace-pre-line rounded-md border border-border bg-popover px-2 py-1 text-center text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
-                      {"PROMO 1 ANNO\ndopo ogni 6 mesi"}
-                    </span>
+                    <img
+                      src={promoBadge.url}
+                      alt="Promo 1 anno, dopo ogni 6 mesi"
+                      className="h-16 w-16 shrink-0 object-contain"
+                      loading="lazy"
+                    />
                   )}
                 </span>
+
                 <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} {t("pricing.storage")} cifrato</p>
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
