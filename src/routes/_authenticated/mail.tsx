@@ -1032,6 +1032,7 @@ function MailPage() {
             <Button variant="secondary" size="sm" onClick={handleLock}>
               <LockKeyhole className="size-4" /> Blocca
             </Button>
+            <DeleteAccountButton />
             <Button variant="destructive" size="sm" onClick={() => void handleSignOut()}>
               <LogOut className="size-4" /> Esci
             </Button>
