@@ -46,26 +46,40 @@ export function MessageActionsMenu({
     onSnooze(d.toISOString());
   };
 
+  const isSnooze = mode === "snooze";
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          aria-label="Altre azioni"
-          className="text-muted-foreground transition-colors hover:text-primary"
-        >
-          <MoreHorizontal className="size-4" />
-        </button>
+        {isSnooze ? (
+          <button
+            aria-label="Posticipa"
+            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
+          >
+            <AlarmClock className="size-3.5" /> Posticipa
+          </button>
+        ) : (
+          <button
+            aria-label="Altre azioni"
+            className="text-muted-foreground transition-colors hover:text-primary"
+          >
+            <MoreHorizontal className="size-4" />
+          </button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 bg-popover">
-        <DropdownMenuLabel>Stato</DropdownMenuLabel>
-        <DropdownMenuItem onSelect={() => onSetRead(true)} disabled={isRead}>
-          <MailOpen className="size-4" /> Segna già letta
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => onSetRead(false)} disabled={!isRead}>
-          <Mail className="size-4" /> Segna da leggere
-        </DropdownMenuItem>
-
-        <DropdownMenuSeparator />
+        {!isSnooze && (
+          <>
+            <DropdownMenuLabel>Stato</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => onSetRead(true)} disabled={isRead}>
+              <MailOpen className="size-4" /> Segna già letta
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onSetRead(false)} disabled={!isRead}>
+              <Mail className="size-4" /> Segna da leggere
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuLabel className="flex items-center gap-2">
           <AlarmClock className="size-4 text-primary" /> Posticipa
         </DropdownMenuLabel>
