@@ -122,15 +122,16 @@ function PricingPage() {
                     </span>
                   )}
                 </span>
-                <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} {t("pricing.storage")}</p>
+                <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} {t("pricing.storage")} cifrato</p>
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
-                  {[1, 2, 3, 4].map((n) => (
+                  {(plan.tier === "free" ? [1, 2, 3, 4] : [2, 3, 4]).map((n) => (
                     <li key={n} className="flex items-start gap-2">
                       <Check className="mt-0.5 size-4 shrink-0 text-success" />
                       <span className="text-muted-foreground">{t(`plan.${plan.tier}.f${n}`)}</span>
                     </li>
                   ))}
+
                   {plan.tier !== "free" && (
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 size-4 shrink-0 text-success" />
