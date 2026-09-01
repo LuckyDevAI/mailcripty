@@ -34,14 +34,19 @@ export function DeleteAccountButton({ className }: { className?: string }) {
 
   return (
     <>
-      <Button
-        variant="gold"
-        size="sm"
-        className={className}
-        onClick={() => setStep("disclaimer")}
-      >
-        <Trash2 className="size-4" /> Elimina account
-      </Button>
+      <span className="group relative inline-flex">
+        <Button
+          variant="gold"
+          size="sm"
+          className={className}
+          onClick={() => setStep("disclaimer")}
+        >
+          <Trash2 className="size-4" /> Elimina account
+        </Button>
+        <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-destructive/40 bg-popover px-2 py-1 text-xs font-semibold text-destructive opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+          ATTENZIONE: AZIONE IRREVERSIBILE !!!
+        </span>
+      </span>
 
       {step && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 p-4 backdrop-blur">
