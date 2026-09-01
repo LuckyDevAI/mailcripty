@@ -399,6 +399,7 @@ function MailPage() {
     setWorking(true);
     try {
       privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, master);
+      if (userId) saveVaultSession(userId, master);
       setMaster("");
       setUnlocked(true);
     } catch {
@@ -409,6 +410,7 @@ function MailPage() {
   };
 
   const handleLock = () => {
+    clearVaultSession();
     privateKeyRef.current = null;
     setDecrypted({});
     setUnlocked(false);
