@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as CookieRouteImport } from './routes/cookie'
+import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as EulaRouteImport } from './routes/eula'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as PianiRouteImport } from './routes/piani'
@@ -42,6 +43,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const CookieRoute = CookieRouteImport.update({
   id: '/cookie',
   path: '/cookie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesktopRoute = DesktopRouteImport.update({
+  id: '/desktop',
+  path: '/desktop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EulaRoute = EulaRouteImport.update({
@@ -136,6 +142,7 @@ const LovableEmailTransactionalPreviewRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cookie': typeof CookieRoute
+  '/desktop': typeof DesktopRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/piani': typeof PianiRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cookie': typeof CookieRoute
+  '/desktop': typeof DesktopRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/piani': typeof PianiRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/cookie': typeof CookieRoute
+  '/desktop': typeof DesktopRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/piani': typeof PianiRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/cookie'
+    | '/desktop'
     | '/eula'
     | '/gdpr'
     | '/piani'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/cookie'
+    | '/desktop'
     | '/eula'
     | '/gdpr'
     | '/piani'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/cookie'
+    | '/desktop'
     | '/eula'
     | '/gdpr'
     | '/piani'
@@ -269,6 +281,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   CookieRoute: typeof CookieRoute
+  DesktopRoute: typeof DesktopRoute
   EulaRoute: typeof EulaRoute
   GdprRoute: typeof GdprRoute
   PianiRoute: typeof PianiRoute
@@ -303,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/cookie'
       fullPath: '/cookie'
       preLoaderRoute: typeof CookieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desktop': {
+      id: '/desktop'
+      path: '/desktop'
+      fullPath: '/desktop'
+      preLoaderRoute: typeof DesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/eula': {
@@ -452,6 +472,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   CookieRoute: CookieRoute,
+  DesktopRoute: DesktopRoute,
   EulaRoute: EulaRoute,
   GdprRoute: GdprRoute,
   PianiRoute: PianiRoute,
