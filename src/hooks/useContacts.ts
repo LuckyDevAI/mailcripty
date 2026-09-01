@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { syncAliasContacts } from "@/lib/aliasContacts";
 
 export type Contact = {
   id: string;
