@@ -15,6 +15,8 @@ type Props = {
   snoozedUntil: string | null;
   onSetRead: (read: boolean) => void;
   onSnooze: (iso: string | null) => void;
+  /** "dots" = menu completo con i tre puntini, "snooze" = solo pulsante Posticipa */
+  mode?: "dots" | "snooze";
 };
 
 function toLocalInput(date: Date) {
@@ -23,7 +25,13 @@ function toLocalInput(date: Date) {
 }
 
 /** Menu azioni per le email ricevute: stato di lettura e rinvio programmato. */
-export function MessageActionsMenu({ isRead, snoozedUntil, onSetRead, onSnooze }: Props) {
+export function MessageActionsMenu({
+  isRead,
+  snoozedUntil,
+  onSetRead,
+  onSnooze,
+  mode = "dots",
+}: Props) {
   const [custom, setCustom] = useState("");
 
   const quick = (hours: number) => {
@@ -38,26 +46,40 @@ export function MessageActionsMenu({ isRead, snoozedUntil, onSetRead, onSnooze }
     onSnooze(d.toISOString());
   };
 
+  const isSnooze = mode === "snooze";
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          aria-label="Altre azioni"
-          className="text-muted-foreground transition-colors hover:text-primary"
-        >
-          <MoreHorizontal className="size-4" />
-        </button>
+        {isSnooze ? (
+          <button
+            aria-label="Posticipa"
+            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
+          >
+            <AlarmClock className="size-3.5" /> Posticipa
+          </button>
+        ) : (
+          <button
+            aria-label="Altre azioni"
+            className="text-muted-foreground transition-colors hover:text-primary"
+          >
+            <MoreHorizontal className="size-4" />
+          </button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 bg-popover">
-        <DropdownMenuLabel>Stato</DropdownMenuLabel>
-        <DropdownMenuItem onSelect={() => onSetRead(true)} disabled={isRead}>
-          <MailOpen className="size-4" /> Segna già letta
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => onSetRead(false)} disabled={!isRead}>
-          <Mail className="size-4" /> Segna da leggere
-        </DropdownMenuItem>
-
-        <DropdownMenuSeparator />
+        {!isSnooze && (
+          <>
+            <DropdownMenuLabel>Stato</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => onSetRead(true)} disabled={isRead}>
+              <MailOpen className="size-4" /> Segna già letta
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onSetRead(false)} disabled={!isRead}>
+              <Mail className="size-4" /> Segna da leggere
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuLabel className="flex items-center gap-2">
           <AlarmClock className="size-4 text-primary" /> Posticipa
         </DropdownMenuLabel>

@@ -73,7 +73,7 @@ import {
   readVaultSession,
   saveVaultSession,
 } from "@/lib/vaultSession";
-import { Fingerprint, AlertTriangle } from "lucide-react";
+import { Fingerprint, AlertTriangle, Mail, MailOpen } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
 
@@ -1334,6 +1334,31 @@ function MailPage() {
                     <p className="font-mono text-xs text-muted-foreground">
                       {openTab === "inbox" ? `da ${m.sender_email}` : `a ${m.recipient_email}`}
                     </p>
+                    {m.recipient_id === userId && !m.deleted_at && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          onClick={() => void handleSetRead(m, true)}
+                          disabled={!!m.read_at}
+                          className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+                        >
+                          <MailOpen className="size-3.5" /> Segna già letta
+                        </button>
+                        <button
+                          onClick={() => void handleSetRead(m, false)}
+                          disabled={!m.read_at}
+                          className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+                        >
+                          <Mail className="size-3.5" /> Segna da leggere
+                        </button>
+                        <MessageActionsMenu
+                          mode="snooze"
+                          isRead={!!m.read_at}
+                          snoozedUntil={m.snoozed_until}
+                          onSetRead={(read) => void handleSetRead(m, read)}
+                          onSnooze={(iso) => void handleSnooze(m, iso)}
+                        />
+                      </div>
+                    )}
                     <div className="flex flex-wrap items-center gap-3">
                       {m.status === "scheduled" && m.scheduled_at && (
                         <span className="flex items-center gap-1 rounded-md border border-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
