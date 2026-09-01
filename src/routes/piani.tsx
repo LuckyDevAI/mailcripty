@@ -123,6 +123,8 @@ function PricingPage() {
                   )}
                 </span>
                 <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} {t("pricing.storage")}</p>
+                <p className="mt-1 font-mono text-sm text-primary">+ 4 ALIAS</p>
+
 
 
 
