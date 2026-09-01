@@ -160,6 +160,79 @@ export function MailSettingsSection({ userId }: { userId: string | null }) {
         </div>
       </div>
 
+      <div className="mt-6 rounded-lg border border-border bg-surface p-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <ShieldAlert className="size-4 text-primary" /> Filtro antispam A.I. autoaggiornante
+        </h3>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Analizza solo la posta esterna in chiaro: i messaggi tra account MailCripty restano
+          cifrati e vengono valutati unicamente in base alla reputazione del mittente. Ogni
+          segnalazione migliora il filtro automaticamente.
+        </p>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="space-y-3">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={spamEnabled}
+                onChange={(e) => setSpamEnabled(e.target.checked)}
+                className="size-4 accent-[hsl(var(--primary))]"
+              />
+              Attiva il filtro antispam
+            </label>
+            <div className="space-y-1">
+              <Label className="text-xs">Severità</Label>
+              <div className="flex gap-1 rounded-lg border border-border bg-surface-raised p-1">
+                {SEVERITIES.map((s) => (
+                  <button
+                    key={s.value}
+                    type="button"
+                    onClick={() => setSpamSeverity(s.value)}
+                    className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                      spamSeverity === s.value
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="spam-block" className="text-xs">
+                Mittenti o domini bloccati
+              </Label>
+              <Textarea
+                id="spam-block"
+                rows={4}
+                value={blocklist}
+                placeholder={"spam@esempio.com\npromo.xyz"}
+                onChange={(e) => setBlocklist(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="spam-safe" className="text-xs">
+                Lista sicura (mai spam)
+              </Label>
+              <Textarea
+                id="spam-safe"
+                rows={4}
+                value={safelist}
+                placeholder={"banca.it\namico@esempio.com"}
+                onChange={(e) => setSafelist(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+        <p className="mt-3 text-[11px] text-muted-foreground">
+          I contatti in rubrica e i tuoi alias sono sempre considerati sicuri. Lo spam viene
+          eliminato automaticamente dopo 30 giorni.
+        </p>
+      </div>
+
       <Button className="mt-5" disabled={saving || loading} onClick={() => void handleSave()}>
         {saving ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}
         Salva impostazioni
