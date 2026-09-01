@@ -13,6 +13,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
 import { MailSettingsSection } from "@/components/mail/MailSettingsSection";
+import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
 
 import { fingerprint } from "@/lib/crypto";
 import { formatBytes } from "@/lib/plans";
