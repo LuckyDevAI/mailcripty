@@ -11,7 +11,7 @@ import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
 import { TranslationsSection } from "@/components/admin/TranslationsSection";
 
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
     meta: [
       { title: "Pannello admin — MAILCRIPTY" },
@@ -342,6 +342,20 @@ function AdminPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+            <div>
+              <p className="font-mono text-sm uppercase tracking-[0.16em] text-muted-foreground">
+                App desktop
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Carica i pacchetti Windows/macOS/Linux e pubblica manualmente un aggiornamento.
+              </p>
+            </div>
+            <Link to="/admin/versioni">
+              <Button size="sm">Gestisci versioni</Button>
+            </Link>
           </div>
 
           <TranslationsSection />
