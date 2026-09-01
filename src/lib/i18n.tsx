@@ -1187,12 +1187,26 @@ const I18nContext = createContext<I18nValue | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<LangCode>("it");
+  const [overridesVersion, setOverridesVersion] = useState(0);
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     const initial =
       saved && LANGUAGES.some((l) => l.code === saved) ? (saved as LangCode) : detectLang();
     setLangState(initial);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const rows = await fetchTranslationOverrides();
+      if (cancelled) return;
+      setTranslationOverrides(rows);
+      setOverridesVersion((v) => v + 1);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -1203,12 +1217,14 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const setLang = useCallback((l: LangCode) => setLangState(l), []);
   const t = useCallback(
     (key: string, vars?: Record<string, string>) => translate(lang, key, vars),
-    [lang],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang, overridesVersion],
   );
 
   const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
+
 
 export function useI18n(): I18nValue {
   const ctx = useContext(I18nContext);
