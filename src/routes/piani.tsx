@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
-import promoBadge from "@/assets/promo-1-anno.jpg.asset.json";
+import promoBadge from "@/assets/promo-1-anno.png.asset.json";
 
 
 export const Route = createFileRoute("/piani")({
