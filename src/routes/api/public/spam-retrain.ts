@@ -124,7 +124,7 @@ export const Route = createFileRoute('/api/public/spam-retrain')({
                 if (best && best.similarity >= 0.95) {
                   await supabaseAdmin
                     .from('spam_signatures')
-                    .update({ hits: undefined, last_seen_at: new Date().toISOString() } as never)
+                    .update({ last_seen_at: new Date().toISOString() } as never)
                     .eq('id', best.id)
                 } else {
                   await supabaseAdmin.from('spam_signatures').insert({
