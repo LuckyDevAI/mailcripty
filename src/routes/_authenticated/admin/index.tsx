@@ -11,7 +11,7 @@ import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
 import { TranslationsSection } from "@/components/admin/TranslationsSection";
 
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
     meta: [
       { title: "Pannello admin — MAILCRIPTY" },
