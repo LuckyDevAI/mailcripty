@@ -12,7 +12,7 @@ export function StorageMeter({
   percent: number;
 }) {
   return (
-    <div className="w-full max-w-xs rounded-lg border border-border bg-surface-raised px-2 py-1">
+    <div className="w-fit min-w-0 max-w-[190px] rounded-lg border border-border bg-surface-raised px-1.5 py-1">
       <div className="flex items-center justify-between gap-2 text-[10px]">
         <span className="inline-flex items-center gap-1 font-mono uppercase tracking-[0.12em] text-muted-foreground">
           <HardDrive className="size-3 text-primary" /> {plan.name}
