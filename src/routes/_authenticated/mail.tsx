@@ -73,7 +73,7 @@ import {
   readVaultSession,
   saveVaultSession,
 } from "@/lib/vaultSession";
-import { Fingerprint, AlertTriangle } from "lucide-react";
+import { Fingerprint, AlertTriangle, Mail, MailOpen } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
 
