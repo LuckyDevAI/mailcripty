@@ -73,11 +73,19 @@ function AdminPage() {
       return;
     }
 
-    const [{ data: profiles }, { data: plans }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("id, email, created_at").order("created_at"),
-      supabase.from("user_plans").select("user_id, plan, expires_at"),
-      supabase.from("user_roles").select("user_id, role"),
-    ]);
+    const [{ data: profiles }, { data: plans }, { data: roles }, { data: logs }] =
+      await Promise.all([
+        supabase.from("profiles").select("id, email, created_at").order("created_at"),
+        supabase.from("user_plans").select("user_id, plan, expires_at"),
+        supabase.from("user_roles").select("user_id, role"),
+        supabase
+          .from("account_deletion_logs")
+          .select("id, email, status, ip, user_agent, created_at")
+          .order("created_at", { ascending: false })
+          .limit(100),
+      ]);
+
+    setDeletions((logs ?? []) as DeletionLog[]);
 
     const planMap = new Map((plans ?? []).map((p) => [p.user_id, p]));
     const adminSet = new Set(
