@@ -199,6 +199,77 @@ export type Database = {
         }
         Relationships: []
       }
+      desktop_packages: {
+        Row: {
+          created_at: string
+          id: string
+          object_path: string
+          platform: string
+          release_id: string
+          sha256: string
+          signature: string
+          size_bytes: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          object_path: string
+          platform: string
+          release_id: string
+          sha256: string
+          signature?: string
+          size_bytes?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          object_path?: string
+          platform?: string
+          release_id?: string
+          sha256?: string
+          signature?: string
+          size_bytes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "desktop_packages_release_id_fkey"
+            columns: ["release_id"]
+            isOneToOne: false
+            referencedRelation: "desktop_releases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      desktop_releases: {
+        Row: {
+          created_at: string
+          id: string
+          is_published: boolean
+          notes: string
+          published_at: string | null
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          notes?: string
+          published_at?: string | null
+          updated_at?: string
+          version: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          notes?: string
+          published_at?: string | null
+          updated_at?: string
+          version?: string
+        }
+        Relationships: []
+      }
       drafts: {
         Row: {
           ciphertext: string | null
