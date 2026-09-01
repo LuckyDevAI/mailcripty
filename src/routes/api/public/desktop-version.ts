@@ -39,31 +39,82 @@ const PACKAGES = {
   },
 } as const;
 
+type Pkg = { url: string; size: number; sha256: string; signature: string };
+
+/** Release pubblicata manualmente dal pannello /admin/versioni (se presente). */
+async function manualRelease(): Promise<{
+  version: string;
+  notes: string;
+  packages: Record<string, Pkg>;
+} | null> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("desktop_releases")
+      .select("version, notes, desktop_packages(platform, object_path, size_bytes, sha256, signature)")
+      .eq("is_published", true)
+      .order("published_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!data) return null;
+    const rows = (data.desktop_packages ?? []) as unknown as {
+      platform: string;
+      object_path: string;
+      size_bytes: number;
+      sha256: string;
+      signature: string;
+    }[];
+    const packages: Record<string, Pkg> = {};
+    for (const row of rows) {
+      const { data: signed } = await supabaseAdmin.storage
+        .from("desktop-releases")
+        .createSignedUrl(row.object_path, 60 * 60 * 24 * 7);
+      if (!signed?.signedUrl) continue;
+      packages[row.platform] = {
+        url: signed.signedUrl,
+        size: Number(row.size_bytes ?? 0),
+        sha256: row.sha256,
+        signature: row.signature,
+      };
+    }
+    if (!Object.keys(packages).length) return null;
+    return { version: data.version, notes: data.notes ?? "", packages };
+  } catch {
+    return null;
+  }
+}
+
 export const Route = createFileRoute("/api/public/desktop-version")({
   server: {
     handlers: {
-      GET: async () =>
-        new Response(
+      GET: async () => {
+        const manual = await manualRelease();
+        const version = manual?.version ?? DESKTOP_VERSION;
+        const packages = manual?.packages ?? (PACKAGES as unknown as Record<string, Pkg>);
+        const notes =
+          manual?.notes ||
+          "Icona MailCripty su barra delle applicazioni e finestra (Windows).";
+
+        return new Response(
           JSON.stringify({
-            version: DESKTOP_VERSION,
-            notes: "Icona MailCripty su barra delle applicazioni e finestra (Windows).",
+            version,
+            notes,
             signatureAlgorithm: "ed25519",
             publicKey: UPDATE_PUBLIC_KEY,
-            packages: PACKAGES,
-            downloads: {
-              win32: PACKAGES.win32.url,
-              darwin: PACKAGES.darwin.url,
-              linux: PACKAGES.linux.url,
-            },
+            packages,
+            downloads: Object.fromEntries(
+              Object.entries(packages).map(([k, v]) => [k, v.url]),
+            ),
           }),
           {
             headers: {
               "content-type": "application/json",
-              "cache-control": "public, max-age=300",
+              "cache-control": "no-store",
               "access-control-allow-origin": "*",
             },
           },
-        ),
+        );
+      },
     },
   },
 });

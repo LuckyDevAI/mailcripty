@@ -23,6 +23,7 @@ import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/m
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
@@ -101,6 +102,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminVersioniRoute =
+  AuthenticatedAdminVersioniRouteImport.update({
+    id: '/admin/versioni',
+    path: '/admin/versioni',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
   id: '/api/public/desktop-version',
   path: '/api/public/desktop-version',
@@ -152,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
+  '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -174,6 +182,7 @@ export interface FileRoutesByTo {
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
+  '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -198,6 +207,7 @@ export interface FileRoutesById {
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
+  '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/mail'
     | '/mailcripty'
     | '/rubrica'
+    | '/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/mail'
     | '/mailcripty'
     | '/rubrica'
+    | '/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -267,6 +279,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mail'
     | '/_authenticated/mailcripty'
     | '/_authenticated/rubrica'
+    | '/_authenticated/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -395,6 +408,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/versioni': {
+      id: '/_authenticated/admin/versioni'
+      path: '/admin/versioni'
+      fullPath: '/admin/versioni'
+      preLoaderRoute: typeof AuthenticatedAdminVersioniRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/desktop-version': {
       id: '/api/public/desktop-version'
       path: '/api/public/desktop-version'
@@ -453,6 +473,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMailcriptyRoute: typeof AuthenticatedMailcriptyRoute
   AuthenticatedRubricaRoute: typeof AuthenticatedRubricaRoute
+  AuthenticatedAdminVersioniRoute: typeof AuthenticatedAdminVersioniRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
@@ -462,6 +483,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMailcriptyRoute: AuthenticatedMailcriptyRoute,
   AuthenticatedRubricaRoute: AuthenticatedRubricaRoute,
+  AuthenticatedAdminVersioniRoute: AuthenticatedAdminVersioniRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
