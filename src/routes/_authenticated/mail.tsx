@@ -58,6 +58,7 @@ import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { DeleteAccountButton } from "@/components/account/DeleteAccountButton";
 import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
 import {
@@ -1032,6 +1033,7 @@ function MailPage() {
             <Button variant="secondary" size="sm" onClick={handleLock}>
               <LockKeyhole className="size-4" /> Blocca
             </Button>
+            <DeleteAccountButton />
             <Button variant="destructive" size="sm" onClick={() => void handleSignOut()}>
               <LogOut className="size-4" /> Esci
             </Button>
