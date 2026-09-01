@@ -1049,8 +1049,6 @@ function MailPage() {
                 </span>
               </span>
             </div>
-
-            </div>
           </div>
         </div>
       </header>
