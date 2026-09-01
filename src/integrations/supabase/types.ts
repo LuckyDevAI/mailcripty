@@ -279,6 +279,7 @@ export type Database = {
           sender_encrypted_aes_key: string | null
           sender_id: string | null
           sender_iv: string | null
+          snoozed_until: string | null
           status: string
           thread_id: string | null
         }
@@ -307,6 +308,7 @@ export type Database = {
           sender_encrypted_aes_key?: string | null
           sender_id?: string | null
           sender_iv?: string | null
+          snoozed_until?: string | null
           status?: string
           thread_id?: string | null
         }
@@ -335,6 +337,7 @@ export type Database = {
           sender_encrypted_aes_key?: string | null
           sender_id?: string | null
           sender_iv?: string | null
+          snoozed_until?: string | null
           status?: string
           thread_id?: string | null
         }
