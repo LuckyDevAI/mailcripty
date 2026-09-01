@@ -341,6 +341,9 @@ function AdminPage() {
               </table>
             </div>
           </div>
+
+          <TranslationsSection />
+
         </div>
       </main>
       <SiteFooter />
