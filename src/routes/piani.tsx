@@ -114,8 +114,14 @@ function PricingPage() {
                   {plan.name}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{t(`plan.${plan.tier}.tagline`)}</p>
-                <p className="mt-6 font-mono text-4xl font-bold">{plan.priceLabel}</p>
+                <span className="group relative mt-6 inline-flex w-fit flex-col">
+                  <span className="font-mono text-4xl font-bold">{plan.priceLabel}</span>
+                  <span className="pointer-events-none absolute bottom-full left-0 z-50 mb-2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                    Promo 1 anno
+                  </span>
+                </span>
                 <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} {t("pricing.storage")}</p>
+
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
                   {[1, 2, 3, 4].map((n) => (
