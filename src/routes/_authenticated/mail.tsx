@@ -59,6 +59,12 @@ import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { usePlan } from "@/hooks/usePlan";
 import {
   enrollPasskey,
@@ -767,12 +773,13 @@ function MailPage() {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, folder_id: folderId } : m)));
   };
 
-  const handleCreateFolder = async () => {
-    if (newFolder.trim().length < 2) {
+  const handleCreateFolder = async (nameArg?: string) => {
+    const name = (nameArg ?? newFolder).trim();
+    if (name.length < 2) {
       toast.error("Il nome della cartella è troppo corto");
       return;
     }
-    const { error } = await folders.create(newFolder);
+    const { error } = await folders.create(name);
     if (error) {
       toast.error("Cartella non creata", { description: error });
       return;
@@ -1238,17 +1245,26 @@ function MailPage() {
                 </button>
               </span>
             ))}
-            <span className="flex items-center gap-1">
-              <Input
-                className="h-8 w-36 text-xs"
-                placeholder="Nuova cartella"
-                value={newFolder}
-                onChange={(e) => setNewFolder(e.target.value)}
-              />
-              <Button variant="secondary" size="sm" onClick={() => void handleCreateFolder()}>
-                <FolderPlus className="size-4" />
-              </Button>
-            </span>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-label="Nuova cartella"
+                    onClick={() => {
+                      const name = window.prompt("Nome della nuova cartella");
+                      if (name === null) return;
+                      setNewFolder(name);
+                      void handleCreateFolder(name);
+                    }}
+                  >
+                    <FolderPlus className="size-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Nuova cartella</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
 
 
