@@ -925,6 +925,9 @@ function MailPage() {
                   if (e.key === "Enter" && hasVault) void handleUnlock();
                 }}
               />
+              <p className="text-xs text-muted-foreground">
+                Per sicurezza almeno ogni {VAULT_SESSION_HOURS} ore reinserire la "MASTERPASSWORD"
+              </p>
             </div>
             {!hasVault && (
               <div className="space-y-2">
