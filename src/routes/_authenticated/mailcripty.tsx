@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { syncAliasContacts } from "@/lib/aliasContacts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -143,6 +144,7 @@ function DashboardPage() {
     }
     setHandle("");
     setStatus("idle");
+    await syncAliasContacts(userId);
     toast.success("Alias creato", { description: `Ora ricevi anche su ${handle}${MAIL_DOMAIN}` });
     void load();
   };

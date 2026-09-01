@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { syncAliasContacts } from "@/lib/aliasContacts";
 
 export type Contact = {
   id: string;
@@ -15,6 +16,7 @@ export function useContacts(userId: string | null) {
 
   const refresh = useCallback(async () => {
     if (!userId) return;
+    await syncAliasContacts(userId);
     const { data } = await supabase
       .from("contacts")
       .select("id, display_name, address, notes, is_favorite")
