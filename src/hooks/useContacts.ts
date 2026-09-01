@@ -16,6 +16,7 @@ export function useContacts(userId: string | null) {
 
   const refresh = useCallback(async () => {
     if (!userId) return;
+    await syncAliasContacts(userId);
     const { data } = await supabase
       .from("contacts")
       .select("id, display_name, address, notes, is_favorite")
