@@ -1054,7 +1054,7 @@ function MailPage() {
       </header>
 
       <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
-        <section className="panel order-2 h-fit p-6 lg:order-1">
+        <section className="panel order-2 min-w-0 h-fit p-6 lg:order-1">
           <h2 className="flex items-center gap-2 text-base font-semibold">
             <Send className="size-4 text-primary" />{" "}
             {replyTo ? "Risposta" : draftId ? "Bozza in corso" : "Nuovo messaggio"}
@@ -1181,7 +1181,7 @@ function MailPage() {
           </div>
         </section>
 
-        <section className="panel order-1 p-6 lg:order-2">
+        <section className="panel order-1 min-w-0 p-6 lg:order-2">
           <div className="flex flex-wrap items-center gap-4">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Inbox className="size-4 text-primary" /> Messaggi
