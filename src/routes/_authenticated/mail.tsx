@@ -59,12 +59,6 @@ import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { usePlan } from "@/hooks/usePlan";
 import {
   enrollPasskey,
