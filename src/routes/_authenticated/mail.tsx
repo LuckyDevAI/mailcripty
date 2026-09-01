@@ -1238,17 +1238,26 @@ function MailPage() {
                 </button>
               </span>
             ))}
-            <span className="flex items-center gap-1">
-              <Input
-                className="h-8 w-36 text-xs"
-                placeholder="Nuova cartella"
-                value={newFolder}
-                onChange={(e) => setNewFolder(e.target.value)}
-              />
-              <Button variant="secondary" size="sm" onClick={() => void handleCreateFolder()}>
-                <FolderPlus className="size-4" />
-              </Button>
-            </span>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-label="Nuova cartella"
+                    onClick={() => {
+                      const name = window.prompt("Nome della nuova cartella");
+                      if (name === null) return;
+                      setNewFolder(name);
+                      void handleCreateFolder(name);
+                    }}
+                  >
+                    <FolderPlus className="size-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Nuova cartella</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
 
 
