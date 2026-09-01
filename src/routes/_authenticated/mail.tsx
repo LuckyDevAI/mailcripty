@@ -1004,7 +1004,12 @@ function MailPage() {
           <div className="flex items-center gap-3">
             <Logo size={38} />
             <div>
-            <p className="font-mono text-sm font-semibold tracking-[0.18em]">MAILCRIPTY</p>
+            <p className="flex flex-wrap items-center gap-2 font-mono text-sm font-semibold tracking-[0.18em]">
+              MAILCRIPTY
+              <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-primary">
+                End-to-end (E2EE)
+              </span>
+            </p>
             <p className="text-xs text-muted-foreground">
               {profile?.email} · impronta chiave{" "}
               <span className="font-mono">
