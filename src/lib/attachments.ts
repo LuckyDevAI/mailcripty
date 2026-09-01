@@ -61,6 +61,20 @@ export async function uploadEncryptedAttachment(params: {
   return { error: error?.message ?? null };
 }
 
+/** Decifra un allegato e restituisce un object URL utilizzabile per l'anteprima. */
+export async function decryptAttachmentUrl(
+  row: AttachmentRow,
+  userId: string,
+  privateKey: CryptoKey,
+): Promise<string> {
+  const { data, error } = await supabase.storage.from("attachments").download(row.storage_path);
+  if (error || !data) throw new Error(error?.message ?? "File non disponibile");
+  const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
+  if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
+  const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
+  return URL.createObjectURL(new Blob([plain], { type: row.mime_type }));
+}
+
 /** Scarica un allegato, lo decifra localmente e avvia il salvataggio del file. */
 export async function downloadAttachment(
   row: AttachmentRow,
