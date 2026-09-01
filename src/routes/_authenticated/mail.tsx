@@ -58,6 +58,7 @@ import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { DeleteAccountButton } from "@/components/account/DeleteAccountButton";
 import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
 import {
