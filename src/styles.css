@@ -36,6 +36,8 @@
   --color-success-foreground: var(--success-foreground);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
+  --color-exit: var(--exit);
+  --color-exit-foreground: var(--exit-foreground);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
   --color-border: var(--border);
@@ -85,6 +87,8 @@
   --success-foreground: oklch(0.17 0.04 262);
   --danger: rgb(255 5 3);
   --danger-foreground: oklch(0.99 0 0);
+  --exit: rgb(253 253 253);
+  --exit-foreground: oklch(0.2 0.02 260);
   --gold: oklch(0.79 0.145 85);
   --gold-foreground: oklch(0.22 0.045 262);
   --border: oklch(0.35 0.048 260);
