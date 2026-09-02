@@ -22,6 +22,7 @@ win:
   artifactName: MailCripty-Setup-${version}-${arch}.${ext}
 
 nsis:
+  packElevateHelper: false
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
