@@ -1,3 +1,4 @@
+import { HOME_DICTS } from "@/lib/i18n-home";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export const LANGUAGES = [
@@ -1127,7 +1128,7 @@ const bn: Dict = {
   "auth.passStrong": "শক্তিশালী পাসওয়ার্ড",
 };
 
-const DICTS: Record<string, Dict> = {
+const BASE: Record<string, Dict> = {
   en,
   "en-US": en,
   it,
@@ -1141,15 +1142,19 @@ const DICTS: Record<string, Dict> = {
   bn,
 };
 
+const DICTS: Record<string, Dict> = Object.fromEntries(
+  Object.entries(BASE).map(([code, dict]) => [code, { ...dict, ...(HOME_DICTS[code] ?? {}) }]),
+);
+
 /** Dizionari di base (codice) — usati dal pannello admin come riferimento. */
 export const BASE_DICTS = DICTS;
 
 /** Elenco completo delle chiavi traducibili. */
-export const TRANSLATION_KEYS = Object.keys(en).sort();
+export const TRANSLATION_KEYS = Object.keys({ ...en, ...HOME_DICTS["en"] }).sort();
 
 /** Testo di default (da codice) per una lingua/chiave. */
 export function baseTranslation(lang: string, key: string): string {
-  return DICTS[lang]?.[key] ?? en[key] ?? "";
+  return DICTS[lang]?.[key] ?? DICTS["en"]?.[key] ?? "";
 }
 
 /** Override caricati dal database (modificabili dal pannello /admin). */
@@ -1177,7 +1182,7 @@ export async function fetchTranslationOverrides(): Promise<Record<string, Dict>>
 
 export function translate(lang: string, key: string, vars?: Record<string, string>): string {
   const raw =
-    OVERRIDES[lang]?.[key] ?? DICTS[lang]?.[key] ?? OVERRIDES["en"]?.[key] ?? en[key] ?? key;
+    OVERRIDES[lang]?.[key] ?? DICTS[lang]?.[key] ?? OVERRIDES["en"]?.[key] ?? DICTS["en"]?.[key] ?? key;
   if (!vars) return raw;
   return Object.entries(vars).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`, v), raw);
 }
