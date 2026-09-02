@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { ThemePicker } from "@/components/layout/ThemePicker";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/home")({

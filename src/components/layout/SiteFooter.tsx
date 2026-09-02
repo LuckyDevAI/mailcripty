@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
+import { ThemePicker } from "@/components/layout/ThemePicker";
 import { SupportChat, SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { useI18n } from "@/lib/i18n";
 import winAsset from "@/assets/desktop-win.zip.asset.json";
@@ -162,6 +163,7 @@ export function SiteFooter() {
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> {t("nav.signin")}
             </Link>
+            <ThemePicker />
             <LanguagePicker />
           </div>
         </div>
