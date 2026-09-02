@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/home")({
   head: () => ({
@@ -43,113 +44,27 @@ export const Route = createFileRoute("/home")({
 });
 
 const problems = [
-  {
-    icon: MailWarning,
-    title: "Fatture e coordinate bancarie",
-    desc: "Facili prede per attacchi di tipo BEC (Business Email Compromise) e deviazione pagamenti.",
-  },
-  {
-    icon: FileLock2,
-    title: "Accordi e NDA",
-    desc: "Proprietà intellettuale esposta su server commerciali che indicizzano le caselle di posta.",
-  },
-  {
-    icon: AlertTriangle,
-    title: "Dati personali e documenti",
-    desc: "Codici fiscali, carte d'identità e ricevute archiviati a tempo indeterminato e rivenduti ai data broker.",
-  },
+  { icon: MailWarning, k: "1" },
+  { icon: FileLock2, k: "2" },
+  { icon: AlertTriangle, k: "3" },
 ];
 
-const comparison = [
-  {
-    feature: "Crittografia End-to-End",
-    legacy: "Rara o parziale (solo in transito TLS)",
-    mailcripty: "Sempre attiva (chiavi sul dispositivo)",
-  },
-  {
-    feature: "Accesso del Provider",
-    legacy: "Legge e analizza i metadati per i profili ad",
-    mailcripty: "Zero-Knowledge: nemmeno noi leggiamo i dati",
-  },
-  {
-    feature: "Tracking & Pixel spia",
-    legacy: "Integrati per tracciare aperture e IP",
-    mailcripty: "Bloccati alla radice (No tracking, no party)",
-  },
-  {
-    feature: "Allegati sensibili",
-    legacy: "Esposti sul cloud non cifrato",
-    mailcripty: "Crittografati prima dell'invio",
-  },
-];
-
-const business = [
-  {
-    title: "Protezione Legale e Fiscale",
-    desc: "Contratti, bilanci provvisori e buste paga al sicuro da infiltrazioni e data leak.",
-  },
-  {
-    title: "Gestione Centralizzata",
-    desc: "Console per il controllo degli accessi del team, conservazione sicura e conformità automatica al GDPR.",
-  },
-  {
-    title: "Dominio Personalizzato",
-    desc: "Utilizza il tuo dominio aziendale (@tuaazienda.com) con la corazza crittografica di MailCripty.",
-  },
-];
-
-const personal = [
-  {
-    title: "Privacy Senza Configurazione",
-    desc: "Nessun software complicato o scambio manuale di chiavi PGP. Funziona al primo clic da web e app.",
-  },
-  {
-    title: "Stop al Profiling",
-    desc: "Elimina i pixel di tracciamento nelle newsletter e impedisci che le tue abitudini di spesa diventino lead pubblicitari.",
-  },
-  {
-    title: "Archiviazione Sicura",
-    desc: "Uno spazio protetto per ricevute di bonifici, rogiti e referti medici.",
-  },
-];
+const comparison = ["r1", "r2", "r3", "r4"];
 
 const network = [
-  {
-    icon: Users,
-    title: "Invita i tuoi interlocutori",
-    desc: "Invia un invito diretto a colleghi, commercialisti, clienti e fornitori con un clic dalla tua dashboard.",
-  },
-  {
-    icon: PenLine,
-    title: "Firma crittografata automatica",
-    desc: 'Aggiungi a fondo pagina il badge "Questa comunicazione è protetta da MailCripty.com — Passa anche tu alla posta blindata".',
-  },
-  {
-    icon: UserCheck,
-    title: "Onboarding immediato per chi ti risponde",
-    desc: "I tuoi contatti possono leggere e rispondere ai tuoi messaggi cifrati istantaneamente, creando un account di prova gratuito in 30 secondi.",
-  },
+  { icon: Users, k: "1" },
+  { icon: PenLine, k: "2" },
+  { icon: UserCheck, k: "3" },
 ];
 
 const steps = [
-  {
-    icon: PenLine,
-    title: "Scrivi",
-    desc: "Componi il messaggio e allega file di qualsiasi dimensione dalla web app o client dedicato.",
-  },
-  {
-    icon: KeyRound,
-    title: "Cifra",
-    desc: "MailCripty applica la cifratura a livello locale sul tuo dispositivo prima che i dati tocchino la rete.",
-  },
-  {
-    icon: Send,
-    title: "Invia",
-    desc: "Solo il destinatario possiede la chiave privata univoca per decifrare il testo e gli allegati.",
-  },
+  { icon: PenLine, k: "1" },
+  { icon: KeyRound, k: "2" },
+  { icon: Send, k: "3" },
 ];
 
 function HomeLanding() {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/60 backdrop-blur">
@@ -157,10 +72,10 @@ function HomeLanding() {
           <Logo size={36} withWordmark tagline />
           <nav className="flex items-center gap-2">
             <Link to="/piani" className="hidden font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground sm:inline">
-              Piani
+              {t("home.nav.plans")}
             </Link>
             <Button asChild variant="gold" size="sm">
-              <Link to="/">Crea account</Link>
+              <Link to="/">{t("home.nav.create")}</Link>
             </Button>
           </nav>
         </div>
@@ -173,26 +88,22 @@ function HomeLanding() {
             <Lock className="size-3" /> zero-knowledge
           </span>
           <h1 className="mt-6 text-balance font-mono text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-            La tua posta non è un cartellone pubblicitario.{" "}
-            <span className="text-gradient">Rendila illeggibile a chiunque tranne a te.</span>
+            {t("home.hero.h1a")}{" "}
+            <span className="text-gradient">{t("home.hero.h1b")}</span>
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">
-            Contratti, contabili di bonifico, dati fiscali e comunicazioni confidenziali. Ogni giorno
-            le email standard viaggiano in chiaro. <strong className="text-foreground">MailCripty</strong>{" "}
-            protegge aziende e privati con crittografia end-to-end a prova di intercettazione. Zero
-            tracking, zero compromessi.
+            {t("home.hero.desc")}
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Button asChild variant="gold" size="lg">
-              <Link to="/">Crea il tuo account sicuro</Link>
+              <Link to="/">{t("home.hero.cta1")}</Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
-              <Link to="/piani">Scopri i piani per aziende</Link>
+              <Link to="/piani">{t("home.hero.cta2")}</Link>
             </Button>
           </div>
           <p className="mt-5 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Nessuna carta di credito richiesta per la prova · Conforme a GDPR, HIPAA e standard
-            zero-knowledge
+            {t("home.hero.proof")}
           </p>
         </section>
 
@@ -200,21 +111,19 @@ function HomeLanding() {
         <section className="border-t border-border bg-surface/40">
           <div className="mx-auto w-full max-w-6xl px-6 py-16">
             <h2 className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
-              Il Problema: l'illusione della sicurezza via email
+              {t("home.problem.title")}
             </h2>
             <p className="mt-4 max-w-3xl text-muted-foreground">
-              Inviare un'email tradizionale equivale a spedire una cartolina postale: chiunque si
-              trovi lungo il tragitto (provider di rete, server terzi, attaccanti man-in-the-middle)
-              può leggerne il contenuto.
+              {t("home.problem.desc")}
             </p>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {problems.map((p) => (
-                <article key={p.title} className="panel p-6">
+                <article key={p.k} className="panel p-6">
                   <span className="inline-flex rounded-lg border border-border bg-surface-raised p-2 text-destructive">
                     <p.icon className="size-5" />
                   </span>
-                  <h3 className="mt-4 font-semibold">{p.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{p.desc}</p>
+                  <h3 className="mt-4 font-semibold">{t(`home.problem.${p.k}t`)}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{t(`home.problem.${p.k}d`)}</p>
                 </article>
               ))}
             </div>
@@ -224,17 +133,17 @@ function HomeLanding() {
         {/* Confronto */}
         <section className="mx-auto w-full max-w-6xl px-6 py-16">
           <h2 className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
-            Perché MailCripty: architettura a conoscenza zero
+            {t("home.cmp.title")}
           </h2>
           <div className="mt-8 overflow-x-auto rounded-xl border border-border">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead className="bg-surface-raised">
                 <tr>
                   <th className="px-5 py-4 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                    Caratteristica
+                    {t("home.cmp.col1")}
                   </th>
                   <th className="px-5 py-4 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                    Email tradizionale
+                    {t("home.cmp.col2")}
                   </th>
                   <th className="px-5 py-4 font-mono text-xs uppercase tracking-[0.16em] text-primary">
                     MailCripty
@@ -243,13 +152,13 @@ function HomeLanding() {
               </thead>
               <tbody>
                 {comparison.map((row) => (
-                  <tr key={row.feature} className="border-t border-border">
-                    <td className="px-5 py-4 font-medium">{row.feature}</td>
-                    <td className="px-5 py-4 text-muted-foreground">{row.legacy}</td>
+                  <tr key={row} className="border-t border-border">
+                    <td className="px-5 py-4 font-medium">{t(`home.cmp.${row}f`)}</td>
+                    <td className="px-5 py-4 text-muted-foreground">{t(`home.cmp.${row}a`)}</td>
                     <td className="px-5 py-4 font-medium text-foreground">
                       <span className="inline-flex items-start gap-2">
                         <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
-                        {row.mailcripty}
+                        {t(`home.cmp.${row}b`)}
                       </span>
                     </td>
                   </tr>
@@ -266,12 +175,12 @@ function HomeLanding() {
               <span className="inline-flex rounded-lg border border-border bg-surface-raised p-2 text-primary">
                 <Building2 className="size-5" />
               </span>
-              <h2 className="mt-4 font-mono text-xl font-bold">Per le Aziende</h2>
+              <h2 className="mt-4 font-mono text-xl font-bold">{t("home.biz.title")}</h2>
               <ul className="mt-5 space-y-4">
-                {business.map((b) => (
-                  <li key={b.title}>
-                    <p className="font-medium">{b.title}</p>
-                    <p className="text-sm text-muted-foreground">{b.desc}</p>
+                {["1", "2", "3"].map((k) => (
+                  <li key={k}>
+                    <p className="font-medium">{t(`home.biz.${k}t`)}</p>
+                    <p className="text-sm text-muted-foreground">{t(`home.biz.${k}d`)}</p>
                   </li>
                 ))}
               </ul>
@@ -280,12 +189,12 @@ function HomeLanding() {
               <span className="inline-flex rounded-lg border border-border bg-surface-raised p-2 text-primary">
                 <ShieldCheck className="size-5" />
               </span>
-              <h2 className="mt-4 font-mono text-xl font-bold">Per i Privati</h2>
+              <h2 className="mt-4 font-mono text-xl font-bold">{t("home.priv.title")}</h2>
               <ul className="mt-5 space-y-4">
-                {personal.map((b) => (
-                  <li key={b.title}>
-                    <p className="font-medium">{b.title}</p>
-                    <p className="text-sm text-muted-foreground">{b.desc}</p>
+                {["1", "2", "3"].map((k) => (
+                  <li key={k}>
+                    <p className="font-medium">{t(`home.priv.${k}t`)}</p>
+                    <p className="text-sm text-muted-foreground">{t(`home.priv.${k}d`)}</p>
                   </li>
                 ))}
               </ul>
@@ -296,20 +205,19 @@ function HomeLanding() {
         {/* Rete */}
         <section className="mx-auto w-full max-w-6xl px-6 py-16">
           <h2 className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
-            Proteggi tutta la tua rete: avvisa clienti e partner
+            {t("home.net.title")}
           </h2>
           <p className="mt-4 max-w-3xl text-muted-foreground">
-            La vera sicurezza è una strada a doppio senso: un canale cifrato serve a poco se l'altra
-            parte risponde da una casella vulnerabile.
+            {t("home.net.desc")}
           </p>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {network.map((n) => (
-              <article key={n.title} className="panel p-6">
+              <article key={n.k} className="panel p-6">
                 <span className="inline-flex rounded-lg border border-border bg-surface-raised p-2 text-primary">
                   <n.icon className="size-5" />
                 </span>
-                <h3 className="mt-4 font-semibold">{n.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{n.desc}</p>
+                <h3 className="mt-4 font-semibold">{t(`home.net.${n.k}t`)}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{t(`home.net.${n.k}d`)}</p>
               </article>
             ))}
           </div>
@@ -319,19 +227,19 @@ function HomeLanding() {
         <section className="border-t border-border bg-surface/40">
           <div className="mx-auto w-full max-w-6xl px-6 py-16">
             <h2 className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
-              Come funziona in 3 step
+              {t("home.steps.title")}
             </h2>
             <ol className="mt-10 grid gap-5 md:grid-cols-3">
               {steps.map((s, i) => (
-                <li key={s.title} className="panel p-6">
+                <li key={s.k} className="panel p-6">
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-3xl font-bold text-primary/40">0{i + 1}</span>
                     <span className="rounded-lg border border-border bg-surface-raised p-2 text-primary">
                       <s.icon className="size-5" />
                     </span>
                   </div>
-                  <h3 className="mt-4 font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
+                  <h3 className="mt-4 font-semibold">{t(`home.steps.${s.k}t`)}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{t(`home.steps.${s.k}d`)}</p>
                 </li>
               ))}
             </ol>
@@ -341,32 +249,31 @@ function HomeLanding() {
         {/* CTA finale */}
         <section className="mx-auto w-full max-w-4xl px-6 py-20 text-center">
           <h2 className="text-balance font-mono text-2xl font-bold leading-snug sm:text-3xl">
-            La riservatezza non è un'opzione per pochi, è il nuovo standard di sicurezza. Avvisa i
-            tuoi clienti e contatti: prova <span className="text-gradient">mailcripty.com</span>.
+            {t("home.cta.title")} <span className="text-gradient">mailcripty.com</span>.
           </h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild variant="gold" size="lg">
-              <Link to="/">Inizia subito con MailCripty</Link>
+              <Link to="/">{t("home.cta.b1")}</Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
-              <Link to="/">Invita un contatto o fornitore</Link>
+              <Link to="/">{t("home.cta.b2")}</Link>
             </Button>
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
             <a href="#confronto" className="hover:text-foreground">
-              Documentazione crittografica (Whitepaper)
+              {t("home.link.whitepaper")}
             </a>
             <span aria-hidden>•</span>
             <a href="#confronto" className="hover:text-foreground">
-              Audit di sicurezza
+              {t("home.link.audit")}
             </a>
             <span aria-hidden>•</span>
             <Link to="/gdpr" className="hover:text-foreground">
-              Conformità GDPR
+              {t("home.link.gdpr")}
             </Link>
             <span aria-hidden>•</span>
             <Link to="/eula" className="hover:text-foreground">
-              Termini di servizio
+              {t("home.link.terms")}
             </Link>
           </div>
         </section>
