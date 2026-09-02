@@ -157,7 +157,7 @@ export function SiteFooter() {
               onClick={() => window.dispatchEvent(new Event(SUPPORT_CHAT_EVENT))}
               className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
             >
-              <LifeBuoy className="size-4" /> Support
+              <LifeBuoy className="size-4" /> {t("support.title")}
             </button>
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> {t("nav.signin")}

@@ -1,27 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { LifeBuoy, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export const SUPPORT_CHAT_EVENT = "mailcripty:open-support";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const FAQ = [
-  "Cos'è la Master Password?",
-  "Quali piani sono disponibili?",
-  "Come creo un alias?",
-  "Posso scrivere a email non cifrate?",
-];
-
-const WELCOME: Msg = {
-  role: "assistant",
-  content:
-    "Ciao! Sono l'assistente MailCripty. Chiedimi di crittografia, piani, alias, app desktop o account.",
-};
+const FAQ_KEYS = ["support.faq1", "support.faq2", "support.faq3", "support.faq4"];
 
 export function SupportChat() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([WELCOME]);
+  const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -47,7 +38,7 @@ export function SupportChat() {
       const res = await fetch("/api/support-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.filter((m) => m !== WELCOME) }),
+        body: JSON.stringify({ messages: next }),
       });
       const data = (await res.json()) as { reply?: string; error?: string };
       setMessages((prev) => [
@@ -57,13 +48,13 @@ export function SupportChat() {
           content:
             data.reply ??
             data.error ??
-            "Errore temporaneo. Riprova o scrivi a info@mailcripty.com.",
+            t("support.error"),
         },
       ]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Connessione non riuscita. Riprova tra poco." },
+        { role: "assistant", content: t("support.error") },
       ]);
     } finally {
       setLoading(false);
@@ -76,11 +67,11 @@ export function SupportChat() {
     <div className="fixed bottom-4 right-4 z-50 flex h-[520px] w-[min(380px,calc(100vw-2rem))] flex-col rounded-xl border border-border bg-surface-raised shadow-2xl">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-foreground">
-          <LifeBuoy className="size-4 text-primary" /> Support
+          <LifeBuoy className="size-4 text-primary" /> {t("support.title")}
         </span>
         <button
           type="button"
-          aria-label="Chiudi supporto"
+          aria-label={t("support.close")}
           onClick={() => setOpen(false)}
           className="text-muted-foreground transition-colors hover:text-foreground"
         >
@@ -89,6 +80,7 @@ export function SupportChat() {
       </div>
 
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm">
+        <div className="max-w-[95%] whitespace-pre-wrap text-foreground">{t("support.welcome")}</div>
         {messages.map((m, i) => (
           <div
             key={i}
@@ -101,17 +93,17 @@ export function SupportChat() {
             {m.content}
           </div>
         ))}
-        {loading && <p className="text-xs text-muted-foreground">Sto scrivendo…</p>}
-        {messages.length === 1 && (
+        {loading && <p className="text-xs text-muted-foreground">{t("support.writing")}</p>}
+        {messages.length === 0 && (
           <div className="flex flex-wrap gap-2 pt-2">
-            {FAQ.map((q) => (
+            {FAQ_KEYS.map((key) => (
               <button
-                key={q}
+                key={key}
                 type="button"
-                onClick={() => void send(q)}
+                onClick={() => void send(t(key))}
                 className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
-                {q}
+                {t(key)}
               </button>
             ))}
           </div>
@@ -129,7 +121,7 @@ export function SupportChat() {
           autoFocus
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Scrivi la tua domanda…"
+          placeholder={t("support.placeholder")}
           className="h-9 flex-1 rounded-md border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
         />
         <Button type="submit" size="icon" disabled={loading || !input.trim()}>
