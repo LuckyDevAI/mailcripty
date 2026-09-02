@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { ThemePicker } from "@/components/layout/ThemePicker";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/home")({
@@ -74,6 +75,7 @@ function HomeLanding() {
             <Link to="/piani" className="hidden font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground sm:inline">
               {t("home.nav.plans")}
             </Link>
+            <ThemePicker placement="bottom" />
             <Button asChild variant="gold" size="sm">
               <Link to="/">{t("home.nav.create")}</Link>
             </Button>
