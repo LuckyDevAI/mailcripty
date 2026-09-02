@@ -77,6 +77,16 @@ import {
 import { Fingerprint, AlertTriangle, Mail, MailOpen } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
+import { createSecureThread } from "@/lib/secure-share.functions";
+import {
+  encryptWithOtp,
+  generateOtp,
+  generateSalt,
+  generateShareToken,
+  otpFingerprint,
+  secureLink,
+  tokenFingerprint,
+} from "@/lib/secureShare";
 import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
 
 
@@ -173,12 +183,15 @@ function MailPage() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
+  const [secureMode, setSecureMode] = useState(true);
+  const [secureIssued, setSecureIssued] = useState<{ to: string; code: string; link: string } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
   const sendExternal = useServerFn(sendExternalMail);
+  const createSecure = useServerFn(createSecureThread);
   const markSpam = useServerFn(reportSpam);
   const markNotSpam = useServerFn(reportNotSpam);
   const isExternalRecipient = Boolean(
@@ -466,6 +479,48 @@ function MailPage() {
         scheduledAt && new Date(scheduledAt) > new Date()
           ? new Date(scheduledAt).toISOString()
           : null;
+      if (!recipient && secureMode && !scheduleIso) {
+        // Cassetta sicura: il contenuto resta cifrato, l'email porta solo il link.
+        if (files.length > 0) {
+          toast.warning("Allegati non inviati", {
+            description: "Nella cassetta sicura è supportato solo il testo del messaggio.",
+          });
+        }
+        const shareToken = generateShareToken();
+        const code = generateOtp();
+        const salt = generateSalt();
+        const link = secureLink(shareToken);
+        const [tokenHash, otpHash] = await Promise.all([
+          tokenFingerprint(shareToken),
+          otpFingerprint(code, salt),
+        ]);
+        const bodyBlob = await encryptWithOtp(finalBody, code, salt);
+        const subjectBlob = await encryptWithOtp(subject, code, salt);
+        const res = await createSecure({
+          data: {
+            to: to.trim().toLowerCase(),
+            tokenHash,
+            otpHash,
+            salt,
+            link,
+            body: bodyBlob,
+            subject: subjectBlob,
+          },
+        });
+        resetComposer();
+        if (res.sent) {
+          setSecureIssued({ to: to.trim().toLowerCase(), code, link });
+          toast.success("Messaggio protetto inviato", {
+            description: "Comunica il codice di accesso al destinatario su un altro canale.",
+          });
+        } else {
+          toast.error("Destinatario bloccato", {
+            description: "L'indirizzo ha rifiutato le nostre email in precedenza.",
+          });
+        }
+        void planInfo.refresh();
+        return;
+      }
       if (!recipient) {
         // Destinatario esterno: invio in chiaro con avviso di non criptatura.
         if (files.length > 0) {
@@ -1219,7 +1274,53 @@ function MailPage() {
               </button>
             )}
             {isExternalRecipient && (
-
+              <label className="flex items-start gap-2 rounded-lg border border-primary/50 bg-primary/5 p-3 text-xs">
+                <input
+                  type="checkbox"
+                  checked={secureMode}
+                  onChange={(e) => setSecureMode(e.target.checked)}
+                  className="mt-0.5 size-4 accent-[hsl(var(--primary))]"
+                />
+                <span>
+                  <strong>Invia in cassetta sicura (cifrata)</strong> — il destinatario riceve solo
+                  un link: il contenuto resta cifrato e si apre con un codice di accesso, senza
+                  creare un account. Il link scade dopo 10 giorni. Non disponibile con l'invio
+                  differito.
+                </span>
+              </label>
+            )}
+            {secureIssued && (
+              <div className="rounded-lg border border-primary/50 bg-surface-raised p-3 text-xs">
+                <p className="font-semibold">
+                  Codice di accesso per {secureIssued.to}
+                </p>
+                <p className="mt-1 font-mono text-lg tracking-[0.3em]">{secureIssued.code}</p>
+                <p className="mt-2 text-muted-foreground">
+                  Comunicalo a voce o su un altro canale: senza questo codice il messaggio non è
+                  leggibile. Non potremo mostrartelo di nuovo.
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => void navigator.clipboard.writeText(secureIssued.code)}
+                  >
+                    Copia codice
+                  </button>
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => void navigator.clipboard.writeText(secureIssued.link)}
+                  >
+                    Copia link
+                  </button>
+                  <button type="button" className="underline" onClick={() => setSecureIssued(null)}>
+                    Chiudi
+                  </button>
+                </div>
+              </div>
+            )}
+            {isExternalRecipient && !secureMode && (
               <div className="flex items-start gap-2 rounded-lg border-2 border-destructive bg-destructive/10 p-3">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
                 <p className="text-xs font-bold text-destructive">
@@ -1235,7 +1336,9 @@ function MailPage() {
               {scheduledAt
                 ? "Programma invio"
                 : isExternalRecipient
-                  ? "Invia in chiaro"
+                  ? secureMode
+                    ? "Cifra e invia link protetto"
+                    : "Invia in chiaro"
                   : "Cifra e invia"}
             </Button>
             <p className="text-xs text-muted-foreground">

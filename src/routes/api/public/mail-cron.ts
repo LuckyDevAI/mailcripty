@@ -164,9 +164,20 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           }
         }
 
-        return new Response(JSON.stringify({ delivered, reminders, autoreplies }), {
-          headers: { "content-type": "application/json" },
-        });
+        // 4. Cassette sicure scadute (link a 10 giorni)
+        let securePurged = 0;
+        try {
+          const { data: purged } = await supabaseAdmin.rpc("delete_expired_secure_threads");
+          securePurged = (purged as number | null) ?? 0;
+        } catch (e) {
+          console.error("secure threads purge failed", e);
+        }
+
+        return new Response(
+          JSON.stringify({ delivered, reminders, autoreplies, securePurged }),
+          { headers: { "content-type": "application/json" } },
+        );
+
 
       },
     },

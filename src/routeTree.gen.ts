@@ -24,6 +24,7 @@ import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/m
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
 import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
+import { Route as SicuroTokenRouteImport } from './routes/sicuro.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
@@ -110,6 +111,11 @@ const ApiSupportChatRoute = ApiSupportChatRouteImport.update({
   path: '/api/support-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SicuroTokenRoute = SicuroTokenRouteImport.update({
+  id: '/sicuro/$token',
+  path: '/sicuro/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/sicuro/$token': typeof SicuroTokenRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/sicuro/$token': typeof SicuroTokenRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/sicuro/$token': typeof SicuroTokenRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -261,6 +270,7 @@ export interface FileRouteTypes {
     | '/mailcripty'
     | '/rubrica'
     | '/api/support-chat'
+    | '/sicuro/$token'
     | '/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/mailcripty'
     | '/rubrica'
     | '/api/support-chat'
+    | '/sicuro/$token'
     | '/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mailcripty'
     | '/_authenticated/rubrica'
     | '/api/support-chat'
+    | '/sicuro/$token'
     | '/_authenticated/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -337,6 +349,7 @@ export interface RootRouteChildren {
   PianiRoute: typeof PianiRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
+  SicuroTokenRoute: typeof SicuroTokenRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
@@ -454,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSupportChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sicuro/$token': {
+      id: '/sicuro/$token'
+      path: '/sicuro/$token'
+      fullPath: '/sicuro/$token'
+      preLoaderRoute: typeof SicuroTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/admin'
@@ -561,6 +581,7 @@ const rootRouteChildren: RootRouteChildren = {
   PianiRoute: PianiRoute,
   PrivacyRoute: PrivacyRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
+  SicuroTokenRoute: SicuroTokenRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,
