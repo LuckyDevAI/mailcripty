@@ -3,7 +3,7 @@ import { Moon, Palette, Sun } from "lucide-react";
 import { THEMES, useTheme } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
 
-export function ThemePicker({ className = "" }: { className?: string }) {
+export function ThemePicker({ className = "", placement = "top" }: { className?: string; placement?: "top" | "bottom" }) {
   const { theme, setTheme, toggleMode, mode } = useTheme();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -37,7 +37,7 @@ export function ThemePicker({ className = "" }: { className?: string }) {
       </button>
 
       {open ? (
-        <div className="absolute bottom-full right-0 z-50 mb-2 w-72 overflow-hidden rounded-xl border border-border bg-popover shadow-xl">
+        <div className={`absolute right-0 z-50 w-72 ${placement === "top" ? "bottom-full mb-2" : "top-full mt-2"} overflow-hidden rounded-xl border border-border bg-popover shadow-xl`}>
           <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
             <span className="text-sm font-semibold text-primary">{t("theme.title")}</span>
             <button

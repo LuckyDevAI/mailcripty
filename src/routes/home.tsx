@@ -75,6 +75,7 @@ function HomeLanding() {
             <Link to="/piani" className="hidden font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground sm:inline">
               {t("home.nav.plans")}
             </Link>
+            <ThemePicker placement="bottom" />
             <Button asChild variant="gold" size="sm">
               <Link to="/">{t("home.nav.create")}</Link>
             </Button>
