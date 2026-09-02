@@ -15,6 +15,7 @@ import { Route as CookieRouteImport } from './routes/cookie'
 import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as EulaRouteImport } from './routes/eula'
 import { Route as GdprRouteImport } from './routes/gdpr'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
@@ -60,6 +61,11 @@ const EulaRoute = EulaRouteImport.update({
 const GdprRoute = GdprRouteImport.update({
   id: '/gdpr',
   path: '/gdpr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PianiRoute = PianiRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/desktop': typeof DesktopRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
+  '/home': typeof HomeRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
+  '/home': typeof HomeRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   '/desktop': typeof DesktopRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
+  '/home': typeof HomeRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/eula'
     | '/gdpr'
+    | '/home'
     | '/piani'
     | '/privacy'
     | '/calendario'
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/eula'
     | '/gdpr'
+    | '/home'
     | '/piani'
     | '/privacy'
     | '/calendario'
@@ -283,6 +294,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/eula'
     | '/gdpr'
+    | '/home'
     | '/piani'
     | '/privacy'
     | '/_authenticated/calendario'
@@ -309,6 +321,7 @@ export interface RootRouteChildren {
   DesktopRoute: typeof DesktopRoute
   EulaRoute: typeof EulaRoute
   GdprRoute: typeof GdprRoute
+  HomeRoute: typeof HomeRoute
   PianiRoute: typeof PianiRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
@@ -363,6 +376,13 @@ declare module '@tanstack/react-router' {
       path: '/gdpr'
       fullPath: '/gdpr'
       preLoaderRoute: typeof GdprRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/piani': {
@@ -517,6 +537,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesktopRoute: DesktopRoute,
   EulaRoute: EulaRoute,
   GdprRoute: GdprRoute,
+  HomeRoute: HomeRoute,
   PianiRoute: PianiRoute,
   PrivacyRoute: PrivacyRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
