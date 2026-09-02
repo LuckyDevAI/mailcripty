@@ -76,11 +76,25 @@ export function SiteFooter() {
           {columns.map((col) => (
             <div key={col.title}>
               <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
-                {col.title}
+                {col.to ? (
+                  <Link to={col.to} className="transition-colors hover:text-primary">
+                    {col.title}
+                  </Link>
+                ) : (
+                  col.title
+                )}
               </h3>
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
                 {col.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>
+                    {col.to ? (
+                      <Link to={col.to} className="transition-colors hover:text-foreground">
+                        {item}
+                      </Link>
+                    ) : (
+                      item
+                    )}
+                  </li>
                 ))}
               </ul>
             </div>
