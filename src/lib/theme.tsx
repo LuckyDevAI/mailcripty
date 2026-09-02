@@ -56,8 +56,8 @@ function applyTheme(id: ThemeId) {
   const root = document.documentElement;
   THEMES.forEach((t) => root.classList.remove(`theme-${t.id}`));
   if (id !== "default") root.classList.add(`theme-${id}`);
-  const def = THEMES.find((t) => t.id === id) ?? THEMES[0];
-  root.classList.toggle("dark", def.mode === "dark");
+  const def = THEMES.find((t) => t.id === id);
+  root.classList.toggle("dark", (def?.mode ?? "dark") === "dark");
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -88,7 +88,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const mode = (THEMES.find((t) => t.id === theme) ?? THEMES[0]).mode;
+  const mode: "dark" | "light" = THEMES.find((t) => t.id === theme)?.mode ?? "dark";
 
   const toggleMode = useCallback(() => {
     setTheme(mode === "dark" ? "light" : "default");
