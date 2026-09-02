@@ -1261,7 +1261,7 @@ function MailPage() {
                   starred: "Speciali",
                   scheduled: "Programmati",
                   snoozed: "Posticipati",
-                  spam: "Spam",
+                  spam: "Spam AI",
                   trash: "Cestino",
                 } as const;
 
