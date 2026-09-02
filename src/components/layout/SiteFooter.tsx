@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { KeyRound, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
+import { KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
+import { SupportChat, SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { useI18n } from "@/lib/i18n";
 import winAsset from "@/assets/desktop-win.zip.asset.json";
 import macAsset from "@/assets/desktop-mac.zip.asset.json";
@@ -44,6 +45,8 @@ export function SiteFooter() {
   ] as const;
 
   return (
+    <>
+    <SupportChat />
     <footer className="border-t border-border bg-surface/60">
       <div className="mx-auto w-full max-w-6xl px-6 py-12">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
@@ -149,6 +152,13 @@ export function SiteFooter() {
               <MonitorDown className="size-4" /> {t("footer.desktopApp")}
             </Link>
 
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(SUPPORT_CHAT_EVENT))}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
+              <LifeBuoy className="size-4" /> Support
+            </button>
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> {t("nav.signin")}
             </Link>
@@ -157,5 +167,6 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
