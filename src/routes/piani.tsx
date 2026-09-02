@@ -124,7 +124,7 @@ function PricingPage() {
                     <img
                       src={promoBadge.url}
                       alt="Promo 1 anno, dopo ogni 6 mesi"
-                      className="h-16 w-16 shrink-0 object-contain"
+                      className="h-24 w-24 shrink-0 object-contain"
                       loading="lazy"
                     />
                   )}
