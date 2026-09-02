@@ -769,8 +769,29 @@ function MailPage() {
             : m,
         ),
       );
+      if (!spam) {
+        const address = (row.sender_email || "").trim().toLowerCase();
+        if (address.includes("@") && userId) {
+          const { data: existing } = await supabase
+            .from("contacts")
+            .select("id")
+            .eq("user_id", userId)
+            .eq("address", address)
+            .maybeSingle();
+          if (!existing) {
+            await supabase.from("contacts").insert({
+              user_id: userId,
+              display_name: address.split("@")[0],
+              address,
+              notes: "Mittente conosciuto (non è spam)",
+            });
+          }
+        }
+      }
       toast.success(
-        spam ? "Spostata in Spam: il filtro impara dal tuo feedback" : "Messaggio ripristinato",
+        spam
+          ? "Spostata in Spam AI: il filtro impara dal tuo feedback"
+          : "Non è spam: mittente aggiunto alla rubrica",
       );
     } catch (e) {
       toast.error("Segnalazione non riuscita", {
