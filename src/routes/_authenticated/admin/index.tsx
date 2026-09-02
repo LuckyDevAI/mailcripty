@@ -359,6 +359,8 @@ function AdminPage() {
             </Link>
           </div>
 
+          <DailyMaintenanceSection />
+
           <TranslationsSection />
 
         </div>
