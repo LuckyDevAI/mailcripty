@@ -1,0 +1,300 @@
+import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+
+const blob = z.object({
+  iv: z.string().min(1).max(64),
+  ciphertext: z.string().min(1).max(200_000),
+})
+
+const createSchema = z.object({
+  to: z.string().trim().toLowerCase().email().max(255),
+  tokenHash: z.string().length(64),
+  otpHash: z.string().length(64),
+  salt: z.string().min(8).max(64),
+  link: z.string().url().max(500),
+  body: blob,
+  subject: blob,
+})
+
+/** Il mittente crea la cassetta sicura: il server riceve solo blob cifrati. */
+export const createSecureThread = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => createSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const supabase = (context as any).supabase
+    const userId = (context as any).userId as string
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('email, mailcripty_address')
+      .eq('id', userId)
+      .maybeSingle()
+
+    const senderAddress: string =
+      (profile?.mailcripty_address as string | null) ?? (profile?.email as string | null) ?? ''
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+
+    const expiresAt = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString()
+
+    const { data: thread, error } = await supabaseAdmin
+      .from('secure_threads')
+      .insert({
+        sender_id: userId,
+        sender_address: senderAddress,
+        recipient_email: data.to,
+        token_hash: data.tokenHash,
+        otp_hash: data.otpHash,
+        salt: data.salt,
+        expires_at: expiresAt,
+      })
+      .select('id')
+      .single()
+
+    if (error) throw new Error(error.message)
+
+    // L'oggetto cifrato è salvato come "iv.ciphertext".
+    const { error: msgError } = await supabaseAdmin.from('secure_messages').insert({
+      thread_id: thread.id,
+      direction: 'outbound',
+      iv: data.body.iv,
+      ciphertext: data.body.ciphertext,
+      subject_ciphertext: `${data.subject.iv}.${data.subject.ciphertext}`,
+    })
+    if (msgError) throw new Error(msgError.message)
+
+
+    const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
+    const result = await sendTemplateEmail('secure-notice', data.to, {
+      templateData: {
+        senderAddress,
+        link: data.link,
+        expiresLabel: new Date(expiresAt).toLocaleDateString('it-IT'),
+      },
+      idempotencyKey: `secure-notice-${thread.id}`,
+      ...(senderAddress ? { replyTo: senderAddress } : {}),
+    })
+
+    return { id: thread.id as string, sent: result.sent, expiresAt }
+  })
+
+// Rate-limit best-effort per worker: 8 tentativi ogni 10 minuti per token.
+const attempts = new Map<string, { count: number; reset: number }>()
+function tooManyAttempts(key: string): boolean {
+  const now = Date.now()
+  const entry = attempts.get(key)
+  if (!entry || entry.reset < now) {
+    attempts.set(key, { count: 1, reset: now + 10 * 60 * 1000 })
+    return false
+  }
+  entry.count += 1
+  return entry.count > 8
+}
+
+async function loadThread(tokenHash: string) {
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+  const { data } = await supabaseAdmin
+    .from('secure_threads')
+    .select('id, sender_id, sender_address, recipient_email, otp_hash, salt, expires_at')
+    .eq('token_hash', tokenHash)
+    .maybeSingle()
+  if (!data) return null
+  if (new Date(data.expires_at as string) < new Date()) return null
+  return data
+}
+
+/** Metadati pubblici del link: nessun contenuto, solo mittente e salt. */
+export const getSecureThreadMeta = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) => z.object({ tokenHash: z.string().length(64) }).parse(data))
+  .handler(async ({ data }) => {
+    const thread = await loadThread(data.tokenHash)
+    if (!thread) return { found: false as const }
+    return {
+      found: true as const,
+      senderAddress: thread.sender_address as string,
+      recipientEmail: thread.recipient_email as string,
+      salt: thread.salt as string,
+      expiresAt: thread.expires_at as string,
+    }
+  })
+
+/** Apertura con codice: restituisce i blob cifrati solo se l'impronta OTP combacia. */
+export const openSecureThread = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) =>
+    z.object({ tokenHash: z.string().length(64), otpHash: z.string().length(64) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (tooManyAttempts(data.tokenHash)) {
+      return { ok: false as const, reason: 'rate_limited' as const }
+    }
+    const thread = await loadThread(data.tokenHash)
+    if (!thread) return { ok: false as const, reason: 'not_found' as const }
+    if (thread.otp_hash !== data.otpHash) {
+      return { ok: false as const, reason: 'bad_code' as const }
+    }
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: messages } = await supabaseAdmin
+      .from('secure_messages')
+      .select('id, direction, iv, ciphertext, subject_ciphertext, created_at')
+      .eq('thread_id', thread.id)
+      .order('created_at', { ascending: true })
+
+    await supabaseAdmin
+      .from('secure_threads')
+      .update({ opened_at: new Date().toISOString() })
+      .eq('id', thread.id)
+      .is('opened_at', null)
+
+    return {
+      ok: true as const,
+      senderAddress: thread.sender_address as string,
+      recipientEmail: thread.recipient_email as string,
+      salt: thread.salt as string,
+      expiresAt: thread.expires_at as string,
+      messages: (messages ?? []) as Array<{
+        id: string
+        direction: string
+        iv: string
+        ciphertext: string
+        subject_ciphertext: string | null
+        created_at: string
+      }>,
+    }
+  })
+
+/** Chiave pubblica del mittente, per cifrare la risposta dell'ospite. */
+export const getSecureThreadSenderKey = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) =>
+    z.object({ tokenHash: z.string().length(64), otpHash: z.string().length(64) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const thread = await loadThread(data.tokenHash)
+    if (!thread || thread.otp_hash !== data.otpHash) return { ok: false as const }
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('public_key_jwk')
+      .eq('id', thread.sender_id as string)
+      .maybeSingle()
+    if (!profile?.public_key_jwk) return { ok: false as const }
+    return { ok: true as const, publicKeyJwk: profile.public_key_jwk as string }
+  })
+
+const replySchema = z.object({
+  tokenHash: z.string().length(64),
+  otpHash: z.string().length(64),
+  /** Risposta cifrata con la chiave pubblica RSA del mittente. */
+  forSender: z.object({
+    iv: z.string().min(1).max(64),
+    ciphertext: z.string().min(1).max(200_000),
+    encryptedAesKey: z.string().min(1).max(4000),
+    subject: z.string().trim().max(200),
+  }),
+  /** Copia cifrata con la chiave derivata dall'OTP, per la cassetta dell'ospite. */
+  forGuest: blob,
+})
+
+/** Risposta dell'ospite: finisce cifrata nella posta in arrivo del mittente. */
+export const replySecureThread = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) => replySchema.parse(data))
+  .handler(async ({ data }) => {
+    if (tooManyAttempts(`reply:${data.tokenHash}`)) {
+      return { ok: false as const, reason: 'rate_limited' as const }
+    }
+    const thread = await loadThread(data.tokenHash)
+    if (!thread || thread.otp_hash !== data.otpHash) {
+      return { ok: false as const, reason: 'not_found' as const }
+    }
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+
+    const { error } = await supabaseAdmin.from('messages').insert({
+      sender_id: null,
+      recipient_id: thread.sender_id,
+      sender_email: thread.recipient_email,
+      recipient_email: thread.sender_address,
+      external_address: thread.recipient_email,
+      direction: 'inbound',
+      is_encrypted: true,
+      iv: data.forSender.iv,
+      ciphertext: data.forSender.ciphertext,
+      encrypted_aes_key: data.forSender.encryptedAesKey,
+      status: 'sent',
+    })
+    if (error) throw new Error(error.message)
+
+    await supabaseAdmin.from('secure_messages').insert({
+      thread_id: thread.id,
+      direction: 'inbound',
+      iv: data.forGuest.iv,
+      ciphertext: data.forGuest.ciphertext,
+    })
+
+    return { ok: true as const }
+  })
+
+const importSchema = z.object({
+  tokenHash: z.string().length(64),
+  otpHash: z.string().length(64),
+  messages: z
+    .array(
+      z.object({
+        iv: z.string().min(1).max(64),
+        ciphertext: z.string().min(1).max(200_000),
+        encryptedAesKey: z.string().min(1).max(4000),
+      }),
+    )
+    .max(50),
+})
+
+/**
+ * L'ospite ha attivato la sua dashboard: i messaggi vengono ricifrati nel suo
+ * browser con la nuova chiave pubblica e importati nella posta in arrivo.
+ */
+export const importSecureThreadToInbox = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => importSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const userId = (context as any).userId as string
+    const thread = await loadThread(data.tokenHash)
+    if (!thread || thread.otp_hash !== data.otpHash) {
+      return { ok: false as const, imported: 0 }
+    }
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('email, mailcripty_address')
+      .eq('id', userId)
+      .maybeSingle()
+    const address =
+      (profile?.mailcripty_address as string | null) ?? (profile?.email as string | null) ?? ''
+
+    if (data.messages.length > 0) {
+      const { error } = await supabaseAdmin.from('messages').insert(
+        data.messages.map((m) => ({
+          sender_id: thread.sender_id,
+          recipient_id: userId,
+          sender_email: thread.sender_address as string,
+          recipient_email: address,
+          direction: 'inbound',
+          is_encrypted: true,
+          iv: m.iv,
+          ciphertext: m.ciphertext,
+          encrypted_aes_key: m.encryptedAesKey,
+          status: 'sent',
+        })),
+      )
+      if (error) throw new Error(error.message)
+    }
+
+    await supabaseAdmin
+      .from('secure_threads')
+      .update({ guest_user_id: userId })
+      .eq('id', thread.id)
+
+    return { ok: true as const, imported: data.messages.length }
+  })

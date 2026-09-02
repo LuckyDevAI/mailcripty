@@ -512,6 +512,86 @@ export type Database = {
         }
         Relationships: []
       }
+      secure_messages: {
+        Row: {
+          ciphertext: string
+          created_at: string
+          direction: string
+          id: string
+          iv: string
+          subject_ciphertext: string | null
+          thread_id: string
+        }
+        Insert: {
+          ciphertext: string
+          created_at?: string
+          direction: string
+          id?: string
+          iv: string
+          subject_ciphertext?: string | null
+          thread_id: string
+        }
+        Update: {
+          ciphertext?: string
+          created_at?: string
+          direction?: string
+          id?: string
+          iv?: string
+          subject_ciphertext?: string | null
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "secure_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "secure_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      secure_threads: {
+        Row: {
+          created_at: string
+          expires_at: string
+          guest_user_id: string | null
+          id: string
+          opened_at: string | null
+          otp_hash: string
+          recipient_email: string
+          salt: string
+          sender_address: string
+          sender_id: string
+          token_hash: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          guest_user_id?: string | null
+          id?: string
+          opened_at?: string | null
+          otp_hash: string
+          recipient_email: string
+          salt: string
+          sender_address: string
+          sender_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          guest_user_id?: string | null
+          id?: string
+          opened_at?: string | null
+          otp_hash?: string
+          recipient_email?: string
+          salt?: string
+          sender_address?: string
+          sender_id?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       spam_feedback: {
         Row: {
           created_at: string
@@ -868,6 +948,7 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["plan_tier"]
       }
+      delete_expired_secure_threads: { Args: never; Returns: number }
       has_active_subscription: {
         Args: { check_env?: string; user_uuid: string }
         Returns: boolean

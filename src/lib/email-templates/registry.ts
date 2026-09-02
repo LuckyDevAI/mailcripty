@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import { template as externalMessageTemplate } from './external-message'
 import { template as invoiceTemplate } from './invoice'
 import { template as eventReminderTemplate } from './event-reminder'
+import { template as secureNoticeTemplate } from './secure-notice'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -24,4 +25,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'external-message': externalMessageTemplate,
   invoice: invoiceTemplate,
   'event-reminder': eventReminderTemplate,
+  'secure-notice': secureNoticeTemplate,
 }
