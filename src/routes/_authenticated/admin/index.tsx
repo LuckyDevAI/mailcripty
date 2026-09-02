@@ -9,6 +9,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
 import { TranslationsSection } from "@/components/admin/TranslationsSection";
+import { DailyMaintenanceSection } from "@/components/admin/DailyMaintenanceSection";
 
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -357,6 +358,8 @@ function AdminPage() {
               <Button size="sm">Gestisci versioni</Button>
             </Link>
           </div>
+
+          <DailyMaintenanceSection />
 
           <TranslationsSection />
 
