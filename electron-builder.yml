@@ -1,0 +1,57 @@
+appId: com.mailcripty.app
+productName: MailCripty
+copyright: Copyright © 2020-2030 MAILCRIPTY
+
+directories:
+  output: electron-release
+  buildResources: build
+
+files:
+  - electron/**/*
+  - build/icon.*
+  - package.json
+
+# Il guscio carica il sito pubblicato: non serve includere dist/
+asar: true
+
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+  icon: build/icon.ico
+  artifactName: MailCripty-Setup-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  menuCategory: MailCripty
+  shortcutName: MailCripty
+  uninstallDisplayName: MailCripty (Email cifrata E2EE)
+  deleteAppDataOnUninstall: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  icon: build/icon.png
+  category: public.app-category.productivity
+  artifactName: MailCripty-${version}-${arch}.${ext}
+
+linux:
+  target:
+    - AppImage
+    - deb
+  icon: build/icon.png
+  category: Network;Email
+  desktop:
+    entry:
+      Name: MailCripty
+      Comment: Email cifrata end-to-end
+      Categories: Network;Email;
+  artifactName: MailCripty-${version}-${arch}.${ext}
