@@ -87,6 +87,7 @@ function Landing() {
     });
     return () => {
       active = false;
+      clearTimeout(fallback);
       sub.subscription.unsubscribe();
     };
   }, [navigate]);
