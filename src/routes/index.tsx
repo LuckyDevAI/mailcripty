@@ -66,11 +66,20 @@ function Landing() {
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      if (data.session) navigate({ to: "/mail", replace: true });
-      else setChecking(false);
-    });
+    // Fail-safe: se il controllo sessione non risponde, mostra comunque la landing
+    const fallback = setTimeout(() => {
+      if (active) setChecking(false);
+    }, 3000);
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        if (data.session) navigate({ to: "/mail", replace: true });
+        else setChecking(false);
+      })
+      .catch(() => {
+        if (active) setChecking(false);
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
         navigate({ to: "/mail", replace: true });
