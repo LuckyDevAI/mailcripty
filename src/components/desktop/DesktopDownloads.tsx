@@ -8,7 +8,13 @@ export function DesktopDownloads() {
   const { t } = useI18n();
 
   const builds = [
-    { name: "Windows", icon: Monitor, detail: "x64 · portable (.zip)", hint: t("desktop.win"), url: winAsset.url },
+    {
+      name: "Windows",
+      icon: Monitor,
+      detail: "x64 · installazione guidata (.zip → Installa-MailCripty.bat)",
+      hint: t("desktop.win"),
+      url: winAsset.url,
+    },
     { name: "macOS", icon: Apple, detail: "Intel/Rosetta · (.zip)", hint: t("desktop.mac"), url: macAsset.url },
     { name: "Linux", icon: Terminal, detail: "x64 · (.tar.gz)", hint: t("desktop.linux"), url: linuxAsset.url },
   ];
