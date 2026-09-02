@@ -781,7 +781,7 @@ function MailPage() {
           if (!existing) {
             await supabase.from("contacts").insert({
               user_id: userId,
-              display_name: address.split("@")[0],
+              display_name: address.split("@")[0] ?? address,
               address,
               notes: "Mittente conosciuto (non è spam)",
             });
