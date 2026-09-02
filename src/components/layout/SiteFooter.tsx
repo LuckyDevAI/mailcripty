@@ -23,7 +23,7 @@ export function SiteFooter() {
     { label: "Linux", href: linuxAsset.url },
   ];
 
-  const columns: { title: string; items: string[] }[] = [
+  const columns: { title: string; items: string[]; to?: "/piani" }[] = [
     {
       title: t("footer.product"),
       items: [t("footer.p1"), t("footer.p2"), t("footer.p3"), t("footer.p4")],
@@ -35,6 +35,7 @@ export function SiteFooter() {
     {
       title: t("footer.plans"),
       items: [t("footer.pl1"), t("footer.pl2"), t("footer.pl3")],
+      to: "/piani",
     },
   ];
 
