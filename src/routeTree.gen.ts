@@ -23,6 +23,7 @@ import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authen
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
+import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
@@ -104,6 +105,11 @@ const AuthenticatedRubricaRoute = AuthenticatedRubricaRouteImport.update({
   path: '/rubrica',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiSupportChatRoute = ApiSupportChatRouteImport.update({
+  id: '/api/support-chat',
+  path: '/api/support-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/support-chat': typeof ApiSupportChatRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/support-chat': typeof ApiSupportChatRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/support-chat': typeof ApiSupportChatRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
     | '/mail'
     | '/mailcripty'
     | '/rubrica'
+    | '/api/support-chat'
     | '/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -276,6 +286,7 @@ export interface FileRouteTypes {
     | '/mail'
     | '/mailcripty'
     | '/rubrica'
+    | '/api/support-chat'
     | '/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mail'
     | '/_authenticated/mailcripty'
     | '/_authenticated/rubrica'
+    | '/api/support-chat'
     | '/_authenticated/admin/versioni'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   HomeRoute: typeof HomeRoute
   PianiRoute: typeof PianiRoute
   PrivacyRoute: typeof PrivacyRoute
+  ApiSupportChatRoute: typeof ApiSupportChatRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
@@ -434,6 +447,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRubricaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/support-chat': {
+      id: '/api/support-chat'
+      path: '/api/support-chat'
+      fullPath: '/api/support-chat'
+      preLoaderRoute: typeof ApiSupportChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/admin'
@@ -540,6 +560,7 @@ const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRoute,
   PianiRoute: PianiRoute,
   PrivacyRoute: PrivacyRoute,
+  ApiSupportChatRoute: ApiSupportChatRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,
