@@ -87,17 +87,16 @@ export function MessageActionsMenu({
             {(onReportSpam || onReportNotSpam) && (
               <>
                 <DropdownMenuLabel>Antispam</DropdownMenuLabel>
-                {isSpam
-                  ? onReportNotSpam && (
-                      <DropdownMenuItem onSelect={() => onReportNotSpam()}>
-                        <ShieldCheck className="size-4 text-primary" /> Non è spam
-                      </DropdownMenuItem>
-                    )
-                  : onReportSpam && (
-                      <DropdownMenuItem onSelect={() => onReportSpam()}>
-                        <ShieldAlert className="size-4 text-destructive" /> Segnala spam
-                      </DropdownMenuItem>
-                    )}
+                {!isSpam && onReportSpam && (
+                  <DropdownMenuItem onSelect={() => onReportSpam()}>
+                    <ShieldAlert className="size-4 text-destructive" /> Aggiungi a Spam
+                  </DropdownMenuItem>
+                )}
+                {onReportNotSpam && (
+                  <DropdownMenuItem onSelect={() => onReportNotSpam()}>
+                    <ShieldCheck className="size-4 text-primary" /> Non è spam e aggiungi a rubrica
+                  </DropdownMenuItem>
+                )}
               </>
             )}
             <DropdownMenuSeparator />
