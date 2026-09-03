@@ -184,6 +184,17 @@ function MailPage() {
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [onlyAttachments, setOnlyAttachments] = useState(false);
   const [to, setTo] = useState("");
+  const prefilledTo = search.to;
+  useEffect(() => {
+    if (!prefilledTo) return;
+    setTo(prefilledTo);
+    void navigate({ to: "/mail", search: {}, replace: true });
+    requestAnimationFrame(() => {
+      const el = document.getElementById("to") as HTMLInputElement | null;
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus();
+    });
+  }, [prefilledTo, navigate]);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
