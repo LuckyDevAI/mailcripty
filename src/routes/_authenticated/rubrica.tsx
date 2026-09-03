@@ -179,7 +179,7 @@ function ContactsPage() {
                       <Star className={`size-4 ${c.is_favorite ? "fill-current" : ""}`} />
                     </button>
                     <Button asChild variant="secondary" size="sm">
-                      <Link to="/mail">
+                      <Link to="/mail" search={{ to: c.address }}>
                         <Mail className="size-4" /> Scrivi
                       </Link>
                     </Button>

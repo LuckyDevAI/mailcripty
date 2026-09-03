@@ -107,6 +107,9 @@ export const Route = createFileRoute("/_authenticated/mail")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { to?: string | undefined } => ({
+    to: typeof search['to'] === "string" ? (search['to'] as string) : undefined,
+  }),
   component: MailPage,
 });
 
@@ -163,6 +166,7 @@ function MailPage() {
   const [passkeyReady, setPasskeyReady] = useState(false);
   const [passkeySaved, setPasskeySaved] = useState(false);
   const planInfo = usePlan(userId);
+  const search = Route.useSearch();
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<
@@ -180,6 +184,17 @@ function MailPage() {
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [onlyAttachments, setOnlyAttachments] = useState(false);
   const [to, setTo] = useState("");
+  const prefilledTo = search.to;
+  useEffect(() => {
+    if (!prefilledTo) return;
+    setTo(prefilledTo);
+    void navigate({ to: "/mail", search: {}, replace: true });
+    requestAnimationFrame(() => {
+      const el = document.getElementById("to") as HTMLInputElement | null;
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus();
+    });
+  }, [prefilledTo, navigate]);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
