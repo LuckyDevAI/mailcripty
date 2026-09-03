@@ -846,7 +846,7 @@ const zh: Dict = {
   "desktop.mac": "将 MailCripty.app 移到「应用程序」",
   "desktop.linux": "解压并执行 ./MailCripty",
   "desktop.unsigned": "未签名安装包：首次启动时系统可能要求确认。",
-  "desktop.verify": "Verify the download: compare the SHA-256 above with the hash of the downloaded file.",
+  "desktop.verify": "校验下载：安装前请将上面的 SHA-256 与所下载文件的哈希值进行比对。",
   "footer.desc": "端到端加密邮件。密钥在你的设备上生成并保留：服务器只保存无法读取的数据块。",
   "footer.localKeys": "本地密钥",
   "footer.product": "产品",
@@ -956,7 +956,7 @@ const hi: Dict = {
   "desktop.mac": "MailCripty.app को Applications में ले जाएँ",
   "desktop.linux": "अनज़िप करें और ./MailCripty चलाएँ",
   "desktop.unsigned": "अहस्ताक्षरित पैकेज: पहली बार खोलने पर सिस्टम पुष्टि माँग सकता है।",
-  "desktop.verify": "Verify the download: compare the SHA-256 above with the hash of the downloaded file.",
+  "desktop.verify": "डाउनलोड सत्यापित करें: इंस्टॉल करने से पहले ऊपर दिए SHA-256 की तुलना फ़ाइल के हैश से करें।",
   "footer.desc":
     "एंड-टू-एंड एन्क्रिप्टेड ईमेल। कुंजियाँ आपके डिवाइस पर बनती और रहती हैं: सर्वर सिर्फ़ अपठनीय डेटा रखता है।",
   "footer.localKeys": "स्थानीय कुंजियाँ",
@@ -1068,7 +1068,7 @@ const bn: Dict = {
   "desktop.mac": "MailCripty.app কে Applications-এ সরান",
   "desktop.linux": "আনজিপ করে ./MailCripty চালান",
   "desktop.unsigned": "স্বাক্ষরবিহীন প্যাকেজ: প্রথমবার চালু করার সময় সিস্টেম নিশ্চিতকরণ চাইতে পারে।",
-  "desktop.verify": "Verify the download: compare the SHA-256 above with the hash of the downloaded file.",
+  "desktop.verify": "ডাউনলোড যাচাই করুন: ইনস্টলের আগে উপরের SHA-256 ফাইলের হ্যাশের সাথে মিলিয়ে দেখুন।",
   "footer.desc":
     "এন্ড-টু-এন্ড এনক্রিপ্টেড ইমেইল। কী আপনার ডিভাইসেই তৈরি ও সংরক্ষিত হয়: সার্ভারে শুধু অপাঠ্য ব্লব থাকে।",
   "footer.localKeys": "স্থানীয় কী",
