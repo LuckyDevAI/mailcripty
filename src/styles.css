@@ -220,7 +220,7 @@
   --card-foreground: oklch(0.95 0.02 22);
   --popover: oklch(0.220 0.045 22);
   --popover-foreground: oklch(0.95 0.02 22);
-  --primary: oklch(0.60 0.235 27);
+  --primary: oklch(0.628 0.2577 29.3);
   --primary-foreground: oklch(0.98 0.008 250);
   --secondary: oklch(0.280 0.045 22);
   --secondary-foreground: oklch(0.93 0.02 22);
@@ -230,17 +230,17 @@
   --accent-foreground: oklch(0.96 0.02 22);
   --border: oklch(0.330 0.045 22);
   --input: oklch(0.330 0.045 22);
-  --ring: oklch(0.60 0.235 27);
+  --ring: oklch(0.628 0.2577 29.3);
   --surface: oklch(0.190 0.045 22);
   --surface-raised: oklch(0.250 0.045 22);
   --sidebar: oklch(0.190 0.045 22);
   --sidebar-foreground: oklch(0.95 0.02 22);
-  --sidebar-primary: oklch(0.60 0.235 27);
+  --sidebar-primary: oklch(0.628 0.2577 29.3);
   --sidebar-primary-foreground: oklch(0.98 0.008 250);
   --sidebar-accent: oklch(0.320 0.045 22);
   --sidebar-accent-foreground: oklch(0.96 0.02 22);
   --sidebar-border: oklch(0.330 0.045 22);
-  --sidebar-ring: oklch(0.60 0.235 27);
+  --sidebar-ring: oklch(0.628 0.2577 29.3);
 }
 .theme-royal-gold {
   color-scheme: dark;
