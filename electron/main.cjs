@@ -178,7 +178,11 @@ async function checkForUpdates({ silent = true } = {}) {
 
   if (response !== 0) return;
 
-  if (!pkg || !pkg.url || !pkg.sha256 || !pkg.signature) {
+  const pkgSignatures = pkg
+    ? [...(Array.isArray(pkg.signatures) ? pkg.signatures : []), pkg.signature].filter(Boolean)
+    : [];
+
+  if (!pkg || !pkg.url || !pkg.sha256 || pkgSignatures.length === 0) {
     dialog.showMessageBox(mainWindow ?? undefined, {
       type: "error",
       title: "Aggiornamento non verificabile",
@@ -204,7 +208,7 @@ async function checkForUpdates({ silent = true } = {}) {
 
   const checksumOk = file.sha256.toLowerCase() === String(pkg.sha256).toLowerCase();
   const signatureOk =
-    checksumOk && verifySignature(`${latest}|${process.platform}|${file.sha256}`, pkg.signature);
+    checksumOk && verifySignature(`${latest}|${process.platform}|${file.sha256}`, pkgSignatures);
 
   if (!checksumOk || !signatureOk) {
     try {
@@ -212,18 +216,23 @@ async function checkForUpdates({ silent = true } = {}) {
     } catch {
       /* ignore */
     }
-    dialog.showMessageBox(mainWindow ?? undefined, {
+    const { response: fallback } = await dialog.showMessageBox(mainWindow ?? undefined, {
       type: "error",
       title: "Verifica fallita",
       message: !checksumOk
         ? "Checksum del pacchetto non valido."
         : "Firma digitale del pacchetto non valida.",
-      detail:
-        "Il file scaricato non corrisponde alla release firmata da MailCripty ed è stato eliminato. Nessun aggiornamento è stato installato.",
-      buttons: ["OK"],
+      detail: !checksumOk
+        ? "Il file scaricato non corrisponde alla release ufficiale ed è stato eliminato. Nessun aggiornamento è stato installato."
+        : "Questa versione dell'app non riconosce la chiave con cui è firmata la nuova release (chiave di firma ruotata). Il file è stato eliminato: scarica l'aggiornamento dalla pagina ufficiale e verifica lo SHA-256 pubblicato prima di installarlo.",
+      buttons: checksumOk ? ["Apri pagina download", "Chiudi"] : ["OK"],
+      defaultId: 0,
+      cancelId: checksumOk ? 1 : 0,
     });
+    if (checksumOk && fallback === 0) shell.openExternal(`${APP_URL}/desktop`);
     return;
   }
+
 
   const { response: after } = await dialog.showMessageBox(mainWindow ?? undefined, {
     type: "info",
