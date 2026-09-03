@@ -23,10 +23,22 @@ Costo: account sviluppatore Microsoft, ~19 USD una tantum (individuale) o
 Questi valori non stanno nel repository: si passano come variabili d'ambiente
 alla build.
 
-## 2. Build del pacchetto (richiede Windows)
+## 2. Build del pacchetto in CI (consigliato, zero passaggi manuali)
 
-`makeappx.exe` fa parte del Windows SDK: l'MSIX si genera **solo su Windows
-10/11**, non in questa sandbox Linux.
+Il workflow **`.github/workflows/msix.yml`** gira su runner Windows e fa tutto:
+dipendenze, icone Store, Windows SDK, pacchetto `.appx`.
+
+1. Repository → **Settings → Secrets and variables → Actions**, aggiungi:
+   `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_NAME`.
+2. **Actions → MSIX (Microsoft Store) → Run workflow** (campo versione
+   facoltativo), oppure pubblica un tag `v1.0.3`.
+3. A fine esecuzione scarica l'artifact `MailCripty-MSIX-<versione>`.
+
+`makeappx.exe` non richiede alcuna preparazione: `scripts/lib/windows-sdk.mjs`
+lo cerca nei percorsi standard del Windows SDK e, se manca, lo installa da solo
+(winget → choco → `winsdksetup.exe` in modalità silenziosa).
+
+### Build locale su Windows
 
 ```powershell
 npm install
@@ -38,6 +50,13 @@ npm run release:msix -- --version 1.0.3
 ```
 
 Output: `electron-release/MailCripty-1.0.3-x64.appx`.
+
+Opzioni utili:
+
+| Variabile / flag | Effetto |
+| --- | --- |
+| `MAKEAPPX_PATH` | usa un `makeappx.exe` specifico, salta la ricerca |
+| `--skip-sdk-install` | non installa nulla: se l'SDK manca, errore immediato |
 
 Il pacchetto **non va firmato** con un certificato proprio: caricalo così com'è.
 

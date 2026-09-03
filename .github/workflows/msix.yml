@@ -1,0 +1,61 @@
+name: MSIX (Microsoft Store)
+
+# Genera il pacchetto .appx di MailCripty su un runner Windows.
+# Il Windows SDK (makeappx.exe) viene individuato o installato automaticamente
+# da scripts/lib/windows-sdk.mjs: nessun passaggio manuale.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versione da pubblicare (es. 1.0.3). Vuoto = quella di package.json"
+        required: false
+        type: string
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  build-msix:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installa dipendenze
+        run: npm ci --no-audit --no-fund
+
+      - name: Genera icone e asset Store
+        run: node scripts/make-store-assets.mjs
+
+      - name: Determina la versione
+        id: ver
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            echo "value=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "value=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build MSIX (installa il Windows SDK se assente)
+        env:
+          MSIX_IDENTITY_NAME: ${{ secrets.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ secrets.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAME: ${{ secrets.MSIX_PUBLISHER_NAME }}
+        run: node scripts/release-msix.mjs --version ${{ steps.ver.outputs.value }}
+
+      - name: Pubblica il pacchetto come artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MailCripty-MSIX-${{ steps.ver.outputs.value }}
+          path: electron-release/*.appx
+          if-no-files-found: error
+          retention-days: 30
