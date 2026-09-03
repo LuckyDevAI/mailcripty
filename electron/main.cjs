@@ -262,12 +262,13 @@ button{margin-top:20px;padding:10px 22px;border:0;border-radius:10px;background:
 let mainWindow = null;
 
 function createWindow() {
+  const windowTitle = `MailCripty v${app.getVersion()} — Posta cifrata end-to-end`;
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 860,
     minWidth: 940,
     minHeight: 620,
-    title: "MailCripty",
+    title: windowTitle,
     backgroundColor: "#060d1c",
     icon: process.platform === "win32"
       ? path.join(__dirname, "..", "build", "icon.ico")
@@ -282,7 +283,14 @@ function createWindow() {
     },
   });
 
+  // La barra del titolo mostra sempre nome + versione dell'app
+  mainWindow.webContents.on("page-title-updated", (event) => {
+    event.preventDefault();
+    if (mainWindow) mainWindow.setTitle(windowTitle);
+  });
+
   mainWindow.loadURL(APP_URL);
+
 
   mainWindow.webContents.on("did-fail-load", (_e, code, _desc, url, isMainFrame) => {
     if (isMainFrame && code !== -3) {
