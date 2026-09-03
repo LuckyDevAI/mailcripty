@@ -208,7 +208,7 @@ function PricingPage() {
               </Button>
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent("mailcripty:open-support"))}
+                onClick={() => window.dispatchEvent(new CustomEvent(SUPPORT_CHAT_EVENT))}
                 className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
               >
                 {t("pricing.enterpriseSupport")}
