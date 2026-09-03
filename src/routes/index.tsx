@@ -53,6 +53,7 @@ function Landing() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [confirmSent, setConfirmSent] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState("");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
 
