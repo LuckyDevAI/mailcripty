@@ -107,8 +107,9 @@ try {
     } else {
       const signed = `${file}.signed`;
       execFileSync(
-        "osslsigncode",
+        osslCmd,
         [
+          ...osslPrefix,
           "sign",
           "-pkcs12", certPath,
           "-readpass", "/dev/stdin",
@@ -121,6 +122,7 @@ try {
         ],
         { input: `${password}\n`, stdio: ["pipe", "inherit", "inherit"] },
       );
+
       execFileSync("mv", [signed, file]);
     }
 
