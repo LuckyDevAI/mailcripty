@@ -15,7 +15,7 @@
  * temporanea di sistema) e non deve mai essere committato.
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -24,6 +24,8 @@ const argv = process.argv.slice(2);
 const outIdx = argv.indexOf("--out");
 const outDir =
   outIdx !== -1 && argv[outIdx + 1] ? argv[outIdx + 1] : mkdtempSync(join(tmpdir(), "mc-devcert-"));
+
+mkdirSync(outDir, { recursive: true });
 
 const keyPath = join(outDir, "dev-codesign.key");
 const crtPath = join(outDir, "dev-codesign.crt");
