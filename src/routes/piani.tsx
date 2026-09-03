@@ -11,6 +11,21 @@ import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import promoBadge from "@/assets/promo-1-anno.png.asset.json";
+import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
+
+const ENTERPRISE_MAILTO = `mailto:info@mailcripty.com?subject=${encodeURIComponent(
+  "Richiesta piano Enterprise",
+)}&body=${encodeURIComponent(
+  [
+    "Azienda:",
+    "Referente:",
+    "Numero di utenti (min. 100):",
+    "Dominio da usare:",
+    "Esigenze particolari:",
+    "",
+    "Grazie, attendo un preventivo con gli sconti a volume.",
+  ].join("\n"),
+)}`;
 
 
 export const Route = createFileRoute("/piani")({
@@ -20,12 +35,12 @@ export const Route = createFileRoute("/piani")({
       {
         name: "description",
         content:
-          "Free 500 MB gratis, Pro 10 GB a 10 €/anno, Top 50 GB a 40 €/anno. Spazio cifrato end-to-end con chiavi che restano sul tuo dispositivo.",
+          "Free 500 MB gratis, Pro 10 GB a 10 €/anno, Top 50 GB a 40 €/anno ed Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
       },
       { property: "og:title", content: "Piani e prezzi — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Scegli lo spazio cifrato: 500 MB gratis, 10 GB a 10 €/anno, 50 GB a 40 €/anno.",
+        content: "Scegli lo spazio cifrato: 500 MB gratis, 10 GB a 10 €/anno, 50 GB a 40 €/anno, Enterprise su richiesta.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -99,7 +114,7 @@ function PricingPage() {
             {t("pricing.desc")}
           </p>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {PLAN_LIST.map((plan) => (
               <section
                 key={plan.tier}
@@ -168,6 +183,37 @@ function PricingPage() {
                 )}
               </section>
             ))}
+
+            <section className="panel flex flex-col p-7">
+              <h2 className="font-mono text-xl font-semibold uppercase tracking-[0.16em]">
+                {t("plan.enterprise.name")}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("plan.enterprise.tagline")}</p>
+              <span className="mt-6 inline-flex w-fit items-center gap-3">
+                <span className="font-mono text-4xl font-bold">{t("plan.enterprise.price")}</span>
+              </span>
+              <p className="mt-1 font-mono text-sm text-primary">{t("plan.enterprise.priceNote")}</p>
+
+              <ul className="mt-6 flex-1 space-y-3 text-sm">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <li key={n} className="flex items-start gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-success" />
+                    <span className="text-muted-foreground">{t(`plan.enterprise.f${n}`)}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Button asChild className="mt-7 w-full" variant="gold">
+                <a href={ENTERPRISE_MAILTO}>{t("pricing.enterpriseCta")}</a>
+              </Button>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent(SUPPORT_CHAT_EVENT))}
+                className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t("pricing.enterpriseSupport")}
+              </button>
+            </section>
           </div>
 
           <p className="mt-10 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
