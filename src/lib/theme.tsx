@@ -27,7 +27,7 @@ export type ThemeDef = {
 export const THEMES: ThemeDef[] = [
   { id: "default", name: "Blu Sicurezza", emoji: "🛡️", dot: "oklch(0.62 0.19 258)", mode: "dark" },
   { id: "light", name: "Light", emoji: "☀️", dot: "oklch(0.95 0.01 250)", mode: "light" },
-  { id: "scuderia", name: "Scuderia", emoji: "🔴", dot: "oklch(0.60 0.235 27)", mode: "dark" },
+  { id: "scuderia", name: "Scuderia", emoji: "🔴", dot: "rgb(255, 5, 3)", mode: "dark" },
   { id: "royal-gold", name: "Royal Gold", emoji: "✨", dot: "oklch(0.79 0.15 85)", mode: "dark" },
   { id: "rainbow", name: "Rainbow", emoji: "🌈", dot: "linear-gradient(135deg,#4f46e5,#e94560,#f7931e)", mode: "dark" },
   { id: "platis-gialos", name: "Platis Gialos", emoji: "🏖️", dot: "oklch(0.85 0.17 100)", mode: "light" },
