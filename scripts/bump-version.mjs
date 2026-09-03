@@ -37,14 +37,12 @@ pkg.version = version;
 writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
 
 const checksums = readFileSync(checksumsPath, "utf8");
-const updated = checksums.replace(
-  /export const DESKTOP_VERSION = "[^"]+";/,
-  `export const DESKTOP_VERSION = "${version}";`,
-);
-if (updated === checksums) {
+const pattern = /export const DESKTOP_VERSION = "[^"]+";/;
+if (!pattern.test(checksums)) {
   console.error("[bump] DESKTOP_VERSION non trovata in src/lib/desktop-checksums.ts");
   process.exit(1);
 }
+const updated = checksums.replace(pattern, `export const DESKTOP_VERSION = "${version}";`);
 writeFileSync(checksumsPath, updated);
 
 console.log(`[bump] Versione allineata a ${version} (package.json + desktop-checksums.ts).`);
