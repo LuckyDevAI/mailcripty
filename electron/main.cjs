@@ -45,15 +45,19 @@ function fetchJson(url) {
   });
 }
 
-// Chiave pubblica Ed25519 (SPKI base64) delle release MailCripty.
-// È pinnata nell'app: la chiave inviata dal server NON viene mai usata.
-const UPDATE_PUBLIC_KEY_SPKI =
-  "MCowBQYDK2VwAyEA7tyugearnlerT0RYfx2i+uyRxu2X4jISBPHJKKFUhEk=";
+// Chiavi pubbliche Ed25519 (SPKI base64) delle release MailCripty.
+// Sono pinnate nell'app: le chiavi inviate dal server NON vengono mai usate.
+// Elenco (non una sola chiave) per permettere la rotazione senza rompere le
+// installazioni esistenti: durante una rotazione il server pubblica più firme
+// e il client accetta quella corrispondente a una qualsiasi chiave fidata.
+const UPDATE_PUBLIC_KEYS_SPKI = [
+  "MCowBQYDK2VwAyEA7tyugearnlerT0RYfx2i+uyRxu2X4jISBPHJKKFUhEk=",
+];
 
-function verifySignature(message, signatureB64) {
+function verifyWithKey(message, signatureB64, spki) {
   try {
     const key = crypto.createPublicKey({
-      key: Buffer.from(UPDATE_PUBLIC_KEY_SPKI, "base64"),
+      key: Buffer.from(spki, "base64"),
       format: "der",
       type: "spki",
     });
@@ -67,6 +71,15 @@ function verifySignature(message, signatureB64) {
     return false;
   }
 }
+
+// Accetta una singola firma o un elenco di firme (rotazione chiavi).
+function verifySignature(message, signatures) {
+  const list = (Array.isArray(signatures) ? signatures : [signatures]).filter(Boolean);
+  return list.some((sig) =>
+    UPDATE_PUBLIC_KEYS_SPKI.some((spki) => verifyWithKey(message, sig, spki)),
+  );
+}
+
 
 // Scarica in una cartella temporanea calcolando lo SHA-256 in streaming.
 function downloadFile(url) {
