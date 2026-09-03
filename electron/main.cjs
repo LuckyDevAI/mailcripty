@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, session, dialog, net } = require("electron");
+const { app, BrowserWindow, Menu, shell, session, dialog, net, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
@@ -15,6 +15,7 @@ const APP_URL = process.env.MAILCRIPTY_URL || "https://mailcripty.lovable.app";
 const UPDATE_FEED = `${APP_URL}/api/public/desktop-version`;
 const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 ore
 let updateNotifiedFor = null;
+let availableVersion = null; // ultima versione disponibile sul server (se più recente)
 
 function compareVersions(a, b) {
   const pa = String(a).split(".").map((n) => parseInt(n, 10) || 0);
@@ -144,6 +145,9 @@ async function checkForUpdates({ silent = true } = {}) {
   const current = app.getVersion();
   const latest = info && info.version;
   if (!latest || compareVersions(latest, current) <= 0) {
+    availableVersion = null;
+    refreshTitle();
+    buildMenu();
     if (!silent) {
       dialog.showMessageBox(mainWindow ?? undefined, {
         type: "info",
@@ -156,7 +160,24 @@ async function checkForUpdates({ silent = true } = {}) {
     return;
   }
 
+  // Segnala la nuova versione: titolo finestra, voce di menu e notifica di sistema
+  availableVersion = latest;
+  refreshTitle();
+  buildMenu();
+
   if (silent && updateNotifiedFor === latest) return;
+
+  if (silent && Notification.isSupported()) {
+    const notification = new Notification({
+      title: `MailCripty ${latest} disponibile`,
+      body: info.notes || "Apri l'app per scaricare e verificare l'aggiornamento.",
+    });
+    notification.on("click", () => {
+      if (mainWindow) mainWindow.focus();
+    });
+    notification.show();
+  }
+
   updateNotifiedFor = latest;
 
   const url =
@@ -283,14 +304,22 @@ button{margin-top:20px;padding:10px 22px;border:0;border-radius:10px;background:
 
 let mainWindow = null;
 
+function windowTitle() {
+  const base = `MailCripty v${app.getVersion()} — Posta cifrata end-to-end`;
+  return availableVersion ? `${base} · aggiornamento ${availableVersion} disponibile` : base;
+}
+
+function refreshTitle() {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setTitle(windowTitle());
+}
+
 function createWindow() {
-  const windowTitle = `MailCripty v${app.getVersion()} — Posta cifrata end-to-end`;
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 860,
     minWidth: 940,
     minHeight: 620,
-    title: windowTitle,
+    title: windowTitle(),
     backgroundColor: "#060d1c",
     icon: process.platform === "win32"
       ? path.join(__dirname, "..", "build", "icon.ico")
@@ -308,7 +337,7 @@ function createWindow() {
   // La barra del titolo mostra sempre nome + versione dell'app
   mainWindow.webContents.on("page-title-updated", (event) => {
     event.preventDefault();
-    if (mainWindow) mainWindow.setTitle(windowTitle);
+    if (mainWindow) mainWindow.setTitle(windowTitle());
   });
 
   mainWindow.loadURL(APP_URL);
@@ -377,10 +406,12 @@ function buildMenu() {
       ],
     },
     {
-      label: "Aiuto",
+      label: availableVersion ? "Aiuto ●" : "Aiuto",
       submenu: [
         {
-          label: "Controlla aggiornamenti…",
+          label: availableVersion
+            ? `Scarica MailCripty ${availableVersion}…`
+            : "Controlla aggiornamenti…",
           click: () => checkForUpdates({ silent: false }),
         },
         { type: "separator" },
