@@ -58,19 +58,35 @@ function hasCommand(cmd) {
 }
 
 const useSigntool = process.platform === "win32" && hasCommand("signtool");
+
+// Su Linux/macOS `osslsigncode` può non essere installato: in quel caso viene
+// eseguito al volo tramite nix, così la pipeline non richiede setup manuale.
+let osslCmd = "osslsigncode";
+let osslPrefix = [];
 if (!useSigntool && !hasCommand("osslsigncode")) {
-  console.error(
-    "[sign-windows] Nessun firmatario disponibile: serve `signtool` (Windows) oppure `osslsigncode` (Linux/macOS).",
-  );
-  process.exit(1);
+  if (hasCommand("nix")) {
+    osslCmd = "nix";
+    osslPrefix = ["run", "nixpkgs#osslsigncode", "--"];
+    console.log("[sign-windows] osslsigncode non installato: uso `nix run nixpkgs#osslsigncode`.");
+  } else {
+    console.error(
+      "[sign-windows] Nessun firmatario disponibile: serve `signtool` (Windows) oppure `osslsigncode` (Linux/macOS).",
+    );
+    process.exit(1);
+  }
 }
+
 
 // Directory temporanea fuori dal repo -> il .p12 non finisce mai in git né nei bundle.
 const workDir = mkdtempSync(join(tmpdir(), "mc-sign-"));
 const certPath = join(workDir, "codesign.p12");
+const passPath = join(workDir, "codesign.pass");
 
 try {
   writeFileSync(certPath, Buffer.from(b64.trim(), "base64"), { mode: 0o600 });
+  // La password sta in un file 600 nella stessa temp dir: /dev/stdin non e'
+  // leggibile quando osslsigncode gira dentro un wrapper (es. `nix run`).
+  writeFileSync(passPath, password, { mode: 0o600 });
 
   for (const file of files) {
     console.log(`[sign-windows] Firma di ${file}...`);
@@ -95,11 +111,12 @@ try {
     } else {
       const signed = `${file}.signed`;
       execFileSync(
-        "osslsigncode",
+        osslCmd,
         [
+          ...osslPrefix,
           "sign",
           "-pkcs12", certPath,
-          "-readpass", "/dev/stdin",
+          "-readpass", passPath,
           "-h", "sha256",
           "-n", "MailCripty",
           "-i", "https://mailcripty.com",
@@ -109,6 +126,7 @@ try {
         ],
         { input: `${password}\n`, stdio: ["pipe", "inherit", "inherit"] },
       );
+
       execFileSync("mv", [signed, file]);
     }
 

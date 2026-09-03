@@ -44,3 +44,46 @@ Dettagli sul certificato: vedi [`docs/code-signing.md`](./code-signing.md).
 
 Le app desktop già installate vedono l'aggiornamento al controllo successivo
 o subito da *Aiuto → Controlla aggiornamenti*.
+
+## Certificato gratuito: opzioni reali (aggiornato 2026)
+
+| Opzione | Costo | Elimina l'avviso "editore sconosciuto"? | Requisiti |
+| --- | --- | --- | --- |
+| **Microsoft Store (MSIX)** | account sviluppatore ~19 USD una tantum | **Sì** — firma Microsoft | pubblicazione dell'app nello Store |
+| **SignPath Foundation** | gratis | Sì (certificato OV) | sorgente pubblico open source su GitHub |
+| **Azure Artifact Signing** | ~10 USD/mese | Sì | verifica organizzazione (3+ anni) |
+| **Self-signed** | gratis | **No** | solo test interni |
+
+MailCripty è closed source: SignPath Foundation è applicabile solo aprendo il
+sorgente del client desktop Electron.
+
+## Fase 1 — firma self-signed (validazione pipeline)
+
+```bash
+node scripts/make-dev-cert.mjs
+# esporta le due variabili stampate a video, poi:
+node scripts/release-windows.mjs --version 1.0.3
+```
+
+`scripts/make-dev-cert.mjs` genera un `.p12` self-signed **fuori dal
+repository** (cartella temporanea) con password casuale. Serve solo a
+verificare che la catena packaging → firma → zip → SHA-256 → Ed25519
+funzioni: Windows continuerà a mostrare l'avviso.
+
+Su Linux/macOS senza `osslsigncode` installato, `scripts/sign-windows.mjs`
+lo esegue automaticamente con `nix run nixpkgs#osslsigncode`.
+
+**Non caricare mai il certificato self-signed nei build secret di produzione.**
+
+## Verifica di integrità pubblica
+
+Finché non c'è un certificato riconosciuto, l'integrità si verifica con
+l'impronta SHA-256 mostrata sulla pagina di download (copiabile con un clic) e
+servita da `/api/public/desktop-version`. Le impronte stanno in
+`src/lib/desktop-checksums.ts` e vanno aggiornate a ogni rilascio.
+
+```
+Windows : certutil -hashfile MailCripty-Windows-Installer.zip SHA256
+macOS   : shasum -a 256 MailCripty-macOS.zip
+Linux   : sha256sum MailCripty-linux.tar.gz
+```
