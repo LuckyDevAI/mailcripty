@@ -18,8 +18,27 @@ win:
   target:
     - target: nsis
       arch: [x64, arm64]
+    - target: appx
+      arch: [x64]
   icon: build/icon.ico
   artifactName: MailCripty-Setup-${version}-${arch}.${ext}
+
+# Microsoft Store (MSIX/APPX): la firma la applica Microsoft in fase di
+# pubblicazione, quindi qui NON va indicato alcun certificato.
+# identityName / publisher / publisherDisplayName vengono sovrascritti a
+# runtime da scripts/release-msix.mjs con i valori del Partner Center
+# (variabili MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_NAME).
+appx:
+  identityName: MAILCRIPTY.MailCripty
+  publisher: CN=MAILCRIPTY
+  publisherDisplayName: MAILCRIPTY
+  applicationId: MailCripty
+  displayName: MailCripty
+  backgroundColor: "#0B1B3A"
+  languages: [it-IT, en-US]
+  showNameOnTiles: true
+  setBuildNumber: true
+  artifactName: MailCripty-${version}-${arch}.${ext}
 
 nsis:
   packElevateHelper: false
