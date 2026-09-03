@@ -58,12 +58,24 @@ function hasCommand(cmd) {
 }
 
 const useSigntool = process.platform === "win32" && hasCommand("signtool");
+
+// Su Linux/macOS `osslsigncode` può non essere installato: in quel caso viene
+// eseguito al volo tramite nix, così la pipeline non richiede setup manuale.
+let osslCmd = "osslsigncode";
+let osslPrefix = [];
 if (!useSigntool && !hasCommand("osslsigncode")) {
-  console.error(
-    "[sign-windows] Nessun firmatario disponibile: serve `signtool` (Windows) oppure `osslsigncode` (Linux/macOS).",
-  );
-  process.exit(1);
+  if (hasCommand("nix")) {
+    osslCmd = "nix";
+    osslPrefix = ["run", "nixpkgs#osslsigncode", "--"];
+    console.log("[sign-windows] osslsigncode non installato: uso `nix run nixpkgs#osslsigncode`.");
+  } else {
+    console.error(
+      "[sign-windows] Nessun firmatario disponibile: serve `signtool` (Windows) oppure `osslsigncode` (Linux/macOS).",
+    );
+    process.exit(1);
+  }
 }
+
 
 // Directory temporanea fuori dal repo -> il .p12 non finisce mai in git né nei bundle.
 const workDir = mkdtempSync(join(tmpdir(), "mc-sign-"));
