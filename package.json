@@ -14,6 +14,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "desktop:win": "electron-builder --win --config electron-builder.yml",
+    "release:win": "node scripts/release-windows.mjs",
+    "sign:win": "node scripts/sign-windows.mjs",
     "desktop:mac": "electron-builder --mac --config electron-builder.yml",
     "desktop:linux": "electron-builder --linux --config electron-builder.yml"
   },
