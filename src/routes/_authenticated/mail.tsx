@@ -107,8 +107,8 @@ export const Route = createFileRoute("/_authenticated/mail")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { to?: string } => ({
-    to: typeof search.to === "string" ? search.to : undefined,
+  validateSearch: (search: Record<string, unknown>): { to?: string | undefined } => ({
+    to: typeof search['to'] === "string" ? (search['to'] as string) : undefined,
   }),
   component: MailPage,
 });
