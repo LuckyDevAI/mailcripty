@@ -80,9 +80,13 @@ if (!useSigntool && !hasCommand("osslsigncode")) {
 // Directory temporanea fuori dal repo -> il .p12 non finisce mai in git né nei bundle.
 const workDir = mkdtempSync(join(tmpdir(), "mc-sign-"));
 const certPath = join(workDir, "codesign.p12");
+const passPath = join(workDir, "codesign.pass");
 
 try {
   writeFileSync(certPath, Buffer.from(b64.trim(), "base64"), { mode: 0o600 });
+  // La password sta in un file 600 nella stessa temp dir: /dev/stdin non e'
+  // leggibile quando osslsigncode gira dentro un wrapper (es. `nix run`).
+  writeFileSync(passPath, password, { mode: 0o600 });
 
   for (const file of files) {
     console.log(`[sign-windows] Firma di ${file}...`);
@@ -112,7 +116,7 @@ try {
           ...osslPrefix,
           "sign",
           "-pkcs12", certPath,
-          "-readpass", "/dev/stdin",
+          "-readpass", passPath,
           "-h", "sha256",
           "-n", "MailCripty",
           "-i", "https://mailcripty.com",
