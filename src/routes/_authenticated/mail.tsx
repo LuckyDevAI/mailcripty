@@ -166,6 +166,7 @@ function MailPage() {
   const [passkeyReady, setPasskeyReady] = useState(false);
   const [passkeySaved, setPasskeySaved] = useState(false);
   const planInfo = usePlan(userId);
+  const search = Route.useSearch();
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<
