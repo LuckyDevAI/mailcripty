@@ -131,6 +131,7 @@ function Landing() {
         return;
       }
       if (!data.session) {
+        setConfirmEmail(signupEmail);
         setConfirmSent(true);
         return;
       }
