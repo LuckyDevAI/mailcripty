@@ -99,7 +99,7 @@ function PricingPage() {
             {t("pricing.desc")}
           </p>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {PLAN_LIST.map((plan) => (
               <section
                 key={plan.tier}
