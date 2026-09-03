@@ -53,6 +53,7 @@ function Landing() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [confirmSent, setConfirmSent] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState("");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
 
@@ -130,6 +131,7 @@ function Landing() {
         return;
       }
       if (!data.session) {
+        setConfirmEmail(signupEmail);
         setConfirmSent(true);
         return;
       }
@@ -244,7 +246,7 @@ function Landing() {
               <MailCheck className="mx-auto size-10 text-success" />
               <h2 className="text-xl font-semibold">{t("auth.confirmTitle")}</h2>
               <p className="text-sm text-muted-foreground">
-                {t("auth.confirmText", { email })}
+                {t("auth.confirmText", { email: confirmEmail || email })}
               </p>
               <Button variant="outline" className="w-full" onClick={() => setConfirmSent(false)}>
                 {t("auth.back")}
