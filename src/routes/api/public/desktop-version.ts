@@ -23,6 +23,7 @@ const PACKAGES = {
     sha256: DESKTOP_CHECKSUMS.win32,
     signature:
       "fZXcem635GnxVKFrZ0BBXBC/CTr0gUiX+n6nDUcmGhf5Ieab46N9hfBnx/hV9ozrn5uB/nJf6eMgAYgUHsSKBg==",
+    signatures: ["fZXcem635GnxVKFrZ0BBXBC/CTr0gUiX+n6nDUcmGhf5Ieab46N9hfBnx/hV9ozrn5uB/nJf6eMgAYgUHsSKBg=="],
   },
   darwin: {
     url: SITE + macAsset.url,
@@ -30,6 +31,7 @@ const PACKAGES = {
     sha256: DESKTOP_CHECKSUMS.darwin,
     signature:
       "V0pzCRt4vkoQ+82d50jc3FPfBCaacp7AwQnc3vvfLeaYbFAXXKfQgao277dES7x1m9plkZu149/+aQRx53SqCA==",
+    signatures: ["V0pzCRt4vkoQ+82d50jc3FPfBCaacp7AwQnc3vvfLeaYbFAXXKfQgao277dES7x1m9plkZu149/+aQRx53SqCA=="],
   },
   linux: {
     url: SITE + linuxAsset.url,
@@ -37,11 +39,25 @@ const PACKAGES = {
     sha256: DESKTOP_CHECKSUMS.linux,
     signature:
       "Q4pWfsF1/aAl9XQlOnu2BRFQWsf7rW1SyjzkIbIUK8cshesIqwY3BblIV5k0hWKylOeQ3puwlOyJqrbaRnFAAw==",
+    signatures: ["Q4pWfsF1/aAl9XQlOnu2BRFQWsf7rW1SyjzkIbIUK8cshesIqwY3BblIV5k0hWKylOeQ3puwlOyJqrbaRnFAAw=="],
   },
 
 } as const;
 
-type Pkg = { url: string; size: number; sha256: string; signature: string };
+type Pkg = {
+  url: string;
+  size: number;
+  sha256: string;
+  /** Firma con la chiave corrente (compatibilità con i client precedenti). */
+  signature: string;
+  /**
+   * Tutte le firme valide dello stesso payload, una per ogni chiave ancora
+   * fidata dai client installati. Durante una rotazione va popolata anche con
+   * la firma della chiave precedente, così le app già installate riescono
+   * comunque a verificare l'aggiornamento.
+   */
+  signatures: string[];
+};
 
 /** Release pubblicata manualmente dal pannello /admin/versioni (se presente). */
 async function manualRelease(): Promise<{
@@ -72,11 +88,15 @@ async function manualRelease(): Promise<{
         .from("desktop-releases")
         .createSignedUrl(row.object_path, 60 * 60 * 24 * 7);
       if (!signed?.signedUrl) continue;
+      const extra = Array.isArray((row as { signatures?: unknown }).signatures)
+        ? ((row as { signatures?: string[] }).signatures ?? [])
+        : [];
       packages[row.platform] = {
         url: signed.signedUrl,
         size: Number(row.size_bytes ?? 0),
         sha256: row.sha256,
         signature: row.signature,
+        signatures: [...new Set([row.signature, ...extra].filter(Boolean))],
       };
     }
     if (!Object.keys(packages).length) return null;
@@ -103,6 +123,7 @@ export const Route = createFileRoute("/api/public/desktop-version")({
             notes,
             signatureAlgorithm: "ed25519",
             publicKey: UPDATE_PUBLIC_KEY,
+            publicKeys: [UPDATE_PUBLIC_KEY],
             packages,
             downloads: Object.fromEntries(
               Object.entries(packages).map(([k, v]) => [k, v.url]),
