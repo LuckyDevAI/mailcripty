@@ -79,6 +79,7 @@ const en: Dict = {
   "desktop.mac": "Move MailCripty.app to Applications",
   "desktop.linux": "Extract and run ./MailCripty",
   "desktop.unsigned": "Unsigned packages: your system may ask for confirmation on first launch.",
+  "desktop.verify": "Verify the download: compare the SHA-256 above with the hash of the downloaded file before installing.",
   "footer.desc":
     "End-to-end encrypted email. Keys are generated and stay on your device: the server only keeps unreadable blobs.",
   "footer.localKeys": "Local keys",
@@ -190,6 +191,7 @@ const it: Dict = {
   "desktop.mac": "Estrai MailCripty.app in Applicazioni",
   "desktop.linux": "Estrai ed esegui ./MailCripty",
   "desktop.unsigned": "Pacchetti non firmati: al primo avvio il sistema può chiedere conferma.",
+  "desktop.verify": "Verifica il download: confronta lo SHA-256 qui sopra con l'impronta del file scaricato prima di installare.",
   "footer.desc":
     "Posta elettronica cifrata end-to-end. Le chiavi si generano e restano nel tuo dispositivo: il server conserva soltanto blob illeggibili.",
   "footer.localKeys": "Chiavi locali",
@@ -286,6 +288,7 @@ const es: Dict = {
   "desktop.mac": "Mueve MailCripty.app a Aplicaciones",
   "desktop.linux": "Extrae y ejecuta ./MailCripty",
   "desktop.unsigned": "Paquetes sin firmar: el sistema puede pedir confirmación al abrirlos.",
+  "desktop.verify": "Verifica la descarga: compara el SHA-256 anterior con el hash del archivo descargado antes de instalar.",
   "footer.desc":
     "Correo cifrado de extremo a extremo. Las claves se generan y permanecen en tu dispositivo: el servidor solo guarda bloques ilegibles.",
   "footer.localKeys": "Claves locales",
@@ -397,6 +400,7 @@ const fr: Dict = {
   "desktop.mac": "Déplacez MailCripty.app dans Applications",
   "desktop.linux": "Extrayez et exécutez ./MailCripty",
   "desktop.unsigned": "Paquets non signés : le système peut demander une confirmation au premier lancement.",
+  "desktop.verify": "Vérifiez le téléchargement : comparez le SHA-256 ci-dessus avec l'empreinte du fichier avant l'installation.",
   "footer.desc":
     "Messagerie chiffrée de bout en bout. Les clés sont générées et restent sur votre appareil : le serveur ne garde que des blocs illisibles.",
   "footer.localKeys": "Clés locales",
@@ -508,6 +512,7 @@ const de: Dict = {
   "desktop.mac": "MailCripty.app nach Programme verschieben",
   "desktop.linux": "Entpacken und ./MailCripty ausführen",
   "desktop.unsigned": "Unsignierte Pakete: beim ersten Start kann das System nachfragen.",
+  "desktop.verify": "Download prüfen: Vergleichen Sie den SHA-256 oben mit dem Hash der heruntergeladenen Datei.",
   "footer.desc":
     "Ende-zu-Ende-verschlüsselte E-Mail. Die Schlüssel entstehen und bleiben auf deinem Gerät: der Server speichert nur unlesbare Blobs.",
   "footer.localKeys": "Lokale Schlüssel",
@@ -619,6 +624,7 @@ const pt: Dict = {
   "desktop.mac": "Move MailCripty.app para Aplicações",
   "desktop.linux": "Extrai e executa ./MailCripty",
   "desktop.unsigned": "Pacotes não assinados: no primeiro arranque o sistema pode pedir confirmação.",
+  "desktop.verify": "Verifique a transferência: compare o SHA-256 acima com o hash do ficheiro antes de instalar.",
   "footer.desc":
     "E-mail cifrado ponta a ponta. As chaves são geradas e ficam no teu dispositivo: o servidor guarda apenas blobs ilegíveis.",
   "footer.localKeys": "Chaves locais",
@@ -730,6 +736,7 @@ const ru: Dict = {
   "desktop.mac": "Переместите MailCripty.app в «Программы»",
   "desktop.linux": "Распакуйте и запустите ./MailCripty",
   "desktop.unsigned": "Пакеты без подписи: при первом запуске система может запросить подтверждение.",
+  "desktop.verify": "Проверьте загрузку: сравните SHA-256 выше с хешем скачанного файла перед установкой.",
   "footer.desc":
     "Почта со сквозным шифрованием. Ключи создаются и остаются на вашем устройстве: сервер хранит только нечитаемые блоки.",
   "footer.localKeys": "Локальные ключи",
@@ -839,6 +846,7 @@ const zh: Dict = {
   "desktop.mac": "将 MailCripty.app 移到「应用程序」",
   "desktop.linux": "解压并执行 ./MailCripty",
   "desktop.unsigned": "未签名安装包：首次启动时系统可能要求确认。",
+  "desktop.verify": "Verify the download: compare the SHA-256 above with the hash of the downloaded file.",
   "footer.desc": "端到端加密邮件。密钥在你的设备上生成并保留：服务器只保存无法读取的数据块。",
   "footer.localKeys": "本地密钥",
   "footer.product": "产品",
@@ -948,6 +956,7 @@ const hi: Dict = {
   "desktop.mac": "MailCripty.app को Applications में ले जाएँ",
   "desktop.linux": "अनज़िप करें और ./MailCripty चलाएँ",
   "desktop.unsigned": "अहस्ताक्षरित पैकेज: पहली बार खोलने पर सिस्टम पुष्टि माँग सकता है।",
+  "desktop.verify": "Verify the download: compare the SHA-256 above with the hash of the downloaded file.",
   "footer.desc":
     "एंड-टू-एंड एन्क्रिप्टेड ईमेल। कुंजियाँ आपके डिवाइस पर बनती और रहती हैं: सर्वर सिर्फ़ अपठनीय डेटा रखता है।",
   "footer.localKeys": "स्थानीय कुंजियाँ",
@@ -1059,6 +1068,7 @@ const bn: Dict = {
   "desktop.mac": "MailCripty.app কে Applications-এ সরান",
   "desktop.linux": "আনজিপ করে ./MailCripty চালান",
   "desktop.unsigned": "স্বাক্ষরবিহীন প্যাকেজ: প্রথমবার চালু করার সময় সিস্টেম নিশ্চিতকরণ চাইতে পারে।",
+  "desktop.verify": "Verify the download: compare the SHA-256 above with the hash of the downloaded file.",
   "footer.desc":
     "এন্ড-টু-এন্ড এনক্রিপ্টেড ইমেইল। কী আপনার ডিভাইসেই তৈরি ও সংরক্ষিত হয়: সার্ভারে শুধু অপাঠ্য ব্লব থাকে।",
   "footer.localKeys": "স্থানীয় কী",
