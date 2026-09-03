@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import winAsset from "@/assets/desktop-win.zip.asset.json";
 import macAsset from "@/assets/desktop-mac.zip.asset.json";
 import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
+import { DESKTOP_CHECKSUMS, DESKTOP_VERSION } from "@/lib/desktop-checksums";
 
 // Versione corrente del guscio desktop MailCripty.
 // Incrementare a ogni nuovo pacchetto pubblicato, ricalcolando
-// sha256 e firma Ed25519 di ogni pacchetto.
-const DESKTOP_VERSION = "1.0.2";
+// sha256 (src/lib/desktop-checksums.ts) e firma Ed25519 di ogni pacchetto.
 const SITE = "https://mailcripty.lovable.app";
+
 
 // Chiave pubblica Ed25519 (SPKI, base64) usata dall'app desktop
 // per verificare la firma del manifest di aggiornamento.
