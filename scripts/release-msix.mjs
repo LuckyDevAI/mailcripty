@@ -23,6 +23,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { ensureMakeAppx } from "./lib/windows-sdk.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const argv = process.argv.slice(2);
@@ -55,14 +56,21 @@ if (process.platform !== "win32") {
       "       (makeappx.exe). Su questa macchina (" +
       process.platform +
       ") la build non è possibile.\n\n" +
-      "Procedura su Windows:\n" +
-      "  1. npm install\n" +
-      "  2. node scripts/make-store-assets.mjs\n" +
-      "  3. set MSIX_IDENTITY_NAME=... & set MSIX_PUBLISHER=... & set MSIX_PUBLISHER_NAME=...\n" +
-      `  4. npx electron-builder --win appx --config electron-builder.yml -c.extraMetadata.version=${version}\n\n` +
+      "Usa la CI: workflow GitHub Actions «MSIX (Microsoft Store)»\n" +
+      "  Actions → MSIX (Microsoft Store) → Run workflow (versione facoltativa)\n" +
+      "  Il runner Windows installa da solo il Windows SDK e pubblica l'.appx\n" +
+      "  come artifact scaricabile.\n\n" +
       "Dettagli completi: docs/msix-microsoft-store.md",
   );
   process.exit(2);
+}
+
+// Windows SDK: individuato o installato automaticamente (anche in CI).
+try {
+  ensureMakeAppx({ allowInstall: !argv.includes("--skip-sdk-install") });
+} catch (error) {
+  console.error(`\n[msix] ${error.message}`);
+  process.exit(3);
 }
 
 // Le sostituzioni di identità avvengono via override CLI, così i valori
