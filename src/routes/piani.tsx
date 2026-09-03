@@ -11,6 +11,21 @@ import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import promoBadge from "@/assets/promo-1-anno.png.asset.json";
+import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
+
+const ENTERPRISE_MAILTO = `mailto:info@mailcripty.com?subject=${encodeURIComponent(
+  "Richiesta piano Enterprise",
+)}&body=${encodeURIComponent(
+  [
+    "Azienda:",
+    "Referente:",
+    "Numero di utenti (min. 100):",
+    "Dominio da usare:",
+    "Esigenze particolari:",
+    "",
+    "Grazie, attendo un preventivo con gli sconti a volume.",
+  ].join("\n"),
+)}`;
 
 
 export const Route = createFileRoute("/piani")({
