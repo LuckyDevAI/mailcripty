@@ -20,24 +20,25 @@ const PACKAGES = {
   win32: {
     url: SITE + winAsset.url,
     size: winAsset.size,
-    sha256: "7792f871bb31a507f548a8280247c2848b754b9d686134fd03e075c0087aa35b",
+    sha256: DESKTOP_CHECKSUMS.win32,
     signature:
       "fZXcem635GnxVKFrZ0BBXBC/CTr0gUiX+n6nDUcmGhf5Ieab46N9hfBnx/hV9ozrn5uB/nJf6eMgAYgUHsSKBg==",
   },
   darwin: {
     url: SITE + macAsset.url,
     size: macAsset.size,
-    sha256: "1d5c50be182da7317b084844492049e3122ec2b3cd6b72ae6d0d90af94c911e6",
+    sha256: DESKTOP_CHECKSUMS.darwin,
     signature:
       "V0pzCRt4vkoQ+82d50jc3FPfBCaacp7AwQnc3vvfLeaYbFAXXKfQgao277dES7x1m9plkZu149/+aQRx53SqCA==",
   },
   linux: {
     url: SITE + linuxAsset.url,
     size: linuxAsset.size,
-    sha256: "bfc443950474f6f3b4c9ff9faaab3c952c3c046f26b2f238b51e8fff9c867290",
+    sha256: DESKTOP_CHECKSUMS.linux,
     signature:
       "Q4pWfsF1/aAl9XQlOnu2BRFQWsf7rW1SyjzkIbIUK8cshesIqwY3BblIV5k0hWKylOeQ3puwlOyJqrbaRnFAAw==",
   },
+
 } as const;
 
 type Pkg = { url: string; size: number; sha256: string; signature: string };
