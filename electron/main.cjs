@@ -45,15 +45,19 @@ function fetchJson(url) {
   });
 }
 
-// Chiave pubblica Ed25519 (SPKI base64) delle release MailCripty.
-// È pinnata nell'app: la chiave inviata dal server NON viene mai usata.
-const UPDATE_PUBLIC_KEY_SPKI =
-  "MCowBQYDK2VwAyEA7tyugearnlerT0RYfx2i+uyRxu2X4jISBPHJKKFUhEk=";
+// Chiavi pubbliche Ed25519 (SPKI base64) delle release MailCripty.
+// Sono pinnate nell'app: le chiavi inviate dal server NON vengono mai usate.
+// Elenco (non una sola chiave) per permettere la rotazione senza rompere le
+// installazioni esistenti: durante una rotazione il server pubblica più firme
+// e il client accetta quella corrispondente a una qualsiasi chiave fidata.
+const UPDATE_PUBLIC_KEYS_SPKI = [
+  "MCowBQYDK2VwAyEA7tyugearnlerT0RYfx2i+uyRxu2X4jISBPHJKKFUhEk=",
+];
 
-function verifySignature(message, signatureB64) {
+function verifyWithKey(message, signatureB64, spki) {
   try {
     const key = crypto.createPublicKey({
-      key: Buffer.from(UPDATE_PUBLIC_KEY_SPKI, "base64"),
+      key: Buffer.from(spki, "base64"),
       format: "der",
       type: "spki",
     });
@@ -67,6 +71,15 @@ function verifySignature(message, signatureB64) {
     return false;
   }
 }
+
+// Accetta una singola firma o un elenco di firme (rotazione chiavi).
+function verifySignature(message, signatures) {
+  const list = (Array.isArray(signatures) ? signatures : [signatures]).filter(Boolean);
+  return list.some((sig) =>
+    UPDATE_PUBLIC_KEYS_SPKI.some((spki) => verifyWithKey(message, sig, spki)),
+  );
+}
+
 
 // Scarica in una cartella temporanea calcolando lo SHA-256 in streaming.
 function downloadFile(url) {
@@ -165,7 +178,11 @@ async function checkForUpdates({ silent = true } = {}) {
 
   if (response !== 0) return;
 
-  if (!pkg || !pkg.url || !pkg.sha256 || !pkg.signature) {
+  const pkgSignatures = pkg
+    ? [...(Array.isArray(pkg.signatures) ? pkg.signatures : []), pkg.signature].filter(Boolean)
+    : [];
+
+  if (!pkg || !pkg.url || !pkg.sha256 || pkgSignatures.length === 0) {
     dialog.showMessageBox(mainWindow ?? undefined, {
       type: "error",
       title: "Aggiornamento non verificabile",
@@ -191,7 +208,7 @@ async function checkForUpdates({ silent = true } = {}) {
 
   const checksumOk = file.sha256.toLowerCase() === String(pkg.sha256).toLowerCase();
   const signatureOk =
-    checksumOk && verifySignature(`${latest}|${process.platform}|${file.sha256}`, pkg.signature);
+    checksumOk && verifySignature(`${latest}|${process.platform}|${file.sha256}`, pkgSignatures);
 
   if (!checksumOk || !signatureOk) {
     try {
@@ -199,18 +216,23 @@ async function checkForUpdates({ silent = true } = {}) {
     } catch {
       /* ignore */
     }
-    dialog.showMessageBox(mainWindow ?? undefined, {
+    const { response: fallback } = await dialog.showMessageBox(mainWindow ?? undefined, {
       type: "error",
       title: "Verifica fallita",
       message: !checksumOk
         ? "Checksum del pacchetto non valido."
         : "Firma digitale del pacchetto non valida.",
-      detail:
-        "Il file scaricato non corrisponde alla release firmata da MailCripty ed è stato eliminato. Nessun aggiornamento è stato installato.",
-      buttons: ["OK"],
+      detail: !checksumOk
+        ? "Il file scaricato non corrisponde alla release ufficiale ed è stato eliminato. Nessun aggiornamento è stato installato."
+        : "Questa versione dell'app non riconosce la chiave con cui è firmata la nuova release (chiave di firma ruotata). Il file è stato eliminato: scarica l'aggiornamento dalla pagina ufficiale e verifica lo SHA-256 pubblicato prima di installarlo.",
+      buttons: checksumOk ? ["Apri pagina download", "Chiudi"] : ["OK"],
+      defaultId: 0,
+      cancelId: checksumOk ? 1 : 0,
     });
+    if (checksumOk && fallback === 0) shell.openExternal(`${APP_URL}/desktop`);
     return;
   }
+
 
   const { response: after } = await dialog.showMessageBox(mainWindow ?? undefined, {
     type: "info",
