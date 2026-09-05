@@ -11,6 +11,7 @@ import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
 import { TranslationsSection } from "@/components/admin/TranslationsSection";
 import { DailyMaintenanceSection } from "@/components/admin/DailyMaintenanceSection";
 import { SpamRulesSection } from "@/components/admin/SpamRulesSection";
+import { StatsSection } from "@/components/admin/StatsSection";
 
 
 
