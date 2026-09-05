@@ -16,12 +16,16 @@ function bytes(n: number) {
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="panel p-2.5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-b border-border/60 py-1.5 last:border-b-0">
+      <p className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
         {label}
       </p>
-      <p className="mt-0.5 text-xl font-semibold">{value}</p>
-      {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
+      <p className="shrink-0 text-right text-sm font-semibold">
+        {value}
+        {hint && (
+          <span className="ml-2 font-normal text-[11px] text-muted-foreground">{hint}</span>
+        )}
+      </p>
     </div>
   );
 }
@@ -79,7 +83,7 @@ export function StatsSection() {
         </p>
       ) : (
         <>
-          <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-3.5 rounded-lg border border-border bg-surface-raised/30 px-3">
             <Tile
               label="Email ricevute"
               value={stats.messages.inbound.toLocaleString("it-IT")}
@@ -98,7 +102,7 @@ export function StatsSection() {
             />
           </div>
 
-          <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-2 rounded-lg border border-border bg-surface-raised/30 px-3">
             <Tile
               label="Allegati"
               value={stats.attachments.count.toLocaleString("it-IT")}
@@ -123,7 +127,7 @@ export function StatsSection() {
             />
           </div>
 
-          <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-2 rounded-lg border border-border bg-surface-raised/30 px-3">
             <Tile
               label="Cifrate E2EE"
               value={stats.messages.encrypted.toLocaleString("it-IT")}
