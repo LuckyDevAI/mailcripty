@@ -271,6 +271,22 @@ export async function classifyIncoming(params: {
     reasons.push('messaggio quasi vuoto')
   }
 
+  // Livello 2b — parole apprese dalle segnalazioni (nessun costo AI)
+  try {
+    const bayes = await bayesScore(`${subject}\n${body}`)
+    if (bayes.score >= 90) {
+      score += 45
+      reasons.push('parole tipiche dello spam segnalato')
+    } else if (bayes.score >= 70) {
+      score += 25
+      reasons.push('parole tipiche dello spam segnalato')
+    } else if (bayes.score > 0 && bayes.score <= 15) {
+      score -= 15
+    }
+  } catch (e) {
+    console.error('bayes score failed', e)
+  }
+
   const dedup = Array.from(new Set(reasons))
   if (score >= limits.spam) {
     return {
