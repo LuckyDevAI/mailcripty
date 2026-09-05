@@ -17,6 +17,7 @@ const SCRIPT_SRC = [
   "https://*.googlesyndication.com",
   "https://*.lovable.app",
   "https://*.lovable.dev",
+  "https://challenges.cloudflare.com",
 ];
 
 const CONNECT_SRC = [
@@ -30,6 +31,7 @@ const CONNECT_SRC = [
   "https://*.lovable.dev",
   "wss://*.lovable.dev",
   "https://*.googlesyndication.com",
+  "https://challenges.cloudflare.com",
 ];
 
 const FRAME_ANCESTORS = [SELF, "https://*.lovable.app", "https://*.lovable.dev", "https://lovable.dev"];
@@ -49,7 +51,7 @@ export function buildContentSecurityPolicy(isDev: boolean): string {
     ["media-src", [SELF, "data:", "blob:"]],
     ["connect-src", connectSrc],
     ["worker-src", [SELF, "blob:"]],
-    ["frame-src", [SELF, "https://*.paddle.com", "https://*.googlesyndication.com", "https://googleads.g.doubleclick.net"]],
+    ["frame-src", [SELF, "https://*.paddle.com", "https://*.googlesyndication.com", "https://googleads.g.doubleclick.net", "https://challenges.cloudflare.com"]],
     ["frame-ancestors", FRAME_ANCESTORS],
     ["form-action", [SELF]],
     ["manifest-src", [SELF]],
