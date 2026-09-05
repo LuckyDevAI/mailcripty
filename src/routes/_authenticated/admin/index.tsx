@@ -220,6 +220,8 @@ function AdminPage() {
             accessibile: restano cifrati end-to-end.
           </p>
 
+          <StatsSection />
+
           <div className="mt-6 grid gap-4 sm:grid-cols-4">
             {[
               { label: "Utenti", value: stats.total, icon: Users },
