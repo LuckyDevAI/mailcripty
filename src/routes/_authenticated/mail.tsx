@@ -88,6 +88,8 @@ import {
   tokenFingerprint,
 } from "@/lib/secureShare";
 import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
+import { useSpamGuard } from "@/hooks/useSpamGuard";
+
 
 
 export const Route = createFileRoute("/_authenticated/mail")({
@@ -205,6 +207,8 @@ function MailPage() {
   const [draftId, setDraftId] = useState<string | null>(null);
   const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
+  const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
+
   const sendExternal = useServerFn(sendExternalMail);
   const createSecure = useServerFn(createSecureThread);
   const markSpam = useServerFn(reportSpam);
@@ -482,7 +486,28 @@ function MailPage() {
       toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
       return;
     }
+    const rate = spamGuard.checkRate();
+    if (!rate.allowed) {
+      toast.error("Troppi invii ravvicinati", {
+        description: `Riprova tra ${rate.retryInSeconds} secondi.`,
+      });
+      return;
+    }
+    const guard = spamGuard.evaluate({ to, subject, body });
+    if (guard.blocked) {
+      toast.error("Messaggio bloccato dal filtro antispam", {
+        description: guard.reasons.slice(0, 2).join(" · "),
+      });
+      return;
+    }
+    if (guard.suspicious) {
+      toast.warning("Contenuto potenzialmente segnalabile come spam", {
+        description: guard.reasons.slice(0, 2).join(" · "),
+      });
+    }
+    spamGuard.recordSend();
     setSending(true);
+
     try {
       const finalBody = withSignature(body);
       const { data: found, error } = await supabase.rpc("lookup_recipient", {
@@ -1346,7 +1371,10 @@ function MailPage() {
                 </p>
               </div>
             )}
+            {/* Campo trappola: invisibile alle persone, i bot lo compilano. */}
+            <input type="text" {...spamGuard.honeypotProps} />
             <Button className="w-full" disabled={sending} onClick={() => void handleSend()}>
+
               {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
               {scheduledAt
                 ? "Programma invio"
