@@ -195,7 +195,7 @@ function PricingPage() {
               <p className="mt-1 font-mono text-sm text-primary">{t("plan.enterprise.priceNote")}</p>
 
               <ul className="mt-6 flex-1 space-y-3 text-sm">
-                {[1, 2, 3, 4, 5, 6].map((n) => (
+                {[1, 2, 3, 5, 6].map((n) => (
                   <li key={n} className="flex items-start gap-2">
                     <Check className="mt-0.5 size-4 shrink-0 text-success" />
                     <span className="text-muted-foreground">{t(`plan.enterprise.f${n}`)}</span>
