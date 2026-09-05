@@ -172,7 +172,15 @@ function MailPage() {
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<
-    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "snoozed" | "spam" | "trash"
+    | "inbox"
+    | "sent"
+    | "drafts"
+    | "starred"
+    | "scheduled"
+    | "snoozed"
+    | "spam"
+    | "trash"
+    | "gmail"
   >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
