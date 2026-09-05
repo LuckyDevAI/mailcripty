@@ -29,4 +29,3 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'secure-notice': secureNoticeTemplate,
   contact: contactTemplate,
 }
-}
