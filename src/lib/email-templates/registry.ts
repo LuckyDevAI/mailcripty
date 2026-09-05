@@ -27,4 +27,6 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   invoice: invoiceTemplate,
   'event-reminder': eventReminderTemplate,
   'secure-notice': secureNoticeTemplate,
+  contact: contactTemplate,
+}
 }
