@@ -88,6 +88,8 @@ import {
   tokenFingerprint,
 } from "@/lib/secureShare";
 import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
+import { useSpamGuard } from "@/hooks/useSpamGuard";
+
 
 
 export const Route = createFileRoute("/_authenticated/mail")({
@@ -205,6 +207,8 @@ function MailPage() {
   const [draftId, setDraftId] = useState<string | null>(null);
   const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
+  const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
+
   const sendExternal = useServerFn(sendExternalMail);
   const createSecure = useServerFn(createSecureThread);
   const markSpam = useServerFn(reportSpam);
