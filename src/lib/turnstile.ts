@@ -5,7 +5,7 @@
 // Chiave pubblica del sito (non è un segreto): può stare nel codice.
 export const TURNSTILE_SITE_KEY: string =
   (import.meta.env['VITE_TURNSTILE_SITE_KEY'] as string | undefined) ||
-  '0x4AAAAAAEpHADCm20eqKURy'
+  '0x4AAAAAAEpHaoY3h_KZefuQ'
 
 export const TURNSTILE_ENABLED = TURNSTILE_SITE_KEY.length > 0
 
