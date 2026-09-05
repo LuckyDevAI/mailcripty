@@ -361,7 +361,10 @@ function AdminPage() {
 
           <DailyMaintenanceSection />
 
+          <SpamRulesSection />
+
           <TranslationsSection />
+
 
         </div>
       </main>
