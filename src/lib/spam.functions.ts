@@ -32,6 +32,18 @@ export const reportSpam = createServerFn({ method: 'POST' })
       verdict: 'spam',
     } as never)
 
+    // Apprendimento immediato: reputazione e parole, senza aspettare la notte.
+    try {
+      const { applyFeedback } = await import('@/lib/spam-feedback.server')
+      await applyFeedback({
+        messageId: data.messageId,
+        senderEmail: (msg as { sender_email: string }).sender_email,
+        verdict: 'spam',
+      })
+    } catch (e) {
+      console.error('apprendimento immediato non riuscito', e)
+    }
+
     return { ok: true }
   })
 
@@ -63,6 +75,17 @@ export const reportNotSpam = createServerFn({ method: 'POST' })
       sender_email: (msg as { sender_email: string }).sender_email,
       verdict: 'ham',
     } as never)
+
+    try {
+      const { applyFeedback } = await import('@/lib/spam-feedback.server')
+      await applyFeedback({
+        messageId: data.messageId,
+        senderEmail: (msg as { sender_email: string }).sender_email,
+        verdict: 'ham',
+      })
+    } catch (e) {
+      console.error('apprendimento immediato non riuscito', e)
+    }
 
     return { ok: true }
   })
