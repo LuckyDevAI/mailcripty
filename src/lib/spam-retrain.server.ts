@@ -78,100 +78,47 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
       verdict: 'spam' | 'ham'
     }[]
 
+    const { applyFeedback } = await import('@/lib/spam-feedback.server')
+
     for (const row of rows) {
-      const sender = row.sender_email.toLowerCase()
-      const domain = domainOf(sender)
-      const delta = row.verdict === 'spam' ? 15 : -20
-
-      for (const [kind, value] of [
-        ['sender', sender],
-        ['domain', domain],
-      ] as const) {
-        if (!value) continue
-        const { data: existing } = await supabaseAdmin
-          .from('spam_reputation')
-          .select('id, score, spam_count, ham_count')
-          .eq('kind', kind)
-          .eq('value', value)
-          .maybeSingle()
-        const prev = existing as {
-          id: string
-          score: number
-          spam_count: number
-          ham_count: number
-        } | null
-        const score = Math.max(-100, Math.min(100, (prev?.score ?? 0) + delta))
-        if (prev) {
-          await supabaseAdmin
-            .from('spam_reputation')
-            .update({
-              score,
-              spam_count: prev.spam_count + (row.verdict === 'spam' ? 1 : 0),
-              ham_count: prev.ham_count + (row.verdict === 'ham' ? 1 : 0),
-              updated_at: new Date().toISOString(),
-            } as never)
-            .eq('id', prev.id)
-        } else {
-          await supabaseAdmin.from('spam_reputation').insert({
-            kind,
-            value,
-            score,
-            spam_count: row.verdict === 'spam' ? 1 : 0,
-            ham_count: row.verdict === 'ham' ? 1 : 0,
-          } as never)
-        }
-        reputationUpdates++
-      }
-
-      // Testo del messaggio segnalato: alimenta le parole apprese (spam e non spam).
-      let text = ''
-      if (row.message_id) {
-        const { data: msg } = await supabaseAdmin
-          .from('messages')
-          .select('plain_subject, plain_body')
-          .eq('id', row.message_id)
-          .maybeSingle()
-        text = `${msg?.plain_subject ?? ''}\n${msg?.plain_body ?? ''}`.trim()
-        if (text.length > 10) {
-          const tokens = tokenize(text)
-          if (tokens.length > 0) {
-            await supabaseAdmin.rpc('bump_spam_tokens', {
-              _tokens: tokens,
-              _verdict: row.verdict,
-            } as never)
-            tokensLearned += tokens.length
-          }
-        }
-      }
-
-      // Nuova impronta semantica per gli spam confermati.
-      if (row.verdict === 'spam' && row.message_id) {
-        if (text.length > 20) {
-          const embedding = await embedText(text)
-          const { data: near } = await supabaseAdmin.rpc('match_spam_signatures', {
-            query_embedding: embedding as unknown as string,
-            match_count: 1,
-          })
-          const best = ((near ?? []) as { id: string; similarity: number }[])[0]
-          if (best && best.similarity >= 0.95) {
-            await supabaseAdmin
-              .from('spam_signatures')
-              .update({ last_seen_at: new Date().toISOString() } as never)
-              .eq('id', best.id)
-          } else {
-            await supabaseAdmin.from('spam_signatures').insert({
-              sample: text.slice(0, 1000),
-              embedding: embedding as unknown as string,
-            } as never)
-            newSignatures++
-          }
-        }
-      }
+      const applied = await applyFeedback({
+        messageId: row.message_id,
+        senderEmail: row.sender_email,
+        verdict: row.verdict,
+      })
+      reputationUpdates += applied.reputationUpdates
+      tokensLearned += applied.tokensLearned
+      if (applied.newSignature) newSignatures++
+      if (!applied.aiDone) aiBlocked = aiBlocked ?? 'AI non disponibile'
 
       await supabaseAdmin
         .from('spam_feedback')
         .update({ processed_at: new Date().toISOString() } as never)
         .eq('id', row.id)
+    }
+
+    // Promozione: parole molto sbilanciate diventano regole visibili in /admin.
+    const { data: strong } = await supabaseAdmin
+      .from('spam_tokens')
+      .select('token, weight, spam_count')
+      .gte('weight', 0.95)
+      .gte('spam_count', 5)
+      .order('spam_count', { ascending: false })
+      .limit(10)
+    for (const t of (strong ?? []) as { token: string; weight: number }[]) {
+      const { data: exists } = await supabaseAdmin
+        .from('spam_rules')
+        .select('id')
+        .eq('pattern', t.token)
+        .maybeSingle()
+      if (!exists) {
+        await supabaseAdmin.from('spam_rules').insert({
+          pattern: t.token,
+          is_regex: false,
+          weight: 20,
+          origin: 'learned',
+        } as never)
+      }
     }
 
     // Pulizia: impronte non più viste da 180 giorni, spam vecchio di 30 giorni.
