@@ -56,6 +56,7 @@ import {
 } from "@/lib/attachments";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
+import { GmailPanel } from "@/components/mail/GmailPanel";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { DeleteAccountButton } from "@/components/account/DeleteAccountButton";
