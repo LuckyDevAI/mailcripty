@@ -12,13 +12,16 @@ export type RetrainResult = {
   newSignatures: number
   purgedSignatures: number
   purgedMessages: number
+  tokensLearned: number
   probeOnly: boolean
   paused: string | null
 }
 
 export async function runSpamRetrain(): Promise<RetrainResult> {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-  const { embedText, domainOf, AiBlockedError, pauseJob } = await import('@/lib/spam.server')
+  const { embedText, domainOf, tokenize, AiBlockedError, pauseJob } = await import(
+    '@/lib/spam.server',
+  )
 
   const now = new Date()
   const { data: state } = await supabaseAdmin
@@ -36,6 +39,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
       newSignatures: 0,
       purgedSignatures: 0,
       purgedMessages: 0,
+      tokensLearned: 0,
       probeOnly: false,
       paused: null,
     }
@@ -56,6 +60,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
   let newSignatures = 0
   let purgedSignatures = 0
   let purgedMessages = 0
+  let tokensLearned = 0
   let aiBlocked: string | null = null
 
   try {
@@ -207,6 +212,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
         newSignatures,
         purgedSignatures,
         purgedMessages,
+        tokensLearned,
         probeOnly,
         aiBlocked,
       },
@@ -219,6 +225,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
     newSignatures,
     purgedSignatures,
     purgedMessages,
+    tokensLearned,
     probeOnly,
     paused: aiBlocked,
   }
