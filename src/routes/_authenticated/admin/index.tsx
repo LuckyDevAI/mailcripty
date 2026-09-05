@@ -10,6 +10,8 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
 import { TranslationsSection } from "@/components/admin/TranslationsSection";
 import { DailyMaintenanceSection } from "@/components/admin/DailyMaintenanceSection";
+import { SpamRulesSection } from "@/components/admin/SpamRulesSection";
+
 
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -361,7 +363,10 @@ function AdminPage() {
 
           <DailyMaintenanceSection />
 
+          <SpamRulesSection />
+
           <TranslationsSection />
+
 
         </div>
       </main>
