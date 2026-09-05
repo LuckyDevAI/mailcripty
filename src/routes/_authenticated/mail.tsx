@@ -1044,6 +1044,7 @@ function MailPage() {
           new Date(m.snoozed_until).getTime() > Date.now(),
       ).length,
       trash: 0,
+      gmail: 0,
     }),
     [messages, userId, draftStore.drafts],
   );
