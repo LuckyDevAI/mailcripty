@@ -98,7 +98,7 @@ export function DailyMaintenanceSection() {
         </p>
       ) : (
         <>
-          <div className="mt-4 grid gap-3 sm:grid-cols-4">
+          <div className="mt-3 rounded-lg border border-border bg-surface px-3">
             {[
               { label: "Ultimo aggiornamento", value: fmt(status.spam.lastRunAt) },
               { label: "Segnalazioni da elaborare", value: String(status.spam.pendingFeedback) },
@@ -110,14 +110,18 @@ export function DailyMaintenanceSection() {
                 value: status.app.version ?? "nessuna",
               },
             ].map((s) => (
-              <div key={s.label} className="rounded-lg border border-border bg-surface p-3">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              <div
+                key={s.label}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-b border-border/60 py-1.5 last:border-b-0"
+              >
+                <p className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                   {s.label}
                 </p>
-                <p className="mt-1 text-sm font-medium">{s.value}</p>
+                <p className="shrink-0 text-right text-sm font-medium">{s.value}</p>
               </div>
             ))}
           </div>
+
 
           {status.spam.running && (
             <p className="mt-3 text-xs text-muted-foreground">Aggiornamento in corso…</p>
