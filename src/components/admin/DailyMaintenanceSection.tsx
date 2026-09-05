@@ -45,7 +45,7 @@ export function DailyMaintenanceSection() {
       toast.success(
         r.skipped
           ? "Aggiornamento già in corso"
-          : `Aggiornato: ${r.reputationUpdates} reputazioni, ${r.newSignatures} nuove impronte`,
+          : `Aggiornato: ${r.reputationUpdates} reputazioni, ${r.tokensLearned} parole, ${r.newSignatures} nuove impronte`,
       );
       await refresh();
     } catch (e) {
