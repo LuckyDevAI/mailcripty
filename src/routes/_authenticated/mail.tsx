@@ -1371,7 +1371,10 @@ function MailPage() {
                 </p>
               </div>
             )}
+            {/* Campo trappola: invisibile alle persone, i bot lo compilano. */}
+            <input type="text" {...spamGuard.honeypotProps} />
             <Button className="w-full" disabled={sending} onClick={() => void handleSend()}>
+
               {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
               {scheduledAt
                 ? "Programma invio"
