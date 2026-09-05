@@ -944,6 +944,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_platform_stats: { Args: never; Returns: Json }
       current_plan: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["plan_tier"]

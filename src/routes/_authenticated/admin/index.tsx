@@ -11,6 +11,7 @@ import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
 import { TranslationsSection } from "@/components/admin/TranslationsSection";
 import { DailyMaintenanceSection } from "@/components/admin/DailyMaintenanceSection";
 import { SpamRulesSection } from "@/components/admin/SpamRulesSection";
+import { StatsSection } from "@/components/admin/StatsSection";
 
 
 
@@ -218,6 +219,8 @@ function AdminPage() {
             Gestisci utenti, piani di spazio e permessi. Nessun contenuto delle email è
             accessibile: restano cifrati end-to-end.
           </p>
+
+          <StatsSection />
 
           <div className="mt-6 grid gap-4 sm:grid-cols-4">
             {[
