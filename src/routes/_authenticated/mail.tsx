@@ -486,7 +486,28 @@ function MailPage() {
       toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
       return;
     }
+    const rate = spamGuard.checkRate();
+    if (!rate.allowed) {
+      toast.error("Troppi invii ravvicinati", {
+        description: `Riprova tra ${rate.retryInSeconds} secondi.`,
+      });
+      return;
+    }
+    const guard = spamGuard.evaluate({ to, subject, body });
+    if (guard.blocked) {
+      toast.error("Messaggio bloccato dal filtro antispam", {
+        description: guard.reasons.slice(0, 2).join(" · "),
+      });
+      return;
+    }
+    if (guard.suspicious) {
+      toast.warning("Contenuto potenzialmente segnalabile come spam", {
+        description: guard.reasons.slice(0, 2).join(" · "),
+      });
+    }
+    spamGuard.recordSend();
     setSending(true);
+
     try {
       const finalBody = withSignature(body);
       const { data: found, error } = await supabase.rpc("lookup_recipient", {
