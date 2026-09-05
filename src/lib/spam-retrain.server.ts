@@ -118,14 +118,29 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
         reputationUpdates++
       }
 
-      // Nuova impronta semantica per gli spam confermati.
-      if (row.verdict === 'spam' && row.message_id) {
+      // Testo del messaggio segnalato: alimenta le parole apprese (spam e non spam).
+      let text = ''
+      if (row.message_id) {
         const { data: msg } = await supabaseAdmin
           .from('messages')
           .select('plain_subject, plain_body')
           .eq('id', row.message_id)
           .maybeSingle()
-        const text = `${msg?.plain_subject ?? ''}\n${msg?.plain_body ?? ''}`.trim()
+        text = `${msg?.plain_subject ?? ''}\n${msg?.plain_body ?? ''}`.trim()
+        if (text.length > 10) {
+          const tokens = tokenize(text)
+          if (tokens.length > 0) {
+            await supabaseAdmin.rpc('bump_spam_tokens', {
+              _tokens: tokens,
+              _verdict: row.verdict,
+            } as never)
+            tokensLearned += tokens.length
+          }
+        }
+      }
+
+      // Nuova impronta semantica per gli spam confermati.
+      if (row.verdict === 'spam' && row.message_id) {
         if (text.length > 20) {
           const embedding = await embedText(text)
           const { data: near } = await supabaseAdmin.rpc('match_spam_signatures', {
