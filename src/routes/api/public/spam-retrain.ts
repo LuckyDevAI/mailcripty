@@ -7,9 +7,15 @@ export const Route = createFileRoute('/api/public/spam-retrain')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = process.env['MAIL_CRON_SECRET']
-        if (!secret) return new Response('Server configuration error', { status: 500 })
-        if ((request.headers.get('authorization') ?? '') !== `Bearer ${secret}`) {
+        const secrets = [
+          process.env['CRON_SHARED_SECRET'],
+          process.env['MAIL_CRON_SECRET'],
+        ].filter(Boolean) as string[]
+        if (secrets.length === 0) {
+          return new Response('Server configuration error', { status: 500 })
+        }
+        const auth = request.headers.get('authorization') ?? ''
+        if (!secrets.some((s) => auth === `Bearer ${s}`)) {
           return new Response('Unauthorized', { status: 401 })
         }
 
