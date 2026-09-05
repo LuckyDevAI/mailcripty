@@ -89,7 +89,7 @@ export function evaluateOutgoing(input: {
     reasons.push('Indirizzo destinatario generato a caso')
   }
   const links = haystack.match(/https?:\/\//g)?.length ?? 0
-  if (links >= 5) {
+  if (links > 2) {
     score += 15
     reasons.push('Troppi link nel messaggio')
   }
