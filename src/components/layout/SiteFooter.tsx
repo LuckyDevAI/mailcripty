@@ -40,6 +40,7 @@ export function SiteFooter() {
   ];
 
   const legalLinks = [
+    { to: "/contatti", label: t("contact.nav") },
     { to: "/eula", label: "EULA" },
     { to: "/cookie", label: t("footer.cookie") },
     { to: "/gdpr", label: t("footer.gdpr") },
