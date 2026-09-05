@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { clientIpFrom, verifyTurnstile } from '@/lib/turnstile.server'
 
 const GATEWAY = 'https://ai.gateway.lovable.dev/v1/chat/completions'
 const MODEL = 'google/gemini-3.7-flash'
@@ -47,14 +48,21 @@ export const Route = createFileRoute('/api/support-chat')({
         const key = process.env['LOVABLE_API_KEY']
         if (!key) return Response.json({ error: 'AI non configurata' }, { status: 500 })
 
-        let body: { messages?: Msg[] }
+        let body: { messages?: Msg[]; token?: string }
         try {
-          body = (await request.json()) as { messages?: Msg[] }
+          body = (await request.json()) as { messages?: Msg[]; token?: string }
         } catch {
           return Response.json({ error: 'Richiesta non valida' }, { status: 400 })
         }
         const messages = Array.isArray(body.messages) ? body.messages.slice(-16) : []
         if (messages.length === 0) return Response.json({ error: 'Nessun messaggio' }, { status: 400 })
+
+        // Controllo anti-robot: richiesto solo all'apertura della conversazione.
+        if (messages.length === 1) {
+          const verdict = await verifyTurnstile(body.token, clientIpFrom(request))
+          if (!verdict.ok)
+            return Response.json({ error: 'Verifica anti-robot non superata.' }, { status: 403 })
+        }
 
         const res = await fetch(GATEWAY, {
           method: 'POST',

@@ -16,6 +16,9 @@ import { useI18n } from "@/lib/i18n";
 import { offerCredentialSave } from "@/lib/passkey";
 import { HandleField, MAIL_DOMAIN, type HandleStatus } from "@/components/auth/HandleField";
 import { PasswordField } from "@/components/auth/PasswordField";
+import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
+import { TURNSTILE_ENABLED } from "@/lib/turnstile";
+import { verifySignupChallenge } from "@/lib/signup-guard.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -56,6 +59,7 @@ function Landing() {
   const [confirmEmail, setConfirmEmail] = useState("");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
+  const [humanToken, setHumanToken] = useState("");
 
   // Sulle app desktop mostriamo sempre la creazione dell'indirizzo @mailcripty.com
   useEffect(() => {
@@ -120,6 +124,18 @@ function Landing() {
     }
     setLoading(true);
     if (mode === "signup") {
+      try {
+        const check = await verifySignupChallenge({ data: { token: humanToken } });
+        if (!check.ok) {
+          setLoading(false);
+          toast.error(t("contact.captcha"));
+          return;
+        }
+      } catch {
+        setLoading(false);
+        toast.error(t("contact.captcha"));
+        return;
+      }
       const { data, error } = await supabase.auth.signUp({
         email: signupEmail,
         password,
@@ -294,6 +310,9 @@ function Landing() {
                   </div>
                 )}
                 <PasswordField value={password} onChange={setPassword} mode={mode} />
+                {mode === "signup" && TURNSTILE_ENABLED && (
+                  <TurnstileWidget onToken={setHumanToken} />
+                )}
                 <Button
                   type="submit"
                   className="w-full"
