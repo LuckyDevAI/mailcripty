@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { LifeBuoy, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
+import { TURNSTILE_ENABLED } from "@/lib/turnstile";
 
 export const SUPPORT_CHAT_EVENT = "mailcripty:open-support";
 
@@ -15,6 +17,7 @@ export function SupportChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [token, setToken] = useState("");
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -38,7 +41,7 @@ export function SupportChat() {
       const res = await fetch("/api/support-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next }),
+        body: JSON.stringify({ messages: next, token }),
       });
       const data = (await res.json()) as { reply?: string; error?: string };
       setMessages((prev) => [
@@ -94,6 +97,11 @@ export function SupportChat() {
           </div>
         ))}
         {loading && <p className="text-xs text-muted-foreground">{t("support.writing")}</p>}
+        {TURNSTILE_ENABLED && messages.length === 0 && (
+          <div className="pt-2">
+            <TurnstileWidget onToken={setToken} />
+          </div>
+        )}
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-2 pt-2">
             {FAQ_KEYS.map((key) => (
