@@ -2,8 +2,10 @@
 // Finché la chiave non è configurata il widget non viene mostrato e il modulo
 // resta comunque protetto da campo trappola, limiti di invio e validazione.
 
+// Chiave pubblica del sito (non è un segreto): può stare nel codice.
 export const TURNSTILE_SITE_KEY: string =
-  (import.meta.env['VITE_TURNSTILE_SITE_KEY'] as string | undefined) ?? ''
+  (import.meta.env['VITE_TURNSTILE_SITE_KEY'] as string | undefined) ||
+  '0x4AAAAAAEpHADCm20eqKURy'
 
 export const TURNSTILE_ENABLED = TURNSTILE_SITE_KEY.length > 0
 
