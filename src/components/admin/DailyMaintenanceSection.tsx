@@ -45,7 +45,7 @@ export function DailyMaintenanceSection() {
       toast.success(
         r.skipped
           ? "Aggiornamento già in corso"
-          : `Aggiornato: ${r.reputationUpdates} reputazioni, ${r.newSignatures} nuove impronte`,
+          : `Aggiornato: ${r.reputationUpdates} reputazioni, ${r.tokensLearned} parole, ${r.newSignatures} nuove impronte`,
       );
       await refresh();
     } catch (e) {
@@ -103,6 +103,8 @@ export function DailyMaintenanceSection() {
               { label: "Ultimo aggiornamento", value: fmt(status.spam.lastRunAt) },
               { label: "Segnalazioni da elaborare", value: String(status.spam.pendingFeedback) },
               { label: "Impronte spam note", value: String(status.spam.signatures) },
+              { label: "Parole imparate", value: String(status.spam.learnedWords) },
+              { label: "Regole apprese da sole", value: String(status.spam.learnedRules) },
               {
                 label: "Versione app pubblicata",
                 value: status.app.version ?? "nessuna",

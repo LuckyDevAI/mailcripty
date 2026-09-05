@@ -12,13 +12,16 @@ export type RetrainResult = {
   newSignatures: number
   purgedSignatures: number
   purgedMessages: number
+  tokensLearned: number
   probeOnly: boolean
   paused: string | null
 }
 
 export async function runSpamRetrain(): Promise<RetrainResult> {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-  const { embedText, domainOf, AiBlockedError, pauseJob } = await import('@/lib/spam.server')
+  const { embedText, domainOf, tokenize, AiBlockedError, pauseJob } = await import(
+    '@/lib/spam.server',
+  )
 
   const now = new Date()
   const { data: state } = await supabaseAdmin
@@ -36,6 +39,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
       newSignatures: 0,
       purgedSignatures: 0,
       purgedMessages: 0,
+      tokensLearned: 0,
       probeOnly: false,
       paused: null,
     }
@@ -56,6 +60,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
   let newSignatures = 0
   let purgedSignatures = 0
   let purgedMessages = 0
+  let tokensLearned = 0
   let aiBlocked: string | null = null
 
   try {
@@ -73,85 +78,47 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
       verdict: 'spam' | 'ham'
     }[]
 
+    const { applyFeedback } = await import('@/lib/spam-feedback.server')
+
     for (const row of rows) {
-      const sender = row.sender_email.toLowerCase()
-      const domain = domainOf(sender)
-      const delta = row.verdict === 'spam' ? 15 : -20
-
-      for (const [kind, value] of [
-        ['sender', sender],
-        ['domain', domain],
-      ] as const) {
-        if (!value) continue
-        const { data: existing } = await supabaseAdmin
-          .from('spam_reputation')
-          .select('id, score, spam_count, ham_count')
-          .eq('kind', kind)
-          .eq('value', value)
-          .maybeSingle()
-        const prev = existing as {
-          id: string
-          score: number
-          spam_count: number
-          ham_count: number
-        } | null
-        const score = Math.max(-100, Math.min(100, (prev?.score ?? 0) + delta))
-        if (prev) {
-          await supabaseAdmin
-            .from('spam_reputation')
-            .update({
-              score,
-              spam_count: prev.spam_count + (row.verdict === 'spam' ? 1 : 0),
-              ham_count: prev.ham_count + (row.verdict === 'ham' ? 1 : 0),
-              updated_at: new Date().toISOString(),
-            } as never)
-            .eq('id', prev.id)
-        } else {
-          await supabaseAdmin.from('spam_reputation').insert({
-            kind,
-            value,
-            score,
-            spam_count: row.verdict === 'spam' ? 1 : 0,
-            ham_count: row.verdict === 'ham' ? 1 : 0,
-          } as never)
-        }
-        reputationUpdates++
-      }
-
-      // Nuova impronta semantica per gli spam confermati.
-      if (row.verdict === 'spam' && row.message_id) {
-        const { data: msg } = await supabaseAdmin
-          .from('messages')
-          .select('plain_subject, plain_body')
-          .eq('id', row.message_id)
-          .maybeSingle()
-        const text = `${msg?.plain_subject ?? ''}\n${msg?.plain_body ?? ''}`.trim()
-        if (text.length > 20) {
-          const embedding = await embedText(text)
-          const { data: near } = await supabaseAdmin.rpc('match_spam_signatures', {
-            query_embedding: embedding as unknown as string,
-            match_count: 1,
-          })
-          const best = ((near ?? []) as { id: string; similarity: number }[])[0]
-          if (best && best.similarity >= 0.95) {
-            await supabaseAdmin
-              .from('spam_signatures')
-              .update({ last_seen_at: new Date().toISOString() } as never)
-              .eq('id', best.id)
-          } else {
-            await supabaseAdmin.from('spam_signatures').insert({
-              sample: text.slice(0, 1000),
-              embedding: embedding as unknown as string,
-            } as never)
-            newSignatures++
-          }
-        }
-      }
+      const applied = await applyFeedback({
+        messageId: row.message_id,
+        senderEmail: row.sender_email,
+        verdict: row.verdict,
+      })
+      reputationUpdates += applied.reputationUpdates
+      tokensLearned += applied.tokensLearned
+      if (applied.newSignature) newSignatures++
+      if (!applied.aiDone) aiBlocked = aiBlocked ?? 'AI non disponibile'
 
       await supabaseAdmin
         .from('spam_feedback')
         .update({ processed_at: new Date().toISOString() } as never)
         .eq('id', row.id)
+    }
+
+    // Promozione: parole molto sbilanciate diventano regole visibili in /admin.
+    const { data: strong } = await supabaseAdmin
+      .from('spam_tokens')
+      .select('token, weight, spam_count')
+      .gte('weight', 0.95)
+      .gte('spam_count', 5)
+      .order('spam_count', { ascending: false })
+      .limit(10)
+    for (const t of (strong ?? []) as { token: string; weight: number }[]) {
+      const { data: exists } = await supabaseAdmin
+        .from('spam_rules')
+        .select('id')
+        .eq('pattern', t.token)
+        .maybeSingle()
+      if (!exists) {
+        await supabaseAdmin.from('spam_rules').insert({
+          pattern: t.token,
+          is_regex: false,
+          weight: 20,
+          origin: 'learned',
+        } as never)
+      }
     }
 
     // Pulizia: impronte non più viste da 180 giorni, spam vecchio di 30 giorni.
@@ -192,6 +159,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
         newSignatures,
         purgedSignatures,
         purgedMessages,
+        tokensLearned,
         probeOnly,
         aiBlocked,
       },
@@ -204,6 +172,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
     newSignatures,
     purgedSignatures,
     purgedMessages,
+    tokensLearned,
     probeOnly,
     paused: aiBlocked,
   }

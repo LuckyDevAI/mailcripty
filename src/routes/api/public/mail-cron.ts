@@ -6,10 +6,15 @@ export const Route = createFileRoute("/api/public/mail-cron")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = process.env["MAIL_CRON_SECRET"];
-        if (!secret) return new Response("Server configuration error", { status: 500 });
+        const secrets = [
+          process.env["CRON_SHARED_SECRET"],
+          process.env["MAIL_CRON_SECRET"],
+        ].filter(Boolean) as string[];
+        if (secrets.length === 0)
+          return new Response("Server configuration error", { status: 500 });
         const auth = request.headers.get("authorization") ?? "";
-        if (auth !== `Bearer ${secret}`) return new Response("Unauthorized", { status: 401 });
+        if (!secrets.some((s) => auth === `Bearer ${s}`))
+          return new Response("Unauthorized", { status: 401 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");

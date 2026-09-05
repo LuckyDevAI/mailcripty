@@ -747,6 +747,30 @@ export type Database = {
         }
         Relationships: []
       }
+      spam_tokens: {
+        Row: {
+          ham_count: number
+          spam_count: number
+          token: string
+          updated_at: string
+          weight: number
+        }
+        Insert: {
+          ham_count?: number
+          spam_count?: number
+          token: string
+          updated_at?: string
+          weight?: number
+        }
+        Update: {
+          ham_count?: number
+          spam_count?: number
+          token?: string
+          updated_at?: string
+          weight?: number
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean
@@ -945,6 +969,10 @@ export type Database = {
     }
     Functions: {
       admin_platform_stats: { Args: never; Returns: Json }
+      bump_spam_tokens: {
+        Args: { _tokens: string[]; _verdict: string }
+        Returns: number
+      }
       current_plan: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["plan_tier"]
