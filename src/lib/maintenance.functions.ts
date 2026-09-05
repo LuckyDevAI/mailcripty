@@ -16,8 +16,14 @@ export const getDailyMaintenanceStatus = createServerFn({ method: 'GET' })
     await assertAdmin(supabase as never, userId)
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const [{ data: state }, { count: pending }, { count: signatures }, { data: release }] =
-      await Promise.all([
+    const [
+      { data: state },
+      { count: pending },
+      { count: signatures },
+      { count: learnedWords },
+      { count: learnedRules },
+      { data: release },
+    ] = await Promise.all([
         supabaseAdmin
           .from('spam_job_state')
           .select('last_run_at, last_result, paused_reason, paused_at, lease_until')
@@ -27,7 +33,12 @@ export const getDailyMaintenanceStatus = createServerFn({ method: 'GET' })
           .from('spam_feedback')
           .select('id', { count: 'exact', head: true })
           .is('processed_at', null),
-        supabaseAdmin.from('spam_signatures').select('id', { count: 'exact', head: true }),
+        supabaseAdmin.from('spam_signatures').select('token', { count: 'exact', head: true }),
+        supabaseAdmin.from('spam_tokens').select('token', { count: 'exact', head: true }),
+        supabaseAdmin
+          .from('spam_rules')
+          .select('id', { count: 'exact', head: true })
+          .eq('origin', 'learned'),
         supabaseAdmin
           .from('desktop_releases')
           .select('version, published_at, is_published')
@@ -48,6 +59,8 @@ export const getDailyMaintenanceStatus = createServerFn({ method: 'GET' })
         ),
         pendingFeedback: pending ?? 0,
         signatures: signatures ?? 0,
+        learnedWords: learnedWords ?? 0,
+        learnedRules: learnedRules ?? 0,
       },
       app: {
         version: (release as { version: string } | null)?.version ?? null,
