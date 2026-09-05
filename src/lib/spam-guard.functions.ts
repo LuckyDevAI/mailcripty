@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 
-export type ClientSpamRule = { pattern: string; weight: number }
+export type ClientSpamRule = { pattern: string; weight: number; is_regex?: boolean }
 
 /**
  * Regole antispam aggiornabili lette dal database (livello 2 del motore server).
@@ -13,7 +13,7 @@ export const getClientSpamRules = createServerFn({ method: 'GET' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data } = await supabaseAdmin
       .from('spam_rules')
-      .select('pattern, weight')
+      .select('pattern, weight, is_regex')
       .eq('enabled', true)
       .order('weight', { ascending: false })
       .limit(200)
@@ -80,7 +80,7 @@ export const createSpamRule = createServerFn({ method: 'POST' })
       pattern: data.pattern,
       weight: data.weight,
       is_regex: data.isRegex,
-      origin: 'admin',
+      origin: 'manual',
       enabled: true,
     })
     if (error) throw new Error(error.message)

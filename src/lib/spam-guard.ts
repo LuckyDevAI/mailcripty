@@ -4,7 +4,7 @@
  * Non sostituisce il motore server: filtra prima dell'invio e risparmia risorse.
  */
 
-export type ClientSpamRule = { pattern: string; weight: number }
+export type ClientSpamRule = { pattern: string; weight: number; is_regex?: boolean }
 
 export type GuardResult = {
   score: number
@@ -40,6 +40,18 @@ function isRandomLocalPart(address: string) {
   return local.length > 12 && /^[a-z0-9]+$/i.test(local) && !/[aeiou]{1}/i.test(local.slice(0, 8))
 }
 
+/** Confronta il testo con una regola: espressione regolare oppure testo semplice. */
+function matchesRule(haystack: string, rule: ClientSpamRule) {
+  if (rule.is_regex) {
+    try {
+      return new RegExp(rule.pattern, 'i').test(haystack)
+    } catch {
+      return false
+    }
+  }
+  return haystack.includes(rule.pattern.toLowerCase())
+}
+
 export function evaluateOutgoing(input: {
   to: string
   subject: string
@@ -65,7 +77,7 @@ export function evaluateOutgoing(input: {
 
   // 2) Blacklist dinamica: regole di base + regole apprese dal filtro server.
   for (const rule of [...BASE_RULES, ...(input.rules ?? [])]) {
-    if (haystack.includes(rule.pattern.toLowerCase())) {
+    if (matchesRule(haystack, rule)) {
       score += rule.weight
       reasons.push(`Contenuto sospetto: "${rule.pattern}"`)
       if (reasons.length >= 4) break
