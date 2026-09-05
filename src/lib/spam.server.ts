@@ -42,6 +42,51 @@ export function normalizeText(text: string) {
     .slice(0, 4000)
 }
 
+/** Parole significative di un messaggio, usate dall'apprendimento statistico. */
+export function tokenize(text: string): string[] {
+  const words = normalizeText(text)
+    .split(/[^a-z0-9àèéìòù€$£]+/)
+    .filter((w) => w.length >= 3 && w.length <= 24 && w !== 'url' && w !== 'n')
+  return Array.from(new Set(words)).slice(0, 120)
+}
+
+/**
+ * Punteggio bayesiano (0-100) dalle parole imparate dalle segnalazioni.
+ * Non usa l'AI: funziona sempre, anche quando il gateway è in pausa.
+ */
+async function bayesScore(text: string): Promise<{ score: number; learned: number }> {
+  const tokens = tokenize(text)
+  if (tokens.length === 0) return { score: 0, learned: 0 }
+  const { data } = await supabaseAdmin
+    .from('spam_tokens')
+    .select('token, weight, spam_count, ham_count')
+    .in('token', tokens)
+  const rows = (data ?? []) as {
+    token: string
+    weight: number
+    spam_count: number
+    ham_count: number
+  }[]
+  // Solo i termini con abbastanza osservazioni e chiaramente sbilanciati.
+  const useful = rows
+    .filter((r) => r.spam_count + r.ham_count >= 3)
+    .map((r) => r.weight)
+    .filter((w) => w >= 0.75 || w <= 0.25)
+    .sort((a, b) => Math.abs(b - 0.5) - Math.abs(a - 0.5))
+    .slice(0, 15)
+  if (useful.length < 3) return { score: 0, learned: rows.length }
+
+  // Combinazione di Fisher/Robinson semplificata: prodotto delle probabilità.
+  let pSpam = 1
+  let pHam = 1
+  for (const w of useful) {
+    pSpam *= w
+    pHam *= 1 - w
+  }
+  const combined = pSpam / (pSpam + pHam || 1)
+  return { score: Math.round(combined * 100), learned: useful.length }
+}
+
 /** Errore terminale del gateway AI: 402/403 mettono in pausa il lavoro pianificato. */
 export class AiBlockedError extends Error {
   constructor(
