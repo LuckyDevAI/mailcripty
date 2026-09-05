@@ -16,12 +16,12 @@ function bytes(n: number) {
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="panel p-4">
+    <div className="panel p-2.5">
       <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+      <p className="mt-0.5 text-xl font-semibold">{value}</p>
+      {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function StatsSection() {
         </p>
       ) : (
         <>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <Tile
               label="Email ricevute"
               value={stats.messages.inbound.toLocaleString("it-IT")}
@@ -98,7 +98,7 @@ export function StatsSection() {
             />
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <Tile
               label="Allegati"
               value={stats.attachments.count.toLocaleString("it-IT")}
@@ -123,7 +123,7 @@ export function StatsSection() {
             />
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <Tile
               label="Cifrate E2EE"
               value={stats.messages.encrypted.toLocaleString("it-IT")}
