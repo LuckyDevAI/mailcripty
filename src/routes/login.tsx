@@ -54,9 +54,9 @@ function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-6">
+    <main className="flex min-h-screen flex-col items-center justify-start px-6 pt-10">
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center">
+        <div className="mb-6 flex justify-center">
           <Logo size={48} withWordmark />
         </div>
         <form className="space-y-4" onSubmit={onSubmit}>
