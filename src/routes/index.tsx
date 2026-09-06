@@ -275,7 +275,7 @@ function Landing() {
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">{t("auth.sub")}</p>
               {mode === "signup" && (
-                <p className="mt-2 text-sm font-medium text-gold">{t("auth.signupPitch")}</p>
+                <p className="mt-2 whitespace-pre-line text-sm font-medium text-gold">{t("auth.signupPitch")}</p>
               )}
 
               <form className="mt-6 space-y-4" onSubmit={handleEmailAuth}>
