@@ -85,46 +85,26 @@ export function HandleField({
   return (
     <div className="space-y-2">
       <Label htmlFor="handle">{t("auth.handleLabel")}</Label>
-      <div className="flex items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
-        <Input
-          id="handle"
-          value={value}
-          onChange={(e) => onChange(normalizeHandle(e.target.value))}
-          placeholder={t("auth.handlePlaceholder")}
-          autoComplete="off"
-          spellCheck={false}
-          className="border-0 bg-transparent focus-visible:ring-0"
-        />
-        <span className="flex select-none items-center gap-2 border-l border-border px-3 font-mono text-sm text-muted-foreground">
-          {MAIL_DOMAIN}
-          {status === "checking" && <Loader2 className="size-4 animate-spin" />}
-          {status === "free" && <CheckCircle2 className="size-4 text-success" />}
-          {(status === "taken" || status === "invalid") && (
-            <XCircle className="size-4 text-destructive" />
-          )}
-        </span>
-      </div>
-      <p className="text-xs text-muted-foreground">{t("auth.handleGenerateHint")}</p>
       <div className="flex items-start gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="h-auto min-h-10 flex-1 whitespace-normal text-balance leading-snug"
-          onClick={generate}
-          disabled={generating}
-        >
-          {generating ? (
-            <>
-              <Loader2 className="size-4 animate-spin" /> {t("auth.handleGenerating")}
-            </>
-          ) : (
-            <>
-              <Shuffle className="size-4" /> {t("auth.handleGenerate")}{" "}
-              <span className="text-muted-foreground">{t("auth.handleOptional")}</span>
-            </>
-          )}
-        </Button>
+        <div className="flex min-w-0 flex-1 items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
+          <Input
+            id="handle"
+            value={value}
+            onChange={(e) => onChange(normalizeHandle(e.target.value))}
+            placeholder={t("auth.handlePlaceholder")}
+            autoComplete="off"
+            spellCheck={false}
+            className="min-w-0 border-0 bg-transparent focus-visible:ring-0"
+          />
+          <span className="flex select-none items-center gap-2 border-l border-border px-3 font-mono text-sm text-muted-foreground">
+            {MAIL_DOMAIN}
+            {status === "checking" && <Loader2 className="size-4 animate-spin" />}
+            {status === "free" && <CheckCircle2 className="size-4 text-success" />}
+            {(status === "taken" || status === "invalid") && (
+              <XCircle className="size-4 text-destructive" />
+            )}
+          </span>
+        </div>
         <div className="flex w-20 shrink-0 flex-col items-center">
           <Button
             type="button"
@@ -143,6 +123,27 @@ export function HandleField({
           </span>
         </div>
       </div>
+      <p className="text-xs text-muted-foreground">{t("auth.handleGenerateHint")}</p>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="h-auto min-h-10 w-full whitespace-normal text-balance leading-snug"
+        onClick={generate}
+        disabled={generating}
+      >
+        {generating ? (
+          <>
+            <Loader2 className="size-4 animate-spin" /> {t("auth.handleGenerating")}
+          </>
+        ) : (
+          <>
+            <Shuffle className="size-4" /> {t("auth.handleGenerate")}{" "}
+            <span className="text-muted-foreground">{t("auth.handleOptional")}</span>
+          </>
+        )}
+      </Button>
+
       <p
         className={
           "text-xs " +
