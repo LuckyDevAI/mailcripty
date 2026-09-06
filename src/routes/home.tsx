@@ -40,6 +40,41 @@ export const Route = createFileRoute("/home")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "Potete accedere al contenuto dei messaggi?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "No. MailCripty utilizza cifratura end-to-end. Le chiavi private restano esclusivamente sotto il controllo degli utenti. Di conseguenza, non possiamo tecnicamente accedere né fornire il contenuto dei messaggi, nemmeno su ordine legale.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Quali metadati conservate?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Conserviamo solo i metadati strettamente necessari al funzionamento del servizio (mittente, destinatario, timestamp, indirizzo IP). Su ordine legalmente valido, possiamo fornire esclusivamente questi metadati, poiché sono gli unici dati non cifrati disponibili lato server.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Esistono backdoor o accessi privilegiati?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "No. Non conserviamo alcuna informazione aggiuntiva oltre a quelle indicate. Non esistono backdoor, accessi privilegiati o meccanismi di decifratura lato server.",
+              },
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: HomeLanding,
 });
