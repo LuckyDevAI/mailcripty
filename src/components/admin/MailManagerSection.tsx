@@ -1,0 +1,188 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Loader2, Download, Gavel } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  listAccountModeration,
+  setAccountModeration,
+  exportAccountMetadata,
+  type ModerationState,
+} from "@/lib/mailmanager.functions";
+
+type Account = { id: string; email: string };
+
+type Field = "suspended" | "mail_frozen" | "metadata_delivery";
+
+export function MailManagerSection({ accounts }: { accounts: Account[] }) {
+  const load = useServerFn(listAccountModeration);
+  const save = useServerFn(setAccountModeration);
+  const exportMeta = useServerFn(exportAccountMetadata);
+
+  const [states, setStates] = useState<Record<string, ModerationState>>({});
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await load({});
+      const map: Record<string, ModerationState> = {};
+      for (const s of res.states) map[s.user_id] = s;
+      setStates(map);
+    } catch (e) {
+      toast.error("Impossibile leggere gli stati", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+    setLoading(false);
+  }, [load]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q ? accounts.filter((a) => a.email.toLowerCase().includes(q)) : accounts;
+    return list.slice(0, 100);
+  }, [accounts, query]);
+
+  const toggle = async (userId: string, field: Field, value: boolean) => {
+    setBusy(userId + field);
+    try {
+      const res = await save({ data: { userId, field, value } });
+      setStates((prev) => ({ ...prev, [userId]: res.state }));
+      toast.success("Impostazione aggiornata");
+    } catch (e) {
+      toast.error("Modifica non riuscita", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+    setBusy(null);
+  };
+
+  const download = async (userId: string) => {
+    setBusy(userId + "export");
+    try {
+      const res = await exportMeta({ data: { userId } });
+      const header = "id,direzione,mittente,destinatario,data,cifrata,allegati,stato";
+      const csv = [
+        header,
+        ...res.records.map((r) =>
+          [
+            r.id,
+            r.direction,
+            r.sender_email,
+            r.recipient_email,
+            r.created_at,
+            r.is_encrypted ? "si" : "no",
+            r.has_attachments ? "si" : "no",
+            r.status,
+          ]
+            .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+            .join(","),
+        ),
+      ].join("\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `metadati-${res.email.replace(/[^a-z0-9._-]/gi, "_")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`${res.records.length} righe di metadati esportate`);
+    } catch (e) {
+      toast.error("Esportazione non riuscita", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+    setBusy(null);
+  };
+
+  return (
+    <section className="mt-8 panel p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="inline-flex items-center gap-2 text-lg font-semibold">
+            <Gavel className="size-4 text-primary" /> MailManager
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Sospensione account, congelamento della posta e consegna dei metadati. Il
+            contenuto dei messaggi resta cifrato end-to-end e non è accessibile.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>
+          {loading ? <Loader2 className="size-4 animate-spin" /> : "Aggiorna"}
+        </Button>
+      </div>
+
+      <Input
+        placeholder="Cerca per email…"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        className="mt-4 max-w-sm"
+      />
+
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[760px] text-sm">
+          <thead>
+            <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              <th className="py-2 pr-4">Account</th>
+              <th className="py-2 pr-4">Sospensione</th>
+              <th className="py-2 pr-4">Congelamento email</th>
+              <th className="py-2 pr-4">Consegna metadati</th>
+              <th className="py-2">Metadati</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((a) => {
+              const s = states[a.id];
+              const rows: { field: Field; checked: boolean }[] = [
+                { field: "suspended", checked: Boolean(s?.suspended) },
+                { field: "mail_frozen", checked: Boolean(s?.mail_frozen) },
+                { field: "metadata_delivery", checked: Boolean(s?.metadata_delivery) },
+              ];
+              return (
+                <tr key={a.id} className="border-b border-border/60">
+                  <td className="py-2.5 pr-4 font-mono text-xs">{a.email}</td>
+                  {rows.map((r) => (
+                    <td key={r.field} className="py-2.5 pr-4">
+                      <label className="inline-flex items-center gap-2">
+                        <Checkbox
+                          checked={r.checked}
+                          disabled={busy === a.id + r.field}
+                          onCheckedChange={(v) => void toggle(a.id, r.field, v === true)}
+                        />
+                        <span className="text-xs text-muted-foreground">
+                          {r.checked ? "attiva" : "disattiva"}
+                        </span>
+                      </label>
+                    </td>
+                  ))}
+                  <td className="py-2.5">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!s?.metadata_delivery || busy === a.id + "export"}
+                      onClick={() => void download(a.id)}
+                    >
+                      {busy === a.id + "export" ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Download className="size-3.5" />
+                      )}
+                      CSV
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
