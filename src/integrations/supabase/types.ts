@@ -47,6 +47,39 @@ export type Database = {
         }
         Relationships: []
       }
+      account_moderation: {
+        Row: {
+          created_at: string
+          mail_frozen: boolean
+          metadata_delivery: boolean
+          note: string | null
+          suspended: boolean
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          mail_frozen?: boolean
+          metadata_delivery?: boolean
+          note?: string | null
+          suspended?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          mail_frozen?: boolean
+          metadata_delivery?: boolean
+          note?: string | null
+          suspended?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_user_connections: {
         Row: {
           account_label: string | null

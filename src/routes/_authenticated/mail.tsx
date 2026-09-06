@@ -208,6 +208,7 @@ function MailPage() {
   const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
   const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
+  const [moderation, setModeration] = useState<{ suspended: boolean; mail_frozen: boolean } | null>(null);
 
   const sendExternal = useServerFn(sendExternalMail);
   const createSecure = useServerFn(createSecureThread);
@@ -230,6 +231,12 @@ function MailPage() {
       .eq("id", uid)
       .maybeSingle();
     if (error) toast.error("Profilo non caricato", { description: error.message });
+    const { data: mod } = await supabase
+      .from("account_moderation")
+      .select("suspended, mail_frozen")
+      .eq("user_id", uid)
+      .maybeSingle();
+    setModeration(mod ?? null);
     setProfile((data as Profile | null) ?? null);
     setLoadingProfile(false);
   }, []);
@@ -478,6 +485,13 @@ function MailPage() {
       : text;
 
   const handleSend = async () => {
+    if (moderation?.suspended || moderation?.mail_frozen) {
+      toast.error(
+        moderation.suspended ? "Account sospeso" : "Casella congelata",
+        { description: "Contatta l'assistenza: l'invio è temporaneamente disabilitato." },
+      );
+      return;
+    }
     if (!to || !subject || !body) {
       toast.error("Compila destinatario, oggetto e messaggio");
       return;

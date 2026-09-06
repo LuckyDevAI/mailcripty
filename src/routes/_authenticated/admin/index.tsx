@@ -12,6 +12,7 @@ import { TranslationsSection } from "@/components/admin/TranslationsSection";
 import { DailyMaintenanceSection } from "@/components/admin/DailyMaintenanceSection";
 import { SpamRulesSection } from "@/components/admin/SpamRulesSection";
 import { StatsSection } from "@/components/admin/StatsSection";
+import { MailManagerSection } from "@/components/admin/MailManagerSection";
 
 
 
@@ -363,6 +364,10 @@ function AdminPage() {
               <Button size="sm">Gestisci versioni</Button>
             </Link>
           </div>
+
+          <MailManagerSection
+            accounts={filtered.map((r) => ({ id: r.id, email: r.email }))}
+          />
 
           <DailyMaintenanceSection />
 

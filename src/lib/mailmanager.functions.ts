@@ -1,0 +1,120 @@
+import { createServerFn } from '@tanstack/react-start'
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+
+export type ModerationState = {
+  user_id: string
+  suspended: boolean
+  mail_frozen: boolean
+  metadata_delivery: boolean
+  note: string | null
+  updated_at: string
+}
+
+export type MetadataRecord = {
+  id: string
+  direction: string
+  sender_email: string
+  recipient_email: string
+  created_at: string
+  is_encrypted: boolean
+  has_attachments: boolean
+  status: string
+}
+
+async function assertAdmin(context: { supabase: any; userId: string }) {
+  const { data: isAdmin } = await context.supabase.rpc('has_role', {
+    _user_id: context.userId,
+    _role: 'admin',
+  })
+  if (!isAdmin) throw new Error('Forbidden')
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+  return supabaseAdmin
+}
+
+/** Stato di moderazione di tutti gli account (solo admin). */
+export const listAccountModeration = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ states: ModerationState[] }> => {
+    const admin = await assertAdmin(context as never)
+    const { data, error } = await admin
+      .from('account_moderation')
+      .select('user_id, suspended, mail_frozen, metadata_delivery, note, updated_at')
+    if (error) throw new Error(error.message)
+    return { states: (data ?? []) as ModerationState[] }
+  })
+
+/** Attiva o disattiva sospensione, congelamento posta o consegna metadati. */
+export const setAccountModeration = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: {
+      userId: string
+      field: 'suspended' | 'mail_frozen' | 'metadata_delivery'
+      value: boolean
+    }) => {
+      const userId = String(input.userId ?? '')
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error('Utente non valido')
+      const allowed = ['suspended', 'mail_frozen', 'metadata_delivery'] as const
+      if (!allowed.includes(input.field)) throw new Error('Opzione non valida')
+      return { userId, field: input.field, value: Boolean(input.value) }
+    },
+  )
+  .handler(async ({ data, context }): Promise<{ state: ModerationState }> => {
+    const admin = await assertAdmin(context as never)
+    const payload = {
+      user_id: data.userId,
+      [data.field]: data.value,
+      updated_by: context.userId,
+      updated_at: new Date().toISOString(),
+    } as never
+    const { data: row, error } = await admin
+      .from('account_moderation')
+      .upsert(payload, { onConflict: 'user_id' })
+      .select('user_id, suspended, mail_frozen, metadata_delivery, note, updated_at')
+      .single()
+    if (error) throw new Error(error.message)
+    return { state: row as ModerationState }
+  })
+
+/**
+ * Consegna dei metadati: elenco di mittente, destinatario, data e stato.
+ * Nessun contenuto: i messaggi restano cifrati end-to-end.
+ */
+export const exportAccountMetadata = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { userId: string }) => {
+    const userId = String(input.userId ?? '')
+    if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error('Utente non valido')
+    return { userId }
+  })
+  .handler(
+    async ({ data, context }): Promise<{ email: string; records: MetadataRecord[] }> => {
+      const admin = await assertAdmin(context as never)
+      const { data: state } = await admin
+        .from('account_moderation')
+        .select('metadata_delivery')
+        .eq('user_id', data.userId)
+        .maybeSingle()
+      if (!state?.metadata_delivery) {
+        throw new Error('Consegna metadati non abilitata per questo account')
+      }
+      const { data: profile } = await admin
+        .from('profiles')
+        .select('email')
+        .eq('id', data.userId)
+        .maybeSingle()
+      const { data: rows, error } = await admin
+        .from('messages')
+        .select(
+          'id, direction, sender_email, recipient_email, created_at, is_encrypted, has_attachments, status',
+        )
+        .or(`sender_id.eq.${data.userId},recipient_id.eq.${data.userId}`)
+        .order('created_at', { ascending: false })
+        .limit(5000)
+      if (error) throw new Error(error.message)
+      return {
+        email: profile?.email ?? data.userId,
+        records: (rows ?? []) as MetadataRecord[],
+      }
+    },
+  )
