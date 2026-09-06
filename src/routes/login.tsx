@@ -84,7 +84,7 @@ function LoginPage() {
           </div>
           <Button
             type="submit"
-            className="h-auto min-h-10 w-full whitespace-normal text-balance px-4 py-2.5 text-center leading-snug"
+            className="h-auto min-h-10 w-full whitespace-pre-line text-balance px-4 py-2.5 text-center leading-snug"
             disabled={loading}
           >
             {loading ? t("auth.wait") : t("auth.signin")}
