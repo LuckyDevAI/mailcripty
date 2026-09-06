@@ -1,0 +1,97 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { Logo } from "@/components/brand/Logo";
+import { useI18n } from "@/lib/i18n";
+import { offerCredentialSave } from "@/lib/passkey";
+import { MAIL_DOMAIN } from "@/components/auth/HandleField";
+
+export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: "Accedi — MAILCRIPTY" },
+      {
+        name: "description",
+        content: "Accedi a MAILCRIPTY con il tuo nome utente e la tua password: due campi, niente altro.",
+      },
+      { property: "og:title", content: "Accedi — MAILCRIPTY" },
+      {
+        property: "og:description",
+        content: "Accesso rapido alla tua casella cifrata MAILCRIPTY con nome utente e password.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: LoginPage,
+});
+
+function LoginPage() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = username.trim().toLowerCase();
+    if (!raw || !password) return;
+    const email = raw.includes("@") ? raw : raw + MAIL_DOMAIN;
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) {
+      toast.error(t("err.signin"), { description: error.message });
+      return;
+    }
+    await offerCredentialSave(email, password);
+    navigate({ to: "/mail", replace: true });
+  };
+
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center px-6">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex justify-center">
+          <Logo size={48} withWordmark />
+        </div>
+        <form className="space-y-4" onSubmit={onSubmit}>
+          <div className="space-y-2">
+            <Label htmlFor="login-username">{t("auth.emailLabel")}</Label>
+            <Input
+              id="login-username"
+              name="username"
+              autoComplete="username webauthn"
+              placeholder={`nome${MAIL_DOMAIN}`}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="login-password">{t("auth.passLabel")}</Label>
+            <Input
+              id="login-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? t("auth.wait") : t("auth.signin")}
+          </Button>
+        </form>
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          <Link to="/" className="underline underline-offset-4">
+            {t("auth.newUser")}
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}
