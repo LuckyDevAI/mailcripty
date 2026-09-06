@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 export type ModerationState = {
   user_id: string
@@ -33,7 +33,7 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
 
 /** Stato di moderazione di tutti gli account (solo admin). */
 export const listAccountModeration = createServerFn({ method: 'GET' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ states: ModerationState[] }> => {
     const admin = await assertAdmin(context as never)
     const { data, error } = await admin
@@ -45,7 +45,7 @@ export const listAccountModeration = createServerFn({ method: 'GET' })
 
 /** Attiva o disattiva sospensione, congelamento posta o consegna metadati. */
 export const setAccountModeration = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator(
     (input: {
       userId: string
@@ -61,6 +61,11 @@ export const setAccountModeration = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data, context }): Promise<{ state: ModerationState }> => {
     const admin = await assertAdmin(context as never)
+    const { data: previous } = await admin
+      .from('account_moderation')
+      .select('suspended')
+      .eq('user_id', data.userId)
+      .maybeSingle()
     const payload = {
       user_id: data.userId,
       [data.field]: data.value,
@@ -73,6 +78,20 @@ export const setAccountModeration = createServerFn({ method: 'POST' })
       .select('user_id, suspended, mail_frozen, metadata_delivery, note, updated_at')
       .single()
     if (error) throw new Error(error.message)
+
+    if (data.field === 'suspended') {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const { error: authError } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
+        ban_duration: data.value ? '876000h' : 'none',
+      })
+      if (authError) {
+        await supabaseAdmin
+          .from('account_moderation')
+          .update({ suspended: previous?.suspended ?? false, updated_at: new Date().toISOString() })
+          .eq('user_id', data.userId)
+        throw new Error(`Stato non applicato all’accesso: ${authError.message}`)
+      }
+    }
     return { state: row as ModerationState }
   })
 
@@ -81,7 +100,7 @@ export const setAccountModeration = createServerFn({ method: 'POST' })
  * Nessun contenuto: i messaggi restano cifrati end-to-end.
  */
 export const exportAccountMetadata = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: { userId: string }) => {
     const userId = String(input.userId ?? '')
     if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error('Utente non valido')

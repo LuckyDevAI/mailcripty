@@ -1,11 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 type ReportInput = { messageId: string }
 
 /** Segnala un messaggio come spam: lo sposta in Spam e alimenta l'apprendimento. */
 export const reportSpam = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: ReportInput) => {
     if (!input?.messageId) throw new Error('messageId mancante')
     return input
@@ -61,7 +61,7 @@ export const reportSpam = createServerFn({ method: 'POST' })
 
 /** Il messaggio non è spam: torna in arrivo e il mittente guadagna reputazione. */
 export const reportNotSpam = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: ReportInput) => {
     if (!input?.messageId) throw new Error('messageId mancante')
     return input

@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 const blob = z.object({
   iv: z.string().min(1).max(64),
@@ -19,7 +19,7 @@ const createSchema = z.object({
 
 /** Il mittente crea la cassetta sicura: il server riceve solo blob cifrati. */
 export const createSecureThread = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((data: unknown) => createSchema.parse(data))
   .handler(async ({ data, context }) => {
     const supabase = (context as any).supabase
@@ -110,6 +110,12 @@ async function loadThread(tokenHash: string) {
     .maybeSingle()
   if (!data) return null
   if (new Date(data.expires_at as string) < new Date()) return null
+  const { data: moderation } = await supabaseAdmin
+    .from('account_moderation')
+    .select('suspended')
+    .eq('user_id', data.sender_id)
+    .maybeSingle()
+  if (moderation?.suspended) return null
   return data
 }
 
@@ -263,7 +269,7 @@ const importSchema = z.object({
  * browser con la nuova chiave pubblica e importati nella posta in arrivo.
  */
 export const importSecureThreadToInbox = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((data: unknown) => importSchema.parse(data))
   .handler(async ({ data, context }) => {
     const userId = (context as any).userId as string

@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 const schema = z.object({
   to: z.string().trim().toLowerCase().email().max(255),
@@ -10,7 +10,7 @@ const schema = z.object({
 })
 
 export const sendExternalMail = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((data: unknown) => schema.parse(data))
   .handler(async ({ data, context }) => {
     const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')

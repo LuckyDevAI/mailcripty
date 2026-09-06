@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/active-account-middleware";
 import type { PaddleEnv } from "@/lib/paddle.server";
 
 export const resolvePaddlePrice = createServerFn({ method: "GET" })
@@ -16,7 +16,7 @@ export const resolvePaddlePrice = createServerFn({ method: "GET" })
   });
 
 export const openCustomerPortal = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const { data: sub } = await context.supabase
       .from("subscriptions")
@@ -59,7 +59,7 @@ async function customerScope(supabase: any, userId: string) {
 }
 
 export const listInvoices = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<InvoiceRow[]> => {
     const { ids, environment } = await customerScope(context.supabase, context.userId);
     if (!ids.length) return [];
@@ -97,7 +97,7 @@ export const listInvoices = createServerFn({ method: "POST" })
   });
 
 export const getInvoicePdfUrl = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((data: { transactionId: string; disposition?: "inline" | "attachment" }) => {
     if (!/^txn_[a-zA-Z0-9]+$/.test(data.transactionId)) throw new Error("Fattura non valida");
     return data;

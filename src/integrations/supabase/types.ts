@@ -1052,7 +1052,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_account_blocked: { Args: { _user_id: string }; Returns: boolean }
       is_handle_available: { Args: { _handle: string }; Returns: boolean }
       lookup_recipient: {
         Args: { _address: string }
