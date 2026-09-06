@@ -72,7 +72,7 @@ function LoginPage() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="login-password">{t("auth.passwordLabel")}</Label>
+            <Label htmlFor="login-password">{t("auth.passLabel")}</Label>
             <Input
               id="login-password"
               name="password"
