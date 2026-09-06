@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2, Loader2, Shuffle, XCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 export const MAIL_DOMAIN = "@mailcripty.com";
@@ -26,6 +27,25 @@ export function HandleField({
   onStatusChange: (s: HandleStatus) => void;
 }) {
   const { t } = useI18n();
+  const [generating, setGenerating] = useState(false);
+
+  const generate = async () => {
+    setGenerating(true);
+    try {
+      const base = (normalizeHandle(value).replace(/[^a-z0-9]/g, "").slice(0, 10) || "user").padEnd(4, "x");
+      for (let attempt = 0; attempt < 8; attempt++) {
+        let candidate = base;
+        while (candidate.length < 20) candidate += Math.floor(Math.random() * 10);
+        const { data, error } = await supabase.rpc("is_handle_available", { _handle: candidate });
+        if (!error && data) {
+          onChange(candidate);
+          return;
+        }
+      }
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   useEffect(() => {
     if (!value) {
@@ -72,6 +92,24 @@ export function HandleField({
           )}
         </span>
       </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="w-full"
+        onClick={generate}
+        disabled={generating}
+      >
+        {generating ? (
+          <>
+            <Loader2 className="size-4 animate-spin" /> {t("auth.handleGenerating")}
+          </>
+        ) : (
+          <>
+            <Shuffle className="size-4" /> {t("auth.handleGenerate")}
+          </>
+        )}
+      </Button>
       <p
         className={
           "text-xs " +
