@@ -103,40 +103,46 @@ export function HandleField({
             <XCircle className="size-4 text-destructive" />
           )}
         </span>
-        <button
-          type="button"
-          onClick={copyEmail}
-          disabled={!value}
-          title={t("auth.handleCopy")}
-          aria-label={t("auth.handleCopy")}
-          className="flex select-none items-center gap-1.5 border-l border-border px-3 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
-        >
-          {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
-          <span className="hidden sm:inline">
-            {copied ? t("auth.handleCopied") : t("auth.handleCopy")}
-          </span>
-        </button>
       </div>
       <p className="text-xs text-muted-foreground">{t("auth.handleGenerateHint")}</p>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="w-full"
-        onClick={generate}
-        disabled={generating}
-      >
-        {generating ? (
-          <>
-            <Loader2 className="size-4 animate-spin" /> {t("auth.handleGenerating")}
-          </>
-        ) : (
-          <>
-            <Shuffle className="size-4" /> {t("auth.handleGenerate")}{" "}
-            <span className="text-muted-foreground">{t("auth.handleOptional")}</span>
-          </>
-        )}
-      </Button>
+      <div className="flex items-start gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-auto min-h-10 flex-1 whitespace-normal text-balance leading-snug"
+          onClick={generate}
+          disabled={generating}
+        >
+          {generating ? (
+            <>
+              <Loader2 className="size-4 animate-spin" /> {t("auth.handleGenerating")}
+            </>
+          ) : (
+            <>
+              <Shuffle className="size-4" /> {t("auth.handleGenerate")}{" "}
+              <span className="text-muted-foreground">{t("auth.handleOptional")}</span>
+            </>
+          )}
+        </Button>
+        <div className="flex w-20 shrink-0 flex-col items-center">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-10 w-full"
+            disabled={!value}
+            onClick={copyEmail}
+            title={t("auth.handleCopy")}
+            aria-label={t("auth.handleCopy")}
+          >
+            {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
+          </Button>
+          <span className="mt-1 text-center text-[10px] leading-tight text-muted-foreground">
+            {copied ? t("auth.handleCopied") : t("auth.handleCopy")}
+          </span>
+        </div>
+      </div>
       <p
         className={
           "text-xs " +
