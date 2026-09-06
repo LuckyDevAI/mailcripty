@@ -92,6 +92,7 @@ export function HandleField({
           )}
         </span>
       </div>
+      <p className="text-xs text-muted-foreground">{t("auth.handleGenerateHint")}</p>
       <Button
         type="button"
         variant="outline"
