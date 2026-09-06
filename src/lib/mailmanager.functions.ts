@@ -61,17 +61,15 @@ export const setAccountModeration = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data, context }): Promise<{ state: ModerationState }> => {
     const admin = await assertAdmin(context as never)
+    const payload = {
+      user_id: data.userId,
+      [data.field]: data.value,
+      updated_by: context.userId,
+      updated_at: new Date().toISOString(),
+    } as never
     const { data: row, error } = await admin
       .from('account_moderation')
-      .upsert(
-        {
-          user_id: data.userId,
-          [data.field]: data.value,
-          updated_by: context.userId,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'user_id' },
-      )
+      .upsert(payload, { onConflict: 'user_id' })
       .select('user_id, suspended, mail_frozen, metadata_delivery, note, updated_at')
       .single()
     if (error) throw new Error(error.message)
