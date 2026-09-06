@@ -91,6 +91,19 @@ export function HandleField({
             <XCircle className="size-4 text-destructive" />
           )}
         </span>
+        <button
+          type="button"
+          onClick={copyEmail}
+          disabled={!value}
+          title={t("auth.handleCopy")}
+          aria-label={t("auth.handleCopy")}
+          className="flex select-none items-center gap-1.5 border-l border-border px-3 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+        >
+          {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
+          <span className="hidden sm:inline">
+            {copied ? t("auth.handleCopied") : t("auth.handleCopy")}
+          </span>
+        </button>
       </div>
       <p className="text-xs text-muted-foreground">{t("auth.handleGenerateHint")}</p>
       <Button
