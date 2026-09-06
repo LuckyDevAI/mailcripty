@@ -49,7 +49,7 @@ export function PasswordField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="password">{t("auth.passLabel")}</Label>
+      <Label htmlFor="password" style={{ color: "rgb(255 5 3)" }}>{t("auth.passLabel")}</Label>
       <div className="flex items-start gap-2">
         <div className="flex-1">
           <div className="relative">
