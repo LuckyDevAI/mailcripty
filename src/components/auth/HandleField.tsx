@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Loader2, Shuffle, XCircle } from "lucide-react";
+import { Check, CheckCircle2, Copy, Loader2, Shuffle, XCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
 export const MAIL_DOMAIN = "@mailcripty.com";
@@ -28,6 +28,18 @@ export function HandleField({
 }) {
   const { t } = useI18n();
   const [generating, setGenerating] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value + MAIL_DOMAIN);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard non disponibile */
+    }
+  };
 
   const generate = async () => {
     setGenerating(true);
@@ -91,6 +103,19 @@ export function HandleField({
             <XCircle className="size-4 text-destructive" />
           )}
         </span>
+        <button
+          type="button"
+          onClick={copyEmail}
+          disabled={!value}
+          title={t("auth.handleCopy")}
+          aria-label={t("auth.handleCopy")}
+          className="flex select-none items-center gap-1.5 border-l border-border px-3 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+        >
+          {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
+          <span className="hidden sm:inline">
+            {copied ? t("auth.handleCopied") : t("auth.handleCopy")}
+          </span>
+        </button>
       </div>
       <p className="text-xs text-muted-foreground">{t("auth.handleGenerateHint")}</p>
       <Button
