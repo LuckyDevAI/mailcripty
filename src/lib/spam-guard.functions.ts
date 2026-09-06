@@ -9,14 +9,14 @@ export type ClientSpamRule = { pattern: string; weight: number; is_regex?: boole
  */
 export const getClientSpamRules = createServerFn({ method: 'GET' })
   .middleware([requireSupabaseAuth])
-  .handler(async (): Promise<{ rules: ClientSpamRule[]; updatedAt: string }> => {
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data } = await supabaseAdmin
+  .handler(async ({ context }): Promise<{ rules: ClientSpamRule[]; updatedAt: string }> => {
+    const { data, error } = await context.supabase
       .from('spam_rules')
       .select('pattern, weight, is_regex')
       .eq('enabled', true)
       .order('weight', { ascending: false })
       .limit(200)
+    if (error) throw new Error(error.message)
     const rules = ((data ?? []) as ClientSpamRule[]).filter(
       (r) => typeof r.pattern === 'string' && r.pattern.length > 1 && r.pattern.length < 200,
     )
@@ -35,13 +35,12 @@ export type AdminSpamRule = {
 }
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
-  const { data: isAdmin } = await context.supabase.rpc('has_role', {
+  const { data: isAdmin, error } = await context.supabase.rpc('has_role', {
     _user_id: context.userId,
     _role: 'admin',
   })
-  if (!isAdmin) throw new Error('Forbidden')
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-  return supabaseAdmin
+  if (error || !isAdmin) throw new Error('Forbidden')
+  return context.supabase
 }
 
 /** Elenco completo delle regole antispam (solo admin). */
