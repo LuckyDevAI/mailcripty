@@ -110,6 +110,12 @@ async function loadThread(tokenHash: string) {
     .maybeSingle()
   if (!data) return null
   if (new Date(data.expires_at as string) < new Date()) return null
+  const { data: moderation } = await supabaseAdmin
+    .from('account_moderation')
+    .select('suspended')
+    .eq('user_id', data.sender_id)
+    .maybeSingle()
+  if (moderation?.suspended) return null
   return data
 }
 

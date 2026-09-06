@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated")({
       .maybeSingle();
     if (moderationError || moderation?.suspended) {
       await supabase.auth.signOut();
-      throw redirect({ to: "/login", search: { suspended: moderation?.suspended ? "1" : undefined } });
+      throw redirect({ to: "/login" });
     }
     return { user: data.user };
   },
