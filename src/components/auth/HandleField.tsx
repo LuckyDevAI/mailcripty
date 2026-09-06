@@ -91,6 +91,24 @@ export function HandleField({
           )}
         </span>
       </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="w-full"
+        onClick={generate}
+        disabled={generating}
+      >
+        {generating ? (
+          <>
+            <Loader2 className="size-4 animate-spin" /> {t("auth.handleGenerating")}
+          </>
+        ) : (
+          <>
+            <Shuffle className="size-4" /> {t("auth.handleGenerate")}
+          </>
+        )}
+      </Button>
       <p
         className={
           "text-xs " +
