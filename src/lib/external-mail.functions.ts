@@ -17,6 +17,15 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
     const supabase = (context as any).supabase
     const userId = (context as any).userId as string
 
+    const { data: mod } = await supabase
+      .from('account_moderation')
+      .select('suspended, mail_frozen')
+      .eq('user_id', userId)
+      .maybeSingle()
+    if (mod?.suspended || mod?.mail_frozen) {
+      throw new Error('Account sospeso o posta congelata: invio non consentito.')
+    }
+
     const { data: profile } = await supabase
       .from('profiles')
       .select('email, mailcripty_address')
