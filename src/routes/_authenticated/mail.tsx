@@ -56,7 +56,6 @@ import {
 } from "@/lib/attachments";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
-import { GmailPanel } from "@/components/mail/GmailPanel";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { DeleteAccountButton } from "@/components/account/DeleteAccountButton";
@@ -173,15 +172,7 @@ function MailPage() {
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<
-    | "inbox"
-    | "sent"
-    | "drafts"
-    | "starred"
-    | "scheduled"
-    | "snoozed"
-    | "spam"
-    | "trash"
-    | "gmail"
+    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "snoozed" | "spam" | "trash"
   >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
@@ -1044,7 +1035,6 @@ function MailPage() {
           new Date(m.snoozed_until).getTime() > Date.now(),
       ).length,
       trash: 0,
-      gmail: 0,
     }),
     [messages, userId, draftStore.drafts],
   );
@@ -1408,7 +1398,7 @@ function MailPage() {
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
             <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
-              {(["inbox", "sent", "drafts", "starred", "scheduled", "snoozed", "spam", "trash", "gmail"] as const).map((tab) => {
+              {(["inbox", "sent", "drafts", "starred", "scheduled", "snoozed", "spam", "trash"] as const).map((tab) => {
                 const active = openTab === tab && !activeFolder;
                 const labels = {
                   inbox: "In arrivo",
@@ -1419,7 +1409,6 @@ function MailPage() {
                   snoozed: "Posticipati",
                   spam: "Spam AI",
                   trash: "Cestino",
-                  gmail: "Gmail",
                 } as const;
 
                 return (
@@ -1497,9 +1486,8 @@ function MailPage() {
             ))}
           </div>
 
-          {openTab === "gmail" && !activeFolder && <GmailPanel />}
 
-          <div className={openTab === "gmail" && !activeFolder ? "hidden" : ""}>
+
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[220px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -1772,8 +1760,6 @@ function MailPage() {
             })}
           </div>
           )}
-          </div>
-
 
         </section>
       </div>
