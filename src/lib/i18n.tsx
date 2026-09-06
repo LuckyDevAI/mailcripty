@@ -203,7 +203,7 @@ const it: Dict = {
   "plans.compare": "Confronta i piani",
   "auth.checking": "Aggiornamenti sessione",
   "auth.signupTitle": "Crea il tuo account",
-  "auth.signupPitch": "Crea la tua email @mailcripty.com, e usala per accedere a MailCripty.com\n( sicurezza massima )",
+  "auth.signupPitch": "Crea la tua email @mailcripty.com,\ne usala per accedere a MailCripty.com ( sicurezza massima )",
   "auth.signinTitle": "Accedi alla cassaforte",
   "auth.sub": "L'accesso identifica te; la Master Password o la PassKey sbloccano le chiavi.",
   "auth.handleLabel": "Il tuo indirizzo MailCripty",
