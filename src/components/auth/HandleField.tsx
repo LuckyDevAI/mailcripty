@@ -132,7 +132,8 @@ export function HandleField({
           </>
         ) : (
           <>
-            <Shuffle className="size-4" /> {t("auth.handleGenerate")}
+            <Shuffle className="size-4" /> {t("auth.handleGenerate")}{" "}
+            <span className="text-muted-foreground">{t("auth.handleOptional")}</span>
           </>
         )}
       </Button>
