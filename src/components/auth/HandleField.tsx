@@ -28,6 +28,18 @@ export function HandleField({
 }) {
   const { t } = useI18n();
   const [generating, setGenerating] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = async () => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value + MAIL_DOMAIN);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard non disponibile */
+    }
+  };
 
   const generate = async () => {
     setGenerating(true);
