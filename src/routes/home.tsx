@@ -40,6 +40,41 @@ export const Route = createFileRoute("/home")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "Potete accedere al contenuto dei messaggi?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "No. MailCripty utilizza cifratura end-to-end. Le chiavi private restano esclusivamente sotto il controllo degli utenti. Di conseguenza, non possiamo tecnicamente accedere né fornire il contenuto dei messaggi, nemmeno su ordine legale.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Quali metadati conservate?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Conserviamo solo i metadati strettamente necessari al funzionamento del servizio (mittente, destinatario, timestamp, indirizzo IP). Su ordine legalmente valido, possiamo fornire esclusivamente questi metadati, poiché sono gli unici dati non cifrati disponibili lato server.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Esistono backdoor o accessi privilegiati?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "No. Non conserviamo alcuna informazione aggiuntiva oltre a quelle indicate. Non esistono backdoor, accessi privilegiati o meccanismi di decifratura lato server.",
+              },
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: HomeLanding,
 });
@@ -245,6 +280,23 @@ function HomeLanding() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="mx-auto w-full max-w-4xl px-6 py-16">
+          <h2 className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
+            {t("home.faq.title")}
+          </h2>
+          <div className="mt-8 space-y-4">
+            {["1", "2", "3"].map((k) => (
+              <article key={k} className="panel p-6">
+                <h3 className="font-semibold">{t(`home.faq.q${k}`)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {t(`home.faq.a${k}`)}
+                </p>
+              </article>
+            ))}
           </div>
         </section>
 
