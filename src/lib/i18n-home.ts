@@ -127,6 +127,13 @@ const it: Dict = {
   "support.faq2": "Quali piani sono disponibili?",
   "support.faq3": "Come creo un alias?",
   "support.faq4": "Posso scrivere a email non cifrate?",
+  "home.faq.title": "Domande frequenti",
+  "home.faq.q1": "Potete accedere al contenuto dei messaggi?",
+  "home.faq.a1": "No. MailCripty utilizza cifratura end-to-end. Le chiavi private restano esclusivamente sotto il controllo degli utenti. Di conseguenza, non possiamo tecnicamente accedere né fornire il contenuto dei messaggi, nemmeno su ordine legale.",
+  "home.faq.q2": "Quali metadati conservate?",
+  "home.faq.a2": "Conserviamo solo i metadati strettamente necessari al funzionamento del servizio (mittente, destinatario, timestamp, indirizzo IP). Su ordine legalmente valido, possiamo fornire esclusivamente questi metadati, poiché sono gli unici dati non cifrati disponibili lato server.",
+  "home.faq.q3": "Esistono backdoor o accessi privilegiati?",
+  "home.faq.a3": "No. Non conserviamo alcuna informazione aggiuntiva oltre a quelle indicate. Non esistono backdoor, accessi privilegiati o meccanismi di decifratura lato server.",
 };
 
 const en: Dict = {
@@ -253,6 +260,13 @@ const en: Dict = {
   "support.faq2": "Which plans are available?",
   "support.faq3": "How do I create an alias?",
   "support.faq4": "Can I write to unencrypted email addresses?",
+  "home.faq.title": "Frequently asked questions",
+  "home.faq.q1": "Can you access the content of messages?",
+  "home.faq.a1": "No. MailCripty uses end-to-end encryption. Private keys remain exclusively under the users' control. As a result, we technically cannot access or hand over message content, not even under a legal order.",
+  "home.faq.q2": "Which metadata do you keep?",
+  "home.faq.a2": "We keep only the metadata strictly required to run the service (sender, recipient, timestamp, IP address). Under a legally valid order we can provide only these metadata, as they are the only unencrypted data available server-side.",
+  "home.faq.q3": "Are there backdoors or privileged access?",
+  "home.faq.a3": "No. We store no information beyond what is listed above. There are no backdoors, no privileged access and no server-side decryption mechanism.",
 };
 
 const es: Dict = {
@@ -382,6 +396,13 @@ const es: Dict = {
   "support.faq2": "¿Qué planes hay disponibles?",
   "support.faq3": "¿Cómo creo un alias?",
   "support.faq4": "¿Puedo escribir a correos sin cifrar?",
+  "home.faq.title": "Preguntas frecuentes",
+  "home.faq.q1": "¿Pueden acceder al contenido de los mensajes?",
+  "home.faq.a1": "No. MailCripty usa cifrado de extremo a extremo. Las claves privadas quedan exclusivamente bajo control de los usuarios. Por tanto, técnicamente no podemos acceder ni entregar el contenido de los mensajes, ni siquiera por orden legal.",
+  "home.faq.q2": "¿Qué metadatos conservan?",
+  "home.faq.a2": "Conservamos solo los metadatos estrictamente necesarios para el funcionamiento del servicio (remitente, destinatario, marca temporal, dirección IP). Ante una orden legalmente válida podemos facilitar únicamente estos metadatos, ya que son los únicos datos no cifrados disponibles en el servidor.",
+  "home.faq.q3": "¿Existen puertas traseras o accesos privilegiados?",
+  "home.faq.a3": "No. No conservamos ninguna información adicional a la indicada. No existen puertas traseras, accesos privilegiados ni mecanismos de descifrado en el servidor.",
 };
 
 const fr: Dict = {
@@ -511,6 +532,13 @@ const fr: Dict = {
   "support.faq2": "Quelles offres sont disponibles ?",
   "support.faq3": "Comment créer un alias ?",
   "support.faq4": "Puis-je écrire à des adresses non chiffrées ?",
+  "home.faq.title": "Questions fréquentes",
+  "home.faq.q1": "Pouvez-vous accéder au contenu des messages ?",
+  "home.faq.a1": "Non. MailCripty utilise un chiffrement de bout en bout. Les clés privées restent exclusivement sous le contrôle des utilisateurs. Nous ne pouvons donc techniquement ni accéder au contenu des messages ni le fournir, même sur ordre judiciaire.",
+  "home.faq.q2": "Quelles métadonnées conservez-vous ?",
+  "home.faq.a2": "Nous conservons uniquement les métadonnées strictement nécessaires au fonctionnement du service (expéditeur, destinataire, horodatage, adresse IP). Sur réquisition légalement valable, nous ne pouvons fournir que ces métadonnées, seules données non chiffrées disponibles côté serveur.",
+  "home.faq.q3": "Existe-t-il des portes dérobées ou des accès privilégiés ?",
+  "home.faq.a3": "Non. Nous ne conservons aucune information au-delà de celles indiquées. Il n'existe ni porte dérobée, ni accès privilégié, ni mécanisme de déchiffrement côté serveur.",
 };
 
 const de: Dict = {
@@ -640,6 +668,13 @@ const de: Dict = {
   "support.faq2": "Welche Tarife gibt es?",
   "support.faq3": "Wie erstelle ich einen Alias?",
   "support.faq4": "Kann ich an unverschlüsselte Adressen schreiben?",
+  "home.faq.title": "Häufige Fragen",
+  "home.faq.q1": "Können Sie auf die Inhalte der Nachrichten zugreifen?",
+  "home.faq.a1": "Nein. MailCripty nutzt Ende-zu-Ende-Verschlüsselung. Die privaten Schlüssel bleiben ausschließlich unter der Kontrolle der Nutzer. Wir können daher technisch weder auf Nachrichteninhalte zugreifen noch sie herausgeben – auch nicht auf gerichtliche Anordnung.",
+  "home.faq.q2": "Welche Metadaten speichern Sie?",
+  "home.faq.a2": "Wir speichern nur die für den Betrieb unbedingt notwendigen Metadaten (Absender, Empfänger, Zeitstempel, IP-Adresse). Auf rechtsgültige Anordnung können wir ausschließlich diese Metadaten herausgeben, da sie die einzigen unverschlüsselten serverseitigen Daten sind.",
+  "home.faq.q3": "Gibt es Hintertüren oder privilegierte Zugänge?",
+  "home.faq.a3": "Nein. Wir speichern keine weiteren Informationen als die genannten. Es gibt keine Hintertüren, keine privilegierten Zugänge und keine serverseitige Entschlüsselung.",
 };
 
 const pt: Dict = {
@@ -769,6 +804,13 @@ const pt: Dict = {
   "support.faq2": "Que planos estão disponíveis?",
   "support.faq3": "Como crio um alias?",
   "support.faq4": "Posso escrever para e-mails não cifrados?",
+  "home.faq.title": "Perguntas frequentes",
+  "home.faq.q1": "Conseguem aceder ao conteúdo das mensagens?",
+  "home.faq.a1": "Não. O MailCripty usa cifragem ponta a ponta. As chaves privadas permanecem exclusivamente sob controlo dos utilizadores. Por isso, tecnicamente não podemos aceder nem fornecer o conteúdo das mensagens, nem mesmo mediante ordem legal.",
+  "home.faq.q2": "Que metadados guardam?",
+  "home.faq.a2": "Guardamos apenas os metadados estritamente necessários ao funcionamento do serviço (remetente, destinatário, data/hora, endereço IP). Mediante ordem legalmente válida, podemos fornecer apenas estes metadados, pois são os únicos dados não cifrados disponíveis no servidor.",
+  "home.faq.q3": "Existem backdoors ou acessos privilegiados?",
+  "home.faq.a3": "Não. Não guardamos qualquer informação além das indicadas. Não existem backdoors, acessos privilegiados ou mecanismos de decifragem do lado do servidor.",
 };
 
 const ru: Dict = {
@@ -898,6 +940,13 @@ const ru: Dict = {
   "support.faq2": "Какие тарифы доступны?",
   "support.faq3": "Как создать алиас?",
   "support.faq4": "Можно ли писать на незашифрованные адреса?",
+  "home.faq.title": "Частые вопросы",
+  "home.faq.q1": "Можете ли вы получить доступ к содержимому писем?",
+  "home.faq.a1": "Нет. MailCripty использует сквозное шифрование. Приватные ключи остаются исключительно под контролем пользователей. Поэтому мы технически не можем ни получить, ни передать содержимое сообщений — даже по решению суда.",
+  "home.faq.q2": "Какие метаданные вы храните?",
+  "home.faq.a2": "Мы храним только метаданные, строго необходимые для работы сервиса (отправитель, получатель, время, IP-адрес). По юридически действительному запросу мы можем предоставить только эти метаданные, так как это единственные незашифрованные данные на сервере.",
+  "home.faq.q3": "Есть ли бэкдоры или привилегированный доступ?",
+  "home.faq.a3": "Нет. Мы не храним никакой информации сверх указанной. Нет ни бэкдоров, ни привилегированного доступа, ни серверных механизмов расшифровки.",
 };
 
 const zh: Dict = {
@@ -1009,6 +1058,13 @@ const zh: Dict = {
   "support.faq2": "有哪些套餐？",
   "support.faq3": "如何创建别名？",
   "support.faq4": "可以给未加密的邮箱写信吗？",
+  "home.faq.title": "常见问题",
+  "home.faq.q1": "你们能查看邮件内容吗？",
+  "home.faq.a1": "不能。MailCripty 采用端到端加密，私钥完全由用户掌握。因此我们在技术上无法访问或提供邮件内容，即使收到法院命令也不行。",
+  "home.faq.q2": "你们保存哪些元数据？",
+  "home.faq.a2": "我们只保存服务运行所必需的元数据（发件人、收件人、时间戳、IP 地址）。在合法有效的命令下，我们只能提供这些元数据，因为它们是服务器端唯一未加密的数据。",
+  "home.faq.q3": "是否存在后门或特权访问？",
+  "home.faq.a3": "没有。除上述内容外，我们不保存任何其他信息。不存在后门、特权访问或服务器端解密机制。",
 };
 
 const hi: Dict = {
@@ -1130,6 +1186,13 @@ const hi: Dict = {
   "support.faq2": "कौन-सी योजनाएँ उपलब्ध हैं?",
   "support.faq3": "उपनाम कैसे बनाएँ?",
   "support.faq4": "क्या मैं बिना एन्क्रिप्टेड ईमेल को लिख सकता हूँ?",
+  "home.faq.title": "अक्सर पूछे जाने वाले प्रश्न",
+  "home.faq.q1": "क्या आप संदेशों की सामग्री देख सकते हैं?",
+  "home.faq.a1": "नहीं। MailCripty एंड-टू-एंड एन्क्रिप्शन का उपयोग करता है। निजी कुंजियाँ पूरी तरह उपयोगकर्ताओं के नियंत्रण में रहती हैं। इसलिए हम तकनीकी रूप से संदेशों की सामग्री न तो देख सकते हैं और न ही दे सकते हैं, अदालती आदेश पर भी नहीं।",
+  "home.faq.q2": "आप कौन-से मेटाडेटा रखते हैं?",
+  "home.faq.a2": "हम केवल सेवा चलाने के लिए आवश्यक मेटाडेटा रखते हैं (प्रेषक, प्राप्तकर्ता, समय, IP पता)। वैध कानूनी आदेश पर हम केवल यही मेटाडेटा दे सकते हैं, क्योंकि सर्वर पर यही एकमात्र बिना एन्क्रिप्ट किया डेटा है।",
+  "home.faq.q3": "क्या कोई बैकडोर या विशेषाधिकार पहुँच है?",
+  "home.faq.a3": "नहीं। बताई गई जानकारी के अलावा हम कुछ भी संग्रहीत नहीं करते। कोई बैकडोर, विशेषाधिकार पहुँच या सर्वर-साइड डिक्रिप्शन तंत्र मौजूद नहीं है।",
 };
 
 const bn: Dict = {
@@ -1250,6 +1313,13 @@ const bn: Dict = {
   "support.faq2": "কোন কোন প্ল্যান আছে?",
   "support.faq3": "কীভাবে অ্যালিয়াস তৈরি করব?",
   "support.faq4": "এনক্রিপশনহীন ইমেইলে কি লিখতে পারি?",
+  "home.faq.title": "সাধারণ প্রশ্ন",
+  "home.faq.q1": "আপনারা কি বার্তার বিষয়বস্তু দেখতে পারেন?",
+  "home.faq.a1": "না। MailCripty এন্ড-টু-এন্ড এনক্রিপশন ব্যবহার করে। প্রাইভেট কী শুধুমাত্র ব্যবহারকারীর নিয়ন্ত্রণে থাকে। তাই আদালতের নির্দেশেও আমরা প্রযুক্তিগতভাবে বার্তার বিষয়বস্তু দেখতে বা দিতে পারি না।",
+  "home.faq.q2": "কোন মেটাডেটা আপনারা রাখেন?",
+  "home.faq.a2": "সেবা পরিচালনার জন্য অপরিহার্য মেটাডেটাই কেবল রাখি (প্রেরক, প্রাপক, সময়, IP ঠিকানা)। বৈধ আইনি নির্দেশে আমরা কেবল এই মেটাডেটা দিতে পারি, কারণ সার্ভারে এগুলোই একমাত্র অ-এনক্রিপ্টেড তথ্য।",
+  "home.faq.q3": "কোনো ব্যাকডোর বা বিশেষ প্রবেশাধিকার আছে কি?",
+  "home.faq.a3": "না। উল্লিখিত তথ্যের বাইরে আমরা কিছুই সংরক্ষণ করি না। কোনো ব্যাকডোর, বিশেষ প্রবেশাধিকার বা সার্ভার-সাইড ডিক্রিপশন ব্যবস্থা নেই।",
 };
 
 export const HOME_DICTS: Record<string, Dict> = {
