@@ -248,6 +248,23 @@ function HomeLanding() {
           </div>
         </section>
 
+        {/* FAQ */}
+        <section className="mx-auto w-full max-w-4xl px-6 py-16">
+          <h2 className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">
+            {t("home.faq.title")}
+          </h2>
+          <div className="mt-8 space-y-4">
+            {["1", "2", "3"].map((k) => (
+              <article key={k} className="panel p-6">
+                <h3 className="font-semibold">{t(`home.faq.q${k}`)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {t(`home.faq.a${k}`)}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
         {/* CTA finale */}
         <section className="mx-auto w-full max-w-4xl px-6 py-20 text-center">
           <h2 className="text-balance font-mono text-2xl font-bold leading-snug sm:text-3xl">
