@@ -80,11 +80,12 @@ export const setAccountModeration = createServerFn({ method: 'POST' })
     if (error) throw new Error(error.message)
 
     if (data.field === 'suspended') {
-      const { error: authError } = await admin.auth.admin.updateUserById(data.userId, {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const { error: authError } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
         ban_duration: data.value ? '876000h' : 'none',
       })
       if (authError) {
-        await admin
+        await supabaseAdmin
           .from('account_moderation')
           .update({ suspended: previous?.suspended ?? false, updated_at: new Date().toISOString() })
           .eq('user_id', data.userId)

@@ -81,6 +81,12 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           const fireAt = new Date(ev.starts_at).getTime() - (ev.reminder_minutes ?? 0) * 60_000;
           if (Date.now() < fireAt) continue;
           try {
+            const { data: moderation } = await supabaseAdmin
+              .from("account_moderation")
+              .select("suspended")
+              .eq("user_id", ev.user_id)
+              .maybeSingle();
+            if (moderation?.suspended) continue;
             const { data: profile } = await supabaseAdmin
               .from("profiles")
               .select("email")
