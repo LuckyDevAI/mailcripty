@@ -364,6 +364,10 @@ function AdminPage() {
             </Link>
           </div>
 
+          <MailManagerSection
+            accounts={filtered.map((r) => ({ id: r.id, email: r.email }))}
+          />
+
           <DailyMaintenanceSection />
 
           <SpamRulesSection />
