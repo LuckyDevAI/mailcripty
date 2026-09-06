@@ -26,6 +26,25 @@ export function HandleField({
   onStatusChange: (s: HandleStatus) => void;
 }) {
   const { t } = useI18n();
+  const [generating, setGenerating] = useState(false);
+
+  const generate = async () => {
+    setGenerating(true);
+    try {
+      const base = (normalizeHandle(value).replace(/[^a-z0-9]/g, "").slice(0, 10) || "user").padEnd(4, "x");
+      for (let attempt = 0; attempt < 8; attempt++) {
+        let candidate = base;
+        while (candidate.length < 20) candidate += Math.floor(Math.random() * 10);
+        const { data, error } = await supabase.rpc("is_handle_available", { _handle: candidate });
+        if (!error && data) {
+          onChange(candidate);
+          return;
+        }
+      }
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   useEffect(() => {
     if (!value) {
