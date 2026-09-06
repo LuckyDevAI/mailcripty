@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 export type ClientSpamRule = { pattern: string; weight: number; is_regex?: boolean }
 
@@ -8,7 +8,7 @@ export type ClientSpamRule = { pattern: string; weight: number; is_regex?: boole
  * Servono al controllo lato client prima dell'invio: stesse regole, nessun round-trip.
  */
 export const getClientSpamRules = createServerFn({ method: 'GET' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ rules: ClientSpamRule[]; updatedAt: string }> => {
     const { data, error } = await context.supabase
       .from('spam_rules')
@@ -45,7 +45,7 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
 
 /** Elenco completo delle regole antispam (solo admin). */
 export const listSpamRules = createServerFn({ method: 'GET' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ rules: AdminSpamRule[] }> => {
     const admin = await assertAdmin(context as never)
     const { data, error } = await admin
@@ -59,7 +59,7 @@ export const listSpamRules = createServerFn({ method: 'GET' })
 
 /** Aggiunge una regola antispam dal pannello admin. */
 export const createSpamRule = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: { pattern: string; weight?: number; isRegex?: boolean }) => {
     const pattern = String(input.pattern ?? '').trim().toLowerCase()
     if (pattern.length < 2 || pattern.length > 199) throw new Error('Pattern non valido (2-199 caratteri)')
@@ -88,7 +88,7 @@ export const createSpamRule = createServerFn({ method: 'POST' })
 
 /** Attiva/disattiva o elimina una regola antispam. */
 export const updateSpamRule = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: { id: string; enabled?: boolean; remove?: boolean }) => {
     if (!input?.id) throw new Error('Regola mancante')
     return input

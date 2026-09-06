@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 export type PlatformStats = {
   messages: {
@@ -25,7 +25,7 @@ export type PlatformStats = {
 
 /** Statistiche complessive della piattaforma (solo amministratori). */
 export const getPlatformStats = createServerFn({ method: 'GET' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const { supabase } = context
     const { data, error } = await supabase.rpc('admin_platform_stats' as never)

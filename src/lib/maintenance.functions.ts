@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
+import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 async function assertAdmin(supabase: {
   rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown }>
@@ -10,7 +10,7 @@ async function assertAdmin(supabase: {
 
 /** Stato dell'aggiornamento giornaliero del filtro antispam e della versione pubblicata. */
 export const getDailyMaintenanceStatus = createServerFn({ method: 'GET' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const { supabase, userId } = context
     await assertAdmin(supabase as never, userId)
@@ -71,7 +71,7 @@ export const getDailyMaintenanceStatus = createServerFn({ method: 'GET' })
 
 /** Esegue subito il riaddestramento giornaliero, senza aspettare l'attività notturna. */
 export const runDailyMaintenanceNow = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const { supabase, userId } = context
     await assertAdmin(supabase as never, userId)
@@ -81,7 +81,7 @@ export const runDailyMaintenanceNow = createServerFn({ method: 'POST' })
 
 /** Riattiva il filtro dopo una pausa (credito AI ripristinato). */
 export const resumeSpamJob = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
     const { supabase, userId } = context
     await assertAdmin(supabase as never, userId)

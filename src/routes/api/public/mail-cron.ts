@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
         const { data: due } = await supabaseAdmin
           .from("messages")
           .select(
-            "id, is_encrypted, external_address, sender_email, recipient_email, plain_subject, plain_body",
+            "id, sender_id, recipient_id, is_encrypted, external_address, sender_email, recipient_email, plain_subject, plain_body",
           )
           .eq("status", "scheduled")
           .lte("scheduled_at", nowIso)
@@ -35,6 +35,16 @@ export const Route = createFileRoute("/api/public/mail-cron")({
 
         for (const row of due ?? []) {
           try {
+            const participantIds = [row.sender_id, row.recipient_id].filter(Boolean) as string[];
+            if (participantIds.length > 0) {
+              const { data: blocked } = await supabaseAdmin
+                .from("account_moderation")
+                .select("user_id")
+                .in("user_id", participantIds)
+                .or("suspended.eq.true,mail_frozen.eq.true")
+                .limit(1);
+              if (blocked?.length) continue;
+            }
             if (!row.is_encrypted && row.external_address) {
               await sendTemplateEmail("external-message", row.external_address, {
                 templateData: {
@@ -106,6 +116,12 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           .limit(200);
 
         for (const s of activeSettings ?? []) {
+          const { data: moderation } = await supabaseAdmin
+            .from("account_moderation")
+            .select("suspended, mail_frozen")
+            .eq("user_id", s.user_id)
+            .maybeSingle();
+          if (moderation?.suspended || moderation?.mail_frozen) continue;
           const from = s.autoreply_from ? new Date(s.autoreply_from).getTime() : null;
           const until = s.autoreply_to ? new Date(s.autoreply_to).getTime() : null;
           if (from && Date.now() < from) continue;

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveAccount } from "@/lib/active-account-middleware";
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 
 /**
@@ -7,7 +7,7 @@ import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
  * Registra sempre l'operazione in public.account_deletion_logs (visibile in /admin).
  */
 export const deleteMyAccount = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveAccount])
   .inputValidator((input: { reason?: string } | undefined) => input ?? {})
   .handler(async ({ data, context }) => {
     const { userId, supabase } = context;
