@@ -524,11 +524,9 @@ function MailPage() {
 
     try {
       const finalBody = withSignature(body);
-      const { data: found, error } = await supabase.rpc("lookup_recipient", {
-        _address: to.trim().toLowerCase(),
+      const { recipient } = await lookupRecipientAddress({
+        data: { address: to.trim().toLowerCase() },
       });
-      if (error) throw new Error(error.message);
-      const recipient = (found as { id: string; email: string; public_key_jwk: string }[] | null)?.[0] ?? null;
       const scheduleIso =
         scheduledAt && new Date(scheduledAt) > new Date()
           ? new Date(scheduledAt).toISOString()

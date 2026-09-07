@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { checkHandleAvailable } from "@/lib/directory.functions";
 import { syncAliasContacts } from "@/lib/aliasContacts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -121,9 +122,9 @@ function DashboardPage() {
     setStatus("checking");
     let active = true;
     const timer = setTimeout(async () => {
-      const { data, error } = await supabase.rpc("is_handle_available", { _handle: handle });
+      const res = await checkHandleAvailable({ data: { handle } });
       if (!active) return;
-      setStatus(error ? "invalid" : data ? "free" : "taken");
+      setStatus(!res.ok ? "invalid" : res.available ? "free" : "taken");
     }, 400);
     return () => {
       active = false;
