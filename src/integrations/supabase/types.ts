@@ -1031,7 +1031,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_platform_stats: { Args: never; Returns: Json }
+      admin_platform_stats: { Args: { _requester: string }; Returns: Json }
       bump_spam_tokens: {
         Args: { _tokens: string[]; _verdict: string }
         Returns: number
