@@ -161,7 +161,7 @@ function TransparencyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="4. Posta esterna: limite dichiarato">
+      <LegalSection title="7. Posta esterna: limite dichiarato">
         <p>
           I messaggi scambiati con indirizzi non MAILCRIPTY (Gmail, Outlook e simili) non possono
           essere protetti end-to-end, perché il destinatario non possiede una chiave del nostro
@@ -171,7 +171,7 @@ function TransparencyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="5. Infrastruttura e integrità del software">
+      <LegalSection title="8. Infrastruttura e integrità del software">
         <p>
           I pacchetti dell'app desktop pubblicati sul sito espongono il proprio hash{" "}
           <strong>SHA-256</strong>, verificabile prima dell'installazione, e gli aggiornamenti sono
@@ -180,12 +180,15 @@ function TransparencyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="6. Stato attuale: cosa non possiamo ancora dichiarare">
+      <LegalSection title="9. Stato attuale: cosa non possiamo ancora dichiarare">
         <p>
-          Per onestà verso chi valuta il servizio: il codice sorgente del client non è ad oggi
-          pubblicato integralmente e non è stato completato un audit di sicurezza indipendente di
-          terze parti. Chi tratta dati ad altissimo rischio deve tenerne conto nella propria
-          valutazione. Lo stato dei lavori è descritto nella pagina{" "}
+          Per onestà verso chi valuta il servizio: è pubblico e ispezionabile il{" "}
+          <a href="/codice" className="text-primary hover:underline">
+            modulo crittografico del client
+          </a>
+          , ma non l'intero codice sorgente dell'applicazione, e non è stato completato un audit di
+          sicurezza indipendente di terze parti. Chi tratta dati ad altissimo rischio deve tenerne
+          conto nella propria valutazione. Lo stato dei lavori è descritto nella pagina{" "}
           <a href="/sicurezza" className="text-primary hover:underline">
             Sicurezza e audit
           </a>
@@ -193,7 +196,7 @@ function TransparencyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Contatti per verifiche tecniche">
+      <LegalSection title="10. Contatti per verifiche tecniche">
         <p>
           Ricercatori, clienti e revisori possono richiedere dettagli tecnici o segnalare
           vulnerabilità scrivendo a{" "}
