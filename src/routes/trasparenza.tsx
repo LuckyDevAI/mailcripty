@@ -52,6 +52,13 @@ function TransparencyPage() {
           conserva solo testo cifrato e le buste delle chiavi: non ha mai accesso al contenuto in
           chiaro.
         </p>
+        <p>
+          Il codice che esegue queste operazioni è pubblico e ispezionabile:{" "}
+          <a href="/codice" className="text-primary hover:underline">
+            modulo crittografico del client
+          </a>
+          . La pagina serve lo stesso file usato in produzione.
+        </p>
       </LegalSection>
 
       <LegalSection title="2. Gestione delle chiavi">
