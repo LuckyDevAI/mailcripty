@@ -41,11 +41,14 @@ export function SiteFooter() {
 
   const legalLinks = [
     { to: "/contatti", label: t("contact.nav") },
+    { to: "/trasparenza", label: "Trasparenza" },
+    { to: "/sicurezza", label: "Sicurezza e audit" },
     { to: "/eula", label: "EULA" },
     { to: "/cookie", label: t("footer.cookie") },
     { to: "/gdpr", label: t("footer.gdpr") },
     { to: "/privacy", label: t("footer.privacy") },
   ] as const;
+
 
   return (
     <>
