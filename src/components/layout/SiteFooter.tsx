@@ -43,6 +43,7 @@ export function SiteFooter() {
     { to: "/contatti", label: t("contact.nav") },
     { to: "/trasparenza", label: "Trasparenza" },
     { to: "/sicurezza", label: "Sicurezza e audit" },
+    { to: "/codice", label: "Codice crittografico" },
     { to: "/eula", label: "EULA" },
     { to: "/cookie", label: t("footer.cookie") },
     { to: "/gdpr", label: t("footer.gdpr") },
