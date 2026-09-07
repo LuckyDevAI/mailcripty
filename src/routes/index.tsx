@@ -14,6 +14,7 @@ import { AdSlot } from "@/components/ads/AdSlot";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
 import { offerCredentialSave } from "@/lib/passkey";
+import { mfaPending } from "@/lib/mfa";
 import { HandleField, MAIL_DOMAIN, type HandleStatus } from "@/components/auth/HandleField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
@@ -161,6 +162,10 @@ function Landing() {
         return;
       }
       await offerCredentialSave(email, password);
+      if (await mfaPending()) {
+        navigate({ to: "/verifica-2fa", replace: true });
+        return;
+      }
       navigate({ to: "/mail", replace: true });
     }
   };

@@ -9,6 +9,7 @@ import { Logo } from "@/components/brand/Logo";
 import { useI18n } from "@/lib/i18n";
 import { offerCredentialSave } from "@/lib/passkey";
 import { MAIL_DOMAIN } from "@/components/auth/HandleField";
+import { mfaPending } from "@/lib/mfa";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -50,6 +51,10 @@ function LoginPage() {
       return;
     }
     await offerCredentialSave(email, password);
+    if (await mfaPending()) {
+      navigate({ to: "/verifica-2fa", replace: true });
+      return;
+    }
     navigate({ to: "/mail", replace: true });
   };
 

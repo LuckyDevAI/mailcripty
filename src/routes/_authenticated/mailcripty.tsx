@@ -16,6 +16,7 @@ import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
 import { MailSettingsSection } from "@/components/mail/MailSettingsSection";
 import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
+import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 
 import { fingerprint } from "@/lib/crypto";
 import { formatBytes } from "@/lib/plans";
@@ -300,6 +301,8 @@ function DashboardPage() {
         <MailSettingsSection userId={userId} />
 
         <MasterPasswordSection userId={userId} />
+
+        <TwoFactorSection />
 
         <section className="panel flex flex-wrap items-center justify-between gap-3 p-6">
           <div>

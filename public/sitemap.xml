@@ -7,6 +7,8 @@
   <url><loc>https://mailcripty.com/trasparenza</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mailcripty.com/sicurezza</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mailcripty.com/codice</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mailcripty.com/bug-bounty</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://mailcripty.com/warrant-canary</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mailcripty.com/contatti</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
   <url><loc>https://mailcripty.com/login</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
   <url><loc>https://mailcripty.com/privacy</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>

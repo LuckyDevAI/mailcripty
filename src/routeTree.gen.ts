@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as BugBountyRouteImport } from './routes/bug-bounty'
 import { Route as CodiceRouteImport } from './routes/codice'
 import { Route as ContattiRouteImport } from './routes/contatti'
 import { Route as CookieRouteImport } from './routes/cookie'
@@ -23,6 +24,8 @@ import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SicurezzaRouteImport } from './routes/sicurezza'
 import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
+import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
+import { Route as WarrantCanaryRouteImport } from './routes/warrant-canary'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
@@ -49,6 +52,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BugBountyRoute = BugBountyRouteImport.update({
+  id: '/bug-bounty',
+  path: '/bug-bounty',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CodiceRoute = CodiceRouteImport.update({
@@ -109,6 +117,16 @@ const SicurezzaRoute = SicurezzaRouteImport.update({
 const TrasparenzaRoute = TrasparenzaRouteImport.update({
   id: '/trasparenza',
   path: '/trasparenza',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Verifica2faRoute = Verifica2faRouteImport.update({
+  id: '/verifica-2fa',
+  path: '/verifica-2fa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WarrantCanaryRoute = WarrantCanaryRouteImport.update({
+  id: '/warrant-canary',
+  path: '/warrant-canary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
@@ -208,6 +226,7 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
@@ -220,6 +239,8 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/verifica-2fa': typeof Verifica2faRoute
+  '/warrant-canary': typeof WarrantCanaryRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -241,6 +262,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
@@ -253,6 +275,8 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/verifica-2fa': typeof Verifica2faRoute
+  '/warrant-canary': typeof WarrantCanaryRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -276,6 +300,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
@@ -288,6 +313,8 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/verifica-2fa': typeof Verifica2faRoute
+  '/warrant-canary': typeof WarrantCanaryRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
@@ -311,6 +338,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/bug-bounty'
     | '/codice'
     | '/contatti'
     | '/cookie'
@@ -323,6 +351,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sicurezza'
     | '/trasparenza'
+    | '/verifica-2fa'
+    | '/warrant-canary'
     | '/calendario'
     | '/firma-digitale'
     | '/mail'
@@ -344,6 +374,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/bug-bounty'
     | '/codice'
     | '/contatti'
     | '/cookie'
@@ -356,6 +387,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sicurezza'
     | '/trasparenza'
+    | '/verifica-2fa'
+    | '/warrant-canary'
     | '/calendario'
     | '/firma-digitale'
     | '/mail'
@@ -378,6 +411,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/bug-bounty'
     | '/codice'
     | '/contatti'
     | '/cookie'
@@ -390,6 +424,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sicurezza'
     | '/trasparenza'
+    | '/verifica-2fa'
+    | '/warrant-canary'
     | '/_authenticated/calendario'
     | '/_authenticated/firma-digitale'
     | '/_authenticated/mail'
@@ -413,6 +449,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  BugBountyRoute: typeof BugBountyRoute
   CodiceRoute: typeof CodiceRoute
   ContattiRoute: typeof ContattiRoute
   CookieRoute: typeof CookieRoute
@@ -425,6 +462,8 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SicurezzaRoute: typeof SicurezzaRoute
   TrasparenzaRoute: typeof TrasparenzaRoute
+  Verifica2faRoute: typeof Verifica2faRoute
+  WarrantCanaryRoute: typeof WarrantCanaryRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
@@ -452,6 +491,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bug-bounty': {
+      id: '/bug-bounty'
+      path: '/bug-bounty'
+      fullPath: '/bug-bounty'
+      preLoaderRoute: typeof BugBountyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/codice': {
@@ -536,6 +582,20 @@ declare module '@tanstack/react-router' {
       path: '/trasparenza'
       fullPath: '/trasparenza'
       preLoaderRoute: typeof TrasparenzaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verifica-2fa': {
+      id: '/verifica-2fa'
+      path: '/verifica-2fa'
+      fullPath: '/verifica-2fa'
+      preLoaderRoute: typeof Verifica2faRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/warrant-canary': {
+      id: '/warrant-canary'
+      path: '/warrant-canary'
+      fullPath: '/warrant-canary'
+      preLoaderRoute: typeof WarrantCanaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/calendario': {
@@ -693,6 +753,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  BugBountyRoute: BugBountyRoute,
   CodiceRoute: CodiceRoute,
   ContattiRoute: ContattiRoute,
   CookieRoute: CookieRoute,
@@ -705,6 +766,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SicurezzaRoute: SicurezzaRoute,
   TrasparenzaRoute: TrasparenzaRoute,
+  Verifica2faRoute: Verifica2faRoute,
+  WarrantCanaryRoute: WarrantCanaryRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
   SicuroTokenRoute: SicuroTokenRoute,
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
