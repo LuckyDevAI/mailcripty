@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { checkHandleAvailable } from "@/lib/directory.functions";
 import { Button } from "@/components/ui/button";
 import { Check, CheckCircle2, Copy, Loader2, Shuffle, XCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -48,8 +48,8 @@ export function HandleField({
       for (let attempt = 0; attempt < 8; attempt++) {
         let candidate = base;
         while (candidate.length < 20) candidate += Math.floor(Math.random() * 10);
-        const { data, error } = await supabase.rpc("is_handle_available", { _handle: candidate });
-        if (!error && data) {
+        const res = await checkHandleAvailable({ data: { handle: candidate } });
+        if (res.ok && res.available) {
           onChange(candidate);
           return;
         }
@@ -71,10 +71,10 @@ export function HandleField({
     onStatusChange("checking");
     let active = true;
     const timer = setTimeout(async () => {
-      const { data, error } = await supabase.rpc("is_handle_available", { _handle: value });
+      const res = await checkHandleAvailable({ data: { handle: value } });
       if (!active) return;
-      if (error) onStatusChange("error");
-      else onStatusChange(data ? "free" : "taken");
+      if (!res.ok) onStatusChange("error");
+      else onStatusChange(res.available ? "free" : "taken");
     }, 450);
     return () => {
       active = false;

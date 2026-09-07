@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { lookupRecipientAddress } from "@/lib/directory.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -524,11 +525,9 @@ function MailPage() {
 
     try {
       const finalBody = withSignature(body);
-      const { data: found, error } = await supabase.rpc("lookup_recipient", {
-        _address: to.trim().toLowerCase(),
+      const { recipient } = await lookupRecipientAddress({
+        data: { address: to.trim().toLowerCase() },
       });
-      if (error) throw new Error(error.message);
-      const recipient = (found as { id: string; email: string; public_key_jwk: string }[] | null)?.[0] ?? null;
       const scheduleIso =
         scheduledAt && new Date(scheduledAt) > new Date()
           ? new Date(scheduledAt).toISOString()
