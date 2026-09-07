@@ -24,6 +24,7 @@ import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SicurezzaRouteImport } from './routes/sicurezza'
 import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
+import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
 import { Route as WarrantCanaryRouteImport } from './routes/warrant-canary'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
@@ -116,6 +117,11 @@ const SicurezzaRoute = SicurezzaRouteImport.update({
 const TrasparenzaRoute = TrasparenzaRouteImport.update({
   id: '/trasparenza',
   path: '/trasparenza',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Verifica2faRoute = Verifica2faRouteImport.update({
+  id: '/verifica-2fa',
+  path: '/verifica-2fa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WarrantCanaryRoute = WarrantCanaryRouteImport.update({
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
@@ -268,6 +275,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
@@ -305,6 +313,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
@@ -342,6 +351,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sicurezza'
     | '/trasparenza'
+    | '/verifica-2fa'
     | '/warrant-canary'
     | '/calendario'
     | '/firma-digitale'
@@ -377,6 +387,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sicurezza'
     | '/trasparenza'
+    | '/verifica-2fa'
     | '/warrant-canary'
     | '/calendario'
     | '/firma-digitale'
@@ -413,6 +424,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sicurezza'
     | '/trasparenza'
+    | '/verifica-2fa'
     | '/warrant-canary'
     | '/_authenticated/calendario'
     | '/_authenticated/firma-digitale'
@@ -450,6 +462,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SicurezzaRoute: typeof SicurezzaRoute
   TrasparenzaRoute: typeof TrasparenzaRoute
+  Verifica2faRoute: typeof Verifica2faRoute
   WarrantCanaryRoute: typeof WarrantCanaryRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
@@ -569,6 +582,13 @@ declare module '@tanstack/react-router' {
       path: '/trasparenza'
       fullPath: '/trasparenza'
       preLoaderRoute: typeof TrasparenzaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verifica-2fa': {
+      id: '/verifica-2fa'
+      path: '/verifica-2fa'
+      fullPath: '/verifica-2fa'
+      preLoaderRoute: typeof Verifica2faRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/warrant-canary': {
@@ -746,6 +766,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SicurezzaRoute: SicurezzaRoute,
   TrasparenzaRoute: TrasparenzaRoute,
+  Verifica2faRoute: Verifica2faRoute,
   WarrantCanaryRoute: WarrantCanaryRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
   SicuroTokenRoute: SicuroTokenRoute,
