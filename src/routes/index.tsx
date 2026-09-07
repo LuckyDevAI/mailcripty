@@ -161,6 +161,10 @@ function Landing() {
         return;
       }
       await offerCredentialSave(email, password);
+      if (await mfaPending()) {
+        navigate({ to: "/verifica-2fa", replace: true });
+        return;
+      }
       navigate({ to: "/mail", replace: true });
     }
   };
