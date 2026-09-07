@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as CodiceRouteImport } from './routes/codice'
 import { Route as ContattiRouteImport } from './routes/contatti'
 import { Route as CookieRouteImport } from './routes/cookie'
 import { Route as DesktopRouteImport } from './routes/desktop'
@@ -31,6 +32,7 @@ import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
 import { Route as SicuroTokenRouteImport } from './routes/sicuro.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
+import { Route as ApiPublicCryptoSourceRouteImport } from './routes/api/public/crypto-source'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
@@ -47,6 +49,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodiceRoute = CodiceRouteImport.update({
+  id: '/codice',
+  path: '/codice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContattiRoute = ContattiRouteImport.update({
@@ -151,6 +158,11 @@ const AuthenticatedAdminVersioniRoute =
     path: '/admin/versioni',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicCryptoSourceRoute = ApiPublicCryptoSourceRouteImport.update({
+  id: '/api/public/crypto-source',
+  path: '/api/public/crypto-source',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
   id: '/api/public/desktop-version',
   path: '/api/public/desktop-version',
@@ -196,6 +208,7 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/codice': typeof CodiceRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
@@ -215,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -227,6 +241,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/codice': typeof CodiceRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
@@ -246,6 +261,7 @@ export interface FileRoutesByTo {
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -260,6 +276,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/codice': typeof CodiceRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
@@ -279,6 +296,7 @@ export interface FileRoutesById {
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -293,6 +311,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/codice'
     | '/contatti'
     | '/cookie'
     | '/desktop'
@@ -312,6 +331,7 @@ export interface FileRouteTypes {
     | '/api/support-chat'
     | '/sicuro/$token'
     | '/admin/versioni'
+    | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -324,6 +344,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/codice'
     | '/contatti'
     | '/cookie'
     | '/desktop'
@@ -343,6 +364,7 @@ export interface FileRouteTypes {
     | '/api/support-chat'
     | '/sicuro/$token'
     | '/admin/versioni'
+    | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -356,6 +378,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/codice'
     | '/contatti'
     | '/cookie'
     | '/desktop'
@@ -375,6 +398,7 @@ export interface FileRouteTypes {
     | '/api/support-chat'
     | '/sicuro/$token'
     | '/_authenticated/admin/versioni'
+    | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -389,6 +413,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  CodiceRoute: typeof CodiceRoute
   ContattiRoute: typeof ContattiRoute
   CookieRoute: typeof CookieRoute
   DesktopRoute: typeof DesktopRoute
@@ -402,6 +427,7 @@ export interface RootRouteChildren {
   TrasparenzaRoute: typeof TrasparenzaRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
+  ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
@@ -426,6 +452,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/codice': {
+      id: '/codice'
+      path: '/codice'
+      fullPath: '/codice'
+      preLoaderRoute: typeof CodiceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contatti': {
@@ -568,6 +601,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVersioniRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/crypto-source': {
+      id: '/api/public/crypto-source'
+      path: '/api/public/crypto-source'
+      fullPath: '/api/public/crypto-source'
+      preLoaderRoute: typeof ApiPublicCryptoSourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/desktop-version': {
       id: '/api/public/desktop-version'
       path: '/api/public/desktop-version'
@@ -653,6 +693,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  CodiceRoute: CodiceRoute,
   ContattiRoute: ContattiRoute,
   CookieRoute: CookieRoute,
   DesktopRoute: DesktopRoute,
@@ -666,6 +707,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrasparenzaRoute: TrasparenzaRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
   SicuroTokenRoute: SicuroTokenRoute,
+  ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,
