@@ -27,8 +27,18 @@ export type PlatformStats = {
 export const getPlatformStats = createServerFn({ method: 'GET' })
   .middleware([requireActiveAccount])
   .handler(async ({ context }) => {
-    const { supabase } = context
-    const { data, error } = await supabase.rpc('admin_platform_stats' as never)
+    const { supabase, userId } = context as unknown as { supabase: any; userId: string }
+
+    const { data: isAdmin } = await supabase.rpc('has_role', {
+      _user_id: userId,
+      _role: 'admin',
+    })
+    if (!isAdmin) throw new Error('Accesso riservato agli amministratori')
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data, error } = await supabaseAdmin.rpc('admin_platform_stats' as never, {
+      _requester: userId,
+    } as never)
     if (error) throw new Error(error.message)
     return data as unknown as PlatformStats
   })
