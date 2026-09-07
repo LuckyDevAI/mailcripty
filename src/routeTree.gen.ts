@@ -20,6 +20,8 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SicurezzaRouteImport } from './routes/sicurezza'
+import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
@@ -90,6 +92,16 @@ const PianiRoute = PianiRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SicurezzaRoute = SicurezzaRouteImport.update({
+  id: '/sicurezza',
+  path: '/sicurezza',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrasparenzaRoute = TrasparenzaRouteImport.update({
+  id: '/trasparenza',
+  path: '/trasparenza',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
@@ -193,6 +205,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
+  '/sicurezza': typeof SicurezzaRoute
+  '/trasparenza': typeof TrasparenzaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -222,6 +236,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
+  '/sicurezza': typeof SicurezzaRoute
+  '/trasparenza': typeof TrasparenzaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -253,6 +269,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
+  '/sicurezza': typeof SicurezzaRoute
+  '/trasparenza': typeof TrasparenzaRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
@@ -284,6 +302,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/piani'
     | '/privacy'
+    | '/sicurezza'
+    | '/trasparenza'
     | '/calendario'
     | '/firma-digitale'
     | '/mail'
@@ -313,6 +333,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/piani'
     | '/privacy'
+    | '/sicurezza'
+    | '/trasparenza'
     | '/calendario'
     | '/firma-digitale'
     | '/mail'
@@ -343,6 +365,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/piani'
     | '/privacy'
+    | '/sicurezza'
+    | '/trasparenza'
     | '/_authenticated/calendario'
     | '/_authenticated/firma-digitale'
     | '/_authenticated/mail'
@@ -374,6 +398,8 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PianiRoute: typeof PianiRoute
   PrivacyRoute: typeof PrivacyRoute
+  SicurezzaRoute: typeof SicurezzaRoute
+  TrasparenzaRoute: typeof TrasparenzaRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
@@ -463,6 +489,20 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sicurezza': {
+      id: '/sicurezza'
+      path: '/sicurezza'
+      fullPath: '/sicurezza'
+      preLoaderRoute: typeof SicurezzaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trasparenza': {
+      id: '/trasparenza'
+      path: '/trasparenza'
+      fullPath: '/trasparenza'
+      preLoaderRoute: typeof TrasparenzaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/calendario': {
@@ -622,6 +662,8 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PianiRoute: PianiRoute,
   PrivacyRoute: PrivacyRoute,
+  SicurezzaRoute: SicurezzaRoute,
+  TrasparenzaRoute: TrasparenzaRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
   SicuroTokenRoute: SicuroTokenRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
