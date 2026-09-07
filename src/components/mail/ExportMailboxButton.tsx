@@ -14,21 +14,21 @@ export type ExportableMessage = {
   created_at: string;
 };
 
-type Props = {
-  messages: ExportableMessage[];
-  decryptRow: (row: ExportableMessage) => Promise<{ subject: string; body: string } | null>;
+type Props<T extends ExportableMessage> = {
+  messages: T[];
+  decryptRow: (row: T) => Promise<{ subject: string; body: string } | null>;
   keyBackup?: { publicKeyJwk: string | null; encryptedPrivateKey: unknown } | null;
   className?: string;
   disabled?: boolean;
 };
 
-export function ExportMailboxButton({
+export function ExportMailboxButton<T extends ExportableMessage>({
   messages,
   decryptRow,
   keyBackup,
   className,
   disabled,
-}: Props) {
+}: Props<T>) {
   const [busy, setBusy] = useState(false);
 
   const handleExport = async () => {
