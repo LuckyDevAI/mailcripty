@@ -145,9 +145,10 @@ function TransparencyPage() {
         <p>
           <strong>Log.</strong> Conserviamo log tecnici di accesso e di errore (indirizzo IP, data e
           ora, tipo di richiesta, esito) per la sicurezza operativa e la difesa da abusi, per un
-          massimo di <strong>30 giorni</strong>, dopodiché vengono eliminati. Non correliamo i log a
-          contenuti e non li cediamo a terzi per finalità commerciali. I log dei pagamenti sono
-          conservati per il periodo previsto dagli obblighi fiscali.
+          massimo di <strong>30 giorni</strong>, dopodiché vengono eliminati — salvo legislazioni
+          nazionali o locali più restrittive. Non correliamo i log a contenuti e non li cediamo a
+          terzi per finalità commerciali. I log dei pagamenti sono conservati per il periodo previsto
+          dagli obblighi fiscali.
         </p>
       </LegalSection>
 
