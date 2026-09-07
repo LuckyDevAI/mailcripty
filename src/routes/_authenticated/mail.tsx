@@ -60,6 +60,7 @@ import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { DeleteAccountButton } from "@/components/account/DeleteAccountButton";
+import { ExportMailboxButton } from "@/components/mail/ExportMailboxButton";
 import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
 import {
@@ -1208,6 +1209,15 @@ function MailPage() {
                 <LayoutDashboard className="size-4" /> Dashboard
               </Link>
             </Button>
+            <ExportMailboxButton
+              messages={messages}
+              decryptRow={decryptRow}
+              keyBackup={{
+                publicKeyJwk: profile?.public_key_jwk ?? null,
+                encryptedPrivateKey: profile?.encrypted_private_key ?? null,
+              }}
+              disabled={!unlocked}
+            />
             <div className="flex flex-nowrap items-center gap-2">
               <DeleteAccountButton className="h-6 gap-1 px-2 text-[0.65rem] [&_svg]:size-3" />
               <Button variant="exit" size="sm" onClick={() => void handleSignOut()} className="h-6 gap-1 px-2 text-[0.65rem]">
