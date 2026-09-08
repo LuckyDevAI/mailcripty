@@ -191,27 +191,28 @@ export function DeleteAccountButton({ className }: { className?: string }) {
                 <p className="mt-2 text-sm text-muted-foreground">
                   Questa azione è definitiva e non potrà essere annullata.
                 </p>
-                <div className="mt-6 flex flex-col gap-2">
+                <div className="mt-6 flex flex-nowrap items-center justify-end gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="whitespace-nowrap text-xs"
+                    disabled={busy}
+                    onClick={close}
+                  >
+                    NO, NON ELIMINARE L'ACCOUNT
+                  </Button>
                   <Button
                     variant="destructive"
                     size="sm"
-                    className="w-full justify-center whitespace-nowrap"
+                    className="whitespace-nowrap text-xs"
                     disabled={busy}
                     onClick={() => void handleDelete()}
                   >
                     {busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}{" "}
                     SÌ, ELIMINA L'ACCOUNT DEFINITIVAMENTE
                   </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="w-full justify-center whitespace-nowrap"
-                    disabled={busy}
-                    onClick={close}
-                  >
-                    NO, NON ELIMINARE L'ACCOUNT
-                  </Button>
                 </div>
+
               </>
             )}
 
