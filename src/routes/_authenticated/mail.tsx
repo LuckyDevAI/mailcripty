@@ -1810,13 +1810,23 @@ function MailPage() {
                           </button>
                         </>
                       ) : (
-                        <button
-                          onClick={() => void handleDelete(m.id)}
-                          aria-label="Sposta nel cestino"
-                          className="text-muted-foreground transition-colors hover:text-destructive"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
+                        <>
+                          <button
+                            onClick={() => void handleDelete(m.id)}
+                            aria-label="Sposta nel cestino"
+                            className="text-muted-foreground transition-colors hover:text-destructive"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                          <button
+                            onClick={() => void handleArchive(m, !m.archived_at)}
+                            title={m.archived_at ? "Togli dall'archivio" : "Archivia e segna come letta"}
+                            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium tracking-tight text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            <Archive className="size-3.5" />
+                            {m.archived_at ? "Disarchivia" : "Archivia"}
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
