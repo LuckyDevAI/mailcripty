@@ -40,6 +40,8 @@
   --color-exit-foreground: var(--exit-foreground);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
+  --color-label-from: var(--label-from);
+  --color-label-to: var(--label-to);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -91,6 +93,8 @@
   --exit-foreground: oklch(0.2 0.02 260);
   --gold: oklch(0.79 0.145 85);
   --gold-foreground: oklch(0.22 0.045 262);
+  --label-from: rgb(5 255 3);
+  --label-to: rgb(255 5 3);
   --border: oklch(0.35 0.048 260);
   --input: oklch(0.31 0.046 261);
   --ring: oklch(0.62 0.19 258);
