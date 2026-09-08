@@ -19,6 +19,7 @@ import {
   type EncryptedMessage,
 } from "@/lib/crypto";
 import {
+  Archive,
   CalendarDays,
   Clock,
   Download,
@@ -146,6 +147,7 @@ type MessageRow = {
   folder_id: string | null;
   is_starred: boolean;
   deleted_at: string | null;
+  archived_at: string | null;
   status: string;
   scheduled_at: string | null;
   in_reply_to: string | null;
@@ -174,7 +176,15 @@ function MailPage() {
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<
-    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "snoozed" | "spam" | "trash"
+    | "inbox"
+    | "sent"
+    | "drafts"
+    | "starred"
+    | "scheduled"
+    | "snoozed"
+    | "spam"
+    | "trash"
+    | "archive"
   >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
@@ -884,6 +894,23 @@ function MailPage() {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
   };
 
+  const handleArchive = async (row: MessageRow, archive: boolean) => {
+    const now = new Date().toISOString();
+    const patch: { archived_at: string | null; read_at?: string | null } = {
+      archived_at: archive ? now : null,
+    };
+    if (archive && row.recipient_id === userId && !row.read_at) patch.read_at = now;
+    const { error } = await supabase.from("messages").update(patch).eq("id", row.id);
+    if (error) {
+      toast.error("Archiviazione non riuscita", { description: error.message });
+      return;
+    }
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, ...patch } : m)));
+    toast.success(archive ? "Archiviata e segnata come letta" : "Tolta dall'archivio");
+  };
+
+
+
   const handlePurge = async (id: string) => {
     const { error } = await supabase.from("messages").delete().eq("id", id);
     if (error) {
@@ -1004,25 +1031,31 @@ function MailPage() {
         case "trash":
           list = messages.filter((m) => m.deleted_at);
           break;
+        case "archive":
+          list = live.filter((m) => !!m.archived_at);
+          break;
         case "starred":
-          list = live.filter((m) => m.is_starred);
+          list = live.filter((m) => m.is_starred && !m.archived_at);
           break;
         case "scheduled":
-          list = live.filter((m) => m.status === "scheduled");
+          list = live.filter((m) => m.status === "scheduled" && !m.archived_at);
           break;
         case "snoozed":
           list = live.filter(
             (m) =>
               m.recipient_id === userId &&
+              !m.archived_at &&
               !!m.snoozed_until &&
               new Date(m.snoozed_until).getTime() > Date.now(),
           );
           break;
         case "spam":
-          list = live.filter((m) => m.recipient_id === userId && m.is_spam);
+          list = live.filter((m) => m.recipient_id === userId && m.is_spam && !m.archived_at);
           break;
         case "sent":
-          list = live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
+          list = live.filter(
+            (m) => m.sender_id === userId && m.status !== "scheduled" && !m.archived_at,
+          );
           break;
         case "drafts":
           list = [];
@@ -1032,6 +1065,7 @@ function MailPage() {
             (m) =>
               m.recipient_id === userId &&
               !m.is_spam &&
+              !m.archived_at &&
               m.status !== "scheduled" &&
               (!m.snoozed_until || new Date(m.snoozed_until).getTime() <= Date.now()),
           );
@@ -1078,6 +1112,7 @@ function MailPage() {
           m.recipient_id === userId &&
           !m.read_at &&
           !m.deleted_at &&
+          !m.archived_at &&
           !m.is_spam &&
           m.status !== "scheduled",
       ).length,
@@ -1098,6 +1133,7 @@ function MailPage() {
           new Date(m.snoozed_until).getTime() > Date.now(),
       ).length,
       trash: 0,
+      archive: 0,
     }),
     [messages, userId, draftStore.drafts],
   );
@@ -1470,7 +1506,17 @@ function MailPage() {
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
             <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
-              {(["inbox", "sent", "drafts", "starred", "scheduled", "snoozed", "spam", "trash"] as const).map((tab) => {
+              {([
+                "inbox",
+                "sent",
+                "drafts",
+                "starred",
+                "scheduled",
+                "snoozed",
+                "spam",
+                "trash",
+                "archive",
+              ] as const).map((tab) => {
                 const active = openTab === tab && !activeFolder;
                 const labels = {
                   inbox: "In arrivo",
@@ -1481,6 +1527,7 @@ function MailPage() {
                   snoozed: "Posticipati",
                   spam: "Spam AI",
                   trash: "Cestino",
+                  archive: "Archivio",
                 } as const;
 
                 return (
@@ -1490,7 +1537,7 @@ function MailPage() {
                       setActiveFolder(null);
                       setOpenTab(tab);
                     }}
-                    className={`flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium tracking-tight transition-colors ${
                       active
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground"
@@ -1764,13 +1811,23 @@ function MailPage() {
                           </button>
                         </>
                       ) : (
-                        <button
-                          onClick={() => void handleDelete(m.id)}
-                          aria-label="Sposta nel cestino"
-                          className="text-muted-foreground transition-colors hover:text-destructive"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
+                        <>
+                          <button
+                            onClick={() => void handleDelete(m.id)}
+                            aria-label="Sposta nel cestino"
+                            className="text-muted-foreground transition-colors hover:text-destructive"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                          <button
+                            onClick={() => void handleArchive(m, !m.archived_at)}
+                            title={m.archived_at ? "Togli dall'archivio" : "Archivia e segna come letta"}
+                            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium tracking-tight text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            <Archive className="size-3.5" />
+                            {m.archived_at ? "Disarchivia" : "Archivia"}
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>

@@ -422,6 +422,7 @@ export type Database = {
       }
       messages: {
         Row: {
+          archived_at: string | null
           ciphertext: string | null
           created_at: string
           deleted_at: string | null
@@ -454,6 +455,7 @@ export type Database = {
           thread_id: string | null
         }
         Insert: {
+          archived_at?: string | null
           ciphertext?: string | null
           created_at?: string
           deleted_at?: string | null
@@ -486,6 +488,7 @@ export type Database = {
           thread_id?: string | null
         }
         Update: {
+          archived_at?: string | null
           ciphertext?: string | null
           created_at?: string
           deleted_at?: string | null
