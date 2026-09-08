@@ -46,12 +46,32 @@ function decodeQuotedPrintable(input) {
 
 /** Decodifica base64 in testo UTF-8. */
 function decodeBase64(input) {
-  const clean = input.replace(/[^A-Za-z0-9+/=]/g, "");
+  const clean = input.replace(/\s+/g, "");
   if (!clean) return "";
-  const bin = atob(clean);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) return input;
+  const bin = atob(clean.padEnd(Math.ceil(clean.length / 4) * 4, "="));
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new TextDecoder("utf-8").decode(bytes);
+}
+
+function looksLikeBase64(input) {
+  const clean = input.replace(/\s+/g, "");
+  return clean.length >= 32 && /^[A-Za-z0-9+/]+={0,2}$/.test(clean);
+}
+
+function decodeLegacyBody(input) {
+  let text = input.trim();
+  for (let pass = 0; pass < 3 && looksLikeBase64(text); pass++) {
+    try {
+      const decoded = decodeBase64(text);
+      if (!decoded || decoded === text) break;
+      text = decoded.trim();
+    } catch {
+      break;
+    }
+  }
+  return /<\/?[a-z][\s\S]*>/i.test(text) ? stripHtml(text) : text;
 }
 
 /** Applica la codifica dichiarata nell'header Content-Transfer-Encoding. */
@@ -92,7 +112,9 @@ function extractText(raw) {
   const boundaryMatch = normalized.match(/boundary="?([^";\n]+)"?/i);
   if (!boundaryMatch) {
     const decoded = decodeBody(topHeaders, body);
-    return (/content-type:\s*text\/html/i.test(topHeaders) ? stripHtml(decoded) : decoded).trim();
+    return decodeLegacyBody(
+      /content-type:\s*text\/html/i.test(topHeaders) ? stripHtml(decoded) : decoded,
+    ).trim();
   }
 
   const parts = body.split(`--${boundaryMatch[1]}`);
@@ -105,7 +127,7 @@ function extractText(raw) {
   const partHeaders = sep === -1 ? chosen : chosen.slice(0, sep);
   const content = sep === -1 ? chosen : chosen.slice(sep + 2);
   const decoded = decodeBody(partHeaders, content);
-  return (chosen === plain ? decoded : stripHtml(decoded)).trim();
+  return decodeLegacyBody(chosen === plain ? decoded : stripHtml(decoded)).trim();
 }
 
 
