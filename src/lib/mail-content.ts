@@ -1,0 +1,110 @@
+const htmlEntities: Record<string, string> = {
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  lt: '<',
+  nbsp: ' ',
+  quot: '"',
+}
+
+function decodeHtmlEntities(value: string) {
+  return value.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, entity: string) => {
+    const lower = entity.toLowerCase()
+    if (lower.startsWith('#x')) return String.fromCodePoint(Number.parseInt(lower.slice(2), 16))
+    if (lower.startsWith('#')) return String.fromCodePoint(Number.parseInt(lower.slice(1), 10))
+    return htmlEntities[lower] ?? match
+  })
+}
+
+export function stripMailHtml(value: string) {
+  return decodeHtmlEntities(
+    value
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<\s*br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|tr|h[1-6])>/gi, '\n\n')
+      .replace(/<li[^>]*>/gi, '• ')
+      .replace(/<\/li>/gi, '\n')
+      .replace(/<[^>]+>/g, ' '),
+  )
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+function decodeBase64Utf8(value: string) {
+  const clean = value.replace(/\s+/g, '')
+  const padded = clean.padEnd(Math.ceil(clean.length / 4) * 4, '=')
+  const binary = atob(padded)
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0))
+  return new TextDecoder('utf-8').decode(bytes)
+}
+
+function decodeQuotedPrintable(value: string) {
+  const joined = value.replace(/=\r?\n/g, '')
+  const bytes: number[] = []
+  for (let index = 0; index < joined.length; index += 1) {
+    if (joined[index] === '=' && /^[0-9a-f]{2}$/i.test(joined.slice(index + 1, index + 3))) {
+      bytes.push(Number.parseInt(joined.slice(index + 1, index + 3), 16))
+      index += 2
+    } else {
+      bytes.push(joined.charCodeAt(index) & 0xff)
+    }
+  }
+  return new TextDecoder('utf-8').decode(Uint8Array.from(bytes))
+}
+
+function isBase64(value: string) {
+  const compact = value.replace(/\s+/g, '')
+  return compact.length >= 32 && /^[a-z0-9+/]+={0,2}$/i.test(compact)
+}
+
+export function decodeMailSubject(value: string) {
+  return value
+    .replace(/\?=\s+=\?/g, '?==?')
+    .replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi, (match, _charset, encoding, data) => {
+      try {
+        return encoding.toLowerCase() === 'b'
+          ? decodeBase64Utf8(data)
+          : decodeQuotedPrintable(String(data).replace(/_/g, ' '))
+      } catch {
+        return match
+      }
+    })
+    .trim()
+}
+
+export function decodeMailBody(value: string) {
+  let text = value.trim()
+
+  for (let pass = 0; pass < 3 && isBase64(text); pass += 1) {
+    try {
+      const decoded = decodeBase64Utf8(text)
+      const printable = [...decoded].filter((character) =>
+        character === '\n' || character === '\r' || character === '\t' || character >= ' ',
+      ).length
+      if (!decoded || printable / decoded.length < 0.85) break
+      text = decoded.trim()
+    } catch {
+      break
+    }
+  }
+
+  if (/=[0-9a-f]{2}/i.test(text) && /=\r?\n/.test(text)) {
+    try {
+      text = decodeQuotedPrintable(text)
+    } catch {
+      // Mantiene il contenuto originale se il messaggio è malformato.
+    }
+  }
+
+  return /<\/?[a-z][\s\S]*>/i.test(text) ? stripMailHtml(text) : text.trim()
+}
+
+export function readableMailContent(subject: string | null, body: string | null) {
+  return {
+    subject: decodeMailSubject(subject ?? ''),
+    body: decodeMailBody(body ?? ''),
+  }
+}
