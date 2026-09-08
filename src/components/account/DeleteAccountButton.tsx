@@ -91,7 +91,7 @@ export function DeleteAccountButton({ className }: { className?: string }) {
 
       {step && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 p-4 backdrop-blur">
-          <div className="panel w-full max-w-lg p-6">
+          <div className={`panel w-full p-6 ${step === "final" ? "max-w-3xl" : "max-w-lg"}`}>
             {step === "disclaimer" ? (
               <>
                 <h2 className="flex items-center gap-2 text-lg font-semibold text-destructive">
