@@ -693,8 +693,6 @@ function MailPage() {
       toast.error("Invio non riuscito", {
         description: e instanceof Error ? e.message : "Errore sconosciuto",
       });
-    } finally {
-      setSending(false);
     }
   };
 
