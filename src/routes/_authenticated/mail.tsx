@@ -217,7 +217,7 @@ function MailPage() {
   const markSpam = useServerFn(reportSpam);
   const markNotSpam = useServerFn(reportNotSpam);
   const isExternalRecipient = Boolean(
-    to.trim() && to.includes("@") && !recipientAddress.endsWith("@mailcripty.com"),
+    to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
   );
   const attachedBytes = files.reduce((s, f) => s + f.size, 0);
 
