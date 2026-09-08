@@ -486,12 +486,35 @@ function MailPage() {
       ? `${text}\n\n--\n${settings.signature.trim()}`
       : text;
 
+  // Domini scritti male che vanno corretti automaticamente in mailcripty.com
+  const DOMAIN_TYPOS = [
+    "mailcrpty.com",
+    "mailcripty.con",
+    "mailcripty.cm",
+    "mailcritpy.com",
+    "mailcrypty.com",
+    "mailcipty.com",
+    "maicripty.com",
+    "mailcriptycom",
+    "mailcripty.co",
+  ];
+
+  const fixDomain = (address: string) => {
+    const at = address.lastIndexOf("@");
+    if (at < 0) return address;
+    const local = address.slice(0, at);
+    const domain = address.slice(at + 1);
+    return DOMAIN_TYPOS.includes(domain) ? `${local}@mailcripty.com` : address;
+  };
+
   const parseRecipients = (raw: string) =>
     raw
       .split(/[;,]/)
       .map((v) => v.trim().toLowerCase())
       .filter(Boolean)
-      .map((v) => (v.includes("@") ? v : `${v}@mailcripty.com`));
+      .map((v) => (v.includes("@") ? v : `${v}@mailcripty.com`))
+      .map(fixDomain);
+
 
   const handleSend = async () => {
     if (moderation?.suspended || moderation?.mail_frozen) {
