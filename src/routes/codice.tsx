@@ -9,6 +9,7 @@ const TITLE = "Codice del modulo crittografico — MAILCRIPTY";
 const DESC =
   "Sorgente pubblico e verificabile del modulo di cifratura end-to-end del client MAILCRIPTY: AES-256-GCM, RSA-OAEP 2048 e PBKDF2 250.000 iterazioni.";
 const URL = "https://mailcripty.com/codice";
+const GITHUB_REPO = "https://github.com/toptickets/mailcripty.com";
 
 export const Route = createFileRoute("/codice")({
   head: () => ({
