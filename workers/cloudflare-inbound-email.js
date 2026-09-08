@@ -48,6 +48,37 @@ function extractText(raw) {
   return content.replace(/<[^>]+>/g, " ").trim();
 }
 
+/** Costruisce un messaggio MIME grezzo per la risposta automatica. */
+function buildRaw({ from, to, subject, text, inReplyTo }) {
+  const lines = [
+    `From: ${from}`,
+    `To: ${to}`,
+    `Subject: ${subject}`,
+    "MIME-Version: 1.0",
+    'Content-Type: text/plain; charset="utf-8"',
+    "Auto-Submitted: auto-replied",
+    `Message-ID: <${crypto.randomUUID()}@mailcripty.com>`,
+  ];
+  if (inReplyTo) {
+    lines.push(`In-Reply-To: ${inReplyTo}`, `References: ${inReplyTo}`);
+  }
+  return `${lines.join("\r\n")}\r\n\r\n${text}\r\n`;
+}
+
+/** Evita loop: non rispondere a bounce, mailing list o altre auto-risposte. */
+function isAutoLoop(message) {
+  const from = String(message.from || "").toLowerCase();
+  if (!from || from.startsWith("noreply@") || from.startsWith("no-reply@")) return true;
+  if (from.startsWith("mailer-daemon@") || from.startsWith("postmaster@")) return true;
+  const h = message.headers;
+  return Boolean(
+    h.get("auto-submitted") && h.get("auto-submitted") !== "no" ||
+      h.get("list-id") ||
+      h.get("list-unsubscribe") ||
+      h.get("precedence"),
+  );
+}
+
 export default {
   async email(message, env) {
     const endpoint =
@@ -81,6 +112,27 @@ export default {
       const detail = await res.text().catch(() => "");
       console.error("consegna fallita", res.status, detail);
       message.setReject(`Consegna non riuscita (${res.status})`);
+      return;
+    }
+
+    // Risposta automatica (attiva solo con AUTO_REPLY = "true" nel Worker).
+    if (env.AUTO_REPLY !== "true" || isAutoLoop(message)) return;
+
+    try {
+      const { EmailMessage } = await import("cloudflare:email");
+      const from = env.AUTO_REPLY_FROM || "noreply@mailcripty.com";
+      const raw = buildRaw({
+        from,
+        to: message.from,
+        subject: `Re: ${payload.subject || "il tuo messaggio"}`.slice(0, 300),
+        text:
+          env.AUTO_REPLY_TEXT ||
+          "Abbiamo ricevuto la tua email. Ti risponderemo al piu presto.\n\nMailCripty",
+        inReplyTo: message.headers.get("message-id"),
+      });
+      await message.reply(new EmailMessage(from, message.from, raw));
+    } catch (e) {
+      console.error("risposta automatica fallita", e);
     }
   },
 };
