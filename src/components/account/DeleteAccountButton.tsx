@@ -112,7 +112,7 @@ export function DeleteAccountButton({ className }: { className?: string }) {
                   <li>• L'operazione viene registrata nel log di sicurezza.</li>
                 </ul>
                 <div className="mt-6 flex flex-wrap justify-end gap-2">
-                  <Button variant="secondary" size="sm" onClick={() => setStep(null)}>
+                  <Button variant="secondary" size="sm" onClick={close}>
                     Annulla
                   </Button>
                   <Button variant="gold" size="sm" onClick={() => setStep("confirm")}>
@@ -120,28 +120,101 @@ export function DeleteAccountButton({ className }: { className?: string }) {
                   </Button>
                 </div>
               </>
-            ) : (
+            ) : step === "confirm" ? (
               <>
                 <h2 className="text-lg font-semibold">Sei sicuro?</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Conferma la cancellazione definitiva del tuo account MAILCRIPTY.
+                  Conferma di voler procedere con la cancellazione del tuo account MAILCRIPTY.
+                  Ti verrà chiesta la Master Password.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-end gap-2">
-                  <Button variant="secondary" size="sm" disabled={busy} onClick={() => setStep(null)}>
+                  <Button variant="secondary" size="sm" onClick={close}>
                     NO, non eliminare l'Account
+                  </Button>
+                  <Button variant="destructive" size="sm" onClick={() => setStep("master")}>
+                    SÌ, prosegui
+                  </Button>
+                </div>
+              </>
+            ) : step === "master" ? (
+              <>
+                <h2 className="flex items-center gap-2 text-lg font-semibold">
+                  <KeyRound className="size-5 text-primary" /> Inserisci la Master Password
+                </h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Per motivi di sicurezza la Master Password è obbligatoria per eliminare
+                  l'account.
+                </p>
+                <div className="mt-4 space-y-2">
+                  <Label htmlFor="del-master">Master Password</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="del-master"
+                      type={showMaster ? "text" : "password"}
+                      autoComplete="current-password"
+                      value={master}
+                      onChange={(e) => setMaster(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && master && !busy) void verifyMaster();
+                      }}
+                      placeholder="••••••••"
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setShowMaster((s) => !s)}
+                    >
+                      {showMaster ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </Button>
+                  </div>
+                </div>
+                <div className="mt-6 flex flex-wrap justify-end gap-2">
+                  <Button variant="secondary" size="sm" disabled={busy} onClick={close}>
+                    Annulla
                   </Button>
                   <Button
                     variant="destructive"
                     size="sm"
+                    disabled={busy || !master}
+                    onClick={() => void verifyMaster()}
+                  >
+                    {busy && <Loader2 className="size-4 animate-spin" />} Verifica e prosegui
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-destructive">
+                  <AlertTriangle className="size-5" /> Ultima conferma
+                </h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Questa azione è definitiva e non potrà essere annullata.
+                </p>
+                <div className="mt-6 flex flex-col gap-2">
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="w-full justify-center whitespace-nowrap"
                     disabled={busy}
                     onClick={() => void handleDelete()}
                   >
                     {busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}{" "}
-                    SÌ, elimina definitivamente l'Account
+                    SÌ, ELIMINA L'ACCOUNT DEFINITIVAMENTE
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="w-full justify-center whitespace-nowrap"
+                    disabled={busy}
+                    onClick={close}
+                  >
+                    NO, NON ELIMINARE L'ACCOUNT
                   </Button>
                 </div>
               </>
             )}
+
           </div>
         </div>
       )}
