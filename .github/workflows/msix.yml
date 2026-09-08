@@ -59,3 +59,50 @@ jobs:
           path: electron-release/*.appx
           if-no-files-found: error
           retention-days: 30
+
+  # Via alternativa: winapp CLI (Microsoft, anteprima pubblica).
+  # Gira in parallelo al job storico per confrontare i due pacchetti.
+  build-msix-winapp:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installa dipendenze
+        run: npm ci --no-audit --no-fund
+
+      - name: Genera icone e asset Store
+        run: node scripts/make-store-assets.mjs
+
+      - name: Determina la versione
+        id: ver
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            echo "value=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "value=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build MSIX con winapp CLI
+        env:
+          MSIX_IDENTITY_NAME: ${{ secrets.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ secrets.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAME: ${{ secrets.MSIX_PUBLISHER_NAME }}
+        run: node scripts/release-winapp.mjs --version ${{ steps.ver.outputs.value }}
+
+      - name: Pubblica il pacchetto come artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MailCripty-MSIX-winapp-${{ steps.ver.outputs.value }}
+          path: electron-release/*.msix
+          if-no-files-found: error
+          retention-days: 30
