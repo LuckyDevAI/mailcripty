@@ -43,7 +43,7 @@ export function DeleteAccountButton({ className }: { className?: string }) {
         >
           <Trash2 className="size-4" /> Elimina account
         </Button>
-        <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-destructive/40 bg-popover px-2 py-1 text-xs font-semibold text-destructive opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+        <span className="pointer-events-none absolute left-0 top-full z-50 mt-2 max-w-[min(20rem,calc(100vw-2rem))] rounded-md border border-destructive/40 bg-popover px-2 py-1 text-left text-xs font-semibold text-destructive opacity-0 shadow-md transition-opacity group-hover:opacity-100">
           ATTENZIONE: AZIONE IRREVERSIBILE !!!
         </span>
       </span>
