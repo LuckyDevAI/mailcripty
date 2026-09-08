@@ -9,6 +9,7 @@ const TITLE = "Codice del modulo crittografico — MAILCRIPTY";
 const DESC =
   "Sorgente pubblico e verificabile del modulo di cifratura end-to-end del client MAILCRIPTY: AES-256-GCM, RSA-OAEP 2048 e PBKDF2 250.000 iterazioni.";
 const URL = "https://mailcripty.com/codice";
+const GITHUB_REPO = "https://github.com/toptickets/mailcripty.com";
 
 export const Route = createFileRoute("/codice")({
   head: () => ({
@@ -79,6 +80,14 @@ function CodePage() {
           >
             <Download className="size-3.5" /> Scarica il sorgente (.ts)
           </a>
+          <a
+            href={GITHUB_REPO}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-xs text-primary transition-colors hover:border-primary"
+          >
+            Repository pubblico su GitHub →
+          </a>
           <Link
             to="/sicurezza"
             className="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -86,6 +95,12 @@ function CodePage() {
             Sicurezza e audit →
           </Link>
         </div>
+
+        <p className="mt-3 text-xs text-muted-foreground">
+          Il codice è pubblicato con licenza MIT. Chiunque può confrontare l'impronta SHA-256 del
+          file scaricato qui con quello del repository: se coincidono, il codice in esecuzione è
+          esattamente quello pubblicato.
+        </p>
 
         <p className="mt-6 text-xs text-muted-foreground">
           Nota: è pubblicato il modulo crittografico, non l'intera applicazione. Segnalazioni e
