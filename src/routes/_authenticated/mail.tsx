@@ -498,6 +498,14 @@ function MailPage() {
       toast.error("Compila destinatario, oggetto e messaggio");
       return;
     }
+    const rawTo = to.trim().toLowerCase();
+    const recipientAddress = rawTo.includes("@") ? rawTo : `${rawTo}@mailcripty.com`;
+    if (!/^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(recipientAddress) || recipientAddress.length > 255) {
+      toast.error("Indirizzo destinatario non valido", {
+        description: "Usa un indirizzo completo, ad esempio info@dominio.com",
+      });
+      return;
+    }
     if (attachedBytes > MAX_ATTACHMENTS_BYTES) {
       toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
       return;
@@ -527,7 +535,7 @@ function MailPage() {
     try {
       const finalBody = withSignature(body);
       const { recipient } = await lookupRecipientAddress({
-        data: { address: to.trim().toLowerCase() },
+        data: { address: recipientAddress },
       });
       const scheduleIso =
         scheduledAt && new Date(scheduledAt) > new Date()
@@ -552,7 +560,7 @@ function MailPage() {
         const subjectBlob = await encryptWithOtp(subject, code, salt);
         const res = await createSecure({
           data: {
-            to: to.trim().toLowerCase(),
+            to: recipientAddress,
             tokenHash,
             otpHash,
             salt,
@@ -563,7 +571,7 @@ function MailPage() {
         });
         resetComposer();
         if (res.sent) {
-          setSecureIssued({ to: to.trim().toLowerCase(), code, link });
+          setSecureIssued({ to: recipientAddress, code, link });
           toast.success("Messaggio protetto inviato", {
             description: "Comunica il codice di accesso al destinatario su un altro canale.",
           });
@@ -584,7 +592,7 @@ function MailPage() {
           });
         }
         const res = await sendExternal({
-          data: { to: to.trim().toLowerCase(), subject, body: finalBody, scheduledAt: scheduleIso },
+          data: { to: recipientAddress, subject, body: finalBody, scheduledAt: scheduleIso },
         });
         resetComposer();
         if ((res as { scheduled?: boolean }).scheduled) {
