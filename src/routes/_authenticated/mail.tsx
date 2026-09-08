@@ -893,6 +893,23 @@ function MailPage() {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
   };
 
+  const handleArchive = async (row: MessageRow, archive: boolean) => {
+    const now = new Date().toISOString();
+    const patch: { archived_at: string | null; read_at?: string | null } = {
+      archived_at: archive ? now : null,
+    };
+    if (archive && row.recipient_id === userId && !row.read_at) patch.read_at = now;
+    const { error } = await supabase.from("messages").update(patch).eq("id", row.id);
+    if (error) {
+      toast.error("Archiviazione non riuscita", { description: error.message });
+      return;
+    }
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, ...patch } : m)));
+    toast.success(archive ? "Archiviata e segnata come letta" : "Tolta dall'archivio");
+  };
+
+
+
   const handlePurge = async (id: string) => {
     const { error } = await supabase.from("messages").delete().eq("id", id);
     if (error) {
