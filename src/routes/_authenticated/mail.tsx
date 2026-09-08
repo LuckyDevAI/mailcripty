@@ -1505,7 +1505,17 @@ function MailPage() {
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
             <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
-              {(["inbox", "sent", "drafts", "starred", "scheduled", "snoozed", "spam", "trash"] as const).map((tab) => {
+              {([
+                "inbox",
+                "sent",
+                "drafts",
+                "starred",
+                "scheduled",
+                "snoozed",
+                "spam",
+                "trash",
+                "archive",
+              ] as const).map((tab) => {
                 const active = openTab === tab && !activeFolder;
                 const labels = {
                   inbox: "In arrivo",
@@ -1516,6 +1526,7 @@ function MailPage() {
                   snoozed: "Posticipati",
                   spam: "Spam AI",
                   trash: "Cestino",
+                  archive: "Archivio",
                 } as const;
 
                 return (
