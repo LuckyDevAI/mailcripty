@@ -498,6 +498,14 @@ function MailPage() {
       toast.error("Compila destinatario, oggetto e messaggio");
       return;
     }
+    const rawTo = to.trim().toLowerCase();
+    const recipientAddress = rawTo.includes("@") ? rawTo : `${rawTo}@mailcripty.com`;
+    if (!/^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(recipientAddress) || recipientAddress.length > 255) {
+      toast.error("Indirizzo destinatario non valido", {
+        description: "Usa un indirizzo completo, ad esempio info@dominio.com",
+      });
+      return;
+    }
     if (attachedBytes > MAX_ATTACHMENTS_BYTES) {
       toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
       return;
