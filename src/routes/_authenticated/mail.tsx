@@ -552,7 +552,7 @@ function MailPage() {
   };
 
   const sendToOne = async (recipientAddress: string) => {
-    {
+    try {
       const finalBody = withSignature(body);
       const { recipient } = await lookupRecipientAddress({
         data: { address: recipientAddress },
