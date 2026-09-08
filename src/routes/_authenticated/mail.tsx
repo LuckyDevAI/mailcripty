@@ -19,6 +19,7 @@ import {
   type EncryptedMessage,
 } from "@/lib/crypto";
 import {
+  Archive,
   CalendarDays,
   Clock,
   Download,
