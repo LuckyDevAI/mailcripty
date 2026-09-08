@@ -192,7 +192,7 @@ export const Route = createFileRoute('/api/public/inbound-email')({
         // Impronta semantica della campagna spam, per riconoscere i cloni futuri.
         if (verdict?.isSpam && verdict.embedding && inserted) {
           await supabaseAdmin.from('spam_signatures').insert({
-            sample: `${parsed.subject}\n${parsed.text}`.slice(0, 1000),
+            sample: `${subject}\n${bodyText}`.slice(0, 1000),
             embedding: verdict.embedding as unknown as string,
           } as never)
         }
