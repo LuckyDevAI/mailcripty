@@ -6,6 +6,13 @@
   "name": "mailcripty-inbound-email",
   "main": "cloudflare-inbound-email.js",
   "compatibility_date": "2026-09-08",
+  // Binding per l'invio di email dal Worker (env.EMAIL).
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "remote": true
+    }
+  ],
   "observability": {
     "logs": {
       "enabled": true,
