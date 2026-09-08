@@ -486,6 +486,13 @@ function MailPage() {
       ? `${text}\n\n--\n${settings.signature.trim()}`
       : text;
 
+  const parseRecipients = (raw: string) =>
+    raw
+      .split(/[;,]/)
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean)
+      .map((v) => (v.includes("@") ? v : `${v}@mailcripty.com`));
+
   const handleSend = async () => {
     if (moderation?.suspended || moderation?.mail_frozen) {
       toast.error(
@@ -498,11 +505,15 @@ function MailPage() {
       toast.error("Compila destinatario, oggetto e messaggio");
       return;
     }
-    const rawTo = to.trim().toLowerCase();
-    const recipientAddress = rawTo.includes("@") ? rawTo : `${rawTo}@mailcripty.com`;
-    if (!/^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(recipientAddress) || recipientAddress.length > 255) {
+    const recipients = parseRecipients(to);
+    const invalid = recipients.filter(
+      (r) => !/^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(r) || r.length > 255,
+    );
+    if (recipients.length === 0 || invalid.length > 0) {
       toast.error("Indirizzo destinatario non valido", {
-        description: "Usa un indirizzo completo, ad esempio info@dominio.com",
+        description: invalid.length
+          ? `Controlla: ${invalid.join(", ")}`
+          : "Usa un indirizzo completo, ad esempio info@dominio.com",
       });
       return;
     }
@@ -531,7 +542,16 @@ function MailPage() {
     }
     spamGuard.recordSend();
     setSending(true);
+    try {
+      for (const address of recipients) {
+        await sendToOne(address);
+      }
+    } finally {
+      setSending(false);
+    }
+  };
 
+  const sendToOne = async (recipientAddress: string) => {
     try {
       const finalBody = withSignature(body);
       const { recipient } = await lookupRecipientAddress({
@@ -673,8 +693,6 @@ function MailPage() {
       toast.error("Invio non riuscito", {
         description: e instanceof Error ? e.message : "Errore sconosciuto",
       });
-    } finally {
-      setSending(false);
     }
   };
 
