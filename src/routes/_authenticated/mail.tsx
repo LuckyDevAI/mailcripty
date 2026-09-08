@@ -1111,6 +1111,7 @@ function MailPage() {
           m.recipient_id === userId &&
           !m.read_at &&
           !m.deleted_at &&
+          !m.archived_at &&
           !m.is_spam &&
           m.status !== "scheduled",
       ).length,
@@ -1131,6 +1132,7 @@ function MailPage() {
           new Date(m.snoozed_until).getTime() > Date.now(),
       ).length,
       trash: 0,
+      archive: 0,
     }),
     [messages, userId, draftStore.drafts],
   );
