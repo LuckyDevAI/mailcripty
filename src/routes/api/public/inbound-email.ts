@@ -146,6 +146,9 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           return Response.json({ error: 'Recipient unknown' }, { status: 404 })
         }
 
+        const subject = decodeMimeWords(parsed.subject)
+        const bodyText = readableBody(parsed.text)
+
         // Filtro antispam: non deve mai impedire la consegna.
         let verdict: Awaited<ReturnType<typeof import('@/lib/spam.server')['classifyIncoming']>> | null =
           null
@@ -154,8 +157,8 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           verdict = await classifyIncoming({
             userId: profile.id,
             sender: parsed.from,
-            subject: parsed.subject,
-            body: parsed.text,
+            subject,
+            body: bodyText,
           })
         } catch (e) {
           console.error('spam classification failed', e)
@@ -171,8 +174,9 @@ export const Route = createFileRoute('/api/public/inbound-email')({
             external_address: parsed.from,
             direction: 'inbound',
             is_encrypted: false,
-            plain_subject: parsed.subject || '(nessun oggetto)',
-            plain_body: parsed.text || '',
+            plain_subject: subject || '(nessun oggetto)',
+            plain_body: bodyText || '',
+
             spam_score: verdict?.score ?? null,
             spam_reason: verdict?.reason || null,
             is_spam: verdict?.isSpam ?? false,
