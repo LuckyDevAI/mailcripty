@@ -1536,7 +1536,7 @@ function MailPage() {
                       setActiveFolder(null);
                       setOpenTab(tab);
                     }}
-                    className={`flex items-center gap-2 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium tracking-tight transition-colors ${
                       active
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground"
