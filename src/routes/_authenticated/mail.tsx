@@ -498,7 +498,7 @@ function MailPage() {
       toast.error("Compila destinatario, oggetto e messaggio");
       return;
     }
-    const rawTo = recipientAddress;
+    const rawTo = to.trim().toLowerCase();
     const recipientAddress = rawTo.includes("@") ? rawTo : `${rawTo}@mailcripty.com`;
     if (!/^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(recipientAddress) || recipientAddress.length > 255) {
       toast.error("Indirizzo destinatario non valido", {
