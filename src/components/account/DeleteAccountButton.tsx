@@ -1,19 +1,59 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, KeyRound, Loader2, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { deleteMyAccount } from "@/lib/account.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { decryptPrivateKey, type EncryptedBlob } from "@/lib/crypto";
 import { useNavigate } from "@tanstack/react-router";
 
-type Step = null | "disclaimer" | "confirm";
+type Step = null | "disclaimer" | "confirm" | "master" | "final";
 
 export function DeleteAccountButton({ className }: { className?: string }) {
   const [step, setStep] = useState<Step>(null);
   const [busy, setBusy] = useState(false);
+  const [master, setMaster] = useState("");
+  const [showMaster, setShowMaster] = useState(false);
   const navigate = useNavigate();
   const run = useServerFn(deleteMyAccount);
+
+  const close = () => {
+    setStep(null);
+    setMaster("");
+    setShowMaster(false);
+  };
+
+  const verifyMaster = async () => {
+    if (!master) return;
+    setBusy(true);
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error("Sessione scaduta");
+      const { data } = await supabase
+        .from("profiles")
+        .select("encrypted_private_key")
+        .eq("id", uid)
+        .maybeSingle();
+      const blob = ((data?.encrypted_private_key as unknown) as EncryptedBlob | null) ?? null;
+      if (!blob) {
+        // Nessuna chiave cifrata: non è possibile verificare, si prosegue.
+        setStep("final");
+        return;
+      }
+      await decryptPrivateKey(blob, master);
+      setStep("final");
+    } catch {
+      toast.error("Master Password errata", {
+        description: "Inserisci la Master Password corretta per continuare.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleDelete = async () => {
     setBusy(true);
@@ -21,7 +61,7 @@ export function DeleteAccountButton({ className }: { className?: string }) {
       await run({ data: {} });
       await supabase.auth.signOut();
       toast.success("Account eliminato definitivamente.");
-      setStep(null);
+      close();
       void navigate({ to: "/" });
     } catch (e) {
       toast.error("Eliminazione non riuscita", {
@@ -31,6 +71,7 @@ export function DeleteAccountButton({ className }: { className?: string }) {
       setBusy(false);
     }
   };
+
 
   return (
     <>
