@@ -91,7 +91,7 @@ const winapp = (args) => run("npx", ["--yes", "@microsoft/winappcli", ...args]);
 winapp([
   "manifest",
   "generate",
-  JSON.stringify(unpacked).replaceAll('"', '"'),
+  unpacked,
   "--package-name",
   identityName,
   "--publisher-name",
