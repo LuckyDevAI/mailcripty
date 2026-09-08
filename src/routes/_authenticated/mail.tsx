@@ -92,6 +92,7 @@ import {
 } from "@/lib/secureShare";
 import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
 import { useSpamGuard } from "@/hooks/useSpamGuard";
+import { readableMailContent } from "@/lib/mail-content";
 
 
 
@@ -792,7 +793,7 @@ function MailPage() {
   const openReply = (row: MessageRow, all: boolean, forward: boolean) => {
     const content = row.is_encrypted
       ? decrypted[row.id]
-      : { subject: row.plain_subject ?? "", body: row.plain_body ?? "" };
+      : readableMailContent(row.plain_subject, row.plain_body);
     if (!content) {
       toast.error("Decifra prima il messaggio per rispondere o inoltrarlo");
       return;
@@ -1078,7 +1079,7 @@ function MailPage() {
       list = list.filter((m) => {
         const plain = m.is_encrypted
           ? decrypted[m.id]
-          : { subject: m.plain_subject ?? "", body: m.plain_body ?? "" };
+          : readableMailContent(m.plain_subject, m.plain_body);
         const haystack = [
           m.sender_email,
           m.recipient_email,
@@ -1682,7 +1683,7 @@ function MailPage() {
               const open = m.is_encrypted
 
                 ? decrypted[m.id]
-                : { subject: m.plain_subject ?? "", body: m.plain_body ?? "" };
+                : readableMailContent(m.plain_subject, m.plain_body);
               return (
                 <article key={m.id} className="rounded-xl border border-border bg-surface p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
