@@ -21,7 +21,8 @@
     "desktop:linux": "electron-builder --linux --config electron-builder.yml",
     "release:msix": "node scripts/release-msix.mjs",
     "release:winapp": "node scripts/release-winapp.mjs",
-    "assets:store": "node scripts/make-store-assets.mjs"
+    "assets:store": "node scripts/make-store-assets.mjs",
+    "opensource:crypto": "node scripts/sync-crypto-opensource.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"
