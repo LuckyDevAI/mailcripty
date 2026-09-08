@@ -217,7 +217,7 @@ function MailPage() {
   const markSpam = useServerFn(reportSpam);
   const markNotSpam = useServerFn(reportNotSpam);
   const isExternalRecipient = Boolean(
-    to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
+    to.trim() && to.includes("@") && !recipientAddress.endsWith("@mailcripty.com"),
   );
   const attachedBytes = files.reduce((s, f) => s + f.size, 0);
 
@@ -498,7 +498,7 @@ function MailPage() {
       toast.error("Compila destinatario, oggetto e messaggio");
       return;
     }
-    const rawTo = to.trim().toLowerCase();
+    const rawTo = recipientAddress;
     const recipientAddress = rawTo.includes("@") ? rawTo : `${rawTo}@mailcripty.com`;
     if (!/^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(recipientAddress) || recipientAddress.length > 255) {
       toast.error("Indirizzo destinatario non valido", {
@@ -535,7 +535,7 @@ function MailPage() {
     try {
       const finalBody = withSignature(body);
       const { recipient } = await lookupRecipientAddress({
-        data: { address: to.trim().toLowerCase() },
+        data: { address: recipientAddress },
       });
       const scheduleIso =
         scheduledAt && new Date(scheduledAt) > new Date()
@@ -560,7 +560,7 @@ function MailPage() {
         const subjectBlob = await encryptWithOtp(subject, code, salt);
         const res = await createSecure({
           data: {
-            to: to.trim().toLowerCase(),
+            to: recipientAddress,
             tokenHash,
             otpHash,
             salt,
@@ -571,7 +571,7 @@ function MailPage() {
         });
         resetComposer();
         if (res.sent) {
-          setSecureIssued({ to: to.trim().toLowerCase(), code, link });
+          setSecureIssued({ to: recipientAddress, code, link });
           toast.success("Messaggio protetto inviato", {
             description: "Comunica il codice di accesso al destinatario su un altro canale.",
           });
@@ -592,7 +592,7 @@ function MailPage() {
           });
         }
         const res = await sendExternal({
-          data: { to: to.trim().toLowerCase(), subject, body: finalBody, scheduledAt: scheduleIso },
+          data: { to: recipientAddress, subject, body: finalBody, scheduledAt: scheduleIso },
         });
         resetComposer();
         if ((res as { scheduled?: boolean }).scheduled) {
