@@ -29,24 +29,85 @@ async function readStream(stream, limit = 200000) {
   return new TextDecoder().decode(merged).slice(0, limit);
 }
 
-/** Estrae il corpo testuale da un messaggio MIME grezzo (best effort). */
+/** Decodifica quoted-printable (=XX e soft break). */
+function decodeQuotedPrintable(input) {
+  const joined = input.replace(/=\r?\n/g, "");
+  const bytes = [];
+  for (let i = 0; i < joined.length; i++) {
+    if (joined[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(joined.slice(i + 1, i + 3))) {
+      bytes.push(parseInt(joined.slice(i + 1, i + 3), 16));
+      i += 2;
+    } else {
+      bytes.push(joined.charCodeAt(i) & 0xff);
+    }
+  }
+  return new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+}
+
+/** Decodifica base64 in testo UTF-8. */
+function decodeBase64(input) {
+  const clean = input.replace(/[^A-Za-z0-9+/=]/g, "");
+  if (!clean) return "";
+  const bin = atob(clean);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+/** Applica la codifica dichiarata nell'header Content-Transfer-Encoding. */
+function decodeBody(headers, body) {
+  const enc = (headers.match(/content-transfer-encoding:\s*([^\s;]+)/i)?.[1] || "").toLowerCase();
+  try {
+    if (enc === "base64") return decodeBase64(body);
+    if (enc === "quoted-printable") return decodeQuotedPrintable(body);
+  } catch (e) {
+    console.error("decodifica corpo fallita", e);
+  }
+  return body;
+}
+
+const stripHtml = (s) =>
+  s
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n");
+
+/** Estrae il corpo testuale leggibile da un messaggio MIME grezzo. */
 function extractText(raw) {
   const normalized = raw.replace(/\r\n/g, "\n");
   const headerEnd = normalized.indexOf("\n\n");
-  const body = headerEnd === -1 ? normalized : normalized.slice(headerEnd + 2);
+  const topHeaders = headerEnd === -1 ? normalized : normalized.slice(0, headerEnd);
+  const body = headerEnd === -1 ? "" : normalized.slice(headerEnd + 2);
 
   const boundaryMatch = normalized.match(/boundary="?([^";\n]+)"?/i);
-  if (!boundaryMatch) return body.trim();
+  if (!boundaryMatch) {
+    const decoded = decodeBody(topHeaders, body);
+    return (/content-type:\s*text\/html/i.test(topHeaders) ? stripHtml(decoded) : decoded).trim();
+  }
 
   const parts = body.split(`--${boundaryMatch[1]}`);
   const plain = parts.find((p) => /content-type:\s*text\/plain/i.test(p));
-  const chosen = plain ?? parts.find((p) => /content-type:\s*text\/html/i.test(p));
-  if (!chosen) return body.trim();
+  const html = parts.find((p) => /content-type:\s*text\/html/i.test(p));
+  const chosen = plain ?? html;
+  if (!chosen) return decodeBody(topHeaders, body).trim();
 
   const sep = chosen.indexOf("\n\n");
+  const partHeaders = sep === -1 ? chosen : chosen.slice(0, sep);
   const content = sep === -1 ? chosen : chosen.slice(sep + 2);
-  return content.replace(/<[^>]+>/g, " ").trim();
+  const decoded = decodeBody(partHeaders, content);
+  return (chosen === plain ? decoded : stripHtml(decoded)).trim();
 }
+
 
 /** Costruisce un messaggio MIME grezzo per la risposta automatica. */
 function buildRaw({ from, to, subject, text, inReplyTo }) {
