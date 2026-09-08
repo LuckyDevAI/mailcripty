@@ -1030,25 +1030,31 @@ function MailPage() {
         case "trash":
           list = messages.filter((m) => m.deleted_at);
           break;
+        case "archive":
+          list = live.filter((m) => !!m.archived_at);
+          break;
         case "starred":
-          list = live.filter((m) => m.is_starred);
+          list = live.filter((m) => m.is_starred && !m.archived_at);
           break;
         case "scheduled":
-          list = live.filter((m) => m.status === "scheduled");
+          list = live.filter((m) => m.status === "scheduled" && !m.archived_at);
           break;
         case "snoozed":
           list = live.filter(
             (m) =>
               m.recipient_id === userId &&
+              !m.archived_at &&
               !!m.snoozed_until &&
               new Date(m.snoozed_until).getTime() > Date.now(),
           );
           break;
         case "spam":
-          list = live.filter((m) => m.recipient_id === userId && m.is_spam);
+          list = live.filter((m) => m.recipient_id === userId && m.is_spam && !m.archived_at);
           break;
         case "sent":
-          list = live.filter((m) => m.sender_id === userId && m.status !== "scheduled");
+          list = live.filter(
+            (m) => m.sender_id === userId && m.status !== "scheduled" && !m.archived_at,
+          );
           break;
         case "drafts":
           list = [];
@@ -1058,6 +1064,7 @@ function MailPage() {
             (m) =>
               m.recipient_id === userId &&
               !m.is_spam &&
+              !m.archived_at &&
               m.status !== "scheduled" &&
               (!m.snoozed_until || new Date(m.snoozed_until).getTime() <= Date.now()),
           );
