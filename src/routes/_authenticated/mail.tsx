@@ -1616,18 +1616,21 @@ function MailPage() {
               return (
                 <article key={m.id} className="rounded-xl border border-border bg-surface p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-xs text-muted-foreground">
-                      {openTab === "inbox" ? (
+                    <p className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-muted-foreground">
+                      <span>
                         <span className="mr-1 font-sans text-[11px] font-bold uppercase tracking-tighter text-label-from [font-stretch:semi-condensed]">
                           DA
                         </span>
-                      ) : (
+                        {m.sender_email}
+                      </span>
+                      <span>
                         <span className="mr-1 font-sans text-[11px] font-bold uppercase tracking-tighter text-label-to [font-stretch:semi-condensed]">
                           A
                         </span>
-                      )}
-                      {openTab === "inbox" ? m.sender_email : m.recipient_email}
+                        {m.recipient_email}
+                      </span>
                     </p>
+
 
                     {m.recipient_id === userId && !m.deleted_at && (
                       <div className="flex flex-wrap items-center gap-2">
