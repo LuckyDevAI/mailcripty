@@ -146,6 +146,7 @@ type MessageRow = {
   folder_id: string | null;
   is_starred: boolean;
   deleted_at: string | null;
+  archived_at: string | null;
   status: string;
   scheduled_at: string | null;
   in_reply_to: string | null;
@@ -174,7 +175,15 @@ function MailPage() {
 
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [openTab, setOpenTab] = useState<
-    "inbox" | "sent" | "drafts" | "starred" | "scheduled" | "snoozed" | "spam" | "trash"
+    | "inbox"
+    | "sent"
+    | "drafts"
+    | "starred"
+    | "scheduled"
+    | "snoozed"
+    | "spam"
+    | "trash"
+    | "archive"
   >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
