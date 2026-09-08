@@ -97,7 +97,7 @@ jobs:
           MSIX_IDENTITY_NAME: ${{ secrets.MSIX_IDENTITY_NAME }}
           MSIX_PUBLISHER: ${{ secrets.MSIX_PUBLISHER }}
           MSIX_PUBLISHER_NAME: ${{ secrets.MSIX_PUBLISHER_NAME }}
-        run: node scripts/release-winapp.mjs --version ${{ steps.ver.outputs.value }}
+        run: node scripts/release-winapp.mjs --versione ${{ steps.ver.outputs.value }} --senza-domande
 
       - name: Pubblica il pacchetto come artifact
         uses: actions/upload-artifact@v4

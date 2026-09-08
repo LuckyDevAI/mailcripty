@@ -27,7 +27,7 @@ bun run assets:store
 $env:MSIX_IDENTITY_NAME  = "12345Nome.MailCripty"
 $env:MSIX_PUBLISHER      = "CN=ABCD1234-..."
 $env:MSIX_PUBLISHER_NAME = "MAILCRIPTY"
-bun run release:winapp -- --version 1.0.3
+bun run release:winapp -- --versione 1.0.3
 ```
 
 Risultato: `electron-release/MailCripty-1.0.3-winapp-x64.msix`, non firmato,
@@ -35,17 +35,26 @@ pronto per il caricamento nel Partner Center (la firma la applica Microsoft).
 
 Opzioni:
 
-- `--dev-cert` genera e installa un certificato di prova e firma il pacchetto:
-  serve solo a installarlo in locale, **non** è caricabile nello Store.
-- `--skip-build` riusa `electron-release/win-unpacked` già presente.
-- `--version 1.0.3` forza la versione (default: quella di `package.json`).
+Lo script parla italiano e, se mancano versione o dati di pubblicazione, li
+chiede a schermo (le domande si disattivano con `--senza-domande`).
+
+Opzioni:
+
+- `--versione 1.0.3` forza la versione (default: quella di `package.json`).
+- `--certificato-prova` genera e installa un certificato di prova e firma il
+  pacchetto: serve solo a installarlo su questo computer con un doppio clic,
+  **non** è caricabile nello Store.
+- `--salta-build` riusa `electron-release/win-unpacked` già presente.
+- `--senza-domande` non chiede nulla: usa variabili d'ambiente e valori predefiniti.
+
+Le vecchie opzioni inglesi (`--version`, `--dev-cert`, `--skip-build`) restano valide.
 
 ## Cosa fa lo script
 
 1. `electron-builder --win dir --x64` produce la cartella applicativa non impacchettata.
 2. `winapp manifest generate` scrive `Package.appxmanifest` con identità, editore
    e versione a quattro cifre.
-3. `winapp cert generate` (solo con `--dev-cert`).
+3. `winapp cert generate` (solo con `--certificato-prova`).
 4. `winapp pack` crea l'MSIX; con `--dev-cert` lo firma.
 
 ## CI
