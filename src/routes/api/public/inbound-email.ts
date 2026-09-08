@@ -4,12 +4,19 @@ import { z } from 'zod'
 // Endpoint per la posta in ENTRATA da mittenti esterni (es. Cloudflare Email Routing).
 // Il chiamante deve presentare l'header x-mailcripty-secret con INBOUND_EMAIL_SECRET.
 
+// Alcuni provider inviano "Nome <indirizzo@dominio>": estraiamo sempre l'indirizzo.
+const addressOnly = (value: string) => {
+  const match = value.match(/<([^>]+)>/)
+  return (match?.[1] ?? value).trim().toLowerCase()
+}
+
 const payloadSchema = z.object({
-  to: z.string().trim().toLowerCase().email().max(255),
-  from: z.string().trim().toLowerCase().max(255),
+  to: z.string().trim().max(320).transform(addressOnly).pipe(z.string().email()),
+  from: z.string().trim().max(320).transform(addressOnly),
   subject: z.string().trim().max(300).optional().default(''),
   text: z.string().max(200000).optional().default(''),
 })
+
 
 function safeEqual(a: string, b: string) {
   if (a.length !== b.length) return false
