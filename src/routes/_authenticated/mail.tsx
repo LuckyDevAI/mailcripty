@@ -49,6 +49,7 @@ import { useFolders } from "@/hooks/useFolders";
 import { useContacts } from "@/hooks/useContacts";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useMailSettings } from "@/hooks/useMailSettings";
+import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
 import {
   downloadAttachment,
   formatBytes,
@@ -194,7 +195,8 @@ function MailPage() {
   const folders = useFolders(userId);
   const { contacts } = useContacts(userId);
   const draftStore = useDrafts(userId);
-  const { settings } = useMailSettings(userId);
+  const { settings, save: saveSettings } = useMailSettings(userId);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
   const [attachments, setAttachments] = useState<Record<string, AttachmentRow[]>>({});
   const [query, setQuery] = useState("");
@@ -1143,6 +1145,14 @@ function MailPage() {
 
 
 
+  const readingPane = settings.reading_pane;
+  const selected = visible.find((m) => m.id === selectedId) ?? null;
+  const paneMessages = readingPane === "expanded" ? visible : selected ? [selected] : [];
+  const selectMessage = (m: MessageRow) => {
+    setSelectedId(m.id);
+    if (m.recipient_id === userId && !m.read_at && !m.deleted_at) void handleSetRead(m, true);
+  };
+
   if (loadingProfile) {
     return (
       <main className="flex min-h-screen items-center justify-center">
@@ -1511,6 +1521,11 @@ function MailPage() {
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
+            <ReadingPaneChooser
+              compact
+              value={settings.reading_pane}
+              onChange={(next) => void saveSettings({ reading_pane: next })}
+            />
             <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
               {([
                 "inbox",
@@ -1678,13 +1693,85 @@ function MailPage() {
               ))}
             </div>
           ) : (
-          <div className="mt-5 space-y-3">
-            {visible.length === 0 && (
-              <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-                Nessun messaggio. Prova a scriverti da solo per testare la cifratura.
-              </p>
+          <div
+            className={
+              readingPane === "right"
+                ? "mt-5 grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]"
+                : "mt-5 flex flex-col gap-4"
+            }
+          >
+            {readingPane !== "expanded" && (
+              <div
+                className={`space-y-1 overflow-y-auto rounded-xl border border-border bg-surface p-2 ${
+                  readingPane === "bottom" ? "max-h-72" : "lg:max-h-[70vh]"
+                } ${selected ? "hidden lg:block" : ""}`}
+              >
+                {visible.length === 0 && (
+                  <p className="p-6 text-center text-sm text-muted-foreground">
+                    Nessun messaggio. Prova a scriverti da solo per testare la cifratura.
+                  </p>
+                )}
+                {visible.map((m) => {
+                  const head = m.is_encrypted
+                    ? decrypted[m.id]
+                    : readableMailContent(m.plain_subject, m.plain_body);
+                  const unread = m.recipient_id === userId && !m.read_at;
+                  return (
+                    <button
+                      key={m.id}
+                      onClick={() => selectMessage(m)}
+                      className={`flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left transition-colors ${
+                        selected?.id === m.id ? "bg-primary/10" : "hover:bg-surface-2"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        {unread && <span className="size-1.5 shrink-0 rounded-full bg-primary" />}
+                        <span
+                          className={`truncate font-mono text-xs ${
+                            unread ? "text-foreground" : "text-muted-foreground"
+                          }`}
+                        >
+                          {m.recipient_id === userId ? m.sender_email : m.recipient_email}
+                        </span>
+                        {(attachments[m.id]?.length ?? 0) > 0 && (
+                          <Paperclip className="size-3 shrink-0 text-primary" />
+                        )}
+                      </span>
+                      <span
+                        className={`truncate text-sm ${unread ? "font-semibold" : "font-normal"}`}
+                      >
+                        {head?.subject || (m.is_encrypted ? "Messaggio cifrato" : "(nessun oggetto)")}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {new Date(m.created_at).toLocaleString("it-IT")}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             )}
-            {visible.map((m) => {
+
+            <div
+              className={`min-w-0 space-y-3 ${
+                readingPane !== "expanded" && !selected ? "hidden lg:block" : ""
+              }`}
+            >
+              {readingPane !== "expanded" && selected && (
+                <button
+                  onClick={() => setSelectedId(null)}
+                  className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground lg:hidden"
+                >
+                  ← Indietro
+                </button>
+              )}
+              {paneMessages.length === 0 && (
+                <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  {readingPane === "expanded"
+                    ? "Nessun messaggio. Prova a scriverti da solo per testare la cifratura."
+                    : "Seleziona un messaggio dall'elenco per leggerlo."}
+                </p>
+              )}
+            {paneMessages.map((m) => {
               const open = m.is_encrypted
 
                 ? decrypted[m.id]
@@ -1908,6 +1995,7 @@ function MailPage() {
                 </article>
               );
             })}
+            </div>
           </div>
           )}
 

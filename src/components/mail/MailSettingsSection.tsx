@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useMailSettings } from "@/hooks/useMailSettings";
+import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
 
 const SEVERITIES = [
   { value: "permissive", label: "Permissivo" },
@@ -89,6 +90,25 @@ export function MailSettingsSection({ userId }: { userId: string | null }) {
         La firma viene aggiunta in fondo ai messaggi prima della cifratura. La risposta automatica
         viene inviata al massimo una volta al giorno per ogni mittente e viaggia sempre in chiaro.
       </p>
+
+      <div className="mt-6 rounded-xl border border-border p-4">
+        <h3 className="text-sm font-semibold">Riquadro di lettura</h3>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Scegli dove aprire il messaggio selezionato. La scelta viene salvata subito.
+        </p>
+        <div className="mt-3">
+          <ReadingPaneChooser
+            value={settings.reading_pane}
+            onChange={(next) => {
+              void save({ reading_pane: next }).then(({ error }) =>
+                error
+                  ? toast.error("Impostazione non salvata", { description: error })
+                  : toast.success("Riquadro di lettura aggiornato"),
+              );
+            }}
+          />
+        </div>
+      </div>
 
       <div className="mt-5 grid gap-6 md:grid-cols-2">
         <div className="space-y-3">
