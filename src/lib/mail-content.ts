@@ -21,6 +21,17 @@ export function stripMailHtml(value: string) {
     value
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      // Conserva i link: "testo <url>"
+      .replace(
+        /<a\b[^>]*href\s*=\s*["']?(https?:\/\/[^"'\s>]+)["']?[^>]*>([\s\S]*?)<\/a>/gi,
+        (_match, href: string, inner: string) => {
+          const label = decodeHtmlEntities(inner.replace(/<[^>]+>/g, ' '))
+            .replace(/\s+/g, ' ')
+            .trim()
+          if (!label || label === href) return ` ${href} `
+          return ` ${label}: ${href} `
+        },
+      )
       .replace(/<\s*br\s*\/?>/gi, '\n')
       .replace(/<\/(p|div|tr|h[1-6])>/gi, '\n\n')
       .replace(/<li[^>]*>/gi, '• ')
@@ -32,6 +43,7 @@ export function stripMailHtml(value: string) {
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
+
 
 function decodeBase64Utf8(value: string) {
   const clean = value.replace(/\s+/g, '')
