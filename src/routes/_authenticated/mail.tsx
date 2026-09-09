@@ -1844,9 +1844,11 @@ function MailPage() {
                           Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
                         </p>
                       )}
-                      <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
-                        {open.body}
-                      </p>
+                      <MailBodyText
+                        text={open.body}
+                        className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
+                      />
+
                       {(attachments[m.id]?.length ?? 0) > 0 && (
                         <ul className="mt-3 space-y-1 border-t border-border pt-3">
                           {attachments[m.id]!.map((a) => (
