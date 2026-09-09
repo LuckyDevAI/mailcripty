@@ -207,6 +207,7 @@ function MailPage() {
   useEffect(() => {
     if (!prefilledTo) return;
     setTo(prefilledTo);
+    setComposeOpen(true);
     void navigate({ to: "/mail", search: {}, replace: true });
     requestAnimationFrame(() => {
       const el = document.getElementById("to") as HTMLInputElement | null;
@@ -222,6 +223,7 @@ function MailPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
   const [draftId, setDraftId] = useState<string | null>(null);
+  const [composeOpen, setComposeOpen] = useState(false);
   const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
   const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
@@ -824,6 +826,7 @@ function MailPage() {
     );
     setReplyTo(forward ? null : { id: row.id, threadId: row.thread_id ?? row.id });
     setFiles([]);
+    setComposeOpen(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -872,6 +875,7 @@ function MailPage() {
       setSubject(plain.subject);
       setBody(plain.body);
       setDraftId(id);
+      setComposeOpen(true);
       setScheduledAt(row.scheduled_at ? row.scheduled_at.slice(0, 16) : "");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
