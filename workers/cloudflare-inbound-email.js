@@ -90,9 +90,17 @@ const stripHtml = (s) =>
   s
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(
+      /<a\b[^>]*href\s*=\s*["']?(https?:\/\/[^"'\s>]+)["']?[^>]*>([\s\S]*?)<\/a>/gi,
+      (_m, href, inner) => {
+        const label = String(inner).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        return !label || label === href ? ` ${href} ` : ` ${label}: ${href} `;
+      },
+    )
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p>/gi, "\n\n")
     .replace(/<[^>]+>/g, " ")
+
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
