@@ -1341,12 +1341,28 @@ function MailPage() {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-[100rem] flex-1 gap-6 px-6 py-8 lg:grid-cols-[340px_minmax(0,1fr)]">
+      <div
+        className={`mx-auto grid w-full max-w-[100rem] flex-1 gap-6 px-6 py-8 ${
+          composeOpen ? "lg:grid-cols-[340px_minmax(0,1fr)]" : "lg:grid-cols-1"
+        }`}
+      >
+        {composeOpen ? (
         <section className="panel order-2 min-w-0 h-fit p-6 lg:order-1">
-          <h2 className="flex items-center gap-2 text-base font-semibold">
-            <Send className="size-4 text-primary" />{" "}
-            {replyTo ? "Risposta" : draftId ? "Bozza in corso" : "Nuovo messaggio"}
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <Send className="size-4 text-primary" />{" "}
+              {replyTo ? "Risposta" : draftId ? "Bozza in corso" : "Nuovo messaggio"}
+            </h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1 px-2 text-xs"
+              onClick={() => setComposeOpen(false)}
+            >
+              <X className="size-3" /> Chiudi
+            </Button>
+          </div>
+
 
           <div className="mt-5 space-y-4">
             <div className="space-y-2">
