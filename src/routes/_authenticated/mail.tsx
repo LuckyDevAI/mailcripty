@@ -1693,18 +1693,19 @@ function MailPage() {
               ))}
             </div>
           ) : (
+          <div className="@container mt-5">
           <div
             className={
               readingPane === "right"
-                ? "mt-5 grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]"
-                : "mt-5 flex flex-col gap-4"
+                ? "grid gap-4 @[520px]:grid-cols-[minmax(200px,260px)_minmax(0,1fr)]"
+                : "flex flex-col gap-4"
             }
           >
             {readingPane !== "expanded" && (
               <div
                 className={`space-y-1 overflow-y-auto rounded-xl border border-border bg-surface p-2 ${
-                  readingPane === "bottom" ? "max-h-72" : "lg:max-h-[70vh]"
-                } ${selected ? "hidden lg:block" : ""}`}
+                  readingPane === "bottom" ? "max-h-72" : "@[520px]:max-h-[70vh]"
+                } ${selected ? "hidden @[520px]:block" : ""}`}
               >
                 {visible.length === 0 && (
                   <p className="p-6 text-center text-sm text-muted-foreground">
@@ -1996,6 +1997,7 @@ function MailPage() {
               );
             })}
             </div>
+          </div>
           </div>
           )}
 
