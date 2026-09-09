@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useMailSettings } from "@/hooks/useMailSettings";
+import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
 
 const SEVERITIES = [
   { value: "permissive", label: "Permissivo" },
