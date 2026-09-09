@@ -1145,8 +1145,7 @@ function MailPage() {
 
 
 
-  if (loadingProfile) {
-    const readingPane = settings.reading_pane;
+  const readingPane = settings.reading_pane;
   const selected = visible.find((m) => m.id === selectedId) ?? null;
   const paneMessages = readingPane === "expanded" ? visible : selected ? [selected] : [];
   const selectMessage = (m: MessageRow) => {
@@ -1154,7 +1153,8 @@ function MailPage() {
     if (m.recipient_id === userId && !m.read_at && !m.deleted_at) void handleSetRead(m, true);
   };
 
-  return (
+  if (loadingProfile) {
+    return (
       <main className="flex min-h-screen items-center justify-center">
         <Loader2 className="size-6 animate-spin text-primary" />
       </main>
