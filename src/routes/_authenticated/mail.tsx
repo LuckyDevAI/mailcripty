@@ -1337,7 +1337,7 @@ function MailPage() {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[380px_1fr]">
+      <div className="mx-auto grid w-full max-w-[100rem] flex-1 gap-6 px-6 py-8 lg:grid-cols-[340px_minmax(0,1fr)]">
         <section className="panel order-2 min-w-0 h-fit p-6 lg:order-1">
           <h2 className="flex items-center gap-2 text-base font-semibold">
             <Send className="size-4 text-primary" />{" "}
@@ -1697,15 +1697,15 @@ function MailPage() {
           <div
             className={
               readingPane === "right"
-                ? "grid gap-4 @[520px]:grid-cols-[minmax(200px,260px)_minmax(0,1fr)]"
+                ? "grid gap-4 @[420px]:grid-cols-[minmax(150px,230px)_minmax(0,1fr)]"
                 : "flex flex-col gap-4"
             }
           >
             {readingPane !== "expanded" && (
               <div
                 className={`space-y-1 overflow-y-auto rounded-xl border border-border bg-surface p-2 ${
-                  readingPane === "bottom" ? "max-h-72" : "@[520px]:max-h-[70vh]"
-                } ${selected ? "hidden @[520px]:block" : ""}`}
+                  readingPane === "bottom" ? "max-h-72" : "@[420px]:max-h-[70vh]"
+                } ${selected ? "hidden @[420px]:block" : ""}`}
               >
                 {visible.length === 0 && (
                   <p className="p-6 text-center text-sm text-muted-foreground">
