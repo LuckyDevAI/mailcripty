@@ -68,8 +68,16 @@ function decodeQuotedPrintable(value: string) {
 }
 
 function isBase64(value: string) {
-  const compact = value.replace(/\s+/g, '')
-  return compact.length >= 32 && /^[a-z0-9+/]+={0,2}$/i.test(compact)
+  // Il base64 vero non contiene spazi: solo righe lunghe separate da a capo.
+  // Un testo normale ("Ciao come stai...") deve restare intatto.
+  const lines = value.trim().split(/\r?\n/).filter((line) => line.trim() !== '')
+  if (lines.length === 0) return false
+  if (lines.some((line) => /[ \t]/.test(line))) return false
+  const compact = lines.join('')
+  if (compact.length < 32 || compact.length % 4 !== 0) return false
+  if (!/^[a-z0-9+/]+={0,2}$/i.test(compact)) return false
+  // Un base64 reale mescola maiuscole, minuscole e in genere cifre o simboli.
+  return /[a-z]/.test(compact) && /[A-Z]/.test(compact) && /[0-9+/]/.test(compact)
 }
 
 export function decodeMailSubject(value: string) {
@@ -97,6 +105,8 @@ export function decodeMailBody(value: string) {
         character === '\n' || character === '\r' || character === '\t' || character >= ' ',
       ).length
       if (!decoded || printable / decoded.length < 0.85) break
+      // Se la decodifica produce caratteri di sostituzione non era base64.
+      if (decoded.includes('\uFFFD')) break
       text = decoded.trim()
     } catch {
       break
