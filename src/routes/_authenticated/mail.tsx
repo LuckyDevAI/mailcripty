@@ -1697,15 +1697,15 @@ function MailPage() {
           <div
             className={
               readingPane === "right"
-                ? "grid gap-4 @[520px]:grid-cols-[minmax(200px,260px)_minmax(0,1fr)]"
+                ? "grid gap-4 @[420px]:grid-cols-[minmax(200px,260px)_minmax(0,1fr)]"
                 : "flex flex-col gap-4"
             }
           >
             {readingPane !== "expanded" && (
               <div
                 className={`space-y-1 overflow-y-auto rounded-xl border border-border bg-surface p-2 ${
-                  readingPane === "bottom" ? "max-h-72" : "@[520px]:max-h-[70vh]"
-                } ${selected ? "hidden @[520px]:block" : ""}`}
+                  readingPane === "bottom" ? "max-h-72" : "@[420px]:max-h-[70vh]"
+                } ${selected ? "hidden @[420px]:block" : ""}`}
               >
                 {visible.length === 0 && (
                   <p className="p-6 text-center text-sm text-muted-foreground">
