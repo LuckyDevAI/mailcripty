@@ -62,10 +62,85 @@ Il pacchetto **non va firmato** con un certificato proprio: caricalo così com'�
 
 ## 3. Pubblicazione
 
-1. Partner Center → il prodotto → **Invii → Pacchetti**: carica l'`.appx`.
+1. Partner Center → il prodotto → **Invii → Pacchetti**: carica l'`.appx`
+   (`electron-release/MailCripty-1.0.3-x64.appx`).
 2. Compila Proprietà (categoria *Produttività*), Età, Descrizione Store,
    screenshot e informativa privacy (`https://mailcripty.com/privacy`).
-3. Invia alla certificazione. Approvazione tipica: 24–72 ore.
+3. Compila **Dichiarazione sull'uso della crittografia** (vedi §3.1).
+4. Compila **Note per la certificazione** con l'account di prova (vedi §3.2).
+5. Invia alla certificazione. Approvazione tipica: 24–72 ore.
+
+### 3.1 Export compliance (crittografia)
+
+MailCripty usa crittografia, quindi la domanda va risposta con attenzione:
+Partner Center → Invio → **Proprietà → Dichiarazioni sull'esportazione**.
+
+| Domanda | Risposta |
+| --- | --- |
+| L'app usa, chiama o contiene crittografia? | **Sì** |
+| La crittografia è limitata a autenticazione, DRM, protezione dati e HTTPS? | **Sì** |
+| L'app usa solo algoritmi standard e pubblici (AES, RSA, TLS)? | **Sì** |
+
+MailCripty usa AES-256-GCM, RSA-OAEP ed Ed25519 tramite le Web Crypto API del
+sistema: nessun algoritmo proprietario, nessun modulo crittografico
+personalizzato. Questo rientra nell'esenzione standard e non richiede un numero
+di classificazione ECCN dedicato. Testo pronto da incollare nel campo note:
+
+> MailCripty implementa cifratura end-to-end della posta usando esclusivamente
+> algoritmi standard e pubblicamente disponibili (AES-256-GCM, RSA-OAEP,
+> Ed25519, TLS) tramite le Web Crypto API di sistema. La crittografia è usata
+> solo per proteggere i dati dell'utente e autenticare gli aggiornamenti. Il
+> modulo crittografico client è pubblico:
+> https://github.com/toptickets/mailcripty.com
+
+Link utili per la scheda Store:
+`https://mailcripty.com/privacy`, `https://mailcripty.com/eula`,
+`https://mailcripty.com/sicurezza`, `https://mailcripty.com/trasparenza`.
+
+### 3.2 Note per i revisori Microsoft
+
+Un'app di posta cifrata dietro login viene **sempre** rifiutata se i revisori
+non riescono a entrare. Nel campo *Note per la certificazione* servono:
+
+1. Un account di prova già registrato su `@mailcripty.com` con qualche
+   messaggio in casella.
+2. La sua **Master Password**: senza quella il revisore vede solo la schermata
+   di sblocco e chiude l'invio come "non testabile".
+3. Le istruzioni essenziali.
+
+Testo pronto da adattare:
+
+> Test account
+> Email: store.review@mailcripty.com
+> Password di accesso: <password account>
+> Master Password (sblocca le chiavi): <master password>
+>
+> Come provare l'app:
+> 1. Avviare MailCripty e fare clic su "Accedi".
+> 2. Inserire email e password dell'account di prova.
+> 3. Inserire la Master Password quando richiesta: sblocca le chiavi di
+>    cifratura salvate sul dispositivo.
+> 4. La casella "In arrivo" contiene messaggi di esempio già cifrati.
+> 5. "Nuova mail" apre la composizione; l'invio verso un altro indirizzo
+>    @mailcripty.com viene cifrato sul dispositivo prima della trasmissione.
+>
+> L'app richiede una connessione a Internet. Non richiede pagamento per il test:
+> l'account di prova è sul piano gratuito.
+
+L'account di prova va creato una sola volta dal sito e riutilizzato a ogni
+invio. Non usare un account reale di un cliente.
+
+### 3.3 Checklist prima di inviare
+
+- [ ] `bun run version:bump patch` eseguito e versione allineata
+- [ ] `bun run assets:store` eseguito (icone in `build/appx/`)
+- [ ] pacchetto `.appx` generato con le tre variabili `MSIX_*`
+- [ ] almeno 1 screenshot 1366x768 o superiore
+- [ ] descrizione Store, categoria e fascia d'età compilate
+- [ ] URL privacy raggiungibile pubblicamente
+- [ ] dichiarazione crittografia compilata (§3.1)
+- [ ] account di prova + Master Password nelle note (§3.2)
+
 
 Dopo l'approvazione l'app è installabile con un clic dal Store e da link
 diretto `ms-windows-store://pdp/?productid=<ID>`: Windows la considera firmata
