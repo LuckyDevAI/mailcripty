@@ -496,6 +496,7 @@ function MailPage() {
     setReplyTo(null);
     if (draftId) void draftStore.remove(draftId);
     setDraftId(null);
+    setComposeOpen(false);
   };
 
   const withSignature = (text: string) =>
