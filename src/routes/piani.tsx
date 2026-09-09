@@ -128,7 +128,7 @@ function PricingPage() {
                   </span>
                 )}
                 <h2 className="font-mono text-xl font-semibold uppercase tracking-[0.16em]">
-                  {plan.tier === "free" ? "Free 6 mesi" : plan.name}
+                  {plan.tier === "free" ? "Free 3 mesi" : plan.name}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{t(`plan.${plan.tier}.tagline`)}</p>
                 <span className="mt-6 inline-flex w-fit items-center gap-3">
