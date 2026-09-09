@@ -1535,12 +1535,28 @@ function MailPage() {
             </p>
           </div>
         </section>
+        ) : null}
 
         <section className="panel order-1 min-w-0 p-6 lg:order-2">
           <div className="flex flex-wrap items-center gap-4">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
+            <Button
+              size="sm"
+              className="h-7 gap-1 px-3 text-xs"
+              onClick={() => {
+                setComposeOpen(true);
+                requestAnimationFrame(() => {
+                  const el = document.getElementById("to") as HTMLInputElement | null;
+                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  el?.focus();
+                });
+              }}
+            >
+              <Send className="size-3" /> Nuova mail
+            </Button>
+
             <ReadingPaneChooser
               compact
               value={settings.reading_pane}
