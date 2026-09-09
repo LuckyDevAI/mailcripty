@@ -1693,11 +1693,12 @@ function MailPage() {
               ))}
             </div>
           ) : (
+          <div className="@container mt-5">
           <div
             className={
               readingPane === "right"
-                ? "@container mt-5 grid gap-4 @[520px]:grid-cols-[minmax(200px,260px)_minmax(0,1fr)]"
-                : "@container mt-5 flex flex-col gap-4"
+                ? "grid gap-4 @[520px]:grid-cols-[minmax(200px,260px)_minmax(0,1fr)]"
+                : "flex flex-col gap-4"
             }
           >
             {readingPane !== "expanded" && (
