@@ -1998,6 +1998,7 @@ function MailPage() {
             })}
             </div>
           </div>
+          </div>
           )}
 
         </section>
