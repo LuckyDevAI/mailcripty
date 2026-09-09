@@ -56,8 +56,12 @@ function decodeBase64(input) {
 }
 
 function looksLikeBase64(input) {
-  const clean = input.replace(/\s+/g, "");
-  return clean.length >= 32 && /^[A-Za-z0-9+/]+={0,2}$/.test(clean);
+  const lines = input.trim().split(/\r?\n/).filter((l) => l.trim() !== "");
+  if (!lines.length || lines.some((l) => /[ \t]/.test(l))) return false;
+  const clean = lines.join("");
+  if (clean.length < 32 || clean.length % 4 !== 0) return false;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) return false;
+  return /[a-z]/.test(clean) && /[A-Z]/.test(clean) && /[0-9+/]/.test(clean);
 }
 
 function decodeLegacyBody(input) {
@@ -65,7 +69,7 @@ function decodeLegacyBody(input) {
   for (let pass = 0; pass < 3 && looksLikeBase64(text); pass++) {
     try {
       const decoded = decodeBase64(text);
-      if (!decoded || decoded === text) break;
+      if (!decoded || decoded === text || decoded.includes("\uFFFD")) break;
       text = decoded.trim();
     } catch {
       break;

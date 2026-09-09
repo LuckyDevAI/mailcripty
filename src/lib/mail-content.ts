@@ -105,6 +105,8 @@ export function decodeMailBody(value: string) {
         character === '\n' || character === '\r' || character === '\t' || character >= ' ',
       ).length
       if (!decoded || printable / decoded.length < 0.85) break
+      // Se la decodifica produce caratteri di sostituzione non era base64.
+      if (decoded.includes('\uFFFD')) break
       text = decoded.trim()
     } catch {
       break
