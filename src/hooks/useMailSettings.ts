@@ -13,7 +13,11 @@ export type MailSettings = {
   spam_severity: "permissive" | "normal" | "strict";
   spam_blocklist: string[];
   spam_safelist: string[];
+  reading_pane: ReadingPane;
 };
+
+/** Posizione del riquadro di lettura nella casella. */
+export type ReadingPane = "right" | "bottom" | "expanded";
 
 const EMPTY: MailSettings = {
   signature: "",
