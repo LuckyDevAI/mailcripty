@@ -1187,6 +1187,9 @@ function MailPage() {
                   if (e.key === "Enter" && hasVault) void handleUnlock();
                 }}
               />
+              <p className="text-xs font-semibold text-gold">
+                Da 5 a 20 caratteri, quello che vuoi tu, MA NON DIMENTICARLA
+              </p>
               <p className="text-xs text-muted-foreground">
                 Per sicurezza almeno ogni {VAULT_SESSION_HOURS} ore reinserire la "MASTERPASSWORD"
               </p>
