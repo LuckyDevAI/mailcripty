@@ -14,7 +14,7 @@ export function MailBodyText({ text, className }: { text: string; className?: st
             href={part}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="break-all font-medium text-primary underline underline-offset-2"
+            className="break-all font-semibold text-gold underline underline-offset-2 hover:opacity-80"
           >
             {part}
           </a>
