@@ -1697,7 +1697,7 @@ function MailPage() {
           <div
             className={
               readingPane === "right"
-                ? "grid gap-4 @[420px]:grid-cols-[minmax(200px,260px)_minmax(0,1fr)]"
+                ? "grid gap-4 @[420px]:grid-cols-[minmax(150px,230px)_minmax(0,1fr)]"
                 : "flex flex-col gap-4"
             }
           >
