@@ -90,6 +90,25 @@ export function MailSettingsSection({ userId }: { userId: string | null }) {
         viene inviata al massimo una volta al giorno per ogni mittente e viaggia sempre in chiaro.
       </p>
 
+      <div className="mt-6 rounded-xl border border-border p-4">
+        <h3 className="text-sm font-semibold">Riquadro di lettura</h3>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Scegli dove aprire il messaggio selezionato. La scelta viene salvata subito.
+        </p>
+        <div className="mt-3">
+          <ReadingPaneChooser
+            value={settings.reading_pane}
+            onChange={(next) => {
+              void save({ reading_pane: next }).then(({ error }) =>
+                error
+                  ? toast.error("Impostazione non salvata", { description: error })
+                  : toast.success("Riquadro di lettura aggiornato"),
+              );
+            }}
+          />
+        </div>
+      </div>
+
       <div className="mt-5 grid gap-6 md:grid-cols-2">
         <div className="space-y-3">
           <label className="flex items-center gap-2 text-sm">
