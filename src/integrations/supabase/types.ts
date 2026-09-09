@@ -986,6 +986,7 @@ export type Database = {
           autoreply_subject: string
           autoreply_to: string | null
           created_at: string
+          reading_pane: string
           signature: string
           signature_enabled: boolean
           spam_blocklist: string[]
@@ -1002,6 +1003,7 @@ export type Database = {
           autoreply_subject?: string
           autoreply_to?: string | null
           created_at?: string
+          reading_pane?: string
           signature?: string
           signature_enabled?: boolean
           spam_blocklist?: string[]
@@ -1018,6 +1020,7 @@ export type Database = {
           autoreply_subject?: string
           autoreply_to?: string | null
           created_at?: string
+          reading_pane?: string
           signature?: string
           signature_enabled?: boolean
           spam_blocklist?: string[]
