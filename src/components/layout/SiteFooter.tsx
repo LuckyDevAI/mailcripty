@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { ThemePicker } from "@/components/layout/ThemePicker";
@@ -13,6 +14,7 @@ const START_YEAR = 2020;
 
 export function SiteFooter() {
   const { t } = useI18n();
+  const [open, setOpen] = useState(false);
   const currentYear = new Date().getFullYear();
   const endYear = Math.max(currentYear + 4, 2030);
 
@@ -57,14 +59,27 @@ export function SiteFooter() {
     <>
     <SupportChat />
     <footer className="border-t border-border bg-surface/60">
-      <div className="mx-auto w-full max-w-6xl px-6 py-12">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
+      <div className="mx-auto w-full max-w-6xl px-6 py-6">
+        <div className="flex items-center gap-3">
+          <Logo size={36} withWordmark tagline />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label={open ? "Chiudi menu" : "Apri menu"}
+            className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-surface-raised text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+          </button>
+        </div>
+
+        {open ? (
+        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
           <div>
-            <Logo size={44} withWordmark tagline />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+            <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
               {t("footer.desc")}
             </p>
-            <ul className="mt-5 flex flex-wrap gap-2">
+            <ul className="mt-4 flex flex-wrap gap-2">
               {[
                 { icon: ShieldCheck, label: "E2EE" },
                 { icon: ServerOff, label: "Zero-knowledge" },
@@ -72,7 +87,7 @@ export function SiteFooter() {
               ].map((b) => (
                 <li
                   key={b.label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-raised px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-raised px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
                 >
                   <b.icon className="size-3 text-primary" /> {b.label}
                 </li>
@@ -149,8 +164,9 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
+        ) : null}
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+        <div className="mt-6 flex flex-col gap-4 border-t border-border pt-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p className="font-mono text-xs">
             MAILCRIPTY
             <br />
