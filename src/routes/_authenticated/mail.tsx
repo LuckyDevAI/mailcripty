@@ -1425,7 +1425,7 @@ function MailPage() {
                   if (html && !plain) {
                     e.preventDefault();
                     const target = e.currentTarget;
-                    const text = readableMailContent(html).body;
+                    const text = readableMailContent(null, html).body;
                     const start = target.selectionStart ?? body.length;
                     const end = target.selectionEnd ?? body.length;
                     setBody(body.slice(0, start) + text + body.slice(end));
