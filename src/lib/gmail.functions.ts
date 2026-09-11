@@ -23,7 +23,7 @@ export const startGmailConnect = createServerFn({ method: "POST" })
     const sandboxHost =
       url.hostname === "localhost" ? request.headers.get("x-forwarded-host") : null;
     const returnUrl = new URL(
-      "/oauth/gmail/return",
+      "/api/public/oauth-gmail-return",
       sandboxHost ? `https://${sandboxHost}` : url.origin,
     ).toString();
 
