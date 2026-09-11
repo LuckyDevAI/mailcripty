@@ -40,6 +40,7 @@ import { Route as ApiPublicCryptoSourceRouteImport } from './routes/api/public/c
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
+import { Route as ApiPublicOauthGmailReturnRouteImport } from './routes/api/public/oauth-gmail-return'
 import { Route as ApiPublicSpamRetrainRouteImport } from './routes/api/public/spam-retrain'
 import { Route as OauthGmailReturnRouteImport } from './routes/oauth/gmail/return'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
@@ -203,6 +204,12 @@ const ApiPublicMailCronRoute = ApiPublicMailCronRouteImport.update({
   path: '/api/public/mail-cron',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOauthGmailReturnRoute =
+  ApiPublicOauthGmailReturnRouteImport.update({
+    id: '/api/public/oauth-gmail-return',
+    path: '/api/public/oauth-gmail-return',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSpamRetrainRoute = ApiPublicSpamRetrainRouteImport.update({
   id: '/api/public/spam-retrain',
   path: '/api/public/spam-retrain',
@@ -266,6 +273,7 @@ export interface FileRoutesByFullPath {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -304,6 +312,7 @@ export interface FileRoutesByTo {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -344,6 +353,7 @@ export interface FileRoutesById {
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
+  '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/api/public/oauth-gmail-return'
     | '/api/public/spam-retrain'
     | '/oauth/gmail/return'
     | '/admin/'
@@ -422,6 +433,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/api/public/oauth-gmail-return'
     | '/api/public/spam-retrain'
     | '/oauth/gmail/return'
     | '/admin'
@@ -461,6 +473,7 @@ export interface FileRouteTypes {
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
+    | '/api/public/oauth-gmail-return'
     | '/api/public/spam-retrain'
     | '/oauth/gmail/return'
     | '/_authenticated/admin/'
@@ -494,6 +507,7 @@ export interface RootRouteChildren {
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
+  ApiPublicOauthGmailReturnRoute: typeof ApiPublicOauthGmailReturnRoute
   ApiPublicSpamRetrainRoute: typeof ApiPublicSpamRetrainRoute
   OauthGmailReturnRoute: typeof OauthGmailReturnRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -721,6 +735,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMailCronRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/oauth-gmail-return': {
+      id: '/api/public/oauth-gmail-return'
+      path: '/api/public/oauth-gmail-return'
+      fullPath: '/api/public/oauth-gmail-return'
+      preLoaderRoute: typeof ApiPublicOauthGmailReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/spam-retrain': {
       id: '/api/public/spam-retrain'
       path: '/api/public/spam-retrain'
@@ -815,6 +836,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,
+  ApiPublicOauthGmailReturnRoute: ApiPublicOauthGmailReturnRoute,
   ApiPublicSpamRetrainRoute: ApiPublicSpamRetrainRoute,
   OauthGmailReturnRoute: OauthGmailReturnRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
