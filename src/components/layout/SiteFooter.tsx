@@ -162,8 +162,9 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
+        ) : null}
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+        <div className="mt-6 flex flex-col gap-4 border-t border-border pt-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p className="font-mono text-xs">
             MAILCRIPTY
             <br />
