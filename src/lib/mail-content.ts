@@ -50,7 +50,7 @@ function decodeBase64Utf8(value: string) {
   const padded = clean.padEnd(Math.ceil(clean.length / 4) * 4, '=')
   const binary = atob(padded)
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0))
-  return new TextDecoder('utf-8').decode(bytes)
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
 }
 
 function decodeQuotedPrintable(value: string) {
@@ -80,6 +80,19 @@ function isBase64(value: string) {
   return /[a-z]/.test(compact) && /[A-Z]/.test(compact) && /[0-9+/]/.test(compact)
 }
 
+function isPlausibleDecodedMail(value: string) {
+  if (!value || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)) return false
+  const characters = [...value]
+  const readable = characters.filter((character) =>
+    character === '\n' || character === '\r' || character === '\t' || /[\p{L}\p{N}\p{P}\p{Zs}]/u.test(character),
+  ).length
+  if (readable / characters.length < 0.98) return false
+
+  // Un corpo email decodificato contiene normalmente parole separate,
+  // punteggiatura oppure markup. Evita di reinterpretare testo semplice.
+  return /\s|[.,;:!?@<>/]/u.test(value)
+}
+
 export function decodeMailSubject(value: string) {
   return value
     .replace(/\?=\s+=\?/g, '?==?')
@@ -101,12 +114,7 @@ export function decodeMailBody(value: string) {
   for (let pass = 0; pass < 3 && isBase64(text); pass += 1) {
     try {
       const decoded = decodeBase64Utf8(text)
-      const printable = [...decoded].filter((character) =>
-        character === '\n' || character === '\r' || character === '\t' || character >= ' ',
-      ).length
-      if (!decoded || printable / decoded.length < 0.85) break
-      // Se la decodifica produce caratteri di sostituzione non era base64.
-      if (decoded.includes('\uFFFD')) break
+      if (!isPlausibleDecodedMail(decoded)) break
       text = decoded.trim()
     } catch {
       break
@@ -122,6 +130,15 @@ export function decodeMailBody(value: string) {
   }
 
   return /<\/?[a-z][\s\S]*>/i.test(text) ? stripMailHtml(text) : text.trim()
+}
+
+/**
+ * Normalizzazione sicura per un messaggio già decodificato dal gateway MIME.
+ * Non tenta mai di indovinare Base64: il testo salvato non può essere alterato.
+ */
+export function normalizeIncomingMailBody(value: string) {
+  const text = value.trim()
+  return /<\/?[a-z][\s\S]*>/i.test(text) ? stripMailHtml(text) : text
 }
 
 export function readableMailContent(subject: string | null, body: string | null) {
