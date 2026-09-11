@@ -28,6 +28,7 @@ import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
 import { Route as WarrantCanaryRouteImport } from './routes/warrant-canary'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
+import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
@@ -40,6 +41,7 @@ import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
 import { Route as ApiPublicSpamRetrainRouteImport } from './routes/api/public/spam-retrain'
+import { Route as OauthGmailReturnRouteImport } from './routes/oauth/gmail/return'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -140,6 +142,11 @@ const AuthenticatedFirmaDigitaleRoute =
     path: '/firma-digitale',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedGmailRoute = AuthenticatedGmailRouteImport.update({
+  id: '/gmail',
+  path: '/gmail',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMailRoute = AuthenticatedMailRouteImport.update({
   id: '/mail',
   path: '/mail',
@@ -201,6 +208,11 @@ const ApiPublicSpamRetrainRoute = ApiPublicSpamRetrainRouteImport.update({
   path: '/api/public/spam-retrain',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OauthGmailReturnRoute = OauthGmailReturnRouteImport.update({
+  id: '/oauth/gmail/return',
+  path: '/oauth/gmail/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -243,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/warrant-canary': typeof WarrantCanaryRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
+  '/gmail': typeof AuthenticatedGmailRoute
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
@@ -254,6 +267,7 @@ export interface FileRoutesByFullPath {
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
+  '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -279,6 +293,7 @@ export interface FileRoutesByTo {
   '/warrant-canary': typeof WarrantCanaryRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
+  '/gmail': typeof AuthenticatedGmailRoute
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
@@ -290,6 +305,7 @@ export interface FileRoutesByTo {
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
+  '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -317,6 +333,7 @@ export interface FileRoutesById {
   '/warrant-canary': typeof WarrantCanaryRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
+  '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
@@ -328,6 +345,7 @@ export interface FileRoutesById {
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
+  '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -355,6 +373,7 @@ export interface FileRouteTypes {
     | '/warrant-canary'
     | '/calendario'
     | '/firma-digitale'
+    | '/gmail'
     | '/mail'
     | '/mailcripty'
     | '/rubrica'
@@ -366,6 +385,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/spam-retrain'
+    | '/oauth/gmail/return'
     | '/admin/'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -391,6 +411,7 @@ export interface FileRouteTypes {
     | '/warrant-canary'
     | '/calendario'
     | '/firma-digitale'
+    | '/gmail'
     | '/mail'
     | '/mailcripty'
     | '/rubrica'
@@ -402,6 +423,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/spam-retrain'
+    | '/oauth/gmail/return'
     | '/admin'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -428,6 +450,7 @@ export interface FileRouteTypes {
     | '/warrant-canary'
     | '/_authenticated/calendario'
     | '/_authenticated/firma-digitale'
+    | '/_authenticated/gmail'
     | '/_authenticated/mail'
     | '/_authenticated/mailcripty'
     | '/_authenticated/rubrica'
@@ -439,6 +462,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/spam-retrain'
+    | '/oauth/gmail/return'
     | '/_authenticated/admin/'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -471,6 +495,7 @@ export interface RootRouteChildren {
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
   ApiPublicSpamRetrainRoute: typeof ApiPublicSpamRetrainRoute
+  OauthGmailReturnRoute: typeof OauthGmailReturnRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -612,6 +637,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFirmaDigitaleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/gmail': {
+      id: '/_authenticated/gmail'
+      path: '/gmail'
+      fullPath: '/gmail'
+      preLoaderRoute: typeof AuthenticatedGmailRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mail': {
       id: '/_authenticated/mail'
       path: '/mail'
@@ -696,6 +728,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSpamRetrainRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oauth/gmail/return': {
+      id: '/oauth/gmail/return'
+      path: '/oauth/gmail/return'
+      fullPath: '/oauth/gmail/return'
+      preLoaderRoute: typeof OauthGmailReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -730,6 +769,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedFirmaDigitaleRoute: typeof AuthenticatedFirmaDigitaleRoute
+  AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMailcriptyRoute: typeof AuthenticatedMailcriptyRoute
   AuthenticatedRubricaRoute: typeof AuthenticatedRubricaRoute
@@ -740,6 +780,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedFirmaDigitaleRoute: AuthenticatedFirmaDigitaleRoute,
+  AuthenticatedGmailRoute: AuthenticatedGmailRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMailcriptyRoute: AuthenticatedMailcriptyRoute,
   AuthenticatedRubricaRoute: AuthenticatedRubricaRoute,
@@ -775,6 +816,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,
   ApiPublicSpamRetrainRoute: ApiPublicSpamRetrainRoute,
+  OauthGmailReturnRoute: OauthGmailReturnRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

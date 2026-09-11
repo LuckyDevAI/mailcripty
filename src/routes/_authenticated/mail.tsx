@@ -1306,6 +1306,11 @@ function MailPage() {
               </Link>
             </Button>
             <Button asChild variant="secondary" size="sm">
+              <Link to="/gmail">
+                <Mail className="size-4" /> Gmail
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
               <Link to="/calendario">
                 <CalendarDays className="size-4" /> Calendario
               </Link>
