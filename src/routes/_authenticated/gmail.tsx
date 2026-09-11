@@ -158,7 +158,23 @@ function GmailPage() {
               </Button>
             )}
           </div>
+
+          {authUrl ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Se la finestra non si apre,{" "}
+              <a
+                href={authUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-primary underline underline-offset-4"
+              >
+                apri qui l'autorizzazione Google
+              </a>
+              .
+            </p>
+          ) : null}
         </section>
+
 
         {connected ? (
           <>
