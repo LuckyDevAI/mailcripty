@@ -173,14 +173,7 @@ export function SiteFooter() {
         </div>
         ) : null}
 
-        <div className="mt-6 flex flex-col gap-4 border-t border-border pt-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p className="font-mono text-xs">
-            MAILCRIPTY
-            <br />
-            © {START_YEAR}-{endYear}
-            <br />
-            {t("footer.rights")}
-          </p>
+        <div className="mt-4 flex flex-col gap-4 border-t border-border pt-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-end">
           <div className="flex flex-wrap items-center gap-5">
             <a
               href="mailto:info@mailcripty.com"
