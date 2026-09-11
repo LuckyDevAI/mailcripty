@@ -52,6 +52,7 @@ function GmailPage() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [connecting, setConnecting] = useState(false);
+  const [authUrl, setAuthUrl] = useState<string | null>(null);
 
   const send = useMutation({
     mutationFn: () => sendGmailMessage({ data: { to, subject, body } }),
@@ -80,25 +81,26 @@ function GmailPage() {
 
   async function connect() {
     setConnecting(true);
-    const popup = window.open("", "mailcripty-gmail", "width=600,height=720");
-    if (!popup) {
-      setConnecting(false);
-      toast.error("Consenti le finestre popup e riprova.");
-      return;
-    }
+    setAuthUrl(null);
+    let popup: Window | null = null;
     try {
-      const { authorizationUrl } = await (async () => {
-        const { startGmailConnect } = await import("@/lib/gmail.functions");
-        return startGmailConnect();
-      })();
-      const completion = waitForOAuthCompletion(popup, "google_mail");
-      popup.location.href = authorizationUrl;
-      const code = await completion;
+      const { startGmailConnect } = await import("@/lib/gmail.functions");
+      const { authorizationUrl } = await startGmailConnect();
+
+      popup = window.open(authorizationUrl, "mailcripty-gmail", "width=620,height=760");
+      if (!popup || popup.closed) {
+        setAuthUrl(authorizationUrl);
+        toast.error("Finestra bloccata: usa il link di autorizzazione qui sotto.");
+        setConnecting(false);
+        return;
+      }
+
+      const code = await waitForOAuthCompletion(popup, "google_mail");
       if (code) await completeGmailConnection({ data: { code } });
       toast.success("Gmail collegata");
       await queryClient.invalidateQueries({ queryKey: ["gmail"] });
     } catch (error) {
-      popup.close();
+      popup?.close();
       toast.error(error instanceof Error ? error.message : "Collegamento non riuscito");
     } finally {
       setConnecting(false);
@@ -156,7 +158,23 @@ function GmailPage() {
               </Button>
             )}
           </div>
+
+          {authUrl ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Se la finestra non si apre,{" "}
+              <a
+                href={authUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-primary underline underline-offset-4"
+              >
+                apri qui l'autorizzazione Google
+              </a>
+              .
+            </p>
+          ) : null}
         </section>
+
 
         {connected ? (
           <>
