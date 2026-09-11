@@ -52,6 +52,7 @@ function GmailPage() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [connecting, setConnecting] = useState(false);
+  const [authUrl, setAuthUrl] = useState<string | null>(null);
 
   const send = useMutation({
     mutationFn: () => sendGmailMessage({ data: { to, subject, body } }),
