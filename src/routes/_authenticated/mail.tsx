@@ -1395,7 +1395,56 @@ function MailPage() {
                 rows={7}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
+                onPaste={(e) => {
+                  const items = Array.from(e.clipboardData?.items ?? []);
+                  const pastedFiles = items
+                    .filter((i) => i.kind === "file")
+                    .map((i) => i.getAsFile())
+                    .filter((f): f is File => !!f);
+                  if (pastedFiles.length > 0) {
+                    e.preventDefault();
+                    setFiles((prev) => [
+                      ...prev,
+                      ...pastedFiles.map((f) =>
+                        f.name && f.name !== "image.png"
+                          ? f
+                          : new File([f], `incolla-${Date.now()}.${(f.type.split("/")[1] || "png")}`, {
+                              type: f.type,
+                            }),
+                      ),
+                    ]);
+                    toast.success(
+                      pastedFiles.length === 1
+                        ? "Allegato incollato dagli appunti"
+                        : `${pastedFiles.length} allegati incollati dagli appunti`,
+                    );
+                    return;
+                  }
+                  const html = e.clipboardData?.getData("text/html");
+                  const plain = e.clipboardData?.getData("text/plain");
+                  if (html && !plain) {
+                    e.preventDefault();
+                    const target = e.currentTarget;
+                    const text = readableMailContent(html).body;
+                    const start = target.selectionStart ?? body.length;
+                    const end = target.selectionEnd ?? body.length;
+                    setBody(body.slice(0, start) + text + body.slice(end));
+                  }
+                }}
+                onDrop={(e) => {
+                  const dropped = Array.from(e.dataTransfer?.files ?? []);
+                  if (dropped.length > 0) {
+                    e.preventDefault();
+                    setFiles((prev) => [...prev, ...dropped]);
+                    toast.success("Allegati aggiunti");
+                  }
+                }}
               />
+              <p className="text-xs text-muted-foreground">
+                Puoi incollare con Ctrl+V testo, immagini e file dagli appunti: i file diventano
+                allegati cifrati.
+              </p>
+
             </div>
             <div className="space-y-2">
               <Label htmlFor="schedule" className="flex items-center gap-2">
