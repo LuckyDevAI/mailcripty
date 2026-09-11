@@ -349,8 +349,36 @@ function createWindow() {
     }
   });
 
-  // Link esterni nel browser di sistema
+  // Finestre di autorizzazione (Gmail/OAuth) restano dentro l'app,
+  // gli altri link esterni si aprono nel browser di sistema
+  const OAUTH_HOSTS = [
+    "accounts.google.com",
+    "connector-gateway.lovable.dev",
+    "appleid.apple.com",
+    "login.microsoftonline.com",
+  ];
+  const isOAuthUrl = (url) => {
+    try {
+      const u = new URL(url);
+      return u.protocol === "https:" && OAUTH_HOSTS.includes(u.hostname);
+    } catch {
+      return false;
+    }
+  };
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url === "about:blank" || isOAuthUrl(url) || isAllowed(url)) {
+      return {
+        action: "allow",
+        overrideBrowserWindowOptions: {
+          width: 620,
+          height: 760,
+          autoHideMenuBar: true,
+          backgroundColor: "#060d1c",
+          webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+        },
+      };
+    }
     shell.openExternal(url);
     return { action: "deny" };
   });
