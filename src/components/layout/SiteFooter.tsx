@@ -60,7 +60,14 @@ export function SiteFooter() {
     <SupportChat />
     <footer className="border-t border-border bg-surface/60">
       <div className="mx-auto w-full max-w-6xl px-6 py-6">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
+          <p className="font-mono text-xs leading-relaxed text-muted-foreground">
+            MAILCRIPTY
+            <br />
+            © {START_YEAR}-{endYear}
+            <br />
+            {t("footer.rights")}
+          </p>
           <Logo size={36} withWordmark tagline />
           <button
             type="button"
@@ -166,14 +173,7 @@ export function SiteFooter() {
         </div>
         ) : null}
 
-        <div className="mt-6 flex flex-col gap-4 border-t border-border pt-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p className="font-mono text-xs">
-            MAILCRIPTY
-            <br />
-            © {START_YEAR}-{endYear}
-            <br />
-            {t("footer.rights")}
-          </p>
+        <div className="mt-4 flex flex-col gap-4 border-t border-border pt-4 text-xs text-muted-foreground md:flex-row md:items-center md:justify-end">
           <div className="flex flex-wrap items-center gap-5">
             <a
               href="mailto:info@mailcripty.com"
