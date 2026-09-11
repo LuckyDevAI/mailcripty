@@ -42,19 +42,6 @@ export const Route = createFileRoute("/_authenticated/gmail")({
 
 function GmailPage() {
   const queryClient = useQueryClient();
-  const startConnect = useServerFn(
-    // lazy import avoided: server fn imported directly below
-    (await0: never) => await0 as never,
-  );
-  return <GmailPanel queryClient={queryClient} unusedStart={startConnect} />;
-}
-
-function GmailPanel({
-  queryClient,
-}: {
-  queryClient: ReturnType<typeof useQueryClient>;
-  unusedStart?: unknown;
-}) {
   const status = useQuery({ queryKey: ["gmail", "status"], queryFn: () => getGmailStatus() });
   const messages = useQuery({
     queryKey: ["gmail", "messages"],
