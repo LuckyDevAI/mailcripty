@@ -37,7 +37,7 @@ export const startGmailConnect = createServerFn({ method: "POST" })
       appUserId: context.userId,
       clientAPIKey: clientKey,
       returnUrl,
-      connectionAPIKey: existing ?? undefined,
+      ...(existing ? { connectionAPIKey: existing } : {}),
       credentialsConfiguration: { scopes: GMAIL_SCOPES },
     });
     return { authorizationUrl };
@@ -70,7 +70,7 @@ async function gmailFetch(userId: string, path: string, init?: RequestInit) {
     connectionAPIKey,
     connectorId: CONNECTOR_ID,
     path,
-    init,
+    ...(init ? { init } : {}),
     requiredScopes: GMAIL_SCOPES,
   });
   if (await appUserReconnectRequired(res)) return { state: "reconnect" as const };
