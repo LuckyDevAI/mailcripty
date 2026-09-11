@@ -9,6 +9,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
         const secrets = [
           process.env["CRON_SHARED_SECRET"],
           process.env["MAIL_CRON_SECRET"],
+          process.env["MAIL_CRON_SECRET_V2"],
         ].filter(Boolean) as string[];
         if (secrets.length === 0)
           return new Response("Server configuration error", { status: 500 });
