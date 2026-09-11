@@ -14,6 +14,7 @@ const START_YEAR = 2020;
 
 export function SiteFooter() {
   const { t } = useI18n();
+  const [open, setOpen] = useState(false);
   const currentYear = new Date().getFullYear();
   const endYear = Math.max(currentYear + 4, 2030);
 
