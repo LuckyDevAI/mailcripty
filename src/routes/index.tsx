@@ -62,12 +62,9 @@ function Landing() {
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [humanToken, setHumanToken] = useState("");
 
-  // Sulle app desktop mostriamo sempre la creazione dell'indirizzo @mailcripty.com
-  useEffect(() => {
-    if (typeof window !== "undefined" && (window as unknown as { mailcriptyDesktop?: unknown }).mailcriptyDesktop) {
-      setMode("signup");
-    }
-  }, []);
+  // All'apertura (anche su desktop) mostriamo sempre la schermata di accesso.
+
+
 
 
   useEffect(() => {
