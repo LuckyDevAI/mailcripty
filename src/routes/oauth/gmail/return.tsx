@@ -20,10 +20,11 @@ function OAuthReturn() {
       type: "appUserConnectorOAuthComplete" | "appUserConnectorOAuthFailed",
       code?: string,
     ) => {
-      window.opener?.postMessage(
-        { type, connectorId: "google_mail", code: code ?? null },
-        window.location.origin,
-      );
+      const payload = { type, connectorId: "google_mail", code: code ?? null };
+      window.opener?.postMessage(payload, window.location.origin);
+      const channel = new BroadcastChannel("mailcripty-app-user-oauth");
+      channel.postMessage(payload);
+      channel.close();
       window.close();
     };
 

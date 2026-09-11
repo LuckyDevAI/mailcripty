@@ -1,35 +1,46 @@
 // Browser-safe helper: opens the OAuth popup and waits for the completion code.
 export function waitForOAuthCompletion(popup: Window, connectorId: string) {
   return new Promise<string | null>((resolve, reject) => {
-    let poll: number | undefined;
+    const channel = new BroadcastChannel("mailcripty-app-user-oauth");
+    let timeout: number | undefined;
     const cleanup = () => {
       window.removeEventListener("message", onMessage);
-      if (poll !== undefined) window.clearInterval(poll);
+      channel.removeEventListener("message", onBroadcast);
+      channel.close();
+      if (timeout !== undefined) window.clearTimeout(timeout);
     };
-    const onMessage = (event: MessageEvent) => {
-      const type = (event.data as { type?: string } | null)?.type;
+    const complete = (data: unknown) => {
+      const payload = data as { type?: string; connectorId?: string; code?: unknown } | null;
+      const type = payload?.type;
       if (
-        event.origin !== window.location.origin ||
-        event.source !== popup ||
-        (event.data as { connectorId?: string } | null)?.connectorId !== connectorId ||
+        payload?.connectorId !== connectorId ||
         (type !== "appUserConnectorOAuthComplete" && type !== "appUserConnectorOAuthFailed")
       ) {
         return;
       }
       cleanup();
       if (type === "appUserConnectorOAuthComplete") {
-        const code = (event.data as { code?: unknown }).code;
+        const code = payload.code;
         resolve(typeof code === "string" ? code : null);
         return;
       }
       popup.close();
       reject(new Error("Collegamento non riuscito."));
     };
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== popup) return;
+      complete(event.data);
+    };
+    const onBroadcast = (event: MessageEvent) => complete(event.data);
     window.addEventListener("message", onMessage);
-    poll = window.setInterval(() => {
-      if (!popup.closed) return;
+    channel.addEventListener("message", onBroadcast);
+
+    // Google può isolare la finestra con COOP: in quel caso `popup.closed`
+    // diventa inaffidabile anche se la finestra è ancora aperta. Attendiamo
+    // quindi il callback esplicito invece di dichiararla chiusa in anticipo.
+    timeout = window.setTimeout(() => {
       cleanup();
-      reject(new Error("Finestra chiusa prima del completamento."));
-    }, 500);
+      reject(new Error("Autorizzazione scaduta. Riprova a collegare Gmail."));
+    }, 10 * 60 * 1000);
   });
 }
