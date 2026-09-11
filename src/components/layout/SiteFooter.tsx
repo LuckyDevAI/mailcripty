@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { ThemePicker } from "@/components/layout/ThemePicker";
