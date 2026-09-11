@@ -241,7 +241,8 @@ function Landing() {
                 >
                   <span className="font-mono font-semibold">{p.name}</span>{" "}
                   <span className="text-muted-foreground">
-                    &nbsp;{p.quotaLabel} · {p.priceLabel}
+                    &nbsp;{p.quotaLabel}
+                    {p.tier === "free" ? " 3 mesi" : ` · ${p.priceLabel}`}
                   </span>
                   {p.tier !== "free" && (
                     <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
