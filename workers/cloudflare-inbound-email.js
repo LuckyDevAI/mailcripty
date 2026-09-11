@@ -55,29 +55,6 @@ function decodeBase64(input) {
   return new TextDecoder("utf-8").decode(bytes);
 }
 
-function looksLikeBase64(input) {
-  const lines = input.trim().split(/\r?\n/).filter((l) => l.trim() !== "");
-  if (!lines.length || lines.some((l) => /[ \t]/.test(l))) return false;
-  const clean = lines.join("");
-  if (clean.length < 32 || clean.length % 4 !== 0) return false;
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) return false;
-  return /[a-z]/.test(clean) && /[A-Z]/.test(clean) && /[0-9+/]/.test(clean);
-}
-
-function decodeLegacyBody(input) {
-  let text = input.trim();
-  for (let pass = 0; pass < 3 && looksLikeBase64(text); pass++) {
-    try {
-      const decoded = decodeBase64(text);
-      if (!decoded || decoded === text || decoded.includes("\uFFFD")) break;
-      text = decoded.trim();
-    } catch {
-      break;
-    }
-  }
-  return /<\/?[a-z][\s\S]*>/i.test(text) ? stripHtml(text) : text;
-}
-
 /** Applica la codifica dichiarata nell'header Content-Transfer-Encoding. */
 function decodeBody(headers, body) {
   const enc = (headers.match(/content-transfer-encoding:\s*([^\s;]+)/i)?.[1] || "").toLowerCase();
@@ -124,8 +101,8 @@ function extractText(raw) {
   const boundaryMatch = normalized.match(/boundary="?([^";\n]+)"?/i);
   if (!boundaryMatch) {
     const decoded = decodeBody(topHeaders, body);
-    return decodeLegacyBody(
-      /content-type:\s*text\/html/i.test(topHeaders) ? stripHtml(decoded) : decoded,
+    return (
+      /content-type:\s*text\/html/i.test(topHeaders) ? stripHtml(decoded) : decoded
     ).trim();
   }
 
@@ -139,7 +116,7 @@ function extractText(raw) {
   const partHeaders = sep === -1 ? chosen : chosen.slice(0, sep);
   const content = sep === -1 ? chosen : chosen.slice(sep + 2);
   const decoded = decodeBody(partHeaders, content);
-  return decodeLegacyBody(chosen === plain ? decoded : stripHtml(decoded)).trim();
+  return (chosen === plain ? decoded : stripHtml(decoded)).trim();
 }
 
 

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
-import { decodeMailBody, decodeMailSubject } from '@/lib/mail-content'
+import { decodeMailSubject, normalizeIncomingMailBody } from '@/lib/mail-content'
 
 // Endpoint per la posta in ENTRATA da mittenti esterni (es. Cloudflare Email Routing).
 // Il chiamante deve presentare l'header x-mailcripty-secret con INBOUND_EMAIL_SECRET.
@@ -74,7 +74,9 @@ export const Route = createFileRoute('/api/public/inbound-email')({
         }
 
         const subject = decodeMailSubject(parsed.subject)
-        const bodyText = decodeMailBody(parsed.text)
+        // Il Worker decodifica MIME usando Content-Transfer-Encoding. Qui non
+        // indoviniamo mai Base64, così un testo normale viene salvato invariato.
+        const bodyText = normalizeIncomingMailBody(parsed.text)
 
         // Filtro antispam: non deve mai impedire la consegna.
         let verdict: Awaited<ReturnType<typeof import('@/lib/spam.server')['classifyIncoming']>> | null =
