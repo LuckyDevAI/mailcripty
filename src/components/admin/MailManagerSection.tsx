@@ -161,7 +161,18 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
               ];
               return (
                 <tr key={a.id} className="border-b border-border/60">
-                  <td className="py-2.5 pr-4 font-mono text-xs">{a.email}</td>
+                  <td className="py-2.5 pr-4 font-mono text-xs align-top">
+                    <div>{a.email}</div>
+                    {(aliases[a.id] ?? []).length > 0 && (
+                      <ul className="mt-1 space-y-0.5">
+                        {(aliases[a.id] ?? []).map((alias) => (
+                          <li key={alias} className="text-gold text-[11px]">
+                            ↳ {alias}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
                   {rows.map((r) => (
                     <td key={r.field} className="py-2.5 pr-4">
                       <label className="inline-flex items-center gap-2">
