@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   listAccountModeration,
+  listAccountAliases,
   setAccountModeration,
   exportAccountMetadata,
   type ModerationState,
