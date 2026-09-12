@@ -137,3 +137,18 @@ export const exportAccountMetadata = createServerFn({ method: 'POST' })
       }
     },
   )
+
+export type AccountAlias = { user_id: string; address: string }
+
+/** Alias di tutti gli account (solo admin). */
+export const listAccountAliases = createServerFn({ method: 'GET' })
+  .middleware([requireActiveAccount])
+  .handler(async ({ context }): Promise<{ aliases: AccountAlias[] }> => {
+    const admin = await assertAdmin(context as never)
+    const { data, error } = await admin
+      .from('user_aliases')
+      .select('user_id, address')
+      .order('address', { ascending: true })
+    if (error) throw new Error(error.message)
+    return { aliases: (data ?? []) as AccountAlias[] }
+  })
