@@ -21,8 +21,10 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
   const load = useServerFn(listAccountModeration);
   const save = useServerFn(setAccountModeration);
   const exportMeta = useServerFn(exportAccountMetadata);
+  const loadAliases = useServerFn(listAccountAliases);
 
   const [states, setStates] = useState<Record<string, ModerationState>>({});
+  const [aliases, setAliases] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [query, setQuery] = useState("");
