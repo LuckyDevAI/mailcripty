@@ -32,17 +32,22 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await load({});
+      const [res, aliasRes] = await Promise.all([load({}), loadAliases({})]);
       const map: Record<string, ModerationState> = {};
       for (const s of res.states) map[s.user_id] = s;
       setStates(map);
+      const aliasMap: Record<string, string[]> = {};
+      for (const a of aliasRes.aliases) {
+        (aliasMap[a.user_id] ??= []).push(a.address);
+      }
+      setAliases(aliasMap);
     } catch (e) {
       toast.error("Impossibile leggere gli stati", {
         description: e instanceof Error ? e.message : undefined,
       });
     }
     setLoading(false);
-  }, [load]);
+  }, [load, loadAliases]);
 
   useEffect(() => {
     void refresh();
