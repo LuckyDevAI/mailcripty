@@ -82,20 +82,26 @@ function GmailPage() {
   async function connect() {
     setConnecting(true);
     setAuthUrl(null);
-    let popup: Window | null = null;
+    const popup = window.open("about:blank", "mailcripty-gmail", "width=620,height=760");
+    if (!popup) {
+      toast.error("Finestra bloccata. Consenti i popup e riprova.");
+      setConnecting(false);
+      return;
+    }
+
+    popup.document.title = "Collegamento Gmail";
+    popup.document.body.textContent = "Apertura di Google in corso…";
+    popup.document.body.style.cssText =
+      "margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1220;color:#cbd5e1;font:14px system-ui,sans-serif";
+
     try {
       const { startGmailConnect } = await import("@/lib/gmail.functions");
       const { authorizationUrl } = await startGmailConnect();
-
-      popup = window.open(authorizationUrl, "mailcripty-gmail", "width=620,height=760");
-      if (!popup || popup.closed) {
-        setAuthUrl(authorizationUrl);
-        toast.error("Finestra bloccata: usa il link di autorizzazione qui sotto.");
-        setConnecting(false);
-        return;
-      }
-
-      const code = await waitForOAuthCompletion(popup, "google_mail");
+      setAuthUrl(authorizationUrl);
+      const completion = waitForOAuthCompletion(popup, "google_mail");
+      popup.location.replace(authorizationUrl);
+      popup.focus();
+      const code = await completion;
       if (code) await completeGmailConnection({ data: { code } });
       toast.success("Gmail collegata");
       await queryClient.invalidateQueries({ queryKey: ["gmail"] });
