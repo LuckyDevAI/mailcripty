@@ -55,9 +55,15 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? accounts.filter((a) => a.email.toLowerCase().includes(q)) : accounts;
+    const list = q
+      ? accounts.filter(
+          (a) =>
+            a.email.toLowerCase().includes(q) ||
+            (aliases[a.id] ?? []).some((x) => x.toLowerCase().includes(q)),
+        )
+      : accounts;
     return list.slice(0, 100);
-  }, [accounts, query]);
+  }, [accounts, aliases, query]);
 
   const toggle = async (userId: string, field: Field, value: boolean) => {
     setBusy(userId + field);
