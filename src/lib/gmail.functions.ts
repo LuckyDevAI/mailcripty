@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -11,8 +11,23 @@ const GMAIL_SCOPES = [
   "https://www.googleapis.com/auth/gmail.send",
 ];
 
-export const startGmailConnect = createServerFn({ method: "POST" })
+const requireGmailAccess = createMiddleware({ type: "function" })
   .middleware([requireSupabaseAuth])
+  .server(async ({ next, context }) => {
+    const { data, error } = await context.supabase
+      .from("gmail_access")
+      .select("enabled")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+
+    if (error || !data?.enabled) {
+      throw new Response("Gmail non disponibile per questo account", { status: 404 });
+    }
+    return next({ context });
+  });
+
+export const startGmailConnect = createServerFn({ method: "POST" })
+  .middleware([requireGmailAccess])
   .handler(async ({ context }) => {
     const clientKey = process.env["GOOGLE_MAIL_APP_USER_CONNECTOR_CLIENT_API_KEY"];
     if (!clientKey) throw new Error("Gmail connector client is not configured");
@@ -44,7 +59,7 @@ export const startGmailConnect = createServerFn({ method: "POST" })
   });
 
 export const completeGmailConnection = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireGmailAccess])
   .inputValidator((input: { code: string }) => input)
   .handler(async ({ data, context }) => {
     const { exchangeAppUserOAuthCode } = await import("@/integrations/lovable/appUserConnector");
@@ -83,7 +98,7 @@ async function gmailFetch(userId: string, path: string, init?: RequestInit) {
 }
 
 export const getGmailStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireGmailAccess])
   .handler(async ({ context }) => {
     const result = await gmailFetch(context.userId, "/gmail/v1/users/me/profile");
     if (result.state !== "ok") {
@@ -108,7 +123,7 @@ export interface GmailListItem {
 }
 
 export const listGmailMessages = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireGmailAccess])
   .handler(async ({ context }) => {
     const list = await gmailFetch(
       context.userId,
@@ -154,7 +169,7 @@ function encodeHeader(value: string): string {
 }
 
 export const sendGmailMessage = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireGmailAccess])
   .inputValidator((input: { to: string; subject: string; body: string }) => {
     if (!input.to.includes("@")) throw new Error("Destinatario non valido");
     return input;
@@ -186,7 +201,7 @@ export const sendGmailMessage = createServerFn({ method: "POST" })
   });
 
 export const disconnectGmail = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireGmailAccess])
   .handler(async ({ context }) => {
     const { disconnectAppUser } = await import("@/integrations/lovable/appUserConnector");
     const { getConnectionKeyForUser, deleteConnectionKeyForUser } = await import(

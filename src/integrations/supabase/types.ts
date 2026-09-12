@@ -366,6 +366,24 @@ export type Database = {
         }
         Relationships: []
       }
+      gmail_access: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       mail_folders: {
         Row: {
           color: string

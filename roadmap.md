@@ -5,5 +5,5 @@
 - Pannello di gestione centralizzata degli account aziendali
 
 ## Posta esterna di terzi
-- Sezione Gmail dentro Posta: collegamento account Google, lettura e invio, avviso "non cifrata E2EE" (in corso, serve la configurazione dell'app Google)
+- Sezione Gmail riservata agli account già attivi al 12 settembre 2026; i nuovi account non ricevono accesso
 - Yahoo: nessun collegamento diretto disponibile; valutare guida all'inoltro automatico verso l'indirizzo MailCripty
