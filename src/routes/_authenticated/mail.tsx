@@ -228,6 +228,7 @@ function MailPage() {
   const [sending, setSending] = useState(false);
   const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
   const [moderation, setModeration] = useState<{ suspended: boolean; mail_frozen: boolean } | null>(null);
+  const [gmailEnabled, setGmailEnabled] = useState(false);
 
   const sendExternal = useServerFn(sendExternalMail);
   const createSecure = useServerFn(createSecureThread);
@@ -255,7 +256,13 @@ function MailPage() {
       .select("suspended, mail_frozen")
       .eq("user_id", uid)
       .maybeSingle();
+    const { data: gmailAccess } = await supabase
+      .from("gmail_access")
+      .select("enabled")
+      .eq("user_id", uid)
+      .maybeSingle();
     setModeration(mod ?? null);
+    setGmailEnabled(gmailAccess?.enabled === true);
     setProfile((data as Profile | null) ?? null);
     setLoadingProfile(false);
   }, []);
@@ -1305,11 +1312,13 @@ function MailPage() {
                 <Users className="size-4" /> Rubrica
               </Link>
             </Button>
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/gmail">
-                <Mail className="size-4" /> Gmail
-              </Link>
-            </Button>
+            {gmailEnabled ? (
+              <Button asChild variant="secondary" size="sm">
+                <Link to="/gmail">
+                  <Mail className="size-4" /> Gmail
+                </Link>
+              </Button>
+            ) : null}
             <Button asChild variant="secondary" size="sm">
               <Link to="/calendario">
                 <CalendarDays className="size-4" /> Calendario
