@@ -8,9 +8,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   listAccountModeration,
   listAccountAliases,
+  listOrgMemberships,
   setAccountModeration,
   exportAccountMetadata,
   type ModerationState,
+  type OrgMembership,
 } from "@/lib/mailmanager.functions";
 
 type Account = { id: string; email: string };
@@ -22,9 +24,11 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
   const save = useServerFn(setAccountModeration);
   const exportMeta = useServerFn(exportAccountMetadata);
   const loadAliases = useServerFn(listAccountAliases);
+  const loadOrgs = useServerFn(listOrgMemberships);
 
   const [states, setStates] = useState<Record<string, ModerationState>>({});
   const [aliases, setAliases] = useState<Record<string, string[]>>({});
+  const [orgs, setOrgs] = useState<Record<string, OrgMembership[]>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -32,7 +36,7 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [res, aliasRes] = await Promise.all([load({}), loadAliases({})]);
+      const [res, aliasRes, orgRes] = await Promise.all([load({}), loadAliases({}), loadOrgs({})]);
       const map: Record<string, ModerationState> = {};
       for (const s of res.states) map[s.user_id] = s;
       setStates(map);
@@ -41,13 +45,18 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
         (aliasMap[a.user_id] ??= []).push(a.address);
       }
       setAliases(aliasMap);
+      const orgMap: Record<string, OrgMembership[]> = {};
+      for (const m of orgRes.memberships) {
+        (orgMap[m.user_id] ??= []).push(m);
+      }
+      setOrgs(orgMap);
     } catch (e) {
       toast.error("Impossibile leggere gli stati", {
         description: e instanceof Error ? e.message : undefined,
       });
     }
-    setLoading(false);
-  }, [load, loadAliases]);
+      setLoading(false);
+  }, [load, loadAliases, loadOrgs]);
 
   useEffect(() => {
     void refresh();
@@ -59,11 +68,12 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
       ? accounts.filter(
           (a) =>
             a.email.toLowerCase().includes(q) ||
-            (aliases[a.id] ?? []).some((x) => x.toLowerCase().includes(q)),
+            (aliases[a.id] ?? []).some((x) => x.toLowerCase().includes(q)) ||
+            (orgs[a.id] ?? []).some((m) => m.address.toLowerCase().includes(q)),
         )
       : accounts;
     return list.slice(0, 100);
-  }, [accounts, aliases, query]);
+  }, [accounts, aliases, orgs, query]);
 
   const toggle = async (userId: string, field: Field, value: boolean) => {
     setBusy(userId + field);
@@ -172,6 +182,12 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
                         ))}
                       </ul>
                     )}
+                    {(orgs[a.id] ?? []).map((m) => (
+                      <p key={m.address} className="mt-0.5 text-[11px] text-primary">
+                        ⬢ {m.address} · {m.org_name}
+                        {m.status !== "active" ? ` (${m.status})` : ""}
+                      </p>
+                    ))}
                   </td>
                   {rows.map((r) => (
                     <td key={r.field} className="py-2.5 pr-4">
