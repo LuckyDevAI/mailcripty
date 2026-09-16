@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
-import { decodeMailSubject, normalizeIncomingMailBody } from '@/lib/mail-content'
+import {
+  decodeMailSubject,
+  extractMimeText,
+  looksLikeRawMime,
+  normalizeIncomingMailBody,
+} from '@/lib/mail-content'
 
 // Endpoint per la posta in ENTRATA da mittenti esterni (es. Cloudflare Email Routing).
 // Il chiamante deve presentare l'header x-mailcripty-secret con INBOUND_EMAIL_SECRET.
