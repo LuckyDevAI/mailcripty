@@ -45,7 +45,7 @@ export const createSecureThread = createServerFn({ method: 'POST' })
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
 
-    const expiresAt = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString()
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
     const { data: thread, error } = await supabaseAdmin
       .from('secure_threads')

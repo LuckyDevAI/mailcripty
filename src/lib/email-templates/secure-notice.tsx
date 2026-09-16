@@ -42,7 +42,7 @@ const Email = ({ senderAddress, link, expiresLabel }: Props) => (
           Apri il messaggio protetto
         </Button>
 
-        <Text style={meta}>Il link scade il {expiresLabel || 'tra 10 giorni'}.</Text>
+        <Text style={meta}>Il link scade il {expiresLabel || 'tra 30 giorni'}.</Text>
         <Hr style={hr} />
         <Text style={footer}>
           Se non ti aspettavi questo messaggio, puoi ignorare questa email: senza il codice di

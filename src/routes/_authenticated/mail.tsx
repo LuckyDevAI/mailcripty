@@ -1532,7 +1532,7 @@ function MailPage() {
                 <span>
                   <strong>Invia in cassetta sicura (cifrata)</strong> — il destinatario riceve solo
                   un link: il contenuto resta cifrato e si apre con un codice di accesso, senza
-                  creare un account. Il link scade dopo 10 giorni. Non disponibile con l'invio
+                  creare un account. Il link scade dopo 30 giorni. Non disponibile con l'invio
                   differito.
                 </span>
               </label>
