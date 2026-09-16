@@ -147,3 +147,76 @@ export function readableMailContent(subject: string | null, body: string | null)
     body: decodeMailBody(body ?? ''),
   }
 }
+/** Divide headers e corpo di una sezione MIME. */
+function splitMimeSection(section: string) {
+  const sep = section.indexOf('\n\n')
+  if (sep === -1) return { headers: section, body: '' }
+  return { headers: section.slice(0, sep), body: section.slice(sep + 2) }
+}
+
+function mimeBoundary(headers: string) {
+  const match = headers.match(/boundary\s*=\s*"([^"]+)"|boundary\s*=\s*([^;\s]+)/i)
+  return match ? (match[1] ?? match[2] ?? '').trim() : null
+}
+
+function decodeSectionBody(headers: string, body: string) {
+  const enc = (headers.match(/content-transfer-encoding:\s*([^\s;]+)/i)?.[1] ?? '').toLowerCase()
+  try {
+    if (enc === 'base64') return decodeBase64Utf8(body)
+    if (enc === 'quoted-printable') return decodeQuotedPrintable(body)
+  } catch {
+    // Testo malformato: si conserva il contenuto originale.
+  }
+  return body
+}
+
+function readMimeSection(headers: string, body: string, depth = 0): string {
+  if (depth > 6) return ''
+  const contentType = (headers.match(/content-type:\s*([^;\n]+)/i)?.[1] ?? 'text/plain')
+    .trim()
+    .toLowerCase()
+  const disposition = (headers.match(/content-disposition:\s*([^;\n]+)/i)?.[1] ?? '')
+    .trim()
+    .toLowerCase()
+
+  if (contentType.startsWith('multipart/')) {
+    const boundary = mimeBoundary(headers)
+    if (!boundary) return ''
+    const results: string[] = []
+    for (const chunk of body.split(`--${boundary}`).slice(1)) {
+      if (chunk.startsWith('--')) break
+      const part = splitMimeSection(chunk.replace(/^\n/, ''))
+      const text = readMimeSection(part.headers, part.body, depth + 1)
+      if (text) results.push(text)
+    }
+    if (results.length === 0) return ''
+    return contentType.startsWith('multipart/alternative')
+      ? (results[0] as string)
+      : results.join('\n\n')
+  }
+
+  if (disposition === 'attachment') return ''
+  if (!contentType.startsWith('text/')) return ''
+
+  const decoded = decodeSectionBody(headers, body)
+  return (contentType.startsWith('text/html') ? stripMailHtml(decoded) : decoded).trim()
+}
+
+/** Vero quando il testo salvato è in realtà un messaggio MIME grezzo. */
+export function looksLikeRawMime(value: string) {
+  return (
+    /^content-type:\s*\S+/im.test(value) &&
+    (/boundary\s*=/i.test(value) || /^content-transfer-encoding:/im.test(value))
+  )
+}
+
+/**
+ * Estrae il corpo leggibile da un messaggio MIME grezzo, gestendo
+ * multipart annidati e scartando gli allegati.
+ */
+export function extractMimeText(raw: string) {
+  const normalized = raw.replace(/\r\n/g, '\n')
+  const { headers, body } = splitMimeSection(normalized)
+  const text = readMimeSection(headers, body)
+  return (text || decodeSectionBody(headers, body)).trim()
+}
