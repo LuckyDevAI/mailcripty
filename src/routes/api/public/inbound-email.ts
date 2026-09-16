@@ -75,6 +75,29 @@ export const Route = createFileRoute('/api/public/inbound-email')({
         }
 
         if (!profile) {
+          // Indirizzo su dominio aziendale attivo (membro approvato).
+          const { data: member } = await supabaseAdmin
+            .from('org_members')
+            .select('user_id, org_domains!inner(status), org_domains!inner(org_id)')
+            .eq('address', parsed.to)
+            .eq('status', 'active')
+            .maybeSingle()
+          const domainActive = (member as { org_domains?: { status: string } | { status: string }[] } | null)
+            ? [((member as never) as { org_domains: { status: string } | { status: string }[] }).org_domains]
+                .flat()
+                .some((d) => d.status === 'active')
+            : false
+          if (member && domainActive) {
+            const { data: owner } = await supabaseAdmin
+              .from('profiles')
+              .select('id, email, mailcripty_address')
+              .eq('id', member.user_id)
+              .maybeSingle()
+            profile = owner
+          }
+        }
+
+        if (!profile) {
           return Response.json({ error: 'Recipient unknown' }, { status: 404 })
         }
 
