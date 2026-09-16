@@ -31,6 +31,7 @@ import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authen
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
+import { Route as AuthenticatedOrgRouteImport } from './routes/_authenticated/org'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
 import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
 import { Route as SicuroTokenRouteImport } from './routes/sicuro.$token'
@@ -158,6 +159,11 @@ const AuthenticatedMailcriptyRoute = AuthenticatedMailcriptyRouteImport.update({
   path: '/mailcripty',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOrgRoute = AuthenticatedOrgRouteImport.update({
+  id: '/org',
+  path: '/org',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRubricaRoute = AuthenticatedRubricaRouteImport.update({
   id: '/rubrica',
   path: '/rubrica',
@@ -265,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/gmail': typeof AuthenticatedGmailRoute
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
+  '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
@@ -304,6 +311,7 @@ export interface FileRoutesByTo {
   '/gmail': typeof AuthenticatedGmailRoute
   '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
+  '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
+  '/_authenticated/org': typeof AuthenticatedOrgRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
@@ -386,6 +395,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/mail'
     | '/mailcripty'
+    | '/org'
     | '/rubrica'
     | '/api/support-chat'
     | '/sicuro/$token'
@@ -425,6 +435,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/mail'
     | '/mailcripty'
+    | '/org'
     | '/rubrica'
     | '/api/support-chat'
     | '/sicuro/$token'
@@ -465,6 +476,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gmail'
     | '/_authenticated/mail'
     | '/_authenticated/mailcripty'
+    | '/_authenticated/org'
     | '/_authenticated/rubrica'
     | '/api/support-chat'
     | '/sicuro/$token'
@@ -672,6 +684,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMailcriptyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/org': {
+      id: '/_authenticated/org'
+      path: '/org'
+      fullPath: '/org'
+      preLoaderRoute: typeof AuthenticatedOrgRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/rubrica': {
       id: '/_authenticated/rubrica'
       path: '/rubrica'
@@ -793,6 +812,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMailcriptyRoute: typeof AuthenticatedMailcriptyRoute
+  AuthenticatedOrgRoute: typeof AuthenticatedOrgRoute
   AuthenticatedRubricaRoute: typeof AuthenticatedRubricaRoute
   AuthenticatedAdminVersioniRoute: typeof AuthenticatedAdminVersioniRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -804,6 +824,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGmailRoute: AuthenticatedGmailRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMailcriptyRoute: AuthenticatedMailcriptyRoute,
+  AuthenticatedOrgRoute: AuthenticatedOrgRoute,
   AuthenticatedRubricaRoute: AuthenticatedRubricaRoute,
   AuthenticatedAdminVersioniRoute: AuthenticatedAdminVersioniRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,

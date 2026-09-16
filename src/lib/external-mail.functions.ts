@@ -7,6 +7,7 @@ const schema = z.object({
   subject: z.string().trim().min(1).max(200),
   body: z.string().trim().min(1).max(20000),
   scheduledAt: z.string().datetime().optional().nullable(),
+  from: z.string().trim().toLowerCase().email().max(320).optional(),
 })
 
 export const sendExternalMail = createServerFn({ method: 'POST' })
@@ -32,8 +33,40 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
       .eq('id', userId)
       .maybeSingle()
 
-    const senderAddress: string =
+    let senderAddress: string =
       (profile?.mailcripty_address as string | null) ?? (profile?.email as string | null) ?? ''
+
+    // Mittente alternativo richiesto: deve appartenere all'account
+    // (alias personale o indirizzo aziendale su dominio attivo).
+    if (data.from && data.from !== senderAddress) {
+      const { data: alias } = await supabase
+        .from('user_aliases')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('address', data.from)
+        .maybeSingle()
+      if (!alias) {
+        const domain = data.from.split('@')[1] ?? ''
+        const { data: member } = await supabase
+          .from('org_members')
+          .select('org_id')
+          .eq('user_id', userId)
+          .eq('address', data.from)
+          .eq('status', 'active')
+          .maybeSingle()
+        const { data: dom } = member
+          ? await supabase
+              .from('org_domains')
+              .select('id')
+              .eq('org_id', member.org_id)
+              .eq('domain', domain)
+              .eq('status', 'active')
+              .maybeSingle()
+          : { data: null }
+        if (!dom) throw new Error('Mittente non autorizzato per questo account.')
+      }
+      senderAddress = data.from
+    }
 
     if (data.to.endsWith('@mailcripty.com')) {
       throw new Error('Indirizzo MailCripty: usa l’invio cifrato.')

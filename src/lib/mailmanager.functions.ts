@@ -152,3 +152,35 @@ export const listAccountAliases = createServerFn({ method: 'GET' })
     if (error) throw new Error(error.message)
     return { aliases: (data ?? []) as AccountAlias[] }
   })
+
+export type OrgMembership = {
+  user_id: string
+  address: string
+  status: string
+  org_name: string
+}
+
+/** Appartenenze alle organizzazioni aziendali (solo admin). */
+export const listOrgMemberships = createServerFn({ method: 'GET' })
+  .middleware([requireActiveAccount])
+  .handler(async ({ context }): Promise<{ memberships: OrgMembership[] }> => {
+    const admin = await assertAdmin(context as never)
+    const { data, error } = await admin
+      .from('org_members')
+      .select('user_id, address, status, org_id')
+      .order('created_at', { ascending: true })
+    if (error) throw new Error(error.message)
+    const orgIds = [...new Set((data ?? []).map((m) => m.org_id))]
+    const { data: orgs } = orgIds.length
+      ? await admin.from('organizations').select('id, name').in('id', orgIds)
+      : { data: [] }
+    const orgNames = new Map((orgs ?? []).map((o) => [o.id, o.name]))
+    return {
+      memberships: (data ?? []).map((m) => ({
+        user_id: m.user_id,
+        address: m.address,
+        status: m.status,
+        org_name: orgNames.get(m.org_id) ?? '',
+      })),
+    }
+  })
