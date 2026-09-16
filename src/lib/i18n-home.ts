@@ -95,7 +95,7 @@ const it: Dict = {
   "support.close": "Chiudi supporto",
   "secure.loading": "Apertura cassetta sicura…",
   "secure.expiredTitle": "Link scaduto o non valido",
-  "secure.expiredDesc": "Il messaggio protetto non è più disponibile: i link scadono dopo 10 giorni.",
+  "secure.expiredDesc": "Il messaggio protetto non è più disponibile: i link scadono dopo 30 giorni.",
   "secure.title": "Hai un messaggio protetto",
   "secure.from": "Mittente",
   "secure.expires": "Scade il",

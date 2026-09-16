@@ -192,7 +192,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           }
         }
 
-        // 4. Cassette sicure scadute (link a 10 giorni)
+        // 4. Cassette sicure scadute (link a 30 giorni)
         let securePurged = 0;
         try {
           const { data: purged } = await supabaseAdmin.rpc("delete_expired_secure_threads");
