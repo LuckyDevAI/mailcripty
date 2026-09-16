@@ -81,6 +81,7 @@ import {
 import { Fingerprint, AlertTriangle, Mail, MailOpen } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
+import { listMySenderAddresses } from "@/lib/org.functions";
 import { createSecureThread } from "@/lib/secure-share.functions";
 import {
   encryptWithOtp,
@@ -229,11 +230,14 @@ function MailPage() {
   const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
   const [moderation, setModeration] = useState<{ suspended: boolean; mail_frozen: boolean } | null>(null);
   const [gmailEnabled, setGmailEnabled] = useState(false);
+  const [senderAddresses, setSenderAddresses] = useState<string[]>([]);
+  const [fromAddress, setFromAddress] = useState("");
 
   const sendExternal = useServerFn(sendExternalMail);
   const createSecure = useServerFn(createSecureThread);
   const markSpam = useServerFn(reportSpam);
   const markNotSpam = useServerFn(reportNotSpam);
+  const listSenders = useServerFn(listMySenderAddresses);
   const isExternalRecipient = Boolean(
     to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
   );
