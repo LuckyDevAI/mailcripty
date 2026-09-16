@@ -136,20 +136,28 @@ export const addOrgDomain = createServerFn({ method: 'POST' })
     return { ok: true }
   })
 
-/** L'amministratore aziendale aggiunge un membro con il suo indirizzo sul dominio. */
+/** L'amministratore aziendale aggiunge un membro indicando l'email del suo account MailCripty. */
 export const addOrgMember = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
-  .inputValidator((input: { orgId: string; userId: string; address: string }) => ({
+  .inputValidator((input: { orgId: string; email: string; address: string }) => ({
     orgId: z.string().uuid().parse(input.orgId),
-    userId: z.string().uuid().parse(input.userId),
+    email: addressSchema.parse(input.email),
     address: addressSchema.parse(input.address),
   }))
   .handler(async ({ data, context }) => {
     await assertOrgAdmin(context as never as Ctx, data.orgId)
     const supabase = (context as never as Ctx).supabase
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('email', data.email)
+      .maybeSingle()
+    if (!profile) {
+      throw new Error('Nessun account MailCripty registrato con questa email.')
+    }
     const { error } = await supabase.from('org_members').insert({
       org_id: data.orgId,
-      user_id: data.userId,
+      user_id: profile.id,
       role: 'member',
       address: data.address,
       status: 'active',
