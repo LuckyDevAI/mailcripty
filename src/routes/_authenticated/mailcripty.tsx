@@ -148,9 +148,10 @@ function DashboardPage() {
   const addAlias = async () => {
     if (!userId || status !== "free") return;
     setAdding(true);
+    const domain = aliasDomain || MAIL_DOMAIN;
     const { error } = await supabase
       .from("user_aliases")
-      .insert({ user_id: userId, address: handle + MAIL_DOMAIN });
+      .insert({ user_id: userId, address: handle + domain });
     setAdding(false);
     if (error) {
       toast.error("Alias non creato", { description: error.message });
@@ -159,7 +160,7 @@ function DashboardPage() {
     setHandle("");
     setStatus("idle");
     await syncAliasContacts(userId);
-    toast.success("Alias creato", { description: `Ora ricevi anche su ${handle}${MAIL_DOMAIN}` });
+    toast.success("Alias creato", { description: `Ora ricevi anche su ${handle}${domain}` });
     void load();
   };
 
