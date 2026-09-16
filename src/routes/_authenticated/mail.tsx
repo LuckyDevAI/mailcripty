@@ -249,6 +249,9 @@ function MailPage() {
     const uid = userData.user?.id ?? null;
     setUserId(uid);
     if (!uid) return;
+    void listSenders()
+      .then((res) => setSenderAddresses(res.addresses))
+      .catch(() => setSenderAddresses([]));
     const { data, error } = await supabase
       .from("profiles")
       .select("id, email, public_key_jwk, encrypted_private_key")
@@ -664,7 +667,13 @@ function MailPage() {
           });
         }
         const res = await sendExternal({
-          data: { to: recipientAddress, subject, body: finalBody, scheduledAt: scheduleIso },
+          data: {
+            to: recipientAddress,
+            subject,
+            body: finalBody,
+            scheduledAt: scheduleIso,
+            ...(fromAddress ? { from: fromAddress } : {}),
+          },
         });
         resetComposer();
         if ((res as { scheduled?: boolean }).scheduled) {
@@ -1384,6 +1393,23 @@ function MailPage() {
 
 
           <div className="mt-5 space-y-4">
+            {senderAddresses.length > 1 && (
+              <div className="space-y-2">
+                <Label htmlFor="from">Mittente</Label>
+                <select
+                  id="from"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={fromAddress || senderAddresses[0]}
+                  onChange={(e) => setFromAddress(e.target.value)}
+                >
+                  {senderAddresses.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="to">Destinatario</Label>
               <Input
