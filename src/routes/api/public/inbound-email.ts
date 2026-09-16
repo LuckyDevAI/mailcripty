@@ -79,9 +79,12 @@ export const Route = createFileRoute('/api/public/inbound-email')({
         }
 
         const subject = decodeMailSubject(parsed.subject)
-        // Il Worker decodifica MIME usando Content-Transfer-Encoding. Qui non
-        // indoviniamo mai Base64, così un testo normale viene salvato invariato.
-        const bodyText = normalizeIncomingMailBody(parsed.text)
+        // Se il Worker non ha decodificato il MIME (messaggio grezzo con più
+        // parti o allegati), lo interpretiamo qui prima di salvare.
+        const rawText = looksLikeRawMime(parsed.text)
+          ? extractMimeText(parsed.text)
+          : parsed.text
+        const bodyText = normalizeIncomingMailBody(rawText)
 
         // Filtro antispam: non deve mai impedire la consegna.
         let verdict: Awaited<ReturnType<typeof import('@/lib/spam.server')['classifyIncoming']>> | null =
