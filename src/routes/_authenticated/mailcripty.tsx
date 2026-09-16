@@ -80,6 +80,8 @@ function DashboardPage() {
   const [status, setStatus] = useState<"idle" | "invalid" | "checking" | "free" | "taken">("idle");
   const [adding, setAdding] = useState(false);
   const [counts, setCounts] = useState({ total: 0, unread: 0 });
+  const [orgDomains, setOrgDomains] = useState<string[]>([]);
+  const [aliasDomain, setAliasDomain] = useState("");
   const planInfo = usePlan(userId);
   const openPortal = useServerFn(openCustomerPortal);
 
@@ -99,6 +101,16 @@ function DashboardPage() {
     ]);
     setProfile((prof as ProfileRow | null) ?? null);
     setAliases((al as AliasRow[] | null) ?? []);
+    const { data: memberships } = await supabase.from("org_members").select("org_id");
+    const orgIds = [...new Set((memberships ?? []).map((m) => m.org_id))];
+    if (orgIds.length > 0) {
+      const { data: doms } = await supabase
+        .from("org_domains")
+        .select("domain")
+        .in("org_id", orgIds)
+        .eq("status", "active");
+      setOrgDomains([...new Set((doms ?? []).map((d) => d.domain))]);
+    }
     const rows = msgs ?? [];
     setCounts({
       total: rows.length,
@@ -382,7 +394,23 @@ function DashboardPage() {
                     className="border-0 bg-transparent focus-visible:ring-0"
                   />
                   <span className="flex select-none items-center gap-2 border-l border-border px-3 font-mono text-sm text-muted-foreground">
-                    {MAIL_DOMAIN}
+                    {orgDomains.length > 0 ? (
+                      <select
+                        aria-label="Dominio dell'alias"
+                        className="bg-transparent font-mono text-sm"
+                        value={aliasDomain || MAIL_DOMAIN}
+                        onChange={(e) => setAliasDomain(e.target.value)}
+                      >
+                        <option value={MAIL_DOMAIN}>{MAIL_DOMAIN}</option>
+                        {orgDomains.map((d) => (
+                          <option key={d} value={`@${d}`}>
+                            @{d}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      MAIL_DOMAIN
+                    )}
                     {status === "checking" && <Loader2 className="size-4 animate-spin" />}
                     {status === "free" && <CheckCircle2 className="size-4 text-success" />}
                     {(status === "taken" || status === "invalid") && (
