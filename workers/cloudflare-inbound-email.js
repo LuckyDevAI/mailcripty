@@ -91,33 +91,68 @@ const stripHtml = (s) =>
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\n{3,}/g, "\n\n");
 
+/** Divide headers e corpo di una sezione MIME. */
+function splitSection(section) {
+  const sep = section.indexOf("\n\n");
+  if (sep === -1) return { headers: section, body: "" };
+  return { headers: section.slice(0, sep), body: section.slice(sep + 2) };
+}
+
+/** Restituisce il boundary dichiarato negli header della sezione, se presente. */
+function boundaryOf(headers) {
+  const match = headers.match(/boundary\s*=\s*"([^"]+)"|boundary\s*=\s*([^;\s]+)/i);
+  return match ? (match[1] ?? match[2] ?? "").trim() : null;
+}
+
+/**
+ * Analizza ricorsivamente una sezione MIME e restituisce il testo leggibile.
+ * Gestisce multipart annidati (mixed dentro alternative) e ignora gli allegati.
+ */
+function readSection(headers, body, depth = 0) {
+  if (depth > 6) return "";
+  const contentType = (headers.match(/content-type:\s*([^;\n]+)/i)?.[1] || "text/plain")
+    .trim()
+    .toLowerCase();
+  const disposition = (headers.match(/content-disposition:\s*([^;\n]+)/i)?.[1] || "")
+    .trim()
+    .toLowerCase();
+
+  if (contentType.startsWith("multipart/")) {
+    const boundary = boundaryOf(headers);
+    if (!boundary) return "";
+    const chunks = body.split(`--${boundary}`).slice(1);
+    const results = [];
+    for (const chunk of chunks) {
+      if (chunk.startsWith("--")) break; // boundary di chiusura
+      const part = splitSection(chunk.replace(/^\n/, ""));
+      const text = readSection(part.headers, part.body, depth + 1);
+      if (text) results.push(text);
+    }
+    if (results.length === 0) return "";
+    // In alternative preferiamo la prima versione leggibile (text/plain).
+    return contentType.startsWith("multipart/alternative")
+      ? results[0]
+      : results.join("\n\n");
+  }
+
+  // Gli allegati non fanno parte del corpo leggibile.
+  if (disposition === "attachment") return "";
+  if (!contentType.startsWith("text/")) return "";
+
+  const decoded = decodeBody(headers, body);
+  return (contentType.startsWith("text/html") ? stripHtml(decoded) : decoded).trim();
+}
+
 /** Estrae il corpo testuale leggibile da un messaggio MIME grezzo. */
 function extractText(raw) {
   const normalized = raw.replace(/\r\n/g, "\n");
-  const headerEnd = normalized.indexOf("\n\n");
-  const topHeaders = headerEnd === -1 ? normalized : normalized.slice(0, headerEnd);
-  const body = headerEnd === -1 ? "" : normalized.slice(headerEnd + 2);
-
-  const boundaryMatch = normalized.match(/boundary="?([^";\n]+)"?/i);
-  if (!boundaryMatch) {
-    const decoded = decodeBody(topHeaders, body);
-    return (
-      /content-type:\s*text\/html/i.test(topHeaders) ? stripHtml(decoded) : decoded
-    ).trim();
-  }
-
-  const parts = body.split(`--${boundaryMatch[1]}`);
-  const plain = parts.find((p) => /content-type:\s*text\/plain/i.test(p));
-  const html = parts.find((p) => /content-type:\s*text\/html/i.test(p));
-  const chosen = plain ?? html;
-  if (!chosen) return decodeBody(topHeaders, body).trim();
-
-  const sep = chosen.indexOf("\n\n");
-  const partHeaders = sep === -1 ? chosen : chosen.slice(0, sep);
-  const content = sep === -1 ? chosen : chosen.slice(sep + 2);
-  const decoded = decodeBody(partHeaders, content);
-  return (chosen === plain ? decoded : stripHtml(decoded)).trim();
+  const { headers, body } = splitSection(normalized);
+  const text = readSection(headers, body);
+  if (text) return text;
+  // Fallback: nessuna sezione testuale riconosciuta.
+  return decodeBody(headers, body).trim();
 }
+
 
 
 /** Costruisce un messaggio MIME grezzo per la risposta automatica. */
