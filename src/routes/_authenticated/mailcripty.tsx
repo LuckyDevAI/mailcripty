@@ -81,6 +81,7 @@ function DashboardPage() {
   const [adding, setAdding] = useState(false);
   const [counts, setCounts] = useState({ total: 0, unread: 0 });
   const [orgDomains, setOrgDomains] = useState<string[]>([]);
+  const [hasOrg, setHasOrg] = useState(false);
   const [aliasDomain, setAliasDomain] = useState("");
   const planInfo = usePlan(userId);
   const openPortal = useServerFn(openCustomerPortal);
@@ -103,6 +104,7 @@ function DashboardPage() {
     setAliases((al as AliasRow[] | null) ?? []);
     const { data: memberships } = await supabase.from("org_members").select("org_id");
     const orgIds = [...new Set((memberships ?? []).map((m) => m.org_id))];
+    setHasOrg(orgIds.length > 0);
     if (orgIds.length > 0) {
       const { data: doms } = await supabase
         .from("org_domains")
@@ -217,6 +219,11 @@ function DashboardPage() {
                 <Inbox className="size-4" /> Cassaforte
               </Link>
             </Button>
+            {hasOrg && (
+              <Button asChild size="sm" variant="outline">
+                <Link to="/org">Azienda</Link>
+              </Button>
+            )}
             <Button variant="destructive" size="sm" onClick={() => void signOut()}>
               <LogOut className="size-4" /> Esci
             </Button>
