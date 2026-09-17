@@ -1745,10 +1745,8 @@ function MailPage() {
                   aria-label="Nuova cartella"
                   title="Nuova cartella"
                   onClick={() => {
-                    const name = window.prompt("Nome della nuova cartella");
-                    if (name === null) return;
-                    setNewFolder(name);
-                    void handleCreateFolder(name);
+                    setNewFolder("");
+                    setFolderDialogOpen(true);
                   }}
                   className="flex items-center rounded-md px-3 py-1 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
                 >
