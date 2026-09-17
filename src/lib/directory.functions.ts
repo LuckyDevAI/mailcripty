@@ -9,16 +9,46 @@ import { requireActiveAccount } from '@/lib/active-account-middleware'
  */
 export const checkHandleAvailable = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) =>
-    z.object({ handle: z.string().trim().toLowerCase().min(1).max(32) }).parse(data),
+    z
+      .object({
+        handle: z.string().trim().toLowerCase().min(1).max(32),
+        domain: z
+          .string()
+          .trim()
+          .toLowerCase()
+          .max(255)
+          .regex(/^@[a-z0-9.-]+\.[a-z]{2,}$/)
+          .optional(),
+      })
+      .parse(data),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: available, error } = await supabaseAdmin.rpc('is_handle_available' as never, {
-      _handle: data.handle,
-    } as never)
-    if (error) return { ok: false as const, available: false }
-    return { ok: true as const, available: Boolean(available) }
+    const defaultDomain = '@mailcripty.com'
+    const domain = data.domain ?? defaultDomain
+
+    if (domain === defaultDomain) {
+      const { data: available, error } = await supabaseAdmin.rpc('is_handle_available' as never, {
+        _handle: data.handle,
+      } as never)
+      if (error) return { ok: false as const, available: false }
+      return { ok: true as const, available: Boolean(available) }
+    }
+
+    // Domini aziendali: verifica che l'indirizzo completo non sia già assegnato.
+    const address = `${data.handle}${domain}`
+    const [aliasRes, memberRes, profileRes] = await Promise.all([
+      supabaseAdmin.from('user_aliases').select('id').eq('address', address).maybeSingle(),
+      supabaseAdmin.from('org_members').select('id').eq('address', address).maybeSingle(),
+      supabaseAdmin.from('profiles').select('id').eq('mailcripty_address', address).maybeSingle(),
+    ])
+    if (aliasRes.error || memberRes.error || profileRes.error) {
+      return { ok: false as const, available: false }
+    }
+    const taken = Boolean(aliasRes.data || memberRes.data || profileRes.data)
+    return { ok: true as const, available: !taken }
   })
+
 
 /** Ricerca del destinatario MailCripty (chiave pubblica) per gli utenti attivi. */
 export const lookupRecipientAddress = createServerFn({ method: 'POST' })
