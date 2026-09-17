@@ -207,7 +207,7 @@ export const removeOrgMember = createServerFn({ method: 'POST' })
     return { ok: true }
   })
 
-/** Solo admin globale: attiva o sospende un dominio dopo la verifica DNS. */
+/** Amministratore dell'organizzazione (o admin globale): attiva o sospende un dominio dopo la verifica DNS. */
 export const setOrgDomainStatus = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
   .inputValidator(
@@ -218,12 +218,15 @@ export const setOrgDomainStatus = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data, context }) => {
     const supabase = (context as never as Ctx).supabase
-    const userId = (context as never as Ctx).userId
-    const { data: isGlobalAdmin } = await supabase.rpc('has_role', {
-      _user_id: userId,
-      _role: 'admin',
-    })
-    if (!isGlobalAdmin) throw new Error('Forbidden')
+    const { data: domainRow, error: domainError } = await supabase
+      .from('org_domains')
+      .select('org_id')
+      .eq('id', data.domainId)
+      .maybeSingle()
+    if (domainError) throw new Error(domainError.message)
+    if (!domainRow) throw new Error('Dominio non trovato')
+    await assertOrgAdmin(context as never as Ctx, domainRow.org_id)
+
     const { error } = await supabase
       .from('org_domains')
       .update({
