@@ -905,6 +905,17 @@ function MailPage() {
   };
 
 
+  /** Dopo un'azione che toglie il messaggio dall'elenco, apre il successivo. */
+  const advanceSelection = (id: string) => {
+    setSelectedId((current) => {
+      if (current !== id) return current;
+      const idx = visible.findIndex((m) => m.id === id);
+      if (idx < 0) return null;
+      const next = visible[idx + 1] ?? visible[idx - 1] ?? null;
+      return next ? next.id : null;
+    });
+  };
+
   const handleDelete = async (id: string) => {
     const { error } = await supabase
       .from("messages")
@@ -914,13 +925,16 @@ function MailPage() {
       toast.error("Spostamento nel cestino non riuscito", { description: error.message });
       return;
     }
+    advanceSelection(id);
     setMessages((prev) =>
       prev.map((m) => (m.id === id ? { ...m, deleted_at: new Date().toISOString() } : m)),
     );
   };
 
+
   const handleRestore = async (id: string) => {
     await supabase.from("messages").update({ deleted_at: null }).eq("id", id);
+    advanceSelection(id);
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
   };
 
@@ -935,9 +949,11 @@ function MailPage() {
       toast.error("Archiviazione non riuscita", { description: error.message });
       return;
     }
+    advanceSelection(row.id);
     setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, ...patch } : m)));
     toast.success(archive ? "Archiviata e segnata come letta" : "Tolta dall'archivio");
   };
+
 
 
 
@@ -947,7 +963,9 @@ function MailPage() {
       toast.error("Eliminazione non riuscita", { description: error.message });
       return;
     }
+    advanceSelection(id);
     setMessages((prev) => prev.filter((m) => m.id !== id));
+
     void planInfo.refresh();
   };
 
@@ -972,7 +990,9 @@ function MailPage() {
     try {
       if (spam) await markSpam({ data: { messageId: row.id } });
       else await markNotSpam({ data: { messageId: row.id } });
+      advanceSelection(row.id);
       setMessages((prev) =>
+
         prev.map((m) =>
           m.id === row.id
             ? {
@@ -1025,7 +1045,9 @@ function MailPage() {
       toast.error("Rinvio non riuscito", { description: error.message });
       return;
     }
+    if (iso) advanceSelection(row.id);
     setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, snoozed_until: iso } : m)));
+
     toast.success(
       iso ? `Posticipata al ${new Date(iso).toLocaleString("it-IT")}` : "Rinvio annullato",
     );
