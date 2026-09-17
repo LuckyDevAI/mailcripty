@@ -45,6 +45,13 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useFolders } from "@/hooks/useFolders";
 import { useContacts } from "@/hooks/useContacts";
 import { useDrafts } from "@/hooks/useDrafts";
