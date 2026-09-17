@@ -444,7 +444,7 @@ function DashboardPage() {
                 }
               >
                 {status === "free"
-                  ? `${handle}${MAIL_DOMAIN} è disponibile`
+                  ? `${handle}${aliasDomain || MAIL_DOMAIN} è disponibile`
                   : status === "taken"
                     ? "Indirizzo già in uso"
                     : "Da 4 a 20 caratteri: lettere minuscole, numeri, punto, trattino."}
