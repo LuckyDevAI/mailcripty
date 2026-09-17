@@ -990,7 +990,9 @@ function MailPage() {
     try {
       if (spam) await markSpam({ data: { messageId: row.id } });
       else await markNotSpam({ data: { messageId: row.id } });
+      advanceSelection(row.id);
       setMessages((prev) =>
+
         prev.map((m) =>
           m.id === row.id
             ? {
