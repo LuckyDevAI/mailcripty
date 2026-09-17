@@ -905,6 +905,17 @@ function MailPage() {
   };
 
 
+  /** Dopo un'azione che toglie il messaggio dall'elenco, apre il successivo. */
+  const advanceSelection = (id: string) => {
+    setSelectedId((current) => {
+      if (current !== id) return current;
+      const idx = visible.findIndex((m) => m.id === id);
+      if (idx < 0) return null;
+      const next = visible[idx + 1] ?? visible[idx - 1] ?? null;
+      return next ? next.id : null;
+    });
+  };
+
   const handleDelete = async (id: string) => {
     const { error } = await supabase
       .from("messages")
@@ -914,10 +925,12 @@ function MailPage() {
       toast.error("Spostamento nel cestino non riuscito", { description: error.message });
       return;
     }
+    advanceSelection(id);
     setMessages((prev) =>
       prev.map((m) => (m.id === id ? { ...m, deleted_at: new Date().toISOString() } : m)),
     );
   };
+
 
   const handleRestore = async (id: string) => {
     await supabase.from("messages").update({ deleted_at: null }).eq("id", id);
