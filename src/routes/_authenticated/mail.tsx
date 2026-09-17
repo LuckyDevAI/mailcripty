@@ -1078,6 +1078,7 @@ function MailPage() {
       return;
     }
     setNewFolder("");
+    setFolderDialogOpen(false);
     toast.success("Cartella creata");
   };
 
