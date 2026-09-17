@@ -963,7 +963,9 @@ function MailPage() {
       toast.error("Eliminazione non riuscita", { description: error.message });
       return;
     }
+    advanceSelection(id);
     setMessages((prev) => prev.filter((m) => m.id !== id));
+
     void planInfo.refresh();
   };
 
