@@ -102,6 +102,33 @@ export const Route = createFileRoute('/api/public/inbound-email')({
         }
 
         if (!profile) {
+          // Catch-all del dominio aziendale: qualunque indirizzo su un dominio
+          // attivo viene consegnato al titolare dell'organizzazione.
+          const domain = parsed.to.split('@')[1] ?? ''
+          const { data: orgDomain } = await supabaseAdmin
+            .from('org_domains')
+            .select('org_id')
+            .eq('domain', domain)
+            .eq('status', 'active')
+            .maybeSingle()
+          if (orgDomain) {
+            const { data: org } = await supabaseAdmin
+              .from('organizations')
+              .select('owner_user_id')
+              .eq('id', orgDomain.org_id)
+              .maybeSingle()
+            if (org?.owner_user_id) {
+              const { data: owner } = await supabaseAdmin
+                .from('profiles')
+                .select('id, email, mailcripty_address')
+                .eq('id', org.owner_user_id)
+                .maybeSingle()
+              profile = owner
+            }
+          }
+        }
+
+        if (!profile) {
           return Response.json({ error: 'Recipient unknown' }, { status: 404 })
         }
 
