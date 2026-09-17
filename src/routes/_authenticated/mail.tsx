@@ -1759,6 +1759,29 @@ function MailPage() {
             </div>
           </div>
 
+          <Dialog open={folderDialogOpen} onOpenChange={setFolderDialogOpen}>
+            <DialogContent className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Nuova cartella</DialogTitle>
+              </DialogHeader>
+              <Input
+                autoFocus
+                placeholder="Nome della cartella"
+                value={newFolder}
+                onChange={(e) => setNewFolder(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void handleCreateFolder();
+                }}
+              />
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setFolderDialogOpen(false)}>
+                  Annulla
+                </Button>
+                <Button onClick={() => void handleCreateFolder()}>Crea</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {folders.folders.map((f) => (
