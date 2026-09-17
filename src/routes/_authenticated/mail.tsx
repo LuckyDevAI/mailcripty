@@ -934,6 +934,7 @@ function MailPage() {
 
   const handleRestore = async (id: string) => {
     await supabase.from("messages").update({ deleted_at: null }).eq("id", id);
+    advanceSelection(id);
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
   };
 
@@ -948,9 +949,11 @@ function MailPage() {
       toast.error("Archiviazione non riuscita", { description: error.message });
       return;
     }
+    advanceSelection(row.id);
     setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, ...patch } : m)));
     toast.success(archive ? "Archiviata e segnata come letta" : "Tolta dall'archivio");
   };
+
 
 
 
