@@ -200,6 +200,7 @@ function MailPage() {
   >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
+  const [folderDialogOpen, setFolderDialogOpen] = useState(false);
   const folders = useFolders(userId);
   const { contacts } = useContacts(userId);
   const draftStore = useDrafts(userId);
