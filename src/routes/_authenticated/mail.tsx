@@ -45,6 +45,13 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useFolders } from "@/hooks/useFolders";
 import { useContacts } from "@/hooks/useContacts";
 import { useDrafts } from "@/hooks/useDrafts";
@@ -193,6 +200,7 @@ function MailPage() {
   >("inbox");
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
+  const [folderDialogOpen, setFolderDialogOpen] = useState(false);
   const folders = useFolders(userId);
   const { contacts } = useContacts(userId);
   const draftStore = useDrafts(userId);
@@ -1070,6 +1078,7 @@ function MailPage() {
       return;
     }
     setNewFolder("");
+    setFolderDialogOpen(false);
     toast.success("Cartella creata");
   };
 
@@ -1737,10 +1746,8 @@ function MailPage() {
                   aria-label="Nuova cartella"
                   title="Nuova cartella"
                   onClick={() => {
-                    const name = window.prompt("Nome della nuova cartella");
-                    if (name === null) return;
-                    setNewFolder(name);
-                    void handleCreateFolder(name);
+                    setNewFolder("");
+                    setFolderDialogOpen(true);
                   }}
                   className="flex items-center rounded-md px-3 py-1 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
                 >
@@ -1752,6 +1759,29 @@ function MailPage() {
               </span>
             </div>
           </div>
+
+          <Dialog open={folderDialogOpen} onOpenChange={setFolderDialogOpen}>
+            <DialogContent className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Nuova cartella</DialogTitle>
+              </DialogHeader>
+              <Input
+                autoFocus
+                placeholder="Nome della cartella"
+                value={newFolder}
+                onChange={(e) => setNewFolder(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void handleCreateFolder();
+                }}
+              />
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setFolderDialogOpen(false)}>
+                  Annulla
+                </Button>
+                <Button onClick={() => void handleCreateFolder()}>Crea</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
