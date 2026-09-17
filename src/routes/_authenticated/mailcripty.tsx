@@ -136,8 +136,9 @@ function DashboardPage() {
     }
     setStatus("checking");
     let active = true;
+    const domain = aliasDomain || MAIL_DOMAIN;
     const timer = setTimeout(async () => {
-      const res = await checkHandleAvailable({ data: { handle } });
+      const res = await checkHandleAvailable({ data: { handle, domain } });
       if (!active) return;
       setStatus(!res.ok ? "invalid" : res.available ? "free" : "taken");
     }, 400);
@@ -145,7 +146,8 @@ function DashboardPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [handle]);
+  }, [handle, aliasDomain]);
+
 
   const addAlias = async () => {
     if (!userId || status !== "free") return;
