@@ -1045,7 +1045,9 @@ function MailPage() {
       toast.error("Rinvio non riuscito", { description: error.message });
       return;
     }
+    if (iso) advanceSelection(row.id);
     setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, snoozed_until: iso } : m)));
+
     toast.success(
       iso ? `Posticipata al ${new Date(iso).toLocaleString("it-IT")}` : "Rinvio annullato",
     );
