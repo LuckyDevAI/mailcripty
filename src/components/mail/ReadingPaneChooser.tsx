@@ -65,26 +65,23 @@ export function ReadingPaneChooser({
 }) {
   if (compact) {
     return (
-      <div
-        role="group"
+      <label
         aria-label="Riquadro di lettura"
-        className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1"
       >
-        {OPTIONS.map((o) => (
-          <button
-            key={o.value}
-            onClick={() => onChange(o.value)}
-            aria-pressed={value === o.value}
-            className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
-              value === o.value
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
+        <span className="text-[11px] font-medium text-muted-foreground">Riquadro</span>
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value as ReadingPane)}
+          className="cursor-pointer rounded-md bg-transparent py-0.5 text-[11px] font-medium text-foreground outline-none"
+        >
+          {OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </label>
     );
   }
 
