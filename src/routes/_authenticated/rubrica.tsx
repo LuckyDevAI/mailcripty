@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { checkHandleAvailable } from "@/lib/directory.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +9,28 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useContacts } from "@/hooks/useContacts";
-import { Inbox, Loader2, Mail, ShieldCheck, Star, Trash2, UserPlus, Users } from "lucide-react";
+import { MAIL_DOMAIN, isValidMailHandle, normalizeHandle } from "@/components/auth/HandleField";
+import {
+  AtSign,
+  CheckCircle2,
+  Inbox,
+  Loader2,
+  Mail,
+  Plus,
+  ShieldCheck,
+  Star,
+  Trash2,
+  UserPlus,
+  Users,
+  XCircle,
+} from "lucide-react";
+
+// Limiti alias: 4 per tutti, 50 per l'account amministratore (come nella dashboard account).
+const DEFAULT_MAX_ALIASES = 4;
+const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
+const ADMIN_MAX_ALIASES = 50;
+
+type AliasStatus = "idle" | "invalid" | "checking" | "free" | "taken";
 
 export const Route = createFileRoute("/_authenticated/rubrica")({
   head: () => ({
@@ -39,10 +61,45 @@ function ContactsPage() {
   const [notes, setNotes] = useState("");
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
+  const [aliasOpen, setAliasOpen] = useState(false);
+  const [aliasHandle, setAliasHandle] = useState("");
+  const [aliasStatus, setAliasStatus] = useState<AliasStatus>("idle");
+  const [addingAlias, setAddingAlias] = useState(false);
+  const [aliasCount, setAliasCount] = useState(0);
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
   }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+    void supabase
+      .from("user_aliases")
+      .select("id", { count: "exact", head: true })
+      .then(({ count }) => setAliasCount(count ?? 0));
+  }, [userId]);
+
+  useEffect(() => {
+    if (!aliasOpen || !aliasHandle) {
+      setAliasStatus("idle");
+      return;
+    }
+    if (!isValidMailHandle(aliasHandle)) {
+      setAliasStatus("invalid");
+      return;
+    }
+    setAliasStatus("checking");
+    let active = true;
+    const timer = setTimeout(async () => {
+      const res = await checkHandleAvailable({ data: { handle: aliasHandle, domain: MAIL_DOMAIN } });
+      if (!active) return;
+      setAliasStatus(!res.ok ? "invalid" : res.available ? "free" : "taken");
+    }, 400);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [aliasOpen, aliasHandle]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
