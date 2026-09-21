@@ -20,6 +20,7 @@ import { PasswordField } from "@/components/auth/PasswordField";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { TURNSTILE_ENABLED } from "@/lib/turnstile";
 import { verifySignupChallenge } from "@/lib/signup-guard.functions";
+import { resolveLoginEmail } from "@/lib/directory.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -152,13 +153,19 @@ function Landing() {
       await offerCredentialSave(signupEmail, password);
       navigate({ to: "/mail", replace: true });
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const typed = email.trim().toLowerCase();
+      const signinEmail = (
+        await resolveLoginEmail({
+          data: { address: typed.includes("@") ? typed : typed + MAIL_DOMAIN },
+        }).catch(() => ({ email: typed }))
+      ).email;
+      const { error } = await supabase.auth.signInWithPassword({ email: signinEmail, password });
       setLoading(false);
       if (error) {
         toast.error(t("err.signin"), { description: error.message });
         return;
       }
-      await offerCredentialSave(email, password);
+      await offerCredentialSave(signinEmail, password);
       if (await mfaPending()) {
         navigate({ to: "/verifica-2fa", replace: true });
         return;
