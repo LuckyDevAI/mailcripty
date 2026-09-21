@@ -488,6 +488,14 @@ function buildMenu() {
           click: () => mainWindow && mainWindow.loadURL(APP_URL),
         },
         { type: "separator" },
+        {
+          label: "Avvio con il sistema",
+          type: "checkbox",
+          checked: getAutoLaunch(),
+          click: (menuItem) => toggleAutoLaunch(menuItem),
+        },
+        { type: "separator" },
+
         isMac ? { role: "close", label: "Chiudi" } : { role: "quit", label: "Esci" },
       ],
     },
