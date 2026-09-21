@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { offerCredentialSave } from "@/lib/passkey";
 import { MAIL_DOMAIN } from "@/components/auth/HandleField";
 import { mfaPending } from "@/lib/mfa";
+import { resolveLoginEmail } from "@/lib/directory.functions";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -42,8 +43,12 @@ function LoginPage() {
     e.preventDefault();
     const raw = username.trim().toLowerCase();
     if (!raw || !password) return;
-    const email = raw.includes("@") ? raw : raw + MAIL_DOMAIN;
+    const typed = raw.includes("@") ? raw : raw + MAIL_DOMAIN;
     setLoading(true);
+    // I punti non contano su @mailcripty.com: risolviamo l'indirizzo reale.
+    const { email } = await resolveLoginEmail({ data: { address: typed } }).catch(() => ({
+      email: typed,
+    }));
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {

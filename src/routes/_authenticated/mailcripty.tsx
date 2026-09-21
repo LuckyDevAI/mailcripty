@@ -20,7 +20,7 @@ import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 
 import { fingerprint } from "@/lib/crypto";
 import { formatBytes } from "@/lib/plans";
-import { MAIL_DOMAIN, HANDLE_RE, normalizeHandle } from "@/components/auth/HandleField";
+import { MAIL_DOMAIN, HANDLE_RE, isValidMailHandle, normalizeHandle } from "@/components/auth/HandleField";
 import {
   AtSign,
   CheckCircle2,
@@ -130,7 +130,8 @@ function DashboardPage() {
       setStatus("idle");
       return;
     }
-    if (!HANDLE_RE.test(handle)) {
+    const isMailDomain = (aliasDomain || MAIL_DOMAIN) === MAIL_DOMAIN;
+    if (isMailDomain ? !isValidMailHandle(handle) : !HANDLE_RE.test(handle)) {
       setStatus("invalid");
       return;
     }

@@ -50,6 +50,25 @@ export const checkHandleAvailable = createServerFn({ method: 'POST' })
   })
 
 
+/**
+ * Risolve il nome utente digitato all'accesso nell'indirizzo reale dell'account.
+ * Sugli indirizzi @mailcripty.com i punti non contano (regole stile Gmail):
+ * algeri.luca@ e algeriluca@ portano allo stesso account.
+ */
+export const resolveLoginEmail = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) =>
+    z.object({ address: z.string().trim().toLowerCase().min(3).max(255) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    if (!data.address.endsWith('@mailcripty.com')) return { email: data.address }
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: email, error } = await supabaseAdmin.rpc('resolve_login_email' as never, {
+      _address: data.address,
+    } as never)
+    if (error) return { email: data.address }
+    return { email: (email as string | null) ?? data.address }
+  })
+
 /** Ricerca del destinatario MailCripty (chiave pubblica) per gli utenti attivi. */
 export const lookupRecipientAddress = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
