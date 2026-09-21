@@ -62,18 +62,11 @@ export const resolveLoginEmail = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     if (!data.address.endsWith('@mailcripty.com')) return { email: data.address }
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const canonical =
-      data.address.split('@')[0]!.replace(/\./g, '') + '@mailcripty.com'
-    const { data: rows } = await supabaseAdmin
-      .from('profiles')
-      .select('email, mailcripty_address')
-      .limit(2000)
-    const match = (rows ?? []).find((r) => {
-      const addr = (r.mailcripty_address ?? r.email ?? '').toLowerCase()
-      if (!addr.endsWith('@mailcripty.com')) return false
-      return addr.split('@')[0]!.replace(/\./g, '') + '@mailcripty.com' === canonical
-    })
-    return { email: match?.email ?? data.address }
+    const { data: email, error } = await supabaseAdmin.rpc('resolve_login_email' as never, {
+      _address: data.address,
+    } as never)
+    if (error) return { email: data.address }
+    return { email: (email as string | null) ?? data.address }
   })
 
 /** Ricerca del destinatario MailCripty (chiave pubblica) per gli utenti attivi. */
