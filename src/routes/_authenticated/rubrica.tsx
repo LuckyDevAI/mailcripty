@@ -55,7 +55,7 @@ export const Route = createFileRoute("/_authenticated/rubrica")({
 
 function ContactsPage() {
   const [userId, setUserId] = useState<string | null>(null);
-  const { contacts, loading, add, update, remove } = useContacts(userId);
+  const { contacts, loading, refresh, add, update, remove } = useContacts(userId);
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
@@ -169,9 +169,25 @@ function ContactsPage() {
 
       <main className="mx-auto grid w-full max-w-5xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[340px_1fr]">
         <section className="panel h-fit p-2.5">
-          <h2 className="flex items-center gap-1.5 text-xs font-semibold">
-            <UserPlus className="size-3.5 text-primary" /> Nuovo contatto
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-1.5 text-xs font-semibold">
+              <UserPlus className="size-3.5 text-primary" /> Nuovo contatto
+            </h2>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-6 gap-1 px-2 text-[11px]"
+              onClick={() => {
+                if (aliasSlotsLeft <= 0) {
+                  toast.error(`Hai raggiunto il massimo di ${maxAliases} alias`);
+                  return;
+                }
+                setAliasOpen((v) => !v);
+              }}
+            >
+              <AtSign className="size-3" /> Aggiungi Alias
+            </Button>
+          </div>
           <div className="mt-1.5 space-y-1.5">
             <Label htmlFor="c-name" className="sr-only">Nome</Label>
             <Input
