@@ -127,6 +127,27 @@ function ContactsPage() {
     toast.success("Contatto aggiunto");
   };
 
+  const maxAliases = userId === ADMIN_UID ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
+  const aliasSlotsLeft = maxAliases - aliasCount;
+
+  const addAliasHere = async () => {
+    if (!userId || aliasStatus !== "free") return;
+    setAddingAlias(true);
+    const { error } = await supabase
+      .from("user_aliases")
+      .insert({ user_id: userId, address: aliasHandle + MAIL_DOMAIN });
+    setAddingAlias(false);
+    if (error) {
+      toast.error("Alias non creato", { description: error.message });
+      return;
+    }
+    setAliasHandle("");
+    setAliasStatus("idle");
+    setAliasCount((c) => c + 1);
+    await refresh();
+    toast.success("Alias creato", { description: `Ora ricevi anche su ${aliasHandle}${MAIL_DOMAIN}` });
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/70 backdrop-blur">
