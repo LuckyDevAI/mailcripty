@@ -304,6 +304,86 @@ button{margin-top:20px;padding:10px 22px;border:0;border-radius:10px;background:
 
 let mainWindow = null;
 
+// ---- Avvio automatico con il sistema (Windows, macOS, Linux) ----------------
+// Windows/macOS: API nativa di Electron.
+// Linux: file .desktop nella cartella autostart (l'API nativa non è supportata).
+const LINUX_AUTOSTART_DIR = path.join(os.homedir(), ".config", "autostart");
+const LINUX_AUTOSTART_FILE = path.join(LINUX_AUTOSTART_DIR, "mailcripty.desktop");
+
+function getAutoLaunch() {
+  if (process.platform === "linux") {
+    try {
+      return fs.existsSync(LINUX_AUTOSTART_FILE);
+    } catch {
+      return false;
+    }
+  }
+  try {
+    return app.getLoginItemSettings().openAtLogin === true;
+  } catch {
+    return false;
+  }
+}
+
+function setAutoLaunch(enabled) {
+  if (process.platform === "linux") {
+    try {
+      if (enabled) {
+        fs.mkdirSync(LINUX_AUTOSTART_DIR, { recursive: true });
+        const exec = process.env.APPIMAGE || process.execPath;
+        fs.writeFileSync(
+          LINUX_AUTOSTART_FILE,
+          [
+            "[Desktop Entry]",
+            "Type=Application",
+            "Name=MailCripty",
+            "Comment=Email cifrata end-to-end",
+            `Exec="${exec}"`,
+            "X-GNOME-Autostart-enabled=true",
+            "Terminal=false",
+            "",
+          ].join("\n"),
+          "utf8",
+        );
+      } else if (fs.existsSync(LINUX_AUTOSTART_FILE)) {
+        fs.unlinkSync(LINUX_AUTOSTART_FILE);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  try {
+    app.setLoginItemSettings({
+      openAtLogin: enabled,
+      openAsHidden: process.platform === "darwin" ? false : undefined,
+      path: process.platform === "win32" ? process.execPath : undefined,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function toggleAutoLaunch(menuItem) {
+  const wanted = menuItem.checked;
+  const ok = setAutoLaunch(wanted);
+  const actual = getAutoLaunch();
+  if (!ok || actual !== wanted) {
+    menuItem.checked = actual;
+    dialog.showMessageBox(mainWindow ?? undefined, {
+      type: "warning",
+      title: "MailCripty",
+      message: "Non è stato possibile cambiare l'avvio automatico.",
+      detail: "Verifica i permessi del sistema e riprova.",
+      buttons: ["OK"],
+    });
+    return;
+  }
+  buildMenu();
+}
+
+
 function windowTitle() {
   const base = `MailCripty v${app.getVersion()} — Posta cifrata end-to-end`;
   return availableVersion ? `${base} · aggiornamento ${availableVersion} disponibile` : base;
@@ -408,6 +488,14 @@ function buildMenu() {
           click: () => mainWindow && mainWindow.loadURL(APP_URL),
         },
         { type: "separator" },
+        {
+          label: "Avvio con il sistema",
+          type: "checkbox",
+          checked: getAutoLaunch(),
+          click: (menuItem) => toggleAutoLaunch(menuItem),
+        },
+        { type: "separator" },
+
         isMac ? { role: "close", label: "Chiudi" } : { role: "quit", label: "Esci" },
       ],
     },
