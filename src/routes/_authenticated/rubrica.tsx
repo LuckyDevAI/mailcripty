@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { checkHandleAvailable } from "@/lib/directory.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +9,28 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useContacts } from "@/hooks/useContacts";
-import { Inbox, Loader2, Mail, ShieldCheck, Star, Trash2, UserPlus, Users } from "lucide-react";
+import { MAIL_DOMAIN, isValidMailHandle, normalizeHandle } from "@/components/auth/HandleField";
+import {
+  AtSign,
+  CheckCircle2,
+  Inbox,
+  Loader2,
+  Mail,
+  Plus,
+  ShieldCheck,
+  Star,
+  Trash2,
+  UserPlus,
+  Users,
+  XCircle,
+} from "lucide-react";
+
+// Limiti alias: 4 per tutti, 50 per l'account amministratore (come nella dashboard account).
+const DEFAULT_MAX_ALIASES = 4;
+const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
+const ADMIN_MAX_ALIASES = 50;
+
+type AliasStatus = "idle" | "invalid" | "checking" | "free" | "taken";
 
 export const Route = createFileRoute("/_authenticated/rubrica")({
   head: () => ({
@@ -33,16 +55,51 @@ export const Route = createFileRoute("/_authenticated/rubrica")({
 
 function ContactsPage() {
   const [userId, setUserId] = useState<string | null>(null);
-  const { contacts, loading, add, update, remove } = useContacts(userId);
+  const { contacts, loading, refresh, add, update, remove } = useContacts(userId);
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
+  const [aliasOpen, setAliasOpen] = useState(false);
+  const [aliasHandle, setAliasHandle] = useState("");
+  const [aliasStatus, setAliasStatus] = useState<AliasStatus>("idle");
+  const [addingAlias, setAddingAlias] = useState(false);
+  const [aliasCount, setAliasCount] = useState(0);
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
   }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+    void supabase
+      .from("user_aliases")
+      .select("id", { count: "exact", head: true })
+      .then(({ count }) => setAliasCount(count ?? 0));
+  }, [userId]);
+
+  useEffect(() => {
+    if (!aliasOpen || !aliasHandle) {
+      setAliasStatus("idle");
+      return;
+    }
+    if (!isValidMailHandle(aliasHandle)) {
+      setAliasStatus("invalid");
+      return;
+    }
+    setAliasStatus("checking");
+    let active = true;
+    const timer = setTimeout(async () => {
+      const res = await checkHandleAvailable({ data: { handle: aliasHandle, domain: MAIL_DOMAIN } });
+      if (!active) return;
+      setAliasStatus(!res.ok ? "invalid" : res.available ? "free" : "taken");
+    }, 400);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [aliasOpen, aliasHandle]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -70,6 +127,27 @@ function ContactsPage() {
     toast.success("Contatto aggiunto");
   };
 
+  const maxAliases = userId === ADMIN_UID ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
+  const aliasSlotsLeft = maxAliases - aliasCount;
+
+  const addAliasHere = async () => {
+    if (!userId || aliasStatus !== "free") return;
+    setAddingAlias(true);
+    const { error } = await supabase
+      .from("user_aliases")
+      .insert({ user_id: userId, address: aliasHandle + MAIL_DOMAIN });
+    setAddingAlias(false);
+    if (error) {
+      toast.error("Alias non creato", { description: error.message });
+      return;
+    }
+    setAliasHandle("");
+    setAliasStatus("idle");
+    setAliasCount((c) => c + 1);
+    await refresh();
+    toast.success("Alias creato", { description: `Ora ricevi anche su ${aliasHandle}${MAIL_DOMAIN}` });
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/70 backdrop-blur">
@@ -91,9 +169,25 @@ function ContactsPage() {
 
       <main className="mx-auto grid w-full max-w-5xl flex-1 gap-6 px-6 py-8 lg:grid-cols-[340px_1fr]">
         <section className="panel h-fit p-2.5">
-          <h2 className="flex items-center gap-1.5 text-xs font-semibold">
-            <UserPlus className="size-3.5 text-primary" /> Nuovo contatto
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-1.5 text-xs font-semibold">
+              <UserPlus className="size-3.5 text-primary" /> Nuovo contatto
+            </h2>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-6 gap-1 px-2 text-[11px]"
+              onClick={() => {
+                if (aliasSlotsLeft <= 0) {
+                  toast.error(`Hai raggiunto il massimo di ${maxAliases} alias`);
+                  return;
+                }
+                setAliasOpen((v) => !v);
+              }}
+            >
+              <AtSign className="size-3" /> Aggiungi Alias
+            </Button>
+          </div>
           <div className="mt-1.5 space-y-1.5">
             <Label htmlFor="c-name" className="sr-only">Nome</Label>
             <Input
@@ -125,6 +219,59 @@ function ContactsPage() {
               Aggiungi
             </Button>
           </div>
+
+          {aliasOpen && (
+            <div className="mt-3 space-y-1.5 rounded-lg border border-border bg-surface-raised p-2.5">
+              <p className="text-[11px] font-semibold">Nuovo alias</p>
+              <div className="flex items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
+                <Input
+                  aria-label="Nome dell'alias"
+                  value={aliasHandle}
+                  onChange={(e) => setAliasHandle(normalizeHandle(e.target.value))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && aliasStatus === "free") void addAliasHere();
+                  }}
+                  placeholder="nome.alias"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="h-7 border-0 bg-transparent text-xs focus-visible:ring-0"
+                />
+                <span className="flex select-none items-center gap-1.5 border-l border-border px-2 font-mono text-xs text-muted-foreground">
+                  {MAIL_DOMAIN}
+                  {aliasStatus === "checking" && <Loader2 className="size-3 animate-spin" />}
+                  {aliasStatus === "free" && <CheckCircle2 className="size-3 text-success" />}
+                  {(aliasStatus === "taken" || aliasStatus === "invalid") && (
+                    <XCircle className="size-3 text-destructive" />
+                  )}
+                </span>
+              </div>
+              <p
+                className={
+                  "text-[11px] " +
+                  (aliasStatus === "free"
+                    ? "text-success"
+                    : aliasStatus === "taken" || aliasStatus === "invalid"
+                      ? "text-destructive"
+                      : "text-muted-foreground")
+                }
+              >
+                {aliasStatus === "free"
+                  ? `${aliasHandle}${MAIL_DOMAIN} è disponibile`
+                  : aliasStatus === "taken"
+                    ? "Indirizzo già in uso"
+                    : "Lettere minuscole, numeri e punto (non all'inizio, alla fine o doppi)."}
+              </p>
+              <Button
+                size="sm"
+                className="h-7 w-full text-xs"
+                disabled={aliasStatus !== "free" || addingAlias}
+                onClick={() => void addAliasHere()}
+              >
+                {addingAlias ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
+                Crea alias
+              </Button>
+            </div>
+          )}
         </section>
 
         <section className="panel p-6">
