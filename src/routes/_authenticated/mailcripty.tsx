@@ -57,7 +57,10 @@ export const Route = createFileRoute("/_authenticated/mailcripty")({
   component: DashboardPage,
 });
 
-const MAX_ALIASES = 4;
+const DEFAULT_MAX_ALIASES = 4;
+// Limite esteso (50 alias) riservato all'account amministratore admin.dev.ai@mailcripty.com.
+const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
+const ADMIN_MAX_ALIASES = 50;
 
 type AliasRow = { id: string; address: string; created_at: string };
 
@@ -198,7 +201,8 @@ function DashboardPage() {
   }
 
   const primary = profile?.mailcripty_address ?? profile?.email ?? "—";
-  const slotsLeft = MAX_ALIASES - aliases.length;
+  const maxAliases = userId === ADMIN_UID ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
+  const slotsLeft = maxAliases - aliases.length;
 
   return (
     <div className="flex min-h-screen flex-col">
