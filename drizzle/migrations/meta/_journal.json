@@ -15,6 +15,13 @@
       "when": 1790026690367,
       "tag": "0001_resolve_login_email",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790027475852,
+      "tag": "0002_alias_limit_admin_50",
+      "breakpoints": true
     }
   ]
 }

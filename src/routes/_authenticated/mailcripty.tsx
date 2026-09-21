@@ -57,7 +57,10 @@ export const Route = createFileRoute("/_authenticated/mailcripty")({
   component: DashboardPage,
 });
 
-const MAX_ALIASES = 4;
+const DEFAULT_MAX_ALIASES = 4;
+// Limite esteso (50 alias) riservato all'account amministratore admin.dev.ai@mailcripty.com.
+const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
+const ADMIN_MAX_ALIASES = 50;
 
 type AliasRow = { id: string; address: string; created_at: string };
 
@@ -198,7 +201,8 @@ function DashboardPage() {
   }
 
   const primary = profile?.mailcripty_address ?? profile?.email ?? "—";
-  const slotsLeft = MAX_ALIASES - aliases.length;
+  const maxAliases = userId === ADMIN_UID ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
+  const slotsLeft = maxAliases - aliases.length;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -348,11 +352,13 @@ function DashboardPage() {
               <AtSign className="size-4 text-primary" /> Alias @mailcripty.com
             </h2>
             <span className="font-mono text-xs text-muted-foreground">
-              {aliases.length}/{MAX_ALIASES} alias · {1 + aliases.length}/5 indirizzi totali
+              {aliases.length}/{maxAliases} alias · {1 + aliases.length}/{1 + maxAliases}{" "}
+              indirizzi totali
             </span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Ogni account può avere fino a 4 alias sullo stesso dominio: la posta indirizzata a un
+            Ogni account può avere fino a {maxAliases} alias sullo stesso dominio: la posta
+            indirizzata a un
             alias arriva nella stessa cassaforte, cifrata con le tue chiavi.
           </p>
 
@@ -385,7 +391,7 @@ function DashboardPage() {
             ))}
             {aliases.length === 0 && (
               <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                Nessun alias creato. Puoi aggiungerne fino a 4.
+                Nessun alias creato. Puoi aggiungerne fino a {maxAliases}.
               </li>
             )}
           </ul>
@@ -453,7 +459,7 @@ function DashboardPage() {
             </div>
           ) : (
             <p className="mt-5 rounded-lg border border-border bg-surface-raised p-4 text-sm text-muted-foreground">
-              Hai raggiunto il massimo di 4 alias. Elimina un alias per liberare uno slot.
+              Hai raggiunto il massimo di {maxAliases} alias. Elimina un alias per liberare uno slot.
             </p>
           )}
         </section>
