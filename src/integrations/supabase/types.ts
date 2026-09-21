@@ -1231,6 +1231,7 @@ export type Database = {
         Returns: number
       }
       resolve_inbound_recipient: { Args: { _address: string }; Returns: string }
+      resolve_login_email: { Args: { _address: string }; Returns: string }
       storage_used_bytes: { Args: { _user_id: string }; Returns: number }
     }
     Enums: {
