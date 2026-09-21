@@ -7,12 +7,28 @@ import { Check, CheckCircle2, Copy, Loader2, Shuffle, XCircle } from "lucide-rea
 import { useI18n } from "@/lib/i18n";
 
 export const MAIL_DOMAIN = "@mailcripty.com";
-export const HANDLE_RE = /^[a-z0-9][a-z0-9._-]{2,18}[a-z0-9]$/;
+/** Regola permissiva usata per i domini aziendali (ammette anche - e _). */
+export const HANDLE_RE = /^[a-z0-9][a-z0-9._-]{2,62}[a-z0-9]$/;
+/** Regola @mailcripty.com in stile Gmail: solo a-z, 0-9 e punti non doppi. */
+export const MAIL_HANDLE_RE = /^[a-z0-9][a-z0-9.]{1,28}[a-z0-9]$/;
+
+export function isValidMailHandle(value: string): boolean {
+  return MAIL_HANDLE_RE.test(value) && !value.includes("..");
+}
+
+/** I punti non contano: nome.cognome equivale a nomecognome. */
+export function canonicalHandle(value: string): string {
+  return value.toLowerCase().replace(/\./g, "");
+}
 
 export type HandleStatus = "idle" | "invalid" | "checking" | "free" | "taken" | "error";
 
 export function normalizeHandle(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 20);
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9.]/g, "")
+    .replace(/\.{2,}/g, ".")
+    .slice(0, 30);
 }
 
 export function HandleField({
@@ -64,7 +80,7 @@ export function HandleField({
       onStatusChange("idle");
       return;
     }
-    if (!HANDLE_RE.test(value)) {
+    if (!isValidMailHandle(value)) {
       onStatusChange("invalid");
       return;
     }
