@@ -51,11 +51,20 @@ export const Route = createFileRoute('/api/public/inbound-email')({
 
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
 
-        let { data: profile } = await supabaseAdmin
-          .from('profiles')
-          .select('id, email, mailcripty_address')
-          .or(`mailcripty_address.eq.${parsed.to},email.eq.${parsed.to}`)
-          .maybeSingle()
+        // Risoluzione con regole stile Gmail: su @mailcripty.com i punti non contano.
+        let profile: { id: string; email: string; mailcripty_address: string | null } | null = null
+        const { data: resolvedId } = await supabaseAdmin.rpc(
+          'resolve_inbound_recipient' as never,
+          { _address: parsed.to } as never,
+        )
+        if (resolvedId) {
+          const { data: owner } = await supabaseAdmin
+            .from('profiles')
+            .select('id, email, mailcripty_address')
+            .eq('id', resolvedId as unknown as string)
+            .maybeSingle()
+          profile = owner
+        }
 
         if (!profile) {
           // L'indirizzo può essere uno dei 4 alias dell'account.
