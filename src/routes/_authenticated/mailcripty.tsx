@@ -352,11 +352,13 @@ function DashboardPage() {
               <AtSign className="size-4 text-primary" /> Alias @mailcripty.com
             </h2>
             <span className="font-mono text-xs text-muted-foreground">
-              {aliases.length}/{MAX_ALIASES} alias · {1 + aliases.length}/5 indirizzi totali
+              {aliases.length}/{maxAliases} alias · {1 + aliases.length}/{1 + maxAliases}{" "}
+              indirizzi totali
             </span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Ogni account può avere fino a 4 alias sullo stesso dominio: la posta indirizzata a un
+            Ogni account può avere fino a {maxAliases} alias sullo stesso dominio: la posta
+            indirizzata a un
             alias arriva nella stessa cassaforte, cifrata con le tue chiavi.
           </p>
 
@@ -389,7 +391,7 @@ function DashboardPage() {
             ))}
             {aliases.length === 0 && (
               <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                Nessun alias creato. Puoi aggiungerne fino a 4.
+                Nessun alias creato. Puoi aggiungerne fino a {maxAliases}.
               </li>
             )}
           </ul>
@@ -457,7 +459,7 @@ function DashboardPage() {
             </div>
           ) : (
             <p className="mt-5 rounded-lg border border-border bg-surface-raised p-4 text-sm text-muted-foreground">
-              Hai raggiunto il massimo di 4 alias. Elimina un alias per liberare uno slot.
+              Hai raggiunto il massimo di {maxAliases} alias. Elimina un alias per liberare uno slot.
             </p>
           )}
         </section>
