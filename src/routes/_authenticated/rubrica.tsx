@@ -219,6 +219,59 @@ function ContactsPage() {
               Aggiungi
             </Button>
           </div>
+
+          {aliasOpen && (
+            <div className="mt-3 space-y-1.5 rounded-lg border border-border bg-surface-raised p-2.5">
+              <p className="text-[11px] font-semibold">Nuovo alias</p>
+              <div className="flex items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
+                <Input
+                  aria-label="Nome dell'alias"
+                  value={aliasHandle}
+                  onChange={(e) => setAliasHandle(normalizeHandle(e.target.value))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && aliasStatus === "free") void addAliasHere();
+                  }}
+                  placeholder="nome.alias"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="h-7 border-0 bg-transparent text-xs focus-visible:ring-0"
+                />
+                <span className="flex select-none items-center gap-1.5 border-l border-border px-2 font-mono text-xs text-muted-foreground">
+                  {MAIL_DOMAIN}
+                  {aliasStatus === "checking" && <Loader2 className="size-3 animate-spin" />}
+                  {aliasStatus === "free" && <CheckCircle2 className="size-3 text-success" />}
+                  {(aliasStatus === "taken" || aliasStatus === "invalid") && (
+                    <XCircle className="size-3 text-destructive" />
+                  )}
+                </span>
+              </div>
+              <p
+                className={
+                  "text-[11px] " +
+                  (aliasStatus === "free"
+                    ? "text-success"
+                    : aliasStatus === "taken" || aliasStatus === "invalid"
+                      ? "text-destructive"
+                      : "text-muted-foreground")
+                }
+              >
+                {aliasStatus === "free"
+                  ? `${aliasHandle}${MAIL_DOMAIN} è disponibile`
+                  : aliasStatus === "taken"
+                    ? "Indirizzo già in uso"
+                    : "Lettere minuscole, numeri e punto (non all'inizio, alla fine o doppi)."}
+              </p>
+              <Button
+                size="sm"
+                className="h-7 w-full text-xs"
+                disabled={aliasStatus !== "free" || addingAlias}
+                onClick={() => void addAliasHere()}
+              >
+                {addingAlias ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
+                Crea alias
+              </Button>
+            </div>
+          )}
         </section>
 
         <section className="panel p-6">
