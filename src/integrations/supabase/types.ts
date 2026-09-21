@@ -1225,10 +1225,12 @@ export type Database = {
           similarity: number
         }[]
       }
+      mc_canon_address: { Args: { _addr: string }; Returns: string }
       plan_quota_bytes: {
         Args: { _plan: Database["public"]["Enums"]["plan_tier"] }
         Returns: number
       }
+      resolve_inbound_recipient: { Args: { _address: string }; Returns: string }
       storage_used_bytes: { Args: { _user_id: string }; Returns: number }
     }
     Enums: {
