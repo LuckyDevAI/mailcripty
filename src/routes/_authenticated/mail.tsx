@@ -1372,11 +1372,6 @@ function MailPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <StorageMeter plan={planInfo.plan} usedBytes={planInfo.usedBytes} percent={planInfo.percent} />
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/rubrica">
-                <Users className="size-4" /> Rubrica
-              </Link>
-            </Button>
             {senderAddresses.length > 0 ? (
               <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1">
                 <Mail className="size-4 text-primary" />
@@ -1404,6 +1399,11 @@ function MailPage() {
                 </select>
               </div>
             ) : null}
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/rubrica">
+                <Users className="size-4" /> Rubrica
+              </Link>
+            </Button>
             <Button asChild variant="secondary" size="sm">
               <Link to="/calendario">
                 <CalendarDays className="size-4" /> Calendario
