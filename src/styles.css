@@ -556,3 +556,8 @@
   --gold: oklch(0.85 0 0);
   --gold-foreground: oklch(0.15 0 0);
 }
+
+/* Campo Messaggio del compositore: stesso colore di surface-raised ma 20% più chiaro */
+@utility bg-surface-raised-lighter {
+  background-color: color-mix(in oklab, var(--surface-raised) 80%, white);
+}

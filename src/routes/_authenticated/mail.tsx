@@ -1601,7 +1601,7 @@ function MailPage() {
                 rows={7}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                className="bg-surface-raised"
+                className="bg-surface-raised-lighter"
 
                 onPaste={(e) => {
                   const items = Array.from(e.clipboardData?.items ?? []);
