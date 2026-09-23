@@ -298,7 +298,7 @@ const it: Dict = {
   "plan.free.f2": "Cifratura E2EE AES-256-GCM",
   "plan.free.f3": "Chiavi RSA-2048 nel browser",
   "plan.free.f4": "Posta in arrivo realtime",
-  "plan.pro.tagline": "Per un uso quotidiano intenso",
+  "plan.pro.tagline": "Per un uso quotidiano personale",
   "plan.pro.f1": "10 GB di spazio cifrato",
   "plan.pro.f2": "Tutto quello incluso in Free",
   "plan.pro.f3": "Allegati e archivi più grandi",
