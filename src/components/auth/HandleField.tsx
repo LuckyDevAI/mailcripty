@@ -31,6 +31,19 @@ export function normalizeHandle(value: string): string {
     .slice(0, 30);
 }
 
+/** Domini aziendali: ammessi anche trattino e underscore. */
+export function normalizeOrgHandle(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "")
+    .slice(0, 64);
+}
+
+/** Normalizza in base al dominio scelto. */
+export function normalizeHandleForDomain(value: string, domain: string): string {
+  return domain === MAIL_DOMAIN ? normalizeHandle(value) : normalizeOrgHandle(value);
+}
+
 export function HandleField({
   value,
   onChange,
