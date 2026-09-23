@@ -489,7 +489,7 @@ function DomainsDashboard() {
 
   const load = useCallback(async () => {
     try {
-      const res = await runOrgs({});
+      const res = await runOrgs();
       setOrgs(res.orgs);
     } catch (e) {
       toast.error("Impossibile caricare le aziende", {
