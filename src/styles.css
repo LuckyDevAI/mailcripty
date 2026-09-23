@@ -557,7 +557,8 @@
   --gold-foreground: oklch(0.15 0 0);
 }
 
-/* Campo Messaggio del compositore: stesso colore di surface-raised ma 20% più chiaro */
+/* Campo Messaggio del compositore: stesso colore di surface-raised ma 20% più chiaro, cursore rosso */
 @utility bg-surface-raised-lighter {
   background-color: color-mix(in oklab, var(--surface-raised) 80%, white);
+  caret-color: rgb(255, 5, 3);
 }
