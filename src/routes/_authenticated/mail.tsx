@@ -1140,6 +1140,20 @@ function MailPage() {
     }
     if (onlyUnread) list = list.filter((m) => !m.read_at && m.recipient_id === userId);
     if (onlyAttachments) list = list.filter((m) => (attachments[m.id]?.length ?? 0) > 0);
+    if (activeAccount) {
+      const canon = (v: string | null | undefined) => {
+        const s = (v ?? "").trim().toLowerCase();
+        const [local, domain] = s.split("@");
+        if (!domain) return s;
+        return domain === "mailcripty.com" ? `${(local ?? "").replace(/\./g, "")}@${domain}` : s;
+      };
+      const target = canon(activeAccount);
+      list = list.filter((m) =>
+        m.recipient_id === userId
+          ? canon(m.recipient_email) === target
+          : canon(m.sender_email) === target,
+      );
+    }
     const q = query.trim().toLowerCase();
     if (q.length > 0) {
       list = list.filter((m) => {
