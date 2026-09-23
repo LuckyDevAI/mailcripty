@@ -1350,12 +1350,32 @@ function MailPage() {
                 <Users className="size-4" /> Rubrica
               </Link>
             </Button>
-            {gmailEnabled ? (
-              <Button asChild variant="secondary" size="sm">
-                <Link to="/gmail">
-                  <Mail className="size-4" /> Gmail
-                </Link>
-              </Button>
+            {senderAddresses.length > 0 ? (
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1">
+                <Mail className="size-4 text-primary" />
+                <span className="text-xs font-medium text-muted-foreground">Accounts</span>
+                <select
+                  aria-label="Scegli account"
+                  className="max-w-[16rem] bg-transparent text-xs font-medium outline-none"
+                  value={activeAccount}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setActiveAccount(v);
+                    if (v) setFromAddress(v);
+                  }}
+                >
+                  <option value="">Tutti gli indirizzi</option>
+                  {accountGroups.map((g) => (
+                    <optgroup key={g.domain} label={`@${g.domain}`}>
+                      {g.addresses.map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
             ) : null}
             <Button asChild variant="secondary" size="sm">
               <Link to="/calendario">
