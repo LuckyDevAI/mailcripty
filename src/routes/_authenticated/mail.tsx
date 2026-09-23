@@ -1251,9 +1251,20 @@ function MailPage() {
   ]);
 
 
-  const unread = useMemo(
-    () => ({
-      inbox: messages.filter(
+  const unread = useMemo(() => {
+    const canon = (v: string | null | undefined) => {
+      const s = (v ?? "").trim().toLowerCase();
+      const [local, domain] = s.split("@");
+      if (!domain) return s;
+      return domain === "mailcripty.com" ? `${(local ?? "").replace(/\./g, "")}@${domain}` : s;
+    };
+    const target = activeAccount ? canon(activeAccount) : null;
+    const inAccount = (m: MessageRow) =>
+      !target ||
+      [m.recipient_email, m.sender_email, m.external_address].some((v) => canon(v) === target);
+    const messagesForAccount = messages.filter(inAccount);
+    return {
+      inbox: messagesForAccount.filter(
         (m) =>
           m.recipient_id === userId &&
           !m.read_at &&
@@ -1262,16 +1273,16 @@ function MailPage() {
           !m.is_spam &&
           m.status !== "scheduled",
       ).length,
-      spam: messages.filter(
+      spam: messagesForAccount.filter(
         (m) => m.recipient_id === userId && m.is_spam && !m.deleted_at && !m.read_at,
       ).length,
-      sent: messages.filter(
+      sent: messagesForAccount.filter(
         (m) => m.sender_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
       ).length,
-      starred: messages.filter((m) => m.is_starred && !m.deleted_at && !m.read_at).length,
+      starred: messagesForAccount.filter((m) => m.is_starred && !m.deleted_at && !m.read_at).length,
       drafts: draftStore.drafts.length,
-      scheduled: messages.filter((m) => m.status === "scheduled" && !m.deleted_at).length,
-      snoozed: messages.filter(
+      scheduled: messagesForAccount.filter((m) => m.status === "scheduled" && !m.deleted_at).length,
+      snoozed: messagesForAccount.filter(
         (m) =>
           m.recipient_id === userId &&
           !m.deleted_at &&
@@ -1280,9 +1291,8 @@ function MailPage() {
       ).length,
       trash: 0,
       archive: 0,
-    }),
-    [messages, userId, draftStore.drafts],
-  );
+    };
+  }, [messages, userId, draftStore.drafts, activeAccount]);
 
 
 
