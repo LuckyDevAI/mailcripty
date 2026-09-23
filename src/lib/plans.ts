@@ -39,7 +39,7 @@ export const PLANS: Record<PlanTier, PlanDef> = {
     priceLabel: "10 €/anno",
     priceEurYear: 10,
     priceId: "mailcripty_pro_yearly",
-    tagline: "Per Professionisti e Aziende",
+    tagline: "Per un uso quotidiano personale",
     highlight: true,
     features: [
       "10 GB di spazio cifrato",
