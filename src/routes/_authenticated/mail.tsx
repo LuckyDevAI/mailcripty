@@ -753,7 +753,10 @@ function MailPage() {
         .insert({
           sender_id: userId!,
           recipient_id: recipient.id,
-          sender_email: profile?.email ?? "",
+          sender_email:
+            fromAddress && senderAddresses.includes(fromAddress)
+              ? fromAddress
+              : profile?.email ?? "",
           recipient_email: recipient.email,
           iv: forRecipient.iv,
           ciphertext: forRecipient.ciphertext,
