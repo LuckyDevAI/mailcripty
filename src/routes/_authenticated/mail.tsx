@@ -252,14 +252,22 @@ function MailPage() {
   const attachedBytes = files.reduce((s, f) => s + f.size, 0);
 
 
+  /** Rilegge l'elenco degli indirizzi dell'utente (principale, alias, aziendali). */
+  const refreshSenders = useCallback(async () => {
+    try {
+      const res = await listSenders();
+      setSenderAddresses(res.addresses);
+    } catch {
+      /* elenco invariato in caso di errore temporaneo */
+    }
+  }, [listSenders]);
+
   const loadProfile = useCallback(async () => {
     const { data: userData } = await supabase.auth.getUser();
     const uid = userData.user?.id ?? null;
     setUserId(uid);
     if (!uid) return;
-    void listSenders()
-      .then((res) => setSenderAddresses(res.addresses))
-      .catch(() => setSenderAddresses([]));
+    void refreshSenders();
     const { data, error } = await supabase
       .from("profiles")
       .select("id, email, public_key_jwk, encrypted_private_key")
@@ -274,7 +282,44 @@ function MailPage() {
     setModeration(mod ?? null);
     setProfile((data as Profile | null) ?? null);
     setLoadingProfile(false);
-  }, []);
+  }, [refreshSenders]);
+
+  // Reindicizza gli indirizzi: al rientro nella pagina, ogni giorno e quando
+  // viene aggiunto un alias (evento "mailcripty:addresses-changed").
+  useEffect(() => {
+    const run = () => void refreshSenders();
+    const onFocus = () => run();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") run();
+    };
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("mailcripty:addresses-changed", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    const daily = window.setInterval(run, 24 * 60 * 60 * 1000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("mailcripty:addresses-changed", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(daily);
+    };
+  }, [refreshSenders]);
+
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase
+      .channel("aliases-" + userId)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "user_aliases", filter: `user_id=eq.${userId}` },
+        () => void refreshSenders(),
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [userId, refreshSenders]);
+
+
 
   const loadMessages = useCallback(async () => {
     const { data, error } = await supabase
@@ -1149,9 +1194,9 @@ function MailPage() {
       };
       const target = canon(activeAccount);
       list = list.filter((m) =>
-        m.recipient_id === userId
-          ? canon(m.recipient_email) === target
-          : canon(m.sender_email) === target,
+        [m.recipient_email, m.sender_email, m.external_address].some(
+          (v) => canon(v) === target,
+        ),
       );
     }
     const q = query.trim().toLowerCase();

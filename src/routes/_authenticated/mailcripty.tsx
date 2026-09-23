@@ -173,6 +173,7 @@ function DashboardPage() {
     setHandle("");
     setStatus("idle");
     await syncAliasContacts(userId);
+    window.dispatchEvent(new Event("mailcripty:addresses-changed"));
     toast.success("Alias creato", { description: `Ora ricevi anche su ${handle}${domain}` });
     void load();
   };

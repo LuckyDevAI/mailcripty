@@ -145,6 +145,7 @@ function ContactsPage() {
     setAliasStatus("idle");
     setAliasCount((c) => c + 1);
     await refresh();
+    window.dispatchEvent(new Event("mailcripty:addresses-changed"));
     toast.success("Alias creato", { description: `Ora ricevi anche su ${aliasHandle}${MAIL_DOMAIN}` });
   };
 
