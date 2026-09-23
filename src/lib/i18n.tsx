@@ -309,7 +309,7 @@ const it: Dict = {
   "plan.top.f3": "Archiviazione a lungo termine",
   "plan.top.f4": "Supporto dedicato",
   "plan.enterprise.name": "Enterprise",
-  "plan.enterprise.tagline": "Per aziende e organizzazioni oltre 100 utenti",
+  "plan.enterprise.tagline": "Per Aziende e Organizzazioni oltre 100 utenti",
   "plan.enterprise.price": "Su richiesta",
   "plan.enterprise.priceNote": "Sconti a volume da 100 utenti in su",
   "plan.enterprise.f1": "Tutto quello incluso in Top",
