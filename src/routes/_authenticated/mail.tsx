@@ -252,14 +252,22 @@ function MailPage() {
   const attachedBytes = files.reduce((s, f) => s + f.size, 0);
 
 
+  /** Rilegge l'elenco degli indirizzi dell'utente (principale, alias, aziendali). */
+  const refreshSenders = useCallback(async () => {
+    try {
+      const res = await listSenders();
+      setSenderAddresses(res.addresses);
+    } catch {
+      /* elenco invariato in caso di errore temporaneo */
+    }
+  }, [listSenders]);
+
   const loadProfile = useCallback(async () => {
     const { data: userData } = await supabase.auth.getUser();
     const uid = userData.user?.id ?? null;
     setUserId(uid);
     if (!uid) return;
-    void listSenders()
-      .then((res) => setSenderAddresses(res.addresses))
-      .catch(() => setSenderAddresses([]));
+    void refreshSenders();
     const { data, error } = await supabase
       .from("profiles")
       .select("id, email, public_key_jwk, encrypted_private_key")
