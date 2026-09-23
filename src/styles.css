@@ -129,6 +129,8 @@
 
   * {
     border-color: var(--color-border);
+    /* Cursore rosso (255, 5, 3) su ogni campo di testo dell'app */
+    caret-color: rgb(255, 5, 3);
   }
 
 
