@@ -1183,6 +1183,7 @@ function MailPage() {
     onlyUnread,
     onlyAttachments,
     attachments,
+    activeAccount,
   ]);
 
 
