@@ -20,7 +20,12 @@ import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 
 import { fingerprint } from "@/lib/crypto";
 import { formatBytes } from "@/lib/plans";
-import { MAIL_DOMAIN, HANDLE_RE, isValidMailHandle, normalizeHandle } from "@/components/auth/HandleField";
+import {
+  MAIL_DOMAIN,
+  HANDLE_RE,
+  isValidMailHandle,
+  normalizeHandleForDomain,
+} from "@/components/auth/HandleField";
 import {
   AtSign,
   CheckCircle2,
@@ -404,7 +409,11 @@ function DashboardPage() {
                   <Input
                     id="alias"
                     value={handle}
-                    onChange={(e) => setHandle(normalizeHandle(e.target.value))}
+                    onChange={(e) =>
+                      setHandle(
+                        normalizeHandleForDomain(e.target.value, aliasDomain || MAIL_DOMAIN),
+                      )
+                    }
                     placeholder="nome.alias"
                     autoComplete="off"
                     spellCheck={false}
