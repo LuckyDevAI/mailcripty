@@ -1194,9 +1194,9 @@ function MailPage() {
       };
       const target = canon(activeAccount);
       list = list.filter((m) =>
-        m.recipient_id === userId
-          ? canon(m.recipient_email) === target
-          : canon(m.sender_email) === target,
+        [m.recipient_email, m.sender_email, m.external_address].some(
+          (v) => canon(v) === target,
+        ),
       );
     }
     const q = query.trim().toLowerCase();
