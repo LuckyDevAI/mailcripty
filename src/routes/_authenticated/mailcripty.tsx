@@ -20,7 +20,12 @@ import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 
 import { fingerprint } from "@/lib/crypto";
 import { formatBytes } from "@/lib/plans";
-import { MAIL_DOMAIN, HANDLE_RE, isValidMailHandle, normalizeHandle } from "@/components/auth/HandleField";
+import {
+  MAIL_DOMAIN,
+  HANDLE_RE,
+  isValidMailHandle,
+  normalizeHandleForDomain,
+} from "@/components/auth/HandleField";
 import {
   AtSign,
   CheckCircle2,
