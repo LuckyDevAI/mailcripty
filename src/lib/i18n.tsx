@@ -303,7 +303,7 @@ const it: Dict = {
   "plan.pro.f2": "Tutto quello incluso in Free",
   "plan.pro.f3": "Allegati e archivi più grandi",
   "plan.pro.f4": "Supporto prioritario via email",
-  "plan.top.tagline": "Per professionisti e team",
+  "plan.top.tagline": "Per Professionisti e Aziende",
   "plan.top.f1": "50 GB di spazio cifrato",
   "plan.top.f2": "Tutto quello incluso in Pro",
   "plan.top.f3": "Archiviazione a lungo termine",
