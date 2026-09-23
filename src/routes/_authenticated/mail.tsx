@@ -236,7 +236,7 @@ function MailPage() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
-  const [secureMode, setSecureMode] = useState(true);
+  const [secureMode, setSecureMode] = useState(false);
   const [secureIssued, setSecureIssued] = useState<{ to: string; code: string; link: string } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
