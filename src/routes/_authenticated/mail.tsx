@@ -237,9 +237,9 @@ function MailPage() {
   const [sending, setSending] = useState(false);
   const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
   const [moderation, setModeration] = useState<{ suspended: boolean; mail_frozen: boolean } | null>(null);
-  const [gmailEnabled, setGmailEnabled] = useState(false);
   const [senderAddresses, setSenderAddresses] = useState<string[]>([]);
   const [fromAddress, setFromAddress] = useState("");
+  const [activeAccount, setActiveAccount] = useState("");
 
   const sendExternal = useServerFn(sendExternalMail);
   const createSecure = useServerFn(createSecureThread);
@@ -271,13 +271,7 @@ function MailPage() {
       .select("suspended, mail_frozen")
       .eq("user_id", uid)
       .maybeSingle();
-    const { data: gmailAccess } = await supabase
-      .from("gmail_access")
-      .select("enabled")
-      .eq("user_id", uid)
-      .maybeSingle();
     setModeration(mod ?? null);
-    setGmailEnabled(gmailAccess?.enabled === true);
     setProfile((data as Profile | null) ?? null);
     setLoadingProfile(false);
   }, []);
@@ -1082,6 +1076,18 @@ function MailPage() {
     toast.success("Cartella creata");
   };
 
+  const accountGroups = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const a of senderAddresses) {
+      const domain = a.split("@")[1] ?? "";
+      if (!map.has(domain)) map.set(domain, []);
+      map.get(domain)!.push(a);
+    }
+    return [...map.entries()]
+      .map(([domain, addresses]) => ({ domain, addresses: addresses.sort() }))
+      .sort((x, y) => x.domain.localeCompare(y.domain));
+  }, [senderAddresses]);
+
   const visible = useMemo(() => {
     const live = messages.filter((m) => !m.deleted_at);
     let list: MessageRow[];
@@ -1134,6 +1140,20 @@ function MailPage() {
     }
     if (onlyUnread) list = list.filter((m) => !m.read_at && m.recipient_id === userId);
     if (onlyAttachments) list = list.filter((m) => (attachments[m.id]?.length ?? 0) > 0);
+    if (activeAccount) {
+      const canon = (v: string | null | undefined) => {
+        const s = (v ?? "").trim().toLowerCase();
+        const [local, domain] = s.split("@");
+        if (!domain) return s;
+        return domain === "mailcripty.com" ? `${(local ?? "").replace(/\./g, "")}@${domain}` : s;
+      };
+      const target = canon(activeAccount);
+      list = list.filter((m) =>
+        m.recipient_id === userId
+          ? canon(m.recipient_email) === target
+          : canon(m.sender_email) === target,
+      );
+    }
     const q = query.trim().toLowerCase();
     if (q.length > 0) {
       list = list.filter((m) => {
@@ -1163,6 +1183,7 @@ function MailPage() {
     onlyUnread,
     onlyAttachments,
     attachments,
+    activeAccount,
   ]);
 
 
@@ -1356,12 +1377,32 @@ function MailPage() {
                 <Users className="size-4" /> Rubrica
               </Link>
             </Button>
-            {gmailEnabled ? (
-              <Button asChild variant="secondary" size="sm">
-                <Link to="/gmail">
-                  <Mail className="size-4" /> Gmail
-                </Link>
-              </Button>
+            {senderAddresses.length > 0 ? (
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1">
+                <Mail className="size-4 text-primary" />
+                <span className="text-xs font-medium text-muted-foreground">Accounts</span>
+                <select
+                  aria-label="Scegli account"
+                  className="max-w-[16rem] bg-transparent text-xs font-medium outline-none"
+                  value={activeAccount}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setActiveAccount(v);
+                    if (v) setFromAddress(v);
+                  }}
+                >
+                  <option value="">Tutti gli indirizzi</option>
+                  {accountGroups.map((g) => (
+                    <optgroup key={g.domain} label={`@${g.domain}`}>
+                      {g.addresses.map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
             ) : null}
             <Button asChild variant="secondary" size="sm">
               <Link to="/calendario">
