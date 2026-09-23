@@ -189,6 +189,7 @@ function MailPage() {
   const [masterConfirm, setMasterConfirm] = useState("");
   const [working, setWorking] = useState(false);
   const privateKeyRef = useRef<CryptoKey | null>(null);
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
   const [unlocked, setUnlocked] = useState(false);
   const [passkeyReady, setPasskeyReady] = useState(false);
   const [passkeySaved, setPasskeySaved] = useState(false);
@@ -907,7 +908,13 @@ function MailPage() {
     setReplyTo(forward ? null : { id: row.id, threadId: row.thread_id ?? row.id });
     setFiles([]);
     setComposeOpen(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.setTimeout(() => {
+      const el = bodyRef.current;
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus();
+      el.setSelectionRange(0, 0);
+    }, 80);
   };
 
   const handleDownloadAttachment = async (row: AttachmentRow) => {
@@ -1580,9 +1587,12 @@ function MailPage() {
               <Label htmlFor="body">Messaggio</Label>
               <Textarea
                 id="body"
+                ref={bodyRef}
                 rows={7}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
+                className="bg-surface-raised"
+
                 onPaste={(e) => {
                   const items = Array.from(e.clipboardData?.items ?? []);
                   const pastedFiles = items
