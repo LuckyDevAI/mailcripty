@@ -166,8 +166,13 @@ async function checkForUpdates({ silent = true } = {}) {
   buildMenu();
 
   if (silent && updateNotifiedFor === latest) return;
+  updateNotifiedFor = latest;
 
-  if (silent && Notification.isSupported()) {
+  // Popup di aggiornamento sospeso su richiesta: solo titolo/voce di menu.
+  // Il controllo resta attivo dal menu "Verifica aggiornamenti" (silent: false).
+  if (silent) return;
+
+  if (Notification.isSupported()) {
     const notification = new Notification({
       title: `MailCripty ${latest} disponibile`,
       body: info.notes || "Apri l'app per scaricare e verificare l'aggiornamento.",
@@ -177,8 +182,6 @@ async function checkForUpdates({ silent = true } = {}) {
     });
     notification.show();
   }
-
-  updateNotifiedFor = latest;
 
   const url =
     (info.downloads && info.downloads[process.platform]) || `${APP_URL}/#desktop`;
