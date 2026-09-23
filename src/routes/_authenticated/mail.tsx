@@ -21,6 +21,7 @@ import {
 import {
   Archive,
   CalendarDays,
+  ChevronDown,
   Clock,
   Download,
   FolderPlus,
@@ -45,6 +46,14 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -1421,31 +1430,46 @@ function MailPage() {
           <div className="flex flex-wrap items-center gap-3">
             <StorageMeter plan={planInfo.plan} usedBytes={planInfo.usedBytes} percent={planInfo.percent} />
             {senderAddresses.length > 0 ? (
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1">
-                <Mail className="size-4 text-primary" />
-                <span className="text-xs font-medium text-muted-foreground">Accounts</span>
-                <select
-                  aria-label="Scegli account"
-                  className="max-w-[16rem] bg-transparent text-xs font-medium outline-none"
-                  value={activeAccount}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setActiveAccount(v);
-                    if (v) setFromAddress(v);
-                  }}
-                >
-                  <option value="">Tutti gli indirizzi</option>
-                  {accountGroups.map((g) => (
-                    <optgroup key={g.domain} label={`@${g.domain}`}>
-                      {g.addresses.map((a) => (
-                        <option key={a} value={a}>
-                          {a}
-                        </option>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" aria-label="Scegli account" className="max-w-[24rem]">
+                    <Mail className="size-4 text-primary" />
+                    <span className="text-muted-foreground">Accounts</span>
+                    <span className="max-w-[14rem] truncate">
+                      {activeAccount || "Tutti gli indirizzi"}
+                    </span>
+                    <ChevronDown className="size-4 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="max-h-[28rem] min-w-[20rem]">
+                  <DropdownMenuItem
+                    className={!activeAccount ? "bg-accent text-accent-foreground" : undefined}
+                    onSelect={() => setActiveAccount("")}
+                  >
+                    Tutti gli indirizzi
+                  </DropdownMenuItem>
+                  {accountGroups.map((group) => (
+                    <div key={group.domain}>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLabel className="text-xs text-muted-foreground">
+                        @{group.domain}
+                      </DropdownMenuLabel>
+                      {group.addresses.map((address) => (
+                        <DropdownMenuItem
+                          key={address}
+                          className={activeAccount === address ? "bg-accent text-accent-foreground" : undefined}
+                          onSelect={() => {
+                            setActiveAccount(address);
+                            setFromAddress(address);
+                          }}
+                        >
+                          {address}
+                        </DropdownMenuItem>
                       ))}
-                    </optgroup>
+                    </div>
                   ))}
-                </select>
-              </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : null}
             <Button asChild variant="secondary" size="sm">
               <Link to="/rubrica">
