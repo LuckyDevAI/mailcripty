@@ -271,13 +271,7 @@ function MailPage() {
       .select("suspended, mail_frozen")
       .eq("user_id", uid)
       .maybeSingle();
-    const { data: gmailAccess } = await supabase
-      .from("gmail_access")
-      .select("enabled")
-      .eq("user_id", uid)
-      .maybeSingle();
     setModeration(mod ?? null);
-    setGmailEnabled(gmailAccess?.enabled === true);
     setProfile((data as Profile | null) ?? null);
     setLoadingProfile(false);
   }, []);
