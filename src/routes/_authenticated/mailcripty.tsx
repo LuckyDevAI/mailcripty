@@ -234,7 +234,7 @@ function DashboardPage() {
             </Button>
             {hasOrg && (
               <Button asChild size="sm" variant="outline">
-                <Link to="/org">Azienda</Link>
+                <Link to="/dashboard">Azienda</Link>
               </Button>
             )}
             <Button variant="destructive" size="sm" onClick={() => void signOut()}>

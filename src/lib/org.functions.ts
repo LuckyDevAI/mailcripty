@@ -279,3 +279,100 @@ export const listMySenderAddresses = createServerFn({ method: 'GET' })
 
     return { addresses: [...out] }
   })
+
+/** Crea una nuova organizzazione con l'utente come amministratore aziendale. */
+export const createOrganization = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((input: { name: string }) => ({
+    name: z.string().trim().min(2).max(80).parse(input.name),
+  }))
+  .handler(async ({ data, context }) => {
+    const supabase = (context as never as Ctx).supabase
+    const userId = (context as never as Ctx).userId
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('email, mailcripty_address')
+      .eq('id', userId)
+      .maybeSingle()
+    const address = ((profile?.mailcripty_address ?? profile?.email) as string | undefined)?.toLowerCase()
+    if (!address) throw new Error('Profilo non trovato')
+
+    const { data: org, error } = await supabase
+      .from('organizations')
+      .insert({ name: data.name, owner_user_id: userId, status: 'active' })
+      .select('id')
+      .single()
+    if (error) throw new Error(error.message)
+
+    const { error: memberError } = await supabase.from('org_members').insert({
+      org_id: org.id,
+      user_id: userId,
+      role: 'org_admin',
+      address,
+      status: 'active',
+    })
+    if (memberError) throw new Error(memberError.message)
+    return { ok: true, orgId: org.id as string }
+  })
+
+/** Rimuove un dominio dall'organizzazione. */
+export const removeOrgDomain = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((input: { domainId: string }) => ({
+    domainId: z.string().uuid().parse(input.domainId),
+  }))
+  .handler(async ({ data, context }) => {
+    const supabase = (context as never as Ctx).supabase
+    const { data: row } = await supabase
+      .from('org_domains')
+      .select('org_id')
+      .eq('id', data.domainId)
+      .maybeSingle()
+    if (!row) throw new Error('Dominio non trovato')
+    await assertOrgAdmin(context as never as Ctx, row.org_id)
+    const { error } = await supabase.from('org_domains').delete().eq('id', data.domainId)
+    if (error) throw new Error(error.message)
+    return { ok: true }
+  })
+
+export type DnsCheck = {
+  domain: string
+  mx: { ok: boolean; found: string[] }
+  spf: { ok: boolean; found: string[] }
+  dmarc: { ok: boolean; found: string[] }
+  dkim: { ok: boolean; found: string[] }
+  allOk: boolean
+}
+
+async function dohQuery(name: string, type: 'MX' | 'TXT'): Promise<string[]> {
+  const res = await fetch(
+    `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,
+    { headers: { accept: 'application/dns-json' } },
+  )
+  if (!res.ok) return []
+  const json = (await res.json()) as { Answer?: Array<{ data: string; type: number }> }
+  return (json.Answer ?? []).map((a) => a.data.replace(/^"|"$/g, '').replace(/" "/g, ''))
+}
+
+/** Verifica in tempo reale i record DNS necessari alla posta aziendale. */
+export const checkDomainDns = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((input: { domain: string }) => ({ domain: domainSchema.parse(input.domain) }))
+  .handler(async ({ data }): Promise<DnsCheck> => {
+    const [mx, txt, dmarc, dkim] = await Promise.all([
+      dohQuery(data.domain, 'MX'),
+      dohQuery(data.domain, 'TXT'),
+      dohQuery(`_dmarc.${data.domain}`, 'TXT'),
+      dohQuery(`cf2024-1._domainkey.${data.domain}`, 'TXT'),
+    ])
+    const spf = txt.filter((t) => t.toLowerCase().startsWith('v=spf1'))
+    const check = {
+      domain: data.domain,
+      mx: { ok: mx.some((m) => m.includes('mx.cloudflare.net')), found: mx },
+      spf: { ok: spf.some((s) => s.includes('_spf.mx.cloudflare.net')), found: spf },
+      dmarc: { ok: dmarc.some((d) => d.toLowerCase().startsWith('v=dmarc1')), found: dmarc },
+      dkim: { ok: dkim.length > 0, found: dkim },
+    }
+    return { ...check, allOk: check.mx.ok && check.spf.ok && check.dmarc.ok }
+  })
