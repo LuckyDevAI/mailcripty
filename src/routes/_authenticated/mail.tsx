@@ -237,9 +237,9 @@ function MailPage() {
   const [sending, setSending] = useState(false);
   const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
   const [moderation, setModeration] = useState<{ suspended: boolean; mail_frozen: boolean } | null>(null);
-  const [gmailEnabled, setGmailEnabled] = useState(false);
   const [senderAddresses, setSenderAddresses] = useState<string[]>([]);
   const [fromAddress, setFromAddress] = useState("");
+  const [activeAccount, setActiveAccount] = useState("");
 
   const sendExternal = useServerFn(sendExternalMail);
   const createSecure = useServerFn(createSecureThread);
