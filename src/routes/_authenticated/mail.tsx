@@ -1076,6 +1076,18 @@ function MailPage() {
     toast.success("Cartella creata");
   };
 
+  const accountGroups = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const a of senderAddresses) {
+      const domain = a.split("@")[1] ?? "";
+      if (!map.has(domain)) map.set(domain, []);
+      map.get(domain)!.push(a);
+    }
+    return [...map.entries()]
+      .map(([domain, addresses]) => ({ domain, addresses: addresses.sort() }))
+      .sort((x, y) => x.domain.localeCompare(y.domain));
+  }, [senderAddresses]);
+
   const visible = useMemo(() => {
     const live = messages.filter((m) => !m.deleted_at);
     let list: MessageRow[];
