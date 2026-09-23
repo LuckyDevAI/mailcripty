@@ -409,7 +409,11 @@ function DashboardPage() {
                   <Input
                     id="alias"
                     value={handle}
-                    onChange={(e) => setHandle(normalizeHandle(e.target.value))}
+                    onChange={(e) =>
+                      setHandle(
+                        normalizeHandleForDomain(e.target.value, aliasDomain || MAIL_DOMAIN),
+                      )
+                    }
                     placeholder="nome.alias"
                     autoComplete="off"
                     spellCheck={false}
