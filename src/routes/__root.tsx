@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { MouseTips } from "@/components/layout/MouseTips";
 import { Logo } from "@/components/brand/Logo";
 import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
@@ -136,6 +137,7 @@ function RootComponent() {
       <I18nProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
+        <MouseTips />
         <Toaster position="top-right" />
       </I18nProvider>
       </ThemeProvider>
