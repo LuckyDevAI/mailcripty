@@ -62,46 +62,65 @@ export function StatsSection() {
 
   return (
     <div className="mt-8 panel p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="inline-flex items-center gap-2 text-lg font-semibold">
-            <BarChart3 className="size-4 text-primary" /> Statistiche
-          </h2>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 text-left"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <BarChart3 className="size-4 shrink-0 text-primary" />
+          <span className="truncate text-lg font-semibold">Statistiche</span>
+          <ChevronDown
+            className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          />
+        </span>
+        {open && (
+          <span
+            className="shrink-0"
+            onClick={(e) => {
+              e.stopPropagation();
+              void refresh();
+            }}
+          >
+            <Button size="sm" variant="secondary" disabled={busy}>
+              {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+              Aggiorna
+            </Button>
+          </span>
+        )}
+      </button>
+      {open && (
+        <>
           <p className="mt-1 text-sm text-muted-foreground">
             Volumi di posta e spazio occupato da tutti gli account. Solo dati aggregati: i
             contenuti restano cifrati.
           </p>
-        </div>
-        <Button size="sm" variant="secondary" onClick={() => void refresh()} disabled={busy}>
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-          Aggiorna
-        </Button>
-      </div>
 
-      {!stats ? (
-        <p className="mt-6 text-sm text-muted-foreground">
-          {busy ? "Calcolo in corso…" : "Nessun dato."}
-        </p>
-      ) : (
-        <>
-          <div className="mt-3.5 rounded-lg border border-border bg-surface-raised/30 px-3">
-            <Tile
-              label="Email ricevute"
-              value={stats.messages.inbound.toLocaleString("it-IT")}
-              hint={`${stats.messages.unread.toLocaleString("it-IT")} non lette`}
-            />
-            <Tile
-              label="Email inviate"
-              value={stats.messages.outbound.toLocaleString("it-IT")}
-              hint={`${stats.messages.total.toLocaleString("it-IT")} in totale`}
-            />
-            <Tile label="Peso medio email" value={bytes(avgBytes)} hint="allegati inclusi" />
-            <Tile
-              label="Spazio totale"
-              value={bytes(totalBytes)}
-              hint={`${bytes(stats.messages.bytes)} testi + ${bytes(stats.attachments.bytes)} allegati`}
-            />
-          </div>
+          {!stats ? (
+            <p className="mt-6 text-sm text-muted-foreground">
+              {busy ? "Calcolo in corso…" : "Nessun dato."}
+            </p>
+          ) : (
+            <>
+              <div className="mt-3.5 rounded-lg border border-border bg-surface-raised/30 px-3">
+                <Tile
+                  label="Email ricevute"
+                  value={stats.messages.inbound.toLocaleString("it-IT")}
+                  hint={`${stats.messages.unread.toLocaleString("it-IT")} non lette`}
+                />
+                <Tile
+                  label="Email inviate"
+                  value={stats.messages.outbound.toLocaleString("it-IT")}
+                  hint={`${stats.messages.total.toLocaleString("it-IT")} in totale`}
+                />
+                <Tile label="Peso medio email" value={bytes(avgBytes)} hint="allegati inclusi" />
+                <Tile
+                  label="Spazio totale"
+                  value={bytes(totalBytes)}
+                  hint={`${bytes(stats.messages.bytes)} testi + ${bytes(stats.attachments.bytes)} allegati`}
+                />
+              </div>
 
           <div className="mt-2 rounded-lg border border-border bg-surface-raised/30 px-3">
             <Tile
