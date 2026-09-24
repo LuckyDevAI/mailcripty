@@ -1141,6 +1141,9 @@ function MailPage() {
   };
 
   const accountGroups = useMemo(() => {
+    // Ordine di utilizzo/attività recente già fornito dal server (senderAddresses).
+    const order = new Map<string, number>();
+    senderAddresses.forEach((a, i) => order.set(a.toLowerCase(), i));
     const map = new Map<string, string[]>();
     for (const a of senderAddresses) {
       const domain = a.split("@")[1] ?? "";
@@ -1148,8 +1151,17 @@ function MailPage() {
       map.get(domain)!.push(a);
     }
     return [...map.entries()]
-      .map(([domain, addresses]) => ({ domain, addresses: addresses.sort() }))
-      .sort((x, y) => x.domain.localeCompare(y.domain));
+      .map(([domain, addresses]) => ({
+        domain,
+        addresses: addresses.sort(
+          (x, y) => (order.get(x.toLowerCase()) ?? 999) - (order.get(y.toLowerCase()) ?? 999),
+        ),
+      }))
+      .sort((x, y) => {
+        const ix = Math.min(...x.addresses.map((a) => order.get(a.toLowerCase()) ?? 999));
+        const iy = Math.min(...y.addresses.map((a) => order.get(a.toLowerCase()) ?? 999));
+        return ix - iy;
+      });
   }, [senderAddresses]);
 
   const visible = useMemo(() => {
