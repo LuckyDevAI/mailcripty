@@ -22,6 +22,13 @@
       "when": 1790027475852,
       "tag": "0002_alias_limit_admin_50",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790264639576,
+      "tag": "0003_alias_is_active",
+      "breakpoints": true
     }
   ]
 }

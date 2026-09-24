@@ -1044,6 +1044,7 @@ export type Database = {
           address: string
           created_at: string
           id: string
+          is_active: boolean
           org_domain_id: string | null
           user_id: string
         }
@@ -1051,6 +1052,7 @@ export type Database = {
           address: string
           created_at?: string
           id?: string
+          is_active?: boolean
           org_domain_id?: string | null
           user_id: string
         }
@@ -1058,6 +1060,7 @@ export type Database = {
           address?: string
           created_at?: string
           id?: string
+          is_active?: boolean
           org_domain_id?: string | null
           user_id?: string
         }
