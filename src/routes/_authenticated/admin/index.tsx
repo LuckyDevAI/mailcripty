@@ -223,18 +223,18 @@ function AdminPage() {
 
           <StatsSection />
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-4">
+          <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">
             {[
               { label: "Utenti", value: stats.total, icon: Users },
               { label: "Free", value: stats.free, icon: ShieldCheck },
               { label: "Pro", value: stats.pro, icon: ShieldCheck },
               { label: "Top", value: stats.top, icon: ShieldCheck },
             ].map((s) => (
-              <div key={s.label} className="panel p-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              <div key={s.label} className="panel min-w-0 p-3 sm:p-4">
+                <p className="truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                   {s.label}
                 </p>
-                <p className="mt-1 text-2xl font-semibold">{s.value}</p>
+                <p className="mt-1 text-xl font-semibold sm:text-2xl">{s.value}</p>
               </div>
             ))}
           </div>
