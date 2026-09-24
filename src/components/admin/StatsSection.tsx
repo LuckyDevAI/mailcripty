@@ -35,6 +35,7 @@ export function StatsSection() {
   const load = useServerFn(getPlatformStats);
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const refresh = useCallback(async () => {
     setBusy(true);
@@ -50,8 +51,8 @@ export function StatsSection() {
   }, [load]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (open && !stats && !busy) void refresh();
+  }, [open, stats, busy, refresh]);
 
   const totalBytes = stats ? stats.messages.bytes + stats.attachments.bytes : 0;
   const avgBytes =
