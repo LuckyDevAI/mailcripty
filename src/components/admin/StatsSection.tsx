@@ -206,6 +206,8 @@ export function StatsSection() {
           <p className="mt-4 text-xs text-muted-foreground">
             Aggiornato al {new Date(stats.generatedAt).toLocaleString("it-IT")}
           </p>
+            </>
+          )}
         </>
       )}
     </div>
