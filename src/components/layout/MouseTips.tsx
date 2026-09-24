@@ -103,7 +103,9 @@ export function MouseTipsToggle() {
   return (
     <div className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
       <div>
-        <p className="font-semibold">Suggerimenti al passaggio del mouse</p>
+        <p className="font-semibold">
+          Suggerimenti al passaggio del mouse <span className="text-muted-foreground">( mouse tips )</span>
+        </p>
         <p className="text-sm text-muted-foreground">
           Mostra una spiegazione in MAIUSCOLO sopra ogni pulsante e funzione.
         </p>
