@@ -44,6 +44,7 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
         .select('id')
         .eq('user_id', userId)
         .eq('address', data.from)
+        .eq('is_active', true)
         .maybeSingle()
       if (!alias) {
         const domain = data.from.split('@')[1] ?? ''

@@ -258,6 +258,7 @@ export const listMySenderAddresses = createServerFn({ method: 'GET' })
       .from('user_aliases')
       .select('address')
       .eq('user_id', userId)
+      .eq('is_active', true)
     for (const a of aliases ?? []) out.add((a.address as string).toLowerCase())
 
     const { data: members } = await supabase
@@ -375,4 +376,43 @@ export const checkDomainDns = createServerFn({ method: 'POST' })
       dkim: { ok: dkim.length > 0, found: dkim },
     }
     return { ...check, allOk: check.mx.ok && check.spf.ok && check.dmarc.ok }
+  })
+
+export type MyMailbox = { id: string | null; address: string; isActive: boolean; primary: boolean }
+
+/** Caselle email dell'utente (principale + alias), attive prima. */
+export const listMyMailboxes = createServerFn({ method: 'GET' })
+  .middleware([requireActiveAccount])
+  .handler(async ({ context }): Promise<{ mailboxes: MyMailbox[] }> => {
+    const { supabase, userId } = context as never as Ctx
+    const { data: profile } = await supabase
+      .from('profiles').select('email, mailcripty_address').eq('id', userId).maybeSingle()
+    const { data: aliases } = await supabase
+      .from('user_aliases').select('id, address, is_active').eq('user_id', userId).order('address')
+    const list: MyMailbox[] = []
+    const primary = (profile?.mailcripty_address ?? profile?.email ?? '') as string
+    if (primary) list.push({ id: null, address: primary.toLowerCase(), isActive: true, primary: true })
+    for (const a of aliases ?? [])
+      list.push({ id: a.id, address: a.address, isActive: a.is_active !== false, primary: false })
+    list.sort((x, y) => Number(y.isActive) - Number(x.isActive) || Number(y.primary) - Number(x.primary))
+    return { mailboxes: list }
+  })
+
+/** Attiva o disattiva un proprio alias (senza cancellarlo). */
+export const setMyAliasActive = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { userId } = context as never as Ctx
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: row, error } = await supabaseAdmin
+      .from('user_aliases')
+      .update({ is_active: data.active })
+      .eq('id', data.id)
+      .eq('user_id', userId)
+      .select('id')
+      .maybeSingle()
+    if (error) throw new Error(error.message)
+    if (!row) throw new Error('Casella non trovata')
+    return { ok: true }
   })
