@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { BarChart3, Loader2, RefreshCw } from "lucide-react";
+import { BarChart3, ChevronDown, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPlatformStats, type PlatformStats } from "@/lib/stats.functions";
 
