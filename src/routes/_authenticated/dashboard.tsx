@@ -539,6 +539,9 @@ function MyMailboxes() {
               <p className="font-mono text-sm">{b.address}</p>
               <p className="text-xs text-muted-foreground">
                 {b.primary ? "indirizzo principale" : b.isActive ? "attiva" : "disattivata"}
+                {b.lastActivity
+                  ? ` · ultima attività ${new Date(b.lastActivity).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" })}`
+                  : " · mai usata"}
               </p>
             </div>
             {!b.primary && (

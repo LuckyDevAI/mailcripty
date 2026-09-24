@@ -268,10 +268,10 @@ async function addressUsage(supabase: any, userId: string): Promise<Map<string, 
     .or(`recipient_id.eq.${userId},sender_id.eq.${userId}`)
     .order('created_at', { ascending: false })
     .limit(1000)
-  for (const m of (data ?? []) as Array<Record<string, string | null>>) {
-    bump(m.recipient_email, m.created_at)
-    bump(m.sender_email, m.created_at)
-    bump(m.external_address, m.created_at)
+  for (const m of (data ?? []) as Array<{ recipient_email: string | null; sender_email: string | null; external_address: string | null; created_at: string | null }>) {
+    bump(m['recipient_email'], m['created_at'])
+    bump(m['sender_email'], m['created_at'])
+    bump(m['external_address'], m['created_at'])
   }
   return map
 }
