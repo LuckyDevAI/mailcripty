@@ -238,7 +238,50 @@ export const setOrgDomainStatus = createServerFn({ method: 'POST' })
     return { ok: true }
   })
 
-/** Tutti gli indirizzi che l'utente può usare come mittente. */
+/** Normalizza un indirizzo per confronti di utilizzo (stile Gmail su @mailcripty.com). */
+function normalizeUsageKey(address: string): string {
+  const lower = address.toLowerCase()
+  const at = lower.indexOf('@')
+  if (at < 1) return lower
+  const local = lower.slice(0, at)
+  const domain = lower.slice(at + 1)
+  if (domain === 'mailcripty.com') return `${local.replace(/\./g, '')}@${domain}`
+  return lower
+}
+
+type UsageStat = { last: string | null; count: number }
+
+/** Ultima attività e numero di messaggi per indirizzo dell'utente (su ~ultimi 1000 messaggi). */
+async function addressUsage(supabase: any, userId: string): Promise<Map<string, UsageStat>> {
+  const map = new Map<string, UsageStat>()
+  const bump = (addr?: string | null, at?: string | null) => {
+    if (!addr) return
+    const key = normalizeUsageKey(addr)
+    const cur = map.get(key) ?? { last: null, count: 0 }
+    cur.count += 1
+    if (at && (!cur.last || at > cur.last)) cur.last = at
+    map.set(key, cur)
+  }
+  const { data } = await supabase
+    .from('messages')
+    .select('recipient_email, sender_email, external_address, created_at')
+    .or(`recipient_id.eq.${userId},sender_id.eq.${userId}`)
+    .order('created_at', { ascending: false })
+    .limit(1000)
+  for (const m of (data ?? []) as Array<Record<string, string | null>>) {
+    bump(m.recipient_email, m.created_at)
+    bump(m.sender_email, m.created_at)
+    bump(m.external_address, m.created_at)
+  }
+  return map
+}
+
+function usageScore(usage: Map<string, UsageStat>, address: string): { last: number; count: number } {
+  const stat = usage.get(normalizeUsageKey(address))
+  return { last: stat?.last ? Date.parse(stat.last) : 0, count: stat?.count ?? 0 }
+}
+
+/** Tutti gli indirizzi che l'utente può usare come mittente, più usati/recenti prima. */
 export const listMySenderAddresses = createServerFn({ method: 'GET' })
   .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ addresses: string[] }> => {
@@ -278,7 +321,16 @@ export const listMySenderAddresses = createServerFn({ method: 'GET' })
       if (dom) out.add((m.address as string).toLowerCase())
     }
 
-    return { addresses: [...out] }
+    const usage = await addressUsage(supabase, userId)
+    const addresses = [...out]
+    addresses.sort((x, y) => {
+      const sx = usageScore(usage, x)
+      const sy = usageScore(usage, y)
+      if (sx.last !== sy.last) return sy.last - sx.last
+      if (sx.count !== sy.count) return sy.count - sx.count
+      return x.localeCompare(y)
+    })
+    return { addresses }
   })
 
 /** Crea una nuova organizzazione con l'utente come amministratore aziendale. */
@@ -378,9 +430,16 @@ export const checkDomainDns = createServerFn({ method: 'POST' })
     return { ...check, allOk: check.mx.ok && check.spf.ok && check.dmarc.ok }
   })
 
-export type MyMailbox = { id: string | null; address: string; isActive: boolean; primary: boolean }
+export type MyMailbox = {
+  id: string | null
+  address: string
+  isActive: boolean
+  primary: boolean
+  lastActivity: string | null
+  useCount: number
+}
 
-/** Caselle email dell'utente (principale + alias), attive prima. */
+/** Caselle email dell'utente: attive prima, ordinate per utilizzo/attività recente; disattivate in fondo. */
 export const listMyMailboxes = createServerFn({ method: 'GET' })
   .middleware([requireActiveAccount])
   .handler(async ({ context }): Promise<{ mailboxes: MyMailbox[] }> => {
@@ -391,10 +450,24 @@ export const listMyMailboxes = createServerFn({ method: 'GET' })
       .from('user_aliases').select('id, address, is_active').eq('user_id', userId).order('address')
     const list: MyMailbox[] = []
     const primary = (profile?.mailcripty_address ?? profile?.email ?? '') as string
-    if (primary) list.push({ id: null, address: primary.toLowerCase(), isActive: true, primary: true })
+    if (primary) list.push({ id: null, address: primary.toLowerCase(), isActive: true, primary: true, lastActivity: null, useCount: 0 })
     for (const a of aliases ?? [])
-      list.push({ id: a.id, address: a.address, isActive: a.is_active !== false, primary: false })
-    list.sort((x, y) => Number(y.isActive) - Number(x.isActive) || Number(y.primary) - Number(x.primary))
+      list.push({ id: a.id, address: a.address, isActive: a.is_active !== false, primary: false, lastActivity: null, useCount: 0 })
+    const usage = await addressUsage(supabase, userId)
+    for (const b of list) {
+      const stat = usage.get(normalizeUsageKey(b.address))
+      b.lastActivity = stat?.last ?? null
+      b.useCount = stat?.count ?? 0
+    }
+    list.sort((x, y) => {
+      if (x.isActive !== y.isActive) return Number(y.isActive) - Number(x.isActive)
+      const sx = usageScore(usage, x.address)
+      const sy = usageScore(usage, y.address)
+      if (sx.last !== sy.last) return sy.last - sx.last
+      if (sx.count !== sy.count) return sy.count - sx.count
+      if (x.primary !== y.primary) return Number(y.primary) - Number(x.primary)
+      return x.address.localeCompare(y.address)
+    })
     return { mailboxes: list }
   })
 
