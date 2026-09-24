@@ -72,6 +72,7 @@ export const Route = createFileRoute('/api/public/inbound-email')({
             .from('user_aliases')
             .select('user_id')
             .eq('address', parsed.to)
+            .eq('is_active', true)
             .maybeSingle()
           if (alias) {
             const { data: owner } = await supabaseAdmin
