@@ -652,19 +652,22 @@ function DomainsDashboard() {
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
           {[
             { label: "Aziende", value: totals.orgs },
             { label: "Domini", value: totals.domains },
             { label: "Domini attivi", value: totals.active },
             { label: "Membri", value: totals.members },
           ].map((s) => (
-            <div key={s.label} className="panel p-4">
-              <p className="text-xs text-muted-foreground">{s.label}</p>
-              <p className="mt-1 text-2xl font-semibold">{s.value}</p>
+            <div key={s.label} className="panel p-3 sm:p-4">
+              <p className="truncate text-[11px] leading-tight text-muted-foreground sm:text-xs">
+                {s.label}
+              </p>
+              <p className="mt-1 text-xl font-semibold sm:text-2xl">{s.value}</p>
             </div>
           ))}
         </div>
+
 
         <MyMailboxes />
 
