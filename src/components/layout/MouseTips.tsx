@@ -107,7 +107,9 @@ export function MouseTipsToggle() {
           Suggerimenti al passaggio del mouse <span className="text-muted-foreground">( mouse tips )</span>
         </p>
         <p className="text-sm text-muted-foreground">
-          Mostra una spiegazione in MAIUSCOLO sopra ogni pulsante e funzione.
+          Mostra una spiegazione in MAIUSCOLO
+          <br />
+          sopra ogni pulsante e funzione.
         </p>
       </div>
       <Switch
