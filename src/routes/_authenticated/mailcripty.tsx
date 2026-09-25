@@ -229,7 +229,7 @@ function DashboardPage() {
             />
             <Button asChild size="sm" variant="secondary">
               <Link to="/mail">
-                <Inbox className="size-4" /> Cassaforte
+                <Inbox className="size-4" /> Cassetta Postale
               </Link>
             </Button>
             {hasOrg && (

@@ -208,7 +208,7 @@ function AdminPage() {
             to="/mail"
             className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground"
           >
-            Cassaforte
+            Cassetta Postale
           </Link>
         </div>
       </header>
