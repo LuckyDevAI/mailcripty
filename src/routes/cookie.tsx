@@ -40,7 +40,7 @@ function CookiePage() {
       <LegalSection title="2. Archiviazione locale (localStorage / IndexedDB)">
         <p>
           Il browser conserva in locale il token di sessione e la chiave privata cifrata,
-          necessari per aprire la cassaforte. Questi dati non vengono mai inviati in chiaro ai
+          necessari per aprire la cassetta postale. Questi dati non vengono mai inviati in chiaro ai
           nostri server.
         </p>
       </LegalSection>

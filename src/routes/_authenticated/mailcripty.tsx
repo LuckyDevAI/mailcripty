@@ -118,15 +118,15 @@ import { MailBodyText } from "@/components/mail/MailBodyText";
 export const Route = createFileRoute("/_authenticated/mailcripty")({
   head: () => ({
     meta: [
-      { title: "Cassaforte — MAILCRIPTY" },
+      { title: "Cassetta Postale — MAILCRIPTY" },
       {
         name: "description",
         content: "Leggi e invia messaggi cifrati end-to-end. Le chiavi restano nel tuo browser.",
       },
-      { property: "og:title", content: "Cassaforte — MAILCRIPTY" },
+      { property: "og:title", content: "Cassetta Postale — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Posta cifrata end-to-end: sblocca la cassaforte con la Master Password.",
+        content: "Posta cifrata end-to-end: sblocca la cassetta postale con la Master Password.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -380,7 +380,7 @@ function MailPage() {
     [profile, userId],
   );
 
-  // Ripristino automatico della sessione cassaforte (max 5 ore)
+  // Ripristino automatico della sessione cassetta postale (max 5 ore)
   useEffect(() => {
     if (unlocked || !userId || !profile?.encrypted_private_key) return;
     const saved = readVaultSession(userId);
@@ -412,7 +412,7 @@ function MailPage() {
         privateKeyRef.current = null;
         setDecrypted({});
         setUnlocked(false);
-        toast.info("Cassaforte bloccata", {
+        toast.info("Cassetta Postale bloccata", {
           description: `Per sicurezza la Master Password va reinserita ogni ${VAULT_SESSION_HOURS} ore.`,
         });
       },
@@ -428,9 +428,9 @@ function MailPage() {
     try {
       const secret = await unlockWithPasskey(userId);
       const ok = await unlockVault(secret);
-      if (!ok) throw new Error("Cassaforte non disponibile su questo account.");
+      if (!ok) throw new Error("Cassetta Postale non disponibile su questo account.");
       setMaster("");
-      toast.success("Cassaforte sbloccata con passkey");
+      toast.success("Cassetta Postale sbloccata con passkey");
     } catch (e) {
       toast.error("Sblocco con passkey non riuscito", {
         description: e instanceof Error ? e.message : undefined,
@@ -453,7 +453,7 @@ function MailPage() {
       await enrollPasskey({ userId, email: profile.email ?? "", master });
       setPasskeySaved(true);
       toast.success("Passkey attivata", {
-        description: "Da ora puoi sbloccare la cassaforte con Windows Hello o la tua chiave di sicurezza.",
+        description: "Da ora puoi sbloccare la cassetta postale con Windows Hello o la tua chiave di sicurezza.",
       });
     } catch (e) {
       toast.error("Attivazione passkey non riuscita", {
@@ -1335,7 +1335,7 @@ function MailPage() {
             </span>
             <div>
               <h1 className="text-lg font-semibold">
-                {hasVault ? "Sblocca la cassaforte" : "Genera le tue chiavi"}
+                {hasVault ? "Sblocca la cassetta postale" : "Genera le tue chiavi"}
               </h1>
               <p className="font-mono text-xs text-muted-foreground">{profile?.email}</p>
             </div>

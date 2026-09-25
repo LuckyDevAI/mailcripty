@@ -189,7 +189,7 @@ function AdminPage() {
         <p className="max-w-md text-sm text-muted-foreground">
           Questa area è visibile solo agli amministratori di MAILCRIPTY.
         </p>
-        <Button onClick={() => navigate({ to: "/mailcripty" })}>Torna alla cassaforte</Button>
+        <Button onClick={() => navigate({ to: "/mailcripty" })}>Torna alla cassetta postale</Button>
       </main>
     );
   }

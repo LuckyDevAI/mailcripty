@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Accedi con email, Google o Apple e sblocca la tua cassaforte con la Master Password. Architettura zero-knowledge.",
+          "Accedi con email, Google o Apple e sblocca la tua cassetta postale con la Master Password. Architettura zero-knowledge.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -327,7 +327,7 @@ function DashboardPage() {
           >
             <p className="text-sm text-muted-foreground">
               Ogni account può avere fino a 4 alias (piano PRO) e 10 alias (piano TOP) sullo stesso
-              dominio: la posta indirizzata a un alias arriva nella stessa cassaforte, cifrata con le
+              dominio: la posta indirizzata a un alias arriva nella stessa cassetta postale, cifrata con le
               tue chiavi.
             </p>
 
