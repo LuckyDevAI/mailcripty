@@ -25,36 +25,134 @@ function toList(text: string) {
   );
 }
 
-/** Firma personale, risposta automatica (fuori sede) e filtro antispam. */
-export function MailSettingsSection({ userId }: { userId: string | null }) {
+type SectionProps = { userId: string | null; bare?: boolean };
+
+function Shell({
+  bare,
+  icon,
+  title,
+  description,
+  children,
+}: {
+  bare?: boolean;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  const body = (
+    <>
+      {!bare && (
+        <>
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            {icon} {title}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+        </>
+      )}
+      {children}
+    </>
+  );
+  if (bare) return <div>{body}</div>;
+  return <section className="panel p-6">{body}</section>;
+}
+
+/** Scelta del riquadro di lettura (destra / in basso / espandi). */
+export function ReadingPaneSection({ userId, bare }: SectionProps) {
+  const { settings, save } = useMailSettings(userId);
+  return (
+    <Shell
+      bare={bare}
+      icon={<PenLine className="size-4 text-primary" />}
+      title="Riquadro di lettura"
+      description="Scegli dove aprire il messaggio selezionato. La scelta viene salvata subito."
+    >
+      <div className="mt-3">
+        <ReadingPaneChooser
+          value={settings.reading_pane}
+          onChange={(next) => {
+            void save({ reading_pane: next }).then(({ error }) =>
+              error
+                ? toast.error("Impostazione non salvata", { description: error })
+                : toast.success("Riquadro di lettura aggiornato"),
+            );
+          }}
+        />
+      </div>
+    </Shell>
+  );
+}
+
+/** Firma personale aggiunta in fondo ai messaggi prima della cifratura. */
+export function SignatureSection({ userId, bare }: SectionProps) {
   const { settings, loading, save } = useMailSettings(userId);
   const [signature, setSignature] = useState("");
   const [signatureEnabled, setSignatureEnabled] = useState(false);
-  const [autoEnabled, setAutoEnabled] = useState(false);
-  const [autoSubject, setAutoSubject] = useState("Risposta automatica");
-  const [autoBody, setAutoBody] = useState("");
-  const [autoFrom, setAutoFrom] = useState("");
-  const [autoTo, setAutoTo] = useState("");
-  const [spamEnabled, setSpamEnabled] = useState(true);
-  const [spamSeverity, setSpamSeverity] =
-    useState<(typeof SEVERITIES)[number]["value"]>("normal");
-  const [blocklist, setBlocklist] = useState("");
-  const [safelist, setSafelist] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (loading) return;
     setSignature(settings.signature);
     setSignatureEnabled(settings.signature_enabled);
+  }, [loading, settings]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    const { error } = await save({ signature, signature_enabled: signatureEnabled });
+    setSaving(false);
+    if (error) toast.error("Firma non salvata", { description: error });
+    else toast.success("Firma salvata");
+  };
+
+  return (
+    <Shell
+      bare={bare}
+      icon={<PenLine className="size-4 text-primary" />}
+      title="Firma personale"
+      description="La firma viene aggiunta in fondo ai messaggi prima della cifratura: il server non la legge mai."
+    >
+      <div className="mt-4 space-y-3">
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={signatureEnabled}
+            onChange={(e) => setSignatureEnabled(e.target.checked)}
+            className="size-4 accent-[hsl(var(--primary))]"
+          />
+          Attiva firma personale
+        </label>
+        <Textarea
+          rows={5}
+          value={signature}
+          placeholder={"Mario Rossi\nMailCripty · comunicazioni cifrate"}
+          onChange={(e) => setSignature(e.target.value)}
+        />
+        <Button disabled={saving || loading} onClick={() => void handleSave()}>
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}
+          Salva firma
+        </Button>
+      </div>
+    </Shell>
+  );
+}
+
+/** Risposta automatica (fuori sede), inviata al massimo una volta al giorno per mittente. */
+export function AutoreplySection({ userId, bare }: SectionProps) {
+  const { settings, loading, save } = useMailSettings(userId);
+  const [autoEnabled, setAutoEnabled] = useState(false);
+  const [autoSubject, setAutoSubject] = useState("Risposta automatica");
+  const [autoBody, setAutoBody] = useState("");
+  const [autoFrom, setAutoFrom] = useState("");
+  const [autoTo, setAutoTo] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
     setAutoEnabled(settings.autoreply_enabled);
     setAutoSubject(settings.autoreply_subject);
     setAutoBody(settings.autoreply_body);
     setAutoFrom(settings.autoreply_from ? settings.autoreply_from.slice(0, 16) : "");
     setAutoTo(settings.autoreply_to ? settings.autoreply_to.slice(0, 16) : "");
-    setSpamEnabled(settings.spam_filter_enabled);
-    setSpamSeverity(settings.spam_severity);
-    setBlocklist((settings.spam_blocklist ?? []).join("\n"));
-    setSafelist((settings.spam_safelist ?? []).join("\n"));
   }, [loading, settings]);
 
   const handleSave = async () => {
@@ -64,13 +162,102 @@ export function MailSettingsSection({ userId }: { userId: string | null }) {
     }
     setSaving(true);
     const { error } = await save({
-      signature,
-      signature_enabled: signatureEnabled,
       autoreply_enabled: autoEnabled,
       autoreply_subject: autoSubject.trim() || "Risposta automatica",
       autoreply_body: autoBody,
       autoreply_from: autoFrom ? new Date(autoFrom).toISOString() : null,
       autoreply_to: autoTo ? new Date(autoTo).toISOString() : null,
+    });
+    setSaving(false);
+    if (error) toast.error("Risposta automatica non salvata", { description: error });
+    else toast.success("Risposta automatica salvata");
+  };
+
+  return (
+    <Shell
+      bare={bare}
+      icon={<PenLine className="size-4 text-primary" />}
+      title="Risposta automatica"
+      description="Viene inviata al massimo una volta al giorno per ogni mittente e viaggia sempre in chiaro."
+    >
+      <div className="mt-4 space-y-3">
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={autoEnabled}
+            onChange={(e) => setAutoEnabled(e.target.checked)}
+            className="size-4 accent-[hsl(var(--primary))]"
+          />
+          Attiva risposta automatica (fuori sede)
+        </label>
+        <div className="space-y-2">
+          <Label htmlFor="auto-subject">Oggetto</Label>
+          <Input
+            id="auto-subject"
+            value={autoSubject}
+            onChange={(e) => setAutoSubject(e.target.value)}
+          />
+        </div>
+        <Textarea
+          rows={4}
+          value={autoBody}
+          placeholder="Sono fuori sede fino al 30 settembre, risponderò al rientro."
+          onChange={(e) => setAutoBody(e.target.value)}
+        />
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="auto-from" className="text-xs">
+              Dal (opzionale)
+            </Label>
+            <Input
+              id="auto-from"
+              type="datetime-local"
+              value={autoFrom}
+              onChange={(e) => setAutoFrom(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="auto-to" className="text-xs">
+              Al (opzionale)
+            </Label>
+            <Input
+              id="auto-to"
+              type="datetime-local"
+              value={autoTo}
+              onChange={(e) => setAutoTo(e.target.value)}
+            />
+          </div>
+        </div>
+        <Button disabled={saving || loading} onClick={() => void handleSave()}>
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}
+          Salva risposta automatica
+        </Button>
+      </div>
+    </Shell>
+  );
+}
+
+/** Filtro antispam A.I. con severità, blocklist e lista sicura. */
+export function SpamFilterSection({ userId, bare }: SectionProps) {
+  const { settings, loading, save } = useMailSettings(userId);
+  const [spamEnabled, setSpamEnabled] = useState(true);
+  const [spamSeverity, setSpamSeverity] =
+    useState<(typeof SEVERITIES)[number]["value"]>("normal");
+  const [blocklist, setBlocklist] = useState("");
+  const [safelist, setSafelist] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    setSpamEnabled(settings.spam_filter_enabled);
+    setSpamSeverity(settings.spam_severity);
+    setBlocklist((settings.spam_blocklist ?? []).join("\n"));
+    setSafelist((settings.spam_safelist ?? []).join("\n"));
+  }, [loading, settings]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    const { error } = await save({
       spam_filter_enabled: spamEnabled,
       spam_severity: spamSeverity,
       spam_blocklist: toList(blocklist),
@@ -78,185 +265,82 @@ export function MailSettingsSection({ userId }: { userId: string | null }) {
     });
     setSaving(false);
     if (error) toast.error("Impostazioni non salvate", { description: error });
-    else toast.success("Impostazioni salvate");
+    else toast.success("Filtro antispam salvato");
   };
 
   return (
-    <section className="panel p-6">
-      <h2 className="flex items-center gap-2 text-base font-semibold">
-        <PenLine className="size-4 text-primary" /> Firma e risposta automatica
-      </h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        La firma viene aggiunta in fondo ai messaggi prima della cifratura. La risposta automatica
-        viene inviata al massimo una volta al giorno per ogni mittente e viaggia sempre in chiaro.
+    <Shell
+      bare={bare}
+      icon={<ShieldAlert className="size-4 text-primary" />}
+      title="Filtro antispam A.I. autoaggiornante"
+      description="Analizza solo la posta esterna in chiaro: i messaggi tra account MailCripty restano cifrati e vengono valutati unicamente in base alla reputazione del mittente. Ogni segnalazione migliora il filtro automaticamente."
+    >
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="space-y-3">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={spamEnabled}
+              onChange={(e) => setSpamEnabled(e.target.checked)}
+              className="size-4 accent-[hsl(var(--primary))]"
+            />
+            Attiva il filtro antispam
+          </label>
+          <div className="space-y-1">
+            <Label className="text-xs">Severità</Label>
+            <div className="flex gap-1 rounded-lg border border-border bg-surface-raised p-1">
+              {SEVERITIES.map((s) => (
+                <button
+                  key={s.value}
+                  type="button"
+                  onClick={() => setSpamSeverity(s.value)}
+                  className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                    spamSeverity === s.value
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="spam-block" className="text-xs">
+              Mittenti o domini bloccati
+            </Label>
+            <Textarea
+              id="spam-block"
+              rows={4}
+              value={blocklist}
+              placeholder={"spam@esempio.com\npromo.xyz"}
+              onChange={(e) => setBlocklist(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="spam-safe" className="text-xs">
+              Lista sicura (mai spam)
+            </Label>
+            <Textarea
+              id="spam-safe"
+              rows={4}
+              value={safelist}
+              placeholder={"banca.it\namico@esempio.com"}
+              onChange={(e) => setSafelist(e.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        I contatti in rubrica e i tuoi alias sono sempre considerati sicuri. Lo spam viene eliminato
+        automaticamente dopo 30 giorni.
       </p>
-
-      <div className="mt-6 rounded-xl border border-border p-4">
-        <h3 className="text-sm font-semibold">Riquadro di lettura</h3>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Scegli dove aprire il messaggio selezionato. La scelta viene salvata subito.
-        </p>
-        <div className="mt-3">
-          <ReadingPaneChooser
-            value={settings.reading_pane}
-            onChange={(next) => {
-              void save({ reading_pane: next }).then(({ error }) =>
-                error
-                  ? toast.error("Impostazione non salvata", { description: error })
-                  : toast.success("Riquadro di lettura aggiornato"),
-              );
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="mt-5 grid gap-6 md:grid-cols-2">
-        <div className="space-y-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={signatureEnabled}
-              onChange={(e) => setSignatureEnabled(e.target.checked)}
-              className="size-4 accent-[hsl(var(--primary))]"
-            />
-            Attiva firma personale
-          </label>
-          <Textarea
-            rows={5}
-            value={signature}
-            placeholder={"Mario Rossi\nMailCripty · comunicazioni cifrate"}
-            onChange={(e) => setSignature(e.target.value)}
-          />
-        </div>
-
-        <div className="space-y-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={autoEnabled}
-              onChange={(e) => setAutoEnabled(e.target.checked)}
-              className="size-4 accent-[hsl(var(--primary))]"
-            />
-            Attiva risposta automatica (fuori sede)
-          </label>
-          <div className="space-y-2">
-            <Label htmlFor="auto-subject">Oggetto</Label>
-            <Input
-              id="auto-subject"
-              value={autoSubject}
-              onChange={(e) => setAutoSubject(e.target.value)}
-            />
-          </div>
-          <Textarea
-            rows={4}
-            value={autoBody}
-            placeholder="Sono fuori sede fino al 30 settembre, risponderò al rientro."
-            onChange={(e) => setAutoBody(e.target.value)}
-          />
-          <div className="grid gap-2 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="auto-from" className="text-xs">
-                Dal (opzionale)
-              </Label>
-              <Input
-                id="auto-from"
-                type="datetime-local"
-                value={autoFrom}
-                onChange={(e) => setAutoFrom(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="auto-to" className="text-xs">
-                Al (opzionale)
-              </Label>
-              <Input
-                id="auto-to"
-                type="datetime-local"
-                value={autoTo}
-                onChange={(e) => setAutoTo(e.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-6 rounded-lg border border-border bg-surface p-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <ShieldAlert className="size-4 text-primary" /> Filtro antispam A.I. autoaggiornante
-        </h3>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Analizza solo la posta esterna in chiaro: i messaggi tra account MailCripty restano
-          cifrati e vengono valutati unicamente in base alla reputazione del mittente. Ogni
-          segnalazione migliora il filtro automaticamente.
-        </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="space-y-3">
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={spamEnabled}
-                onChange={(e) => setSpamEnabled(e.target.checked)}
-                className="size-4 accent-[hsl(var(--primary))]"
-              />
-              Attiva il filtro antispam
-            </label>
-            <div className="space-y-1">
-              <Label className="text-xs">Severità</Label>
-              <div className="flex gap-1 rounded-lg border border-border bg-surface-raised p-1">
-                {SEVERITIES.map((s) => (
-                  <button
-                    key={s.value}
-                    type="button"
-                    onClick={() => setSpamSeverity(s.value)}
-                    className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                      spamSeverity === s.value
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="spam-block" className="text-xs">
-                Mittenti o domini bloccati
-              </Label>
-              <Textarea
-                id="spam-block"
-                rows={4}
-                value={blocklist}
-                placeholder={"spam@esempio.com\npromo.xyz"}
-                onChange={(e) => setBlocklist(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="spam-safe" className="text-xs">
-                Lista sicura (mai spam)
-              </Label>
-              <Textarea
-                id="spam-safe"
-                rows={4}
-                value={safelist}
-                placeholder={"banca.it\namico@esempio.com"}
-                onChange={(e) => setSafelist(e.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-        <p className="mt-3 text-[11px] text-muted-foreground">
-          I contatti in rubrica e i tuoi alias sono sempre considerati sicuri. Lo spam viene
-          eliminato automaticamente dopo 30 giorni.
-        </p>
-      </div>
-
-      <Button className="mt-5" disabled={saving || loading} onClick={() => void handleSave()}>
+      <Button className="mt-4" disabled={saving || loading} onClick={() => void handleSave()}>
         {saving ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}
         Salva impostazioni
       </Button>
-    </section>
+    </Shell>
   );
 }

@@ -9,7 +9,7 @@ import { Loader2, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
 type Factor = { id: string; status: string; friendly_name?: string | null };
 type Enrollment = { factorId: string; qr: string; secret: string };
 
-export function TwoFactorSection() {
+export function TwoFactorSection({ bare }: { bare?: boolean }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [factor, setFactor] = useState<Factor | null>(null);
@@ -80,16 +80,20 @@ export function TwoFactorSection() {
     setFactor(null);
   };
 
-  return (
-    <section className="panel p-6">
-      <h2 className="flex items-center gap-2 text-base font-semibold">
-        <ShieldCheck className="size-4 text-primary" /> Verifica in due passaggi (2FA)
-      </h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Aggiunge un codice temporaneo all'accesso, generato da un'app come Google Authenticator,
-        Aegis o 1Password. Protegge il conto anche se la password venisse rubata. Non sostituisce la
-        Master Password, che resta l'unica chiave dei messaggi.
-      </p>
+  const body = (
+    <>
+      {!bare && (
+        <>
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <ShieldCheck className="size-4 text-primary" /> Verifica in due passaggi (2FA)
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Aggiunge un codice temporaneo all'accesso, generato da un'app come Google Authenticator,
+            Aegis o 1Password. Protegge il conto anche se la password venisse rubata. Non sostituisce la
+            Master Password, che resta l'unica chiave dei messaggi.
+          </p>
+        </>
+      )}
 
       {loading ? (
         <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
