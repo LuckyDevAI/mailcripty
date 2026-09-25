@@ -9,7 +9,7 @@ import { Loader2, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
 type Factor = { id: string; status: string; friendly_name?: string | null };
 type Enrollment = { factorId: string; qr: string; secret: string };
 
-export function TwoFactorSection() {
+export function TwoFactorSection({ bare }: { bare?: boolean }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [factor, setFactor] = useState<Factor | null>(null);

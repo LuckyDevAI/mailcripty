@@ -9,7 +9,7 @@ import { generatePassword, passwordStrong } from "@/components/auth/PasswordFiel
 import { hasPasskey, removePasskey } from "@/lib/passkey";
 import { Copy, Eye, EyeOff, Loader2, ShieldAlert, Wand2 } from "lucide-react";
 
-export function MasterPasswordSection({ userId }: { userId: string | null }) {
+export function MasterPasswordSection({ userId, bare }: { userId: string | null; bare?: boolean }) {
   const [blob, setBlob] = useState<EncryptedBlob | null>(null);
   const [loading, setLoading] = useState(true);
   const [current, setCurrent] = useState("");
