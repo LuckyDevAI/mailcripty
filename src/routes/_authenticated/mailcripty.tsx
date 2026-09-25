@@ -116,7 +116,7 @@ import { MailBodyText } from "@/components/mail/MailBodyText";
 
 
 
-export const Route = createFileRoute("/_authenticated/mail")({
+export const Route = createFileRoute("/_authenticated/mailcripty")({
   head: () => ({
     meta: [
       { title: "Cassaforte — MAILCRIPTY" },
@@ -227,7 +227,7 @@ function MailPage() {
     if (!prefilledTo) return;
     setTo(prefilledTo);
     setComposeOpen(true);
-    void navigate({ to: "/mail", search: {}, replace: true });
+    void navigate({ to: "/mailcripty", search: {}, replace: true });
     requestAnimationFrame(() => {
       const el = document.getElementById("to") as HTMLInputElement | null;
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
