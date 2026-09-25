@@ -78,7 +78,7 @@ function Landing() {
       .getSession()
       .then(({ data }) => {
         if (!active) return;
-        if (data.session) navigate({ to: "/mail", replace: true });
+        if (data.session) navigate({ to: "/mailcripty", replace: true });
         else setChecking(false);
       })
       .catch(() => {
@@ -86,7 +86,7 @@ function Landing() {
       });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-        navigate({ to: "/mail", replace: true });
+        navigate({ to: "/mailcripty", replace: true });
       }
     });
     return () => {
@@ -107,7 +107,7 @@ function Landing() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: "/mail", replace: true });
+    navigate({ to: "/mailcripty", replace: true });
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
@@ -151,7 +151,7 @@ function Landing() {
         return;
       }
       await offerCredentialSave(signupEmail, password);
-      navigate({ to: "/mail", replace: true });
+      navigate({ to: "/mailcripty", replace: true });
     } else {
       const typed = email.trim().toLowerCase();
       const signinEmail = (
@@ -170,7 +170,7 @@ function Landing() {
         navigate({ to: "/verifica-2fa", replace: true });
         return;
       }
-      navigate({ to: "/mail", replace: true });
+      navigate({ to: "/mailcripty", replace: true });
     }
   };
 

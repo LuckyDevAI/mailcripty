@@ -60,7 +60,7 @@ function LoginPage() {
       navigate({ to: "/verifica-2fa", replace: true });
       return;
     }
-    navigate({ to: "/mail", replace: true });
+    navigate({ to: "/mailcripty", replace: true });
   };
 
   return (

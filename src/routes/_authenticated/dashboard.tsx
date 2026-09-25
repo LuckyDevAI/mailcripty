@@ -284,7 +284,7 @@ function DashboardPage() {
               percent={planInfo.percent}
             />
             <Button asChild size="sm" variant="secondary">
-              <Link to="/mail">
+              <Link to="/mailcripty">
                 <Inbox className="size-4" /> Cassetta Postale
               </Link>
             </Button>

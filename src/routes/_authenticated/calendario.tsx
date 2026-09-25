@@ -148,7 +148,7 @@ function CalendarPage() {
             </div>
           </div>
           <Button asChild variant="secondary" size="sm">
-            <Link to="/mail">
+            <Link to="/mailcripty">
               <Inbox className="size-4" /> Torna alla posta
             </Link>
           </Button>

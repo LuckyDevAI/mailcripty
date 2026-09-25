@@ -37,7 +37,7 @@ function TwoFactorPage() {
 
   useEffect(() => {
     void (async () => {
-      if (!(await mfaPending())) navigate({ to: "/mail", replace: true });
+      if (!(await mfaPending())) navigate({ to: "/mailcripty", replace: true });
     })();
   }, [navigate]);
 
@@ -62,7 +62,7 @@ function TwoFactorPage() {
       setCode("");
       return;
     }
-    navigate({ to: "/mail", replace: true });
+    navigate({ to: "/mailcripty", replace: true });
   };
 
   const cancel = async () => {
