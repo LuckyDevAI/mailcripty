@@ -201,8 +201,41 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           console.error("secure threads purge failed", e);
         }
 
+
+        // 5. Avviso spazio all'80% (controllo orario, max 1 email a settimana)
+        let storageWarnings = 0;
+        if (new Date().getUTCMinutes() === 0) {
+          try {
+            const { data: over } = await supabaseAdmin.rpc("users_over_storage_threshold", { _threshold: 0.8 });
+            const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const { formatBytes, PLANS } = await import("@/lib/plans");
+            for (const u of (over ?? []) as Array<{ user_id: string; email: string; plan: string; used_bytes: number; quota_bytes: number }>) {
+              if (!u.email) continue;
+              const { data: log } = await supabaseAdmin
+                .from("storage_alert_log").select("last_sent_at").eq("user_id", u.user_id).maybeSingle();
+              if (log && new Date(log.last_sent_at).getTime() > weekAgo) continue;
+              const percent = Math.min(100, Math.round((Number(u.used_bytes) / Number(u.quota_bytes)) * 100));
+              const week = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
+              await sendTemplateEmail("storage-warning", u.email, {
+                templateData: {
+                  percent,
+                  used: formatBytes(Number(u.used_bytes)),
+                  quota: formatBytes(Number(u.quota_bytes)),
+                  planName: (PLANS as any)[u.plan]?.name ?? u.plan.toUpperCase(),
+                },
+                idempotencyKey: `storage-warning-${u.user_id}-${week}`,
+              });
+              await supabaseAdmin.from("storage_alert_log").upsert({
+                user_id: u.user_id, last_sent_at: new Date().toISOString(), last_percent: percent,
+              });
+              storageWarnings += 1;
+            }
+          } catch (e) {
+            console.error("storage warning failed", e);
+          }
+        }
         return new Response(
-          JSON.stringify({ delivered, reminders, autoreplies, securePurged }),
+          JSON.stringify({ delivered, reminders, autoreplies, securePurged, storageWarnings }),
           { headers: { "content-type": "application/json" } },
         );
 

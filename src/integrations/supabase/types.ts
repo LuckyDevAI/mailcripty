@@ -964,6 +964,24 @@ export type Database = {
         }
         Relationships: []
       }
+      storage_alert_log: {
+        Row: {
+          last_percent: number | null
+          last_sent_at: string
+          user_id: string
+        }
+        Insert: {
+          last_percent?: number | null
+          last_sent_at?: string
+          user_id: string
+        }
+        Update: {
+          last_percent?: number | null
+          last_sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean
@@ -1236,6 +1254,16 @@ export type Database = {
       resolve_inbound_recipient: { Args: { _address: string }; Returns: string }
       resolve_login_email: { Args: { _address: string }; Returns: string }
       storage_used_bytes: { Args: { _user_id: string }; Returns: number }
+      users_over_storage_threshold: {
+        Args: { _threshold?: number }
+        Returns: {
+          email: string
+          plan: string
+          quota_bytes: number
+          used_bytes: number
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
