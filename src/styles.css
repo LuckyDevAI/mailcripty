@@ -338,6 +338,38 @@
   --sidebar-border: oklch(0.870 0.02 95);
   --sidebar-ring: oklch(0.72 0.160 90);
 }
+.theme-sun-yellow {
+  color-scheme: light;
+  --background: oklch(0.975 0.055 100);
+  --foreground: oklch(0.24 0.05 85);
+  --card: oklch(0.945 0.085 100);
+  --card-foreground: oklch(0.24 0.05 85);
+  --popover: oklch(0.945 0.085 100);
+  --popover-foreground: oklch(0.24 0.05 85);
+  --primary: oklch(0.87 0.185 97);
+  --primary-foreground: oklch(0.22 0.06 85);
+  --secondary: oklch(0.915 0.105 100);
+  --secondary-foreground: oklch(0.26 0.05 85);
+  --muted: oklch(0.915 0.095 100);
+  --muted-foreground: oklch(0.47 0.07 85);
+  --accent: oklch(0.885 0.135 98);
+  --accent-foreground: oklch(0.22 0.06 85);
+  --border: oklch(0.855 0.125 98);
+  --input: oklch(0.855 0.125 98);
+  --ring: oklch(0.87 0.185 97);
+  --surface: oklch(0.960 0.07 100);
+  --surface-raised: oklch(0.925 0.10 100);
+  --gold: oklch(0.78 0.16 85);
+  --gold-foreground: oklch(0.2 0.05 85);
+  --sidebar: oklch(0.960 0.07 100);
+  --sidebar-foreground: oklch(0.24 0.05 85);
+  --sidebar-primary: oklch(0.87 0.185 97);
+  --sidebar-primary-foreground: oklch(0.22 0.06 85);
+  --sidebar-accent: oklch(0.885 0.135 98);
+  --sidebar-accent-foreground: oklch(0.22 0.06 85);
+  --sidebar-border: oklch(0.855 0.125 98);
+  --sidebar-ring: oklch(0.87 0.185 97);
+}
 .theme-maddalena {
   color-scheme: light;
   --background: oklch(0.970 0.02 350);
