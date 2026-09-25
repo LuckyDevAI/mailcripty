@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, Se
 import { Logo } from "@/components/brand/Logo";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { ThemePicker } from "@/components/layout/ThemePicker";
+import { FontPicker } from "@/components/layout/FontPicker";
 import { SupportChat, SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { useI18n } from "@/lib/i18n";
 import winAsset from "@/assets/desktop-win.zip.asset.json";
@@ -202,6 +203,7 @@ export function SiteFooter() {
               <Lock className="size-4" /> {t("nav.signin")}
             </Link>
             <ThemePicker />
+            <FontPicker />
             <LanguagePicker />
           </div>
         </div>
