@@ -507,20 +507,22 @@ function DashboardPage() {
         </Collapsible>
 
 
-        <section className="panel p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <AtSign className="size-4 text-primary" /> Alias @mailcripty.com
-            </h2>
-            <span className="font-mono text-xs text-muted-foreground">
+        <Collapsible
+          icon={AtSign}
+          title="Alias @mailcripty.com"
+          aside={
+            <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
               {aliases.length}/{maxAliases} alias · {1 + aliases.length}/{1 + maxAliases}{" "}
               indirizzi totali
             </span>
-          </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Ogni account può avere fino a {maxAliases} alias sullo stesso dominio: la posta
-            indirizzata a un
-            alias arriva nella stessa cassaforte, cifrata con le tue chiavi.
+          }
+          open={!!openSections["alias"]}
+          onToggle={() => toggleSection("alias")}
+        >
+          <p className="text-sm text-muted-foreground">
+            Ogni account può avere fino a 4 alias (piano PRO) e 10 alias (piano TOP) sullo stesso
+            dominio: la posta indirizzata a un alias arriva nella stessa cassaforte, cifrata con le
+            tue chiavi.
           </p>
 
           <ul className="mt-4 space-y-2">
