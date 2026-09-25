@@ -4,6 +4,7 @@ import { template as invoiceTemplate } from './invoice'
 import { template as eventReminderTemplate } from './event-reminder'
 import { template as secureNoticeTemplate } from './secure-notice'
 import { template as contactTemplate } from './contact'
+import { template as storageWarningTemplate } from './storage-warning'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -28,4 +29,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'event-reminder': eventReminderTemplate,
   'secure-notice': secureNoticeTemplate,
   contact: contactTemplate,
+  'storage-warning': storageWarningTemplate,
 }
