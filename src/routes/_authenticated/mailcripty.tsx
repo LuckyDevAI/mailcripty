@@ -29,6 +29,7 @@ import {
 import {
   AtSign,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Inbox,
   KeyRound,
@@ -91,6 +92,9 @@ function DashboardPage() {
   const [orgDomains, setOrgDomains] = useState<string[]>([]);
   const [hasOrg, setHasOrg] = useState(false);
   const [aliasDomain, setAliasDomain] = useState("");
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+  const toggleSection = (key: string) =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   const planInfo = usePlan(userId);
   const openPortal = useServerFn(openCustomerPortal);
 
