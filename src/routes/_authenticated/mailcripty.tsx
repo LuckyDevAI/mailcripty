@@ -356,10 +356,27 @@ function DashboardPage() {
                 Attivo fino al {new Date(planInfo.expiresAt).toLocaleDateString("it-IT")}
               </p>
             )}
+            </>
+            )}
+          </section>
+
+          <section className="panel p-6">
+            <button
+              type="button"
+              onClick={() => toggleSection("fatture")}
+              className="flex w-full items-center justify-between gap-2 text-left"
+              aria-expanded={!!openSections.fatture}
+            >
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <ShieldCheck className="size-4 text-primary" /> Fatture
+              </h2>
+              <ChevronDown
+                className={`size-4 text-muted-foreground transition-transform ${openSections.fatture ? "rotate-180" : ""}`}
+              />
+            </button>
+            {openSections.fatture && <InvoicesSection bare />}
           </section>
         </div>
-
-        <InvoicesSection />
 
         <MailSettingsSection userId={userId} />
 
