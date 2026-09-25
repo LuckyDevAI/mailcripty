@@ -202,9 +202,6 @@ export function SiteFooter() {
             <Link to="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Lock className="size-4" /> {t("nav.signin")}
             </Link>
-            <ThemePicker />
-            <FontPicker />
-            <LanguagePicker />
           </div>
         </div>
       </div>
