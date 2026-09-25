@@ -251,11 +251,23 @@ function DashboardPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-6 py-8">
         <h1 className="text-xl font-semibold">Il tuo account</h1>
 
-        <div className="grid gap-6 lg:grid-cols-3">
-          <section className="panel p-6 lg:col-span-2">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <Mail className="size-4 text-primary" /> Indirizzo principale
-            </h2>
+        <div className="space-y-4">
+          <section className="panel p-6">
+            <button
+              type="button"
+              onClick={() => toggleSection("indirizzo")}
+              className="flex w-full items-center justify-between gap-2 text-left"
+              aria-expanded={!!openSections.indirizzo}
+            >
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <Mail className="size-4 text-primary" /> Indirizzo principale
+              </h2>
+              <ChevronDown
+                className={`size-4 text-muted-foreground transition-transform ${openSections.indirizzo ? "rotate-180" : ""}`}
+              />
+            </button>
+            {openSections.indirizzo && (
+            <>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
               <span className="font-mono text-sm">{primary}</span>
               <button
