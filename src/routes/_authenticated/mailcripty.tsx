@@ -626,10 +626,12 @@ function DashboardPage() {
             </div>
           ) : (
             <p className="mt-5 rounded-lg border border-border bg-surface-raised p-4 text-sm text-muted-foreground">
-              Hai raggiunto il massimo di {maxAliases} alias. Elimina un alias per liberare uno slot.
+              {maxAliases === 0
+                ? "Gli alias sono disponibili dal piano PRO (4 alias) e dal piano TOP (10 alias)."
+                : `Hai raggiunto il massimo di ${maxAliases} alias del tuo piano. Elimina un alias per liberare uno slot.`}
             </p>
           )}
-        </section>
+        </Collapsible>
       </main>
       <SiteFooter />
     </div>
