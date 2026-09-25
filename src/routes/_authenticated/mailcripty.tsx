@@ -1,7 +1,2336 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { lookupRecipientAddress } from "@/lib/directory.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import {
+  decryptMessage,
+  decryptPrivateKey,
+  encryptMessage,
+  encryptPrivateKey,
+  exportKey,
+  fingerprint,
+  generateKeyPair,
+  type EncryptedBlob,
+  type EncryptedMessage,
+} from "@/lib/crypto";
+import {
+  Archive,
+  CalendarDays,
+  ChevronDown,
+  Clock,
+  Download,
+  FolderPlus,
 
-export const Route = createFileRoute("/_authenticated/mailcripty")({
-  beforeLoad: ({ search }) => {
-    throw redirect({ to: "/dashboard", search: search as never, replace: true });
-  },
+  Forward,
+  Inbox,
+  KeyRound,
+  LayoutDashboard,
+  Loader2,
+  LockKeyhole,
+  LogOut,
+  Paperclip,
+  Reply,
+  ReplyAll,
+  Search,
+  Send,
+  ShieldCheck,
+  Star,
+  Trash2,
+  Undo2,
+  Unlock,
+  Users,
+  X,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useFolders } from "@/hooks/useFolders";
+import { useContacts } from "@/hooks/useContacts";
+import { useDrafts } from "@/hooks/useDrafts";
+import { useMailSettings } from "@/hooks/useMailSettings";
+import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
+import {
+  downloadAttachment,
+  formatBytes,
+  uploadEncryptedAttachment,
+  MAX_ATTACHMENTS_BYTES,
+  type AttachmentRow,
+} from "@/lib/attachments";
+import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
+import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
+import { Logo } from "@/components/brand/Logo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { DeleteAccountButton } from "@/components/account/DeleteAccountButton";
+import { ExportMailboxButton } from "@/components/mail/ExportMailboxButton";
+import { StorageMeter } from "@/components/plans/StorageMeter";
+import { usePlan } from "@/hooks/usePlan";
+import {
+  enrollPasskey,
+  hasPasskey,
+  isPlatformAuthenticatorAvailable,
+  removePasskey,
+  unlockWithPasskey,
+} from "@/lib/passkey";
+import {
+  VAULT_SESSION_HOURS,
+  clearVaultSession,
+  readVaultSession,
+  saveVaultSession,
+} from "@/lib/vaultSession";
+import { Fingerprint, AlertTriangle, Mail, MailOpen } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { sendExternalMail } from "@/lib/external-mail.functions";
+import { listMySenderAddresses } from "@/lib/org.functions";
+import { createSecureThread } from "@/lib/secure-share.functions";
+import {
+  encryptWithOtp,
+  generateOtp,
+  generateSalt,
+  generateShareToken,
+  otpFingerprint,
+  secureLink,
+  tokenFingerprint,
+} from "@/lib/secureShare";
+import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
+import { useSpamGuard } from "@/hooks/useSpamGuard";
+import { readableMailContent } from "@/lib/mail-content";
+import { MailBodyText } from "@/components/mail/MailBodyText";
+
+
+
+
+export const Route = createFileRoute("/_authenticated/mail")({
+  head: () => ({
+    meta: [
+      { title: "Cassaforte — MAILCRIPTY" },
+      {
+        name: "description",
+        content: "Leggi e invia messaggi cifrati end-to-end. Le chiavi restano nel tuo browser.",
+      },
+      { property: "og:title", content: "Cassaforte — MAILCRIPTY" },
+      {
+        property: "og:description",
+        content: "Posta cifrata end-to-end: sblocca la cassaforte con la Master Password.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  validateSearch: (search: Record<string, unknown>): { to?: string | undefined } => ({
+    to: typeof search['to'] === "string" ? (search['to'] as string) : undefined,
+  }),
+  component: MailPage,
 });
+
+type Profile = {
+  id: string;
+  email: string;
+  public_key_jwk: string | null;
+  encrypted_private_key: EncryptedBlob | null;
+};
+
+type MessageRow = {
+  id: string;
+  sender_id: string;
+  recipient_id: string;
+  sender_email: string;
+  recipient_email: string;
+  iv: string | null;
+  ciphertext: string | null;
+  encrypted_aes_key: string | null;
+  is_encrypted: boolean;
+  direction: string;
+  plain_subject: string | null;
+  plain_body: string | null;
+  external_address: string | null;
+  sender_iv: string | null;
+  sender_ciphertext: string | null;
+  sender_encrypted_aes_key: string | null;
+  read_at: string | null;
+  created_at: string;
+  folder_id: string | null;
+  is_starred: boolean;
+  deleted_at: string | null;
+  archived_at: string | null;
+  status: string;
+  scheduled_at: string | null;
+  in_reply_to: string | null;
+  thread_id: string | null;
+  has_attachments: boolean;
+  snoozed_until: string | null;
+  is_spam: boolean;
+  spam_score: number | null;
+  spam_reason: string | null;
+};
+
+function MailPage() {
+  const navigate = useNavigate();
+  const [userId, setUserId] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [master, setMaster] = useState("");
+  const [masterConfirm, setMasterConfirm] = useState("");
+  const [working, setWorking] = useState(false);
+  const privateKeyRef = useRef<CryptoKey | null>(null);
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+  const [unlocked, setUnlocked] = useState(false);
+  const [passkeyReady, setPasskeyReady] = useState(false);
+  const [passkeySaved, setPasskeySaved] = useState(false);
+  const planInfo = usePlan(userId);
+  const search = Route.useSearch();
+
+  const [messages, setMessages] = useState<MessageRow[]>([]);
+  const [openTab, setOpenTab] = useState<
+    | "inbox"
+    | "sent"
+    | "drafts"
+    | "starred"
+    | "scheduled"
+    | "snoozed"
+    | "spam"
+    | "trash"
+    | "archive"
+  >("inbox");
+  const [activeFolder, setActiveFolder] = useState<string | null>(null);
+  const [newFolder, setNewFolder] = useState("");
+  const [folderDialogOpen, setFolderDialogOpen] = useState(false);
+  const folders = useFolders(userId);
+  const { contacts } = useContacts(userId);
+  const draftStore = useDrafts(userId);
+  const { settings, save: saveSettings } = useMailSettings(userId);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
+  const [attachments, setAttachments] = useState<Record<string, AttachmentRow[]>>({});
+  const [query, setQuery] = useState("");
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const [onlyAttachments, setOnlyAttachments] = useState(false);
+  const [to, setTo] = useState("");
+  const prefilledTo = search.to;
+  useEffect(() => {
+    if (!prefilledTo) return;
+    setTo(prefilledTo);
+    setComposeOpen(true);
+    void navigate({ to: "/mail", search: {}, replace: true });
+    requestAnimationFrame(() => {
+      const el = document.getElementById("to") as HTMLInputElement | null;
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus();
+    });
+  }, [prefilledTo, navigate]);
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [secureMode, setSecureMode] = useState(false);
+  const [secureIssued, setSecureIssued] = useState<{ to: string; code: string; link: string } | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [useSignature, setUseSignature] = useState(true);
+  const [sending, setSending] = useState(false);
+  const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
+  const [moderation, setModeration] = useState<{ suspended: boolean; mail_frozen: boolean } | null>(null);
+  const [senderAddresses, setSenderAddresses] = useState<string[]>([]);
+  const [fromAddress, setFromAddress] = useState("");
+  const [activeAccount, setActiveAccount] = useState("");
+
+  const sendExternal = useServerFn(sendExternalMail);
+  const createSecure = useServerFn(createSecureThread);
+  const markSpam = useServerFn(reportSpam);
+  const markNotSpam = useServerFn(reportNotSpam);
+  const listSenders = useServerFn(listMySenderAddresses);
+  const isExternalRecipient = Boolean(
+    to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
+  );
+  const attachedBytes = files.reduce((s, f) => s + f.size, 0);
+
+
+  /** Rilegge l'elenco degli indirizzi dell'utente (principale, alias, aziendali). */
+  const refreshSenders = useCallback(async () => {
+    try {
+      const res = await listSenders();
+      setSenderAddresses(res.addresses);
+    } catch {
+      /* elenco invariato in caso di errore temporaneo */
+    }
+  }, [listSenders]);
+
+  const loadProfile = useCallback(async () => {
+    const { data: userData } = await supabase.auth.getUser();
+    const uid = userData.user?.id ?? null;
+    setUserId(uid);
+    if (!uid) return;
+    void refreshSenders();
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, email, public_key_jwk, encrypted_private_key")
+      .eq("id", uid)
+      .maybeSingle();
+    if (error) toast.error("Profilo non caricato", { description: error.message });
+    const { data: mod } = await supabase
+      .from("account_moderation")
+      .select("suspended, mail_frozen")
+      .eq("user_id", uid)
+      .maybeSingle();
+    setModeration(mod ?? null);
+    setProfile((data as Profile | null) ?? null);
+    setLoadingProfile(false);
+  }, [refreshSenders]);
+
+  // Reindicizza gli indirizzi: al rientro nella pagina, ogni giorno e quando
+  // viene aggiunto un alias (evento "mailcripty:addresses-changed").
+  useEffect(() => {
+    const run = () => void refreshSenders();
+    const onFocus = () => run();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") run();
+    };
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("mailcripty:addresses-changed", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    const daily = window.setInterval(run, 24 * 60 * 60 * 1000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("mailcripty:addresses-changed", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(daily);
+    };
+  }, [refreshSenders]);
+
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase
+      .channel("aliases-" + userId)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "user_aliases", filter: `user_id=eq.${userId}` },
+        () => void refreshSenders(),
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [userId, refreshSenders]);
+
+
+
+  const loadMessages = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("messages")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Messaggi non caricati", { description: error.message });
+      return;
+    }
+    setMessages((data as MessageRow[]) ?? []);
+  }, []);
+
+  const loadAttachments = useCallback(async () => {
+    const { data } = await supabase
+      .from("attachments")
+      .select(
+        "id, message_id, owner_id, recipient_id, storage_path, filename, mime_type, size_bytes, iv, key_for_recipient, key_for_sender",
+      );
+    const grouped: Record<string, AttachmentRow[]> = {};
+    for (const row of (data as AttachmentRow[] | null) ?? []) {
+      if (!row.message_id) continue;
+      (grouped[row.message_id] ??= []).push(row);
+    }
+    setAttachments(grouped);
+  }, []);
+
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  useEffect(() => {
+    void isPlatformAuthenticatorAvailable().then(setPasskeyReady);
+  }, []);
+
+  useEffect(() => {
+    if (userId) setPasskeySaved(hasPasskey(userId));
+  }, [userId]);
+
+  const unlockVault = useCallback(
+    async (secret: string, remember = true) => {
+      if (!profile?.encrypted_private_key) return false;
+      privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, secret);
+      setUnlocked(true);
+      if (remember && userId) saveVaultSession(userId, secret);
+      return true;
+    },
+    [profile, userId],
+  );
+
+  // Ripristino automatico della sessione cassaforte (max 5 ore)
+  useEffect(() => {
+    if (unlocked || !userId || !profile?.encrypted_private_key) return;
+    const saved = readVaultSession(userId);
+    if (!saved) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const key = await decryptPrivateKey(profile.encrypted_private_key!, saved.secret);
+        if (cancelled) return;
+        privateKeyRef.current = key;
+        setUnlocked(true);
+      } catch {
+        clearVaultSession();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [unlocked, userId, profile]);
+
+  // Blocco automatico allo scadere delle 5 ore
+  useEffect(() => {
+    if (!unlocked || !userId) return;
+    const saved = readVaultSession(userId);
+    if (!saved) return;
+    const timer = window.setTimeout(
+      () => {
+        clearVaultSession();
+        privateKeyRef.current = null;
+        setDecrypted({});
+        setUnlocked(false);
+        toast.info("Cassaforte bloccata", {
+          description: `Per sicurezza la Master Password va reinserita ogni ${VAULT_SESSION_HOURS} ore.`,
+        });
+      },
+      Math.max(1000, saved.expiresAt - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [unlocked, userId]);
+
+
+  const handlePasskeyUnlock = async () => {
+    if (!userId) return;
+    setWorking(true);
+    try {
+      const secret = await unlockWithPasskey(userId);
+      const ok = await unlockVault(secret);
+      if (!ok) throw new Error("Cassaforte non disponibile su questo account.");
+      setMaster("");
+      toast.success("Cassaforte sbloccata con passkey");
+    } catch (e) {
+      toast.error("Sblocco con passkey non riuscito", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handlePasskeyEnroll = async () => {
+    if (!userId || !profile?.encrypted_private_key) return;
+    if (master.length < 8) {
+      toast.error("Inserisci la Master Password per collegarla alla passkey");
+      return;
+    }
+    setWorking(true);
+    try {
+      // verifica che la Master Password sia corretta prima di legarla alla passkey
+      await decryptPrivateKey(profile.encrypted_private_key, master);
+      await enrollPasskey({ userId, email: profile.email ?? "", master });
+      setPasskeySaved(true);
+      toast.success("Passkey attivata", {
+        description: "Da ora puoi sbloccare la cassaforte con Windows Hello o la tua chiave di sicurezza.",
+      });
+    } catch (e) {
+      toast.error("Attivazione passkey non riuscita", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handlePasskeyRemove = () => {
+    if (!userId) return;
+    removePasskey(userId);
+    setPasskeySaved(false);
+    toast.success("Passkey rimossa da questo dispositivo");
+  };
+
+  useEffect(() => {
+    if (!unlocked) return;
+    void loadMessages();
+    void loadAttachments();
+    const channel = supabase
+      .channel("mailcripty-messages")
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        void loadMessages();
+        void loadAttachments();
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [unlocked, loadMessages, loadAttachments]);
+
+
+  const hasVault = Boolean(profile?.public_key_jwk && profile?.encrypted_private_key);
+
+  const handleCreateVault = async () => {
+    if (master.length < 8) {
+      toast.error("La Master Password deve avere almeno 8 caratteri");
+      return;
+    }
+    if (master !== masterConfirm) {
+      toast.error("Le due Master Password non coincidono");
+      return;
+    }
+    setWorking(true);
+    try {
+      const keyPair = await generateKeyPair();
+      const publicKeyJwk = await exportKey(keyPair.publicKey);
+      const encryptedPrivateKey = await encryptPrivateKey(keyPair.privateKey, master);
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          public_key_jwk: publicKeyJwk,
+          encrypted_private_key: encryptedPrivateKey as unknown as never,
+        })
+        .eq("id", userId!);
+      if (error) throw new Error(error.message);
+      privateKeyRef.current = keyPair.privateKey;
+      setProfile((p) =>
+        p ? { ...p, public_key_jwk: publicKeyJwk, encrypted_private_key: encryptedPrivateKey } : p,
+      );
+      setMaster("");
+      setMasterConfirm("");
+      setUnlocked(true);
+      toast.success("Chiavi generate", { description: "La chiave privata è cifrata sul server." });
+    } catch (e) {
+      toast.error("Generazione chiavi fallita", {
+        description: e instanceof Error ? e.message : "Errore sconosciuto",
+      });
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleUnlock = async () => {
+    if (!profile?.encrypted_private_key) return;
+    setWorking(true);
+    try {
+      privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, master);
+      if (userId) saveVaultSession(userId, master);
+      setMaster("");
+      setUnlocked(true);
+    } catch {
+      toast.error("Master Password errata");
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleLock = () => {
+    clearVaultSession();
+    privateKeyRef.current = null;
+    setDecrypted({});
+    setUnlocked(false);
+  };
+
+  const handleSignOut = async () => {
+    handleLock();
+    await supabase.auth.signOut();
+    navigate({ to: "/", replace: true });
+  };
+
+  const resetComposer = () => {
+    setTo("");
+    setSubject("");
+    setBody("");
+    setScheduledAt("");
+    setFiles([]);
+    setReplyTo(null);
+    if (draftId) void draftStore.remove(draftId);
+    setDraftId(null);
+    setComposeOpen(false);
+  };
+
+  const withSignature = (text: string) =>
+    useSignature && settings.signature_enabled && settings.signature.trim()
+      ? `${text}\n\n--\n${settings.signature.trim()}`
+      : text;
+
+  // Domini scritti male che vanno corretti automaticamente in mailcripty.com
+  const DOMAIN_TYPOS = [
+    "mailcrpty.com",
+    "mailcripty.con",
+    "mailcripty.cm",
+    "mailcritpy.com",
+    "mailcrypty.com",
+    "mailcipty.com",
+    "maicripty.com",
+    "mailcriptycom",
+    "mailcripty.co",
+  ];
+
+  const fixDomain = (address: string) => {
+    const at = address.lastIndexOf("@");
+    if (at < 0) return address;
+    const local = address.slice(0, at);
+    const domain = address.slice(at + 1);
+    return DOMAIN_TYPOS.includes(domain) ? `${local}@mailcripty.com` : address;
+  };
+
+  const parseRecipients = (raw: string) =>
+    raw
+      .split(/[;,]/)
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean)
+      .map((v) => (v.includes("@") ? v : `${v}@mailcripty.com`))
+      .map(fixDomain);
+
+
+  const handleSend = async () => {
+    if (moderation?.suspended || moderation?.mail_frozen) {
+      toast.error(
+        moderation.suspended ? "Account sospeso" : "Casella congelata",
+        { description: "Contatta l'assistenza: l'invio è temporaneamente disabilitato." },
+      );
+      return;
+    }
+    if (!to || !subject || !body) {
+      toast.error("Compila destinatario, oggetto e messaggio");
+      return;
+    }
+    const recipients = parseRecipients(to);
+    const invalid = recipients.filter(
+      (r) => !/^[^\s@]+@[^\s@.]+\.[^\s@]+$/.test(r) || r.length > 255,
+    );
+    if (recipients.length === 0 || invalid.length > 0) {
+      toast.error("Indirizzo destinatario non valido", {
+        description: invalid.length
+          ? `Controlla: ${invalid.join(", ")}`
+          : "Usa un indirizzo completo, ad esempio info@dominio.com",
+      });
+      return;
+    }
+    if (attachedBytes > MAX_ATTACHMENTS_BYTES) {
+      toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
+      return;
+    }
+    const rate = spamGuard.checkRate();
+    if (!rate.allowed) {
+      toast.error("Troppi invii ravvicinati", {
+        description: `Riprova tra ${rate.retryInSeconds} secondi.`,
+      });
+      return;
+    }
+    const guard = spamGuard.evaluate({ to, subject, body });
+    if (guard.blocked) {
+      toast.error("Messaggio bloccato dal filtro antispam", {
+        description: guard.reasons.slice(0, 2).join(" · "),
+      });
+      return;
+    }
+    if (guard.suspicious) {
+      toast.warning("Contenuto potenzialmente segnalabile come spam", {
+        description: guard.reasons.slice(0, 2).join(" · "),
+      });
+    }
+    spamGuard.recordSend();
+    setSending(true);
+    try {
+      for (const address of recipients) {
+        await sendToOne(address);
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const sendToOne = async (recipientAddress: string) => {
+    try {
+      const finalBody = withSignature(body);
+      const { recipient } = await lookupRecipientAddress({
+        data: { address: recipientAddress },
+      });
+      const scheduleIso =
+        scheduledAt && new Date(scheduledAt) > new Date()
+          ? new Date(scheduledAt).toISOString()
+          : null;
+      if (!recipient && secureMode && !scheduleIso) {
+        // Cassetta sicura: il contenuto resta cifrato, l'email porta solo il link.
+        if (files.length > 0) {
+          toast.warning("Allegati non inviati", {
+            description: "Nella cassetta sicura è supportato solo il testo del messaggio.",
+          });
+        }
+        const shareToken = generateShareToken();
+        const code = generateOtp();
+        const salt = generateSalt();
+        const link = secureLink(shareToken);
+        const [tokenHash, otpHash] = await Promise.all([
+          tokenFingerprint(shareToken),
+          otpFingerprint(code, salt),
+        ]);
+        const bodyBlob = await encryptWithOtp(finalBody, code, salt);
+        const subjectBlob = await encryptWithOtp(subject, code, salt);
+        const res = await createSecure({
+          data: {
+            to: recipientAddress,
+            tokenHash,
+            otpHash,
+            salt,
+            link,
+            body: bodyBlob,
+            subject: subjectBlob,
+          },
+        });
+        resetComposer();
+        if (res.sent) {
+          setSecureIssued({ to: recipientAddress, code, link });
+          toast.success("Messaggio protetto inviato", {
+            description: "Comunica il codice di accesso al destinatario su un altro canale.",
+          });
+        } else {
+          toast.error("Destinatario bloccato", {
+            description: "L'indirizzo ha rifiutato le nostre email in precedenza.",
+          });
+        }
+        void planInfo.refresh();
+        return;
+      }
+      if (!recipient) {
+        // Destinatario esterno: invio in chiaro con avviso di non criptatura.
+        if (files.length > 0) {
+          toast.warning("Allegati non inviati", {
+            description:
+              "Verso indirizzi esterni l'email viaggia in chiaro: gli allegati cifrati non vengono inviati.",
+          });
+        }
+        const res = await sendExternal({
+          data: {
+            to: recipientAddress,
+            subject,
+            body: finalBody,
+            scheduledAt: scheduleIso,
+            ...(fromAddress ? { from: fromAddress } : {}),
+          },
+        });
+        resetComposer();
+        if ((res as { scheduled?: boolean }).scheduled) {
+          toast.success("Email programmata", {
+            description: `Partirà il ${new Date(scheduleIso!).toLocaleString("it-IT")} in chiaro.`,
+          });
+        } else if (res.sent) {
+          toast.warning("Email inviata NON CIFRATA", {
+            description: "Il destinatario non è su MailCripty: il messaggio è partito in chiaro con l'avviso in rosso.",
+          });
+        } else {
+          toast.error("Destinatario bloccato", {
+            description: "L'indirizzo ha rifiutato le nostre email in precedenza.",
+          });
+        }
+        void loadMessages();
+        void planInfo.refresh();
+        return;
+      }
+      if (!recipient.public_key_jwk) throw new Error("Il destinatario non ha ancora generato le chiavi");
+
+      const payload = JSON.stringify({ subject, body: finalBody });
+      const forRecipient = await encryptMessage(payload, recipient.public_key_jwk);
+      const forSender = profile?.public_key_jwk
+        ? await encryptMessage(payload, profile.public_key_jwk)
+        : null;
+
+      const { data: inserted, error: insertError } = await supabase
+        .from("messages")
+        .insert({
+          sender_id: userId!,
+          recipient_id: recipient.id,
+          sender_email:
+            fromAddress && senderAddresses.includes(fromAddress)
+              ? fromAddress
+              : profile?.email ?? "",
+          recipient_email: recipient.email,
+          iv: forRecipient.iv,
+          ciphertext: forRecipient.ciphertext,
+          encrypted_aes_key: forRecipient.encryptedAesKey,
+          sender_iv: forSender?.iv ?? null,
+          sender_ciphertext: forSender?.ciphertext ?? null,
+          sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
+          status: scheduleIso ? "scheduled" : "sent",
+          scheduled_at: scheduleIso,
+          in_reply_to: replyTo?.id ?? null,
+          thread_id: replyTo?.threadId ?? null,
+          has_attachments: files.length > 0,
+        })
+        .select("id, thread_id")
+        .single();
+      if (insertError) throw new Error(insertError.message);
+
+      const messageId = inserted.id as string;
+      if (!replyTo) {
+        await supabase.from("messages").update({ thread_id: messageId }).eq("id", messageId);
+      }
+
+      for (const file of files) {
+        const { error: upError } = await uploadEncryptedAttachment({
+          file,
+          userId: userId!,
+          messageId,
+          recipientId: recipient.id,
+          recipientPublicKeyJwk: recipient.public_key_jwk,
+          senderPublicKeyJwk: profile?.public_key_jwk ?? null,
+        });
+        if (upError) toast.error(`Allegato "${file.name}" non caricato`, { description: upError });
+      }
+
+      resetComposer();
+      toast.success(
+        scheduleIso
+          ? `Messaggio cifrato e programmato per il ${new Date(scheduleIso).toLocaleString("it-IT")}`
+          : "Messaggio cifrato e inviato",
+      );
+      void loadMessages();
+      void loadAttachments();
+      void planInfo.refresh();
+    } catch (e) {
+      toast.error("Invio non riuscito", {
+        description: e instanceof Error ? e.message : "Errore sconosciuto",
+      });
+    }
+  };
+
+  const decryptRow = useCallback(
+    async (row: MessageRow): Promise<{ subject: string; body: string } | null> => {
+      if (!privateKeyRef.current) return null;
+      const isMine = row.sender_id === userId && row.recipient_id !== userId;
+      const envelope: EncryptedMessage | null = isMine
+        ? row.sender_ciphertext && row.sender_iv && row.sender_encrypted_aes_key
+          ? {
+              iv: row.sender_iv,
+              ciphertext: row.sender_ciphertext,
+              encryptedAesKey: row.sender_encrypted_aes_key,
+            }
+          : null
+        : row.iv && row.ciphertext && row.encrypted_aes_key
+          ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
+          : null;
+      if (!envelope) return null;
+      try {
+        return JSON.parse(await decryptMessage(envelope, privateKeyRef.current)) as {
+          subject: string;
+          body: string;
+        };
+      } catch {
+        return null;
+      }
+    },
+    [userId],
+  );
+
+  const handleDecrypt = async (row: MessageRow) => {
+    if (!row.is_encrypted) return;
+    if (decrypted[row.id] || !privateKeyRef.current) return;
+    const plain = await decryptRow(row);
+    if (!plain) {
+      toast.error("Impossibile decifrare questo messaggio con la tua chiave");
+      return;
+    }
+    setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+    if (row.recipient_id === userId && !row.read_at) {
+      await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("id", row.id);
+    }
+  };
+
+  // Ricerca locale completa: decifra in memoria tutti i messaggi quando si cerca.
+  useEffect(() => {
+    if (!unlocked || query.trim().length < 2) return;
+    let cancelled = false;
+    void (async () => {
+      const pending = messages.filter((m) => m.is_encrypted && !decrypted[m.id]);
+      for (const row of pending) {
+        const plain = await decryptRow(row);
+        if (cancelled) return;
+        if (plain) setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, unlocked, messages, decryptRow]);
+
+  const openReply = (row: MessageRow, all: boolean, forward: boolean) => {
+    const content = row.is_encrypted
+      ? decrypted[row.id]
+      : readableMailContent(row.plain_subject, row.plain_body);
+    if (!content) {
+      toast.error("Decifra prima il messaggio per rispondere o inoltrarlo");
+      return;
+    }
+    const others = all
+      ? [row.sender_email, row.recipient_email]
+          .filter((a) => a && a !== profile?.email)
+          .join(", ")
+      : row.sender_email;
+    setTo(forward ? "" : others);
+    setSubject(
+      forward
+        ? content.subject.startsWith("Fwd:")
+          ? content.subject
+          : `Fwd: ${content.subject}`
+        : content.subject.startsWith("Re:")
+          ? content.subject
+          : `Re: ${content.subject}`,
+    );
+    setBody(
+      `\n\n----- ${forward ? "Messaggio inoltrato" : "Messaggio originale"} -----\nDa: ${
+        row.sender_email
+      }\nData: ${new Date(row.created_at).toLocaleString("it-IT")}\n\n${content.body}`,
+    );
+    setReplyTo(forward ? null : { id: row.id, threadId: row.thread_id ?? row.id });
+    setFiles([]);
+    setComposeOpen(true);
+    window.setTimeout(() => {
+      const el = bodyRef.current;
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus();
+      el.setSelectionRange(0, 0);
+    }, 80);
+  };
+
+  const handleDownloadAttachment = async (row: AttachmentRow) => {
+    if (!privateKeyRef.current || !userId) return;
+    try {
+      await downloadAttachment(row, userId, privateKeyRef.current);
+    } catch (e) {
+      toast.error("Allegato non scaricato", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+  };
+
+  // Bozze automatiche: salvataggio cifrato mentre si scrive.
+  useEffect(() => {
+    if (!unlocked || !profile?.public_key_jwk) return;
+    if (!to && !subject && !body) return;
+    const timer = setTimeout(() => {
+      void draftStore
+        .save(
+          { to, subject, body },
+          profile.public_key_jwk!,
+          draftId,
+          scheduledAt ? new Date(scheduledAt).toISOString() : null,
+        )
+        .then((id) => {
+          if (id && id !== draftId) setDraftId(id);
+        });
+    }, 3000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to, subject, body, scheduledAt, unlocked, profile?.public_key_jwk]);
+
+  const openDraft = async (id: string) => {
+    const row = draftStore.drafts.find((d) => d.id === id);
+    if (!row || !row.iv || !row.ciphertext || !row.encrypted_aes_key || !privateKeyRef.current) return;
+    try {
+      const plain = JSON.parse(
+        await decryptMessage(
+          { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key },
+          privateKeyRef.current,
+        ),
+      ) as { to: string; subject: string; body: string };
+      setTo(plain.to);
+      setSubject(plain.subject);
+      setBody(plain.body);
+      setDraftId(id);
+      setComposeOpen(true);
+      setScheduledAt(row.scheduled_at ? row.scheduled_at.slice(0, 16) : "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      toast.error("Bozza non leggibile con questa chiave");
+    }
+  };
+
+
+  /** Dopo un'azione che toglie il messaggio dall'elenco, apre il successivo. */
+  const advanceSelection = (id: string) => {
+    setSelectedId((current) => {
+      if (current !== id) return current;
+      const idx = visible.findIndex((m) => m.id === id);
+      if (idx < 0) return null;
+      const next = visible[idx + 1] ?? visible[idx - 1] ?? null;
+      return next ? next.id : null;
+    });
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase
+      .from("messages")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) {
+      toast.error("Spostamento nel cestino non riuscito", { description: error.message });
+      return;
+    }
+    advanceSelection(id);
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, deleted_at: new Date().toISOString() } : m)),
+    );
+  };
+
+
+  const handleRestore = async (id: string) => {
+    await supabase.from("messages").update({ deleted_at: null }).eq("id", id);
+    advanceSelection(id);
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
+  };
+
+  const handleArchive = async (row: MessageRow, archive: boolean) => {
+    const now = new Date().toISOString();
+    const patch: { archived_at: string | null; read_at?: string | null } = {
+      archived_at: archive ? now : null,
+    };
+    if (archive && row.recipient_id === userId && !row.read_at) patch.read_at = now;
+    const { error } = await supabase.from("messages").update(patch).eq("id", row.id);
+    if (error) {
+      toast.error("Archiviazione non riuscita", { description: error.message });
+      return;
+    }
+    advanceSelection(row.id);
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, ...patch } : m)));
+    toast.success(archive ? "Archiviata e segnata come letta" : "Tolta dall'archivio");
+  };
+
+
+
+
+  const handlePurge = async (id: string) => {
+    const { error } = await supabase.from("messages").delete().eq("id", id);
+    if (error) {
+      toast.error("Eliminazione non riuscita", { description: error.message });
+      return;
+    }
+    advanceSelection(id);
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+
+    void planInfo.refresh();
+  };
+
+  const handleToggleStar = async (row: MessageRow) => {
+    const next = !row.is_starred;
+    await supabase.from("messages").update({ is_starred: next }).eq("id", row.id);
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, is_starred: next } : m)));
+  };
+
+  const handleSetRead = async (row: MessageRow, read: boolean) => {
+    const value = read ? new Date().toISOString() : null;
+    const { error } = await supabase.from("messages").update({ read_at: value }).eq("id", row.id);
+    if (error) {
+      toast.error("Stato di lettura non aggiornato", { description: error.message });
+      return;
+    }
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, read_at: value } : m)));
+    toast.success(read ? "Segnata come già letta" : "Segnata da leggere");
+  };
+
+  const handleReportSpam = async (row: MessageRow, spam: boolean) => {
+    try {
+      if (spam) await markSpam({ data: { messageId: row.id } });
+      else await markNotSpam({ data: { messageId: row.id } });
+      advanceSelection(row.id);
+      setMessages((prev) =>
+
+        prev.map((m) =>
+          m.id === row.id
+            ? {
+                ...m,
+                is_spam: spam,
+                spam_score: spam ? 100 : 0,
+                spam_reason: spam ? "Segnalato da te" : null,
+              }
+            : m,
+        ),
+      );
+      if (!spam) {
+        const address = (row.sender_email || "").trim().toLowerCase();
+        if (address.includes("@") && userId) {
+          const { data: existing } = await supabase
+            .from("contacts")
+            .select("id")
+            .eq("user_id", userId)
+            .eq("address", address)
+            .maybeSingle();
+          if (!existing) {
+            await supabase.from("contacts").insert({
+              user_id: userId,
+              display_name: address.split("@")[0] ?? address,
+              address,
+              notes: "Mittente conosciuto (non è spam)",
+            });
+          }
+        }
+      }
+      toast.success(
+        spam
+          ? "Spostata in Spam AI: il filtro impara dal tuo feedback"
+          : "Non è spam: mittente aggiunto alla rubrica",
+      );
+    } catch (e) {
+      toast.error("Segnalazione non riuscita", {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+  };
+
+  const handleSnooze = async (row: MessageRow, iso: string | null) => {
+    if (iso && new Date(iso).getTime() <= Date.now()) {
+      toast.error("Scegli una data e un'ora future");
+      return;
+    }
+    const { error } = await supabase.from("messages").update({ snoozed_until: iso }).eq("id", row.id);
+    if (error) {
+      toast.error("Rinvio non riuscito", { description: error.message });
+      return;
+    }
+    if (iso) advanceSelection(row.id);
+    setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, snoozed_until: iso } : m)));
+
+    toast.success(
+      iso ? `Posticipata al ${new Date(iso).toLocaleString("it-IT")}` : "Rinvio annullato",
+    );
+  };
+
+  const handleMoveToFolder = async (id: string, folderId: string | null) => {
+    await supabase.from("messages").update({ folder_id: folderId }).eq("id", id);
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, folder_id: folderId } : m)));
+  };
+
+  const handleCreateFolder = async (nameArg?: string) => {
+    const name = (nameArg ?? newFolder).trim();
+    if (name.length < 2) {
+      toast.error("Il nome della cartella è troppo corto");
+      return;
+    }
+    const { error } = await folders.create(name);
+    if (error) {
+      toast.error("Cartella non creata", { description: error });
+      return;
+    }
+    setNewFolder("");
+    setFolderDialogOpen(false);
+    toast.success("Cartella creata");
+  };
+
+  const accountGroups = useMemo(() => {
+    // Ordine di utilizzo/attività recente già fornito dal server (senderAddresses).
+    const order = new Map<string, number>();
+    senderAddresses.forEach((a, i) => order.set(a.toLowerCase(), i));
+    const map = new Map<string, string[]>();
+    for (const a of senderAddresses) {
+      const domain = a.split("@")[1] ?? "";
+      if (!map.has(domain)) map.set(domain, []);
+      map.get(domain)!.push(a);
+    }
+    return [...map.entries()]
+      .map(([domain, addresses]) => ({
+        domain,
+        addresses: addresses.sort(
+          (x, y) => (order.get(x.toLowerCase()) ?? 999) - (order.get(y.toLowerCase()) ?? 999),
+        ),
+      }))
+      .sort((x, y) => {
+        const ix = Math.min(...x.addresses.map((a) => order.get(a.toLowerCase()) ?? 999));
+        const iy = Math.min(...y.addresses.map((a) => order.get(a.toLowerCase()) ?? 999));
+        return ix - iy;
+      });
+  }, [senderAddresses]);
+
+  const visible = useMemo(() => {
+    const live = messages.filter((m) => !m.deleted_at);
+    let list: MessageRow[];
+    if (activeFolder) {
+      list = live.filter((m) => m.folder_id === activeFolder);
+    } else {
+      switch (openTab) {
+        case "trash":
+          list = messages.filter((m) => m.deleted_at);
+          break;
+        case "archive":
+          list = live.filter((m) => !!m.archived_at);
+          break;
+        case "starred":
+          list = live.filter((m) => m.is_starred && !m.archived_at);
+          break;
+        case "scheduled":
+          list = live.filter((m) => m.status === "scheduled" && !m.archived_at);
+          break;
+        case "snoozed":
+          list = live.filter(
+            (m) =>
+              m.recipient_id === userId &&
+              !m.archived_at &&
+              !!m.snoozed_until &&
+              new Date(m.snoozed_until).getTime() > Date.now(),
+          );
+          break;
+        case "spam":
+          list = live.filter((m) => m.recipient_id === userId && m.is_spam && !m.archived_at);
+          break;
+        case "sent":
+          list = live.filter(
+            (m) => m.sender_id === userId && m.status !== "scheduled" && !m.archived_at,
+          );
+          break;
+        case "drafts":
+          list = [];
+          break;
+        default:
+          list = live.filter(
+            (m) =>
+              m.recipient_id === userId &&
+              !m.is_spam &&
+              !m.archived_at &&
+              m.status !== "scheduled" &&
+              (!m.snoozed_until || new Date(m.snoozed_until).getTime() <= Date.now()),
+          );
+      }
+    }
+    if (onlyUnread) list = list.filter((m) => !m.read_at && m.recipient_id === userId);
+    if (onlyAttachments) list = list.filter((m) => (attachments[m.id]?.length ?? 0) > 0);
+    if (activeAccount) {
+      const canon = (v: string | null | undefined) => {
+        const s = (v ?? "").trim().toLowerCase();
+        const [local, domain] = s.split("@");
+        if (!domain) return s;
+        return domain === "mailcripty.com" ? `${(local ?? "").replace(/\./g, "")}@${domain}` : s;
+      };
+      const target = canon(activeAccount);
+      list = list.filter((m) =>
+        [m.recipient_email, m.sender_email, m.external_address].some(
+          (v) => canon(v) === target,
+        ),
+      );
+    }
+    const q = query.trim().toLowerCase();
+    if (q.length > 0) {
+      list = list.filter((m) => {
+        const plain = m.is_encrypted
+          ? decrypted[m.id]
+          : readableMailContent(m.plain_subject, m.plain_body);
+        const haystack = [
+          m.sender_email,
+          m.recipient_email,
+          new Date(m.created_at).toLocaleString("it-IT"),
+          plain?.subject ?? "",
+          plain?.body ?? "",
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+    return list;
+  }, [
+    messages,
+    openTab,
+    userId,
+    activeFolder,
+    query,
+    decrypted,
+    onlyUnread,
+    onlyAttachments,
+    attachments,
+    activeAccount,
+  ]);
+
+
+  const unread = useMemo(() => {
+    const canon = (v: string | null | undefined) => {
+      const s = (v ?? "").trim().toLowerCase();
+      const [local, domain] = s.split("@");
+      if (!domain) return s;
+      return domain === "mailcripty.com" ? `${(local ?? "").replace(/\./g, "")}@${domain}` : s;
+    };
+    const target = activeAccount ? canon(activeAccount) : null;
+    const inAccount = (m: MessageRow) =>
+      !target ||
+      [m.recipient_email, m.sender_email, m.external_address].some((v) => canon(v) === target);
+    const messagesForAccount = messages.filter(inAccount);
+    return {
+      inbox: messagesForAccount.filter(
+        (m) =>
+          m.recipient_id === userId &&
+          !m.read_at &&
+          !m.deleted_at &&
+          !m.archived_at &&
+          !m.is_spam &&
+          m.status !== "scheduled",
+      ).length,
+      spam: messagesForAccount.filter(
+        (m) => m.recipient_id === userId && m.is_spam && !m.deleted_at && !m.read_at,
+      ).length,
+      sent: messagesForAccount.filter(
+        (m) => m.sender_id === userId && !m.read_at && !m.deleted_at && m.status !== "scheduled",
+      ).length,
+      starred: messagesForAccount.filter((m) => m.is_starred && !m.deleted_at && !m.read_at).length,
+      drafts: draftStore.drafts.length,
+      scheduled: messagesForAccount.filter((m) => m.status === "scheduled" && !m.deleted_at).length,
+      snoozed: messagesForAccount.filter(
+        (m) =>
+          m.recipient_id === userId &&
+          !m.deleted_at &&
+          !!m.snoozed_until &&
+          new Date(m.snoozed_until).getTime() > Date.now(),
+      ).length,
+      trash: 0,
+      archive: 0,
+    };
+  }, [messages, userId, draftStore.drafts, activeAccount]);
+
+
+
+  const readingPane = settings.reading_pane;
+  const selected = visible.find((m) => m.id === selectedId) ?? null;
+  const paneMessages = readingPane === "expanded" ? visible : selected ? [selected] : [];
+  const selectMessage = (m: MessageRow) => {
+    setSelectedId(m.id);
+    if (m.recipient_id === userId && !m.read_at && !m.deleted_at) void handleSetRead(m, true);
+  };
+
+  if (loadingProfile) {
+    return (
+      <main className="flex min-h-screen items-center justify-center">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </main>
+    );
+  }
+
+  if (!unlocked) {
+    return (
+      <div className="flex min-h-screen flex-col">
+      <main className="grid-lines flex flex-1 items-center justify-center px-6 py-12">
+        <div className="panel w-full max-w-md p-8">
+          <Logo className="mb-6" size={44} withWordmark tagline />
+          <div className="mb-6 flex items-center gap-3">
+            <span className="rounded-lg border border-border bg-surface-raised p-2 text-primary">
+              {hasVault ? <LockKeyhole className="size-5" /> : <KeyRound className="size-5" />}
+            </span>
+            <div>
+              <h1 className="text-lg font-semibold">
+                {hasVault ? "Sblocca la cassaforte" : "Genera le tue chiavi"}
+              </h1>
+              <p className="font-mono text-xs text-muted-foreground">{profile?.email}</p>
+            </div>
+          </div>
+
+          <p className="mb-6 text-sm text-muted-foreground">
+            {hasVault
+              ? "La Master Password decifra localmente la tua chiave privata. Non viene mai inviata al server."
+              : "Creiamo una coppia di chiavi RSA nel tuo browser. La chiave privata verrà cifrata con la Master Password: se la perdi, i messaggi sono irrecuperabili."}
+          </p>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="master">Master Password</Label>
+              <Input
+                id="master"
+                type="password"
+                autoComplete="current-password"
+                name="master-password"
+                value={master}
+                onChange={(e) => setMaster(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && hasVault) void handleUnlock();
+                }}
+              />
+              <p className="text-xs font-semibold text-gold">
+                Da 5 a 20 caratteri, quello che vuoi tu, MA NON DIMENTICARLA
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Per sicurezza almeno ogni {VAULT_SESSION_HOURS} ore reinserire la "MASTERPASSWORD"
+              </p>
+            </div>
+            {!hasVault && (
+              <div className="space-y-2">
+                <Label htmlFor="master2">Conferma Master Password</Label>
+                <Input
+                  id="master2"
+                  type="password"
+                  autoComplete="off"
+                  value={masterConfirm}
+                  onChange={(e) => setMasterConfirm(e.target.value)}
+                />
+              </div>
+            )}
+            <Button
+              className="w-full"
+              disabled={working || !master}
+              onClick={() => (hasVault ? void handleUnlock() : void handleCreateVault())}
+            >
+              {working ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : hasVault ? (
+                <Unlock className="size-4" />
+              ) : (
+                <ShieldCheck className="size-4" />
+              )}
+              {hasVault ? "Sblocca" : "Genera e cifra le chiavi"}
+            </Button>
+            {hasVault && passkeyReady && passkeySaved && (
+              <Button
+                variant="gold"
+                className="w-full"
+                disabled={working}
+                onClick={() => void handlePasskeyUnlock()}
+              >
+                <Fingerprint className="size-4" /> Sblocca con passkey
+              </Button>
+            )}
+            {hasVault && passkeyReady && !passkeySaved && (
+              <Button
+                variant="outline"
+                className="w-full"
+                disabled={working || master.length < 8}
+                onClick={() => void handlePasskeyEnroll()}
+              >
+                <Fingerprint className="size-4" /> Attiva passkey (Windows Hello)
+              </Button>
+            )}
+            {hasVault && passkeySaved && (
+              <button
+                type="button"
+                className="w-full text-xs text-muted-foreground underline-offset-4 hover:underline"
+                onClick={handlePasskeyRemove}
+              >
+                Rimuovi la passkey da questo dispositivo
+              </button>
+            )}
+            <Button variant="ghost" className="w-full" onClick={() => void handleSignOut()}>
+              <LogOut className="size-4" /> Esci
+            </Button>
+          </div>
+        </div>
+      </main>
+      <SiteFooter />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-border bg-surface/70 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <Logo size={38} />
+            <div>
+            <p className="flex flex-wrap items-center gap-2 font-mono text-sm font-semibold tracking-[0.18em]">
+              MAILCRIPTY
+              <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-primary">
+                End-to-end (E2EE)
+              </span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {profile?.email} · impronta chiave{" "}
+              <span className="font-mono">
+                {profile?.public_key_jwk ? fingerprint(profile.public_key_jwk) : "—"}
+              </span>
+            </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <StorageMeter plan={planInfo.plan} usedBytes={planInfo.usedBytes} percent={planInfo.percent} />
+            {senderAddresses.length > 0 ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" aria-label="Scegli account" className="max-w-[24rem]">
+                    <Mail className="size-4 text-primary" />
+                    <span className="text-muted-foreground">Accounts</span>
+                    <span className="max-w-[14rem] truncate">
+                      {activeAccount || "Tutti gli indirizzi"}
+                    </span>
+                    <ChevronDown className="size-4 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="max-h-[28rem] min-w-[20rem]">
+                  <DropdownMenuItem
+                    className={!activeAccount ? "bg-accent text-accent-foreground" : undefined}
+                    onSelect={() => setActiveAccount("")}
+                  >
+                    Tutti gli indirizzi
+                  </DropdownMenuItem>
+                  {accountGroups.map((group) => (
+                    <div key={group.domain}>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLabel className="text-xs text-muted-foreground">
+                        @{group.domain}
+                      </DropdownMenuLabel>
+                      {group.addresses.map((address) => (
+                        <DropdownMenuItem
+                          key={address}
+                          className={activeAccount === address ? "bg-accent text-accent-foreground" : undefined}
+                          onSelect={() => {
+                            setActiveAccount(address);
+                            setFromAddress(address);
+                          }}
+                        >
+                          {address}
+                        </DropdownMenuItem>
+                      ))}
+                    </div>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/rubrica">
+                <Users className="size-4" /> Rubrica
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/calendario">
+                <CalendarDays className="size-4" /> Calendario
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/dashboard">
+                <LayoutDashboard className="size-4" /> Dashboard
+              </Link>
+            </Button>
+            <ExportMailboxButton
+              messages={messages}
+              decryptRow={decryptRow}
+              keyBackup={{
+                publicKeyJwk: profile?.public_key_jwk ?? null,
+                encryptedPrivateKey: profile?.encrypted_private_key ?? null,
+              }}
+              disabled={!unlocked}
+            />
+            <div className="flex flex-nowrap items-center gap-2">
+              <DeleteAccountButton className="h-6 gap-1 px-2 text-[0.65rem] [&_svg]:size-3" />
+              <Button variant="exit" size="sm" onClick={() => void handleSignOut()} className="h-6 gap-1 px-2 text-[0.65rem]">
+                <LogOut className="size-3" /> Esci account
+              </Button>
+              <span className="group relative inline-flex">
+                <Button variant="success" size="sm" onClick={handleLock} className="h-6 gap-1 whitespace-nowrap px-2 text-[0.65rem]">
+                  <LockKeyhole className="size-3" /> Blocca account
+                </Button>
+                <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                  Rientra con Master Password
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div
+        className={`mx-auto grid w-full max-w-[100rem] flex-1 gap-6 px-6 py-8 ${
+          composeOpen ? "lg:grid-cols-[340px_minmax(0,1fr)]" : "lg:grid-cols-1"
+        }`}
+      >
+        {composeOpen ? (
+        <section className="panel order-2 min-w-0 h-fit p-6 lg:order-1">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <Send className="size-4 text-primary" />{" "}
+              {replyTo ? "Risposta" : draftId ? "Bozza in corso" : "Nuovo messaggio"}
+            </h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1 px-2 text-xs"
+              onClick={() => setComposeOpen(false)}
+            >
+              <X className="size-3" /> Chiudi
+            </Button>
+          </div>
+
+
+          <div className="mt-5 space-y-4">
+            {senderAddresses.length > 1 && (
+              <div className="space-y-2">
+                <Label htmlFor="from">Mittente</Label>
+                <select
+                  id="from"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={fromAddress || senderAddresses[0]}
+                  onChange={(e) => setFromAddress(e.target.value)}
+                >
+                  {senderAddresses.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="to">Destinatario</Label>
+              <Input
+                id="to"
+                type="email"
+                list="mailcripty-contacts"
+                placeholder="destinatario@dominio.it"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+              <datalist id="mailcripty-contacts">
+                {contacts.map((c) => (
+                  <option key={c.id} value={c.address}>
+                    {c.display_name}
+                  </option>
+                ))}
+              </datalist>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="subject">Oggetto</Label>
+              <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="body">Messaggio</Label>
+              <Textarea
+                id="body"
+                ref={bodyRef}
+                rows={7}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                className="bg-surface-raised-lighter"
+
+                onPaste={(e) => {
+                  const items = Array.from(e.clipboardData?.items ?? []);
+                  const pastedFiles = items
+                    .filter((i) => i.kind === "file")
+                    .map((i) => i.getAsFile())
+                    .filter((f): f is File => !!f);
+                  if (pastedFiles.length > 0) {
+                    e.preventDefault();
+                    setFiles((prev) => [
+                      ...prev,
+                      ...pastedFiles.map((f) =>
+                        f.name && f.name !== "image.png"
+                          ? f
+                          : new File([f], `incolla-${Date.now()}.${(f.type.split("/")[1] || "png")}`, {
+                              type: f.type,
+                            }),
+                      ),
+                    ]);
+                    toast.success(
+                      pastedFiles.length === 1
+                        ? "Allegato incollato dagli appunti"
+                        : `${pastedFiles.length} allegati incollati dagli appunti`,
+                    );
+                    return;
+                  }
+                  const html = e.clipboardData?.getData("text/html");
+                  const plain = e.clipboardData?.getData("text/plain");
+                  if (html && !plain) {
+                    e.preventDefault();
+                    const target = e.currentTarget;
+                    const text = readableMailContent(null, html).body;
+                    const start = target.selectionStart ?? body.length;
+                    const end = target.selectionEnd ?? body.length;
+                    setBody(body.slice(0, start) + text + body.slice(end));
+                  }
+                }}
+                onDrop={(e) => {
+                  const dropped = Array.from(e.dataTransfer?.files ?? []);
+                  if (dropped.length > 0) {
+                    e.preventDefault();
+                    setFiles((prev) => [...prev, ...dropped]);
+                    toast.success("Allegati aggiunti");
+                  }
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                Puoi incollare con Ctrl+V testo, immagini e file dagli appunti: i file diventano
+                allegati cifrati.
+              </p>
+
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="schedule" className="flex items-center gap-2">
+                <Clock className="size-4 text-primary" /> Invio differito (opzionale)
+              </Label>
+              <Input
+                id="schedule"
+                type="datetime-local"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="files" className="flex items-center gap-2">
+                <Paperclip className="size-4 text-primary" /> Allegati cifrati (max 25 MB)
+              </Label>
+              <Input
+                id="files"
+                type="file"
+                multiple
+                onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+              />
+              {files.length > 0 && (
+                <ul className="space-y-1 text-xs text-muted-foreground">
+                  {files.map((f) => (
+                    <li key={f.name} className="flex items-center justify-between gap-2">
+                      <span className="truncate">{f.name}</span>
+                      <span>{formatBytes(f.size)}</span>
+                    </li>
+                  ))}
+                  <li
+                    className={
+                      attachedBytes > MAX_ATTACHMENTS_BYTES
+                        ? "font-semibold text-destructive"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    Totale {formatBytes(attachedBytes)} / 25 MB
+                  </li>
+                </ul>
+              )}
+            </div>
+            {settings.signature_enabled && settings.signature.trim() && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={useSignature}
+                  onChange={(e) => setUseSignature(e.target.checked)}
+                  className="size-4 accent-[hsl(var(--primary))]"
+                />
+                Aggiungi la mia firma in fondo al messaggio
+              </label>
+            )}
+            {replyTo && (
+              <button
+                type="button"
+                onClick={resetComposer}
+                className="text-xs text-muted-foreground underline"
+              >
+                Annulla risposta e svuota il modulo
+              </button>
+            )}
+            {isExternalRecipient && (
+              <label className="flex items-start gap-2 rounded-lg border border-primary/50 bg-primary/5 p-3 text-xs">
+                <input
+                  type="checkbox"
+                  checked={secureMode}
+                  onChange={(e) => setSecureMode(e.target.checked)}
+                  className="mt-0.5 size-4 accent-[hsl(var(--primary))]"
+                />
+                <span>
+                  <strong>Invia in cassetta sicura (cifrata)</strong> — il destinatario riceve solo
+                  un link: il contenuto resta cifrato e si apre con un codice di accesso, senza
+                  creare un account. Il link scade dopo 30 giorni. Non disponibile con l'invio
+                  differito.
+                </span>
+              </label>
+            )}
+            {secureIssued && (
+              <div className="rounded-lg border border-primary/50 bg-surface-raised p-3 text-xs">
+                <p className="font-semibold">
+                  Codice di accesso per {secureIssued.to}
+                </p>
+                <p className="mt-1 font-mono text-lg tracking-[0.3em]">{secureIssued.code}</p>
+                <p className="mt-2 text-muted-foreground">
+                  Comunicalo a voce o su un altro canale: senza questo codice il messaggio non è
+                  leggibile. Non potremo mostrartelo di nuovo.
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => void navigator.clipboard.writeText(secureIssued.code)}
+                  >
+                    Copia codice
+                  </button>
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => void navigator.clipboard.writeText(secureIssued.link)}
+                  >
+                    Copia link
+                  </button>
+                  <button type="button" className="underline" onClick={() => setSecureIssued(null)}>
+                    Chiudi
+                  </button>
+                </div>
+              </div>
+            )}
+            {isExternalRecipient && !secureMode && (
+              <div className="flex items-start gap-2 rounded-lg border-2 border-destructive bg-destructive/10 p-3">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
+                <p className="text-xs font-bold text-destructive">
+                  ATTENZIONE: QUESTA EMAIL NON SARÀ CRIPTATA.
+                  <br />
+                  Il destinatario non è un account MailCripty: il messaggio viaggerà in chiaro come
+                  una normale email, con l'avviso di non criptatura in rosso nel testo.
+                </p>
+              </div>
+            )}
+            {/* Campo trappola: invisibile alle persone, i bot lo compilano. */}
+            <input type="text" {...spamGuard.honeypotProps} />
+            <Button className="w-full" disabled={sending} onClick={() => void handleSend()}>
+
+              {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
+              {scheduledAt
+                ? "Programma invio"
+                : isExternalRecipient
+                  ? secureMode
+                    ? "Cifra e invia link protetto"
+                    : "Invia in chiaro"
+                  : "Cifra e invia"}
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Verso account MailCripty oggetto e corpo vengono cifrati prima di lasciare il
+              dispositivo. Verso indirizzi esterni l'email parte in chiaro con avviso. Con l'invio
+              differito il messaggio resta in "Programmati" fino all'orario scelto.
+            </p>
+          </div>
+        </section>
+        ) : null}
+
+        <section className="panel order-1 min-w-0 p-6 lg:order-2">
+          <div className="flex flex-wrap items-center gap-4">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <Inbox className="size-4 text-primary" /> Messaggi
+            </h2>
+            <Button
+              size="sm"
+              className="h-7 gap-1 px-3 text-xs"
+              onClick={() => {
+                setComposeOpen(true);
+                requestAnimationFrame(() => {
+                  const el = document.getElementById("to") as HTMLInputElement | null;
+                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  el?.focus();
+                });
+              }}
+            >
+              <Send className="size-3" /> Nuova mail
+            </Button>
+
+            <ReadingPaneChooser
+              compact
+              value={settings.reading_pane}
+              onChange={(next) => void saveSettings({ reading_pane: next })}
+            />
+            <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
+              {([
+                "inbox",
+                "sent",
+                "drafts",
+                "starred",
+                "scheduled",
+                "snoozed",
+                "spam",
+                "trash",
+                "archive",
+              ] as const).map((tab) => {
+                const active = openTab === tab && !activeFolder;
+                const labels = {
+                  inbox: "In arrivo",
+                  sent: "Inviati",
+                  drafts: "Bozze",
+                  starred: "Speciali",
+                  scheduled: "Programmati",
+                  snoozed: "Posticipati",
+                  spam: "Spam AI",
+                  trash: "Cestino",
+                  archive: "Archivio",
+                } as const;
+
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => {
+                      setActiveFolder(null);
+                      setOpenTab(tab);
+                    }}
+                    className={`flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium tracking-tight transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {labels[tab]}
+                    {unread[tab] > 0 && (
+                      <span
+                        aria-label={`${unread[tab]} elementi`}
+                        className={`min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                          active
+                            ? "bg-primary-foreground text-primary"
+                            : "bg-primary text-primary-foreground"
+                        }`}
+                      >
+                        {unread[tab] > 99 ? "99+" : unread[tab]}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+              <span className="group relative inline-flex">
+                <button
+                  aria-label="Nuova cartella"
+                  title="Nuova cartella"
+                  onClick={() => {
+                    setNewFolder("");
+                    setFolderDialogOpen(true);
+                  }}
+                  className="flex items-center rounded-md px-3 py-1 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+                >
+                  <FolderPlus className="size-4" />
+                </button>
+                <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                  Nuova cartella
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <Dialog open={folderDialogOpen} onOpenChange={setFolderDialogOpen}>
+            <DialogContent className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Nuova cartella</DialogTitle>
+              </DialogHeader>
+              <Input
+                autoFocus
+                placeholder="Nome della cartella"
+                value={newFolder}
+                onChange={(e) => setNewFolder(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void handleCreateFolder();
+                }}
+              />
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setFolderDialogOpen(false)}>
+                  Annulla
+                </Button>
+                <Button onClick={() => void handleCreateFolder()}>Crea</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {folders.folders.map((f) => (
+              <span
+                key={f.id}
+                className={`flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors ${
+                  activeFolder === f.id
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground"
+                }`}
+              >
+                <button onClick={() => setActiveFolder(activeFolder === f.id ? null : f.id)}>
+                  {f.name}
+                </button>
+                <button
+                  aria-label={`Elimina cartella ${f.name}`}
+                  onClick={() => void folders.remove(f.id)}
+                  className="hover:text-destructive"
+                >
+                  <Trash2 className="size-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+
+
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="h-9 pl-9 text-sm"
+                placeholder="Cerca in mittente, oggetto e testo (anche cifrato)"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={onlyUnread}
+                onChange={(e) => setOnlyUnread(e.target.checked)}
+                className="size-4 accent-[hsl(var(--primary))]"
+              />
+              Solo non letti
+            </label>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={onlyAttachments}
+                onChange={(e) => setOnlyAttachments(e.target.checked)}
+                className="size-4 accent-[hsl(var(--primary))]"
+              />
+              Con allegati
+            </label>
+          </div>
+
+          {openTab === "drafts" && !activeFolder ? (
+            <div className="mt-5 space-y-3">
+              {draftStore.drafts.length === 0 && (
+                <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  Nessuna bozza salvata. Le email non inviate vengono salvate cifrate automaticamente.
+                </p>
+              )}
+              {draftStore.drafts.map((d) => (
+                <article
+                  key={d.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">Bozza cifrata</p>
+                    <p className="font-mono text-xs text-muted-foreground">
+                      aggiornata il {new Date(d.updated_at).toLocaleString("it-IT")}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => void openDraft(d.id)}>
+                      Riprendi
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label="Elimina bozza"
+                      onClick={() => void draftStore.remove(d.id)}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+          <div className="@container mt-5">
+          <div
+            className={
+              readingPane === "right"
+                ? "grid gap-4 @[420px]:grid-cols-[minmax(150px,230px)_minmax(0,1fr)]"
+                : "flex flex-col gap-4"
+            }
+          >
+            {readingPane !== "expanded" && (
+              <div
+                className={`space-y-1 overflow-y-auto rounded-xl border border-border bg-surface p-2 ${
+                  readingPane === "bottom" ? "max-h-72" : "@[420px]:max-h-[70vh]"
+                } ${selected ? "hidden @[420px]:block" : ""}`}
+              >
+                {visible.length === 0 && (
+                  <p className="p-6 text-center text-sm text-muted-foreground">
+                    Nessun messaggio. Prova a scriverti da solo per testare la cifratura.
+                  </p>
+                )}
+                {visible.map((m) => {
+                  const head = m.is_encrypted
+                    ? decrypted[m.id]
+                    : readableMailContent(m.plain_subject, m.plain_body);
+                  const unread = m.recipient_id === userId && !m.read_at;
+                  return (
+                    <button
+                      key={m.id}
+                      onClick={() => selectMessage(m)}
+                      className={`flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left transition-colors ${
+                        selected?.id === m.id ? "bg-primary/10" : "hover:bg-surface-2"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        {unread && <span className="size-1.5 shrink-0 rounded-full bg-primary" />}
+                        <span
+                          className={`truncate font-mono text-xs ${
+                            unread ? "text-foreground" : "text-muted-foreground"
+                          }`}
+                        >
+                          {m.recipient_id === userId ? m.sender_email : m.recipient_email}
+                        </span>
+                        {(attachments[m.id]?.length ?? 0) > 0 && (
+                          <Paperclip className="size-3 shrink-0 text-primary" />
+                        )}
+                      </span>
+                      <span
+                        className={`truncate text-sm ${unread ? "font-semibold" : "font-normal"}`}
+                      >
+                        {head?.subject || (m.is_encrypted ? "Messaggio cifrato" : "(nessun oggetto)")}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {new Date(m.created_at).toLocaleString("it-IT")}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div
+              className={`min-w-0 space-y-3 ${
+                readingPane !== "expanded" && !selected ? "hidden lg:block" : ""
+              }`}
+            >
+              {readingPane !== "expanded" && selected && (
+                <button
+                  onClick={() => setSelectedId(null)}
+                  className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground lg:hidden"
+                >
+                  ← Indietro
+                </button>
+              )}
+              {paneMessages.length === 0 && (
+                <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  {readingPane === "expanded"
+                    ? "Nessun messaggio. Prova a scriverti da solo per testare la cifratura."
+                    : "Seleziona un messaggio dall'elenco per leggerlo."}
+                </p>
+              )}
+            {paneMessages.map((m) => {
+              const open = m.is_encrypted
+
+                ? decrypted[m.id]
+                : readableMailContent(m.plain_subject, m.plain_body);
+              return (
+                <article key={m.id} className="rounded-xl border border-border bg-surface p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-muted-foreground">
+                      <span>
+                        <span className="mr-1 font-sans text-[11px] font-bold uppercase tracking-tighter text-label-from [font-stretch:semi-condensed]">
+                          DA
+                        </span>
+                        {m.sender_email}
+                      </span>
+                      <span>
+                        <span className="mr-1 font-sans text-[11px] font-bold uppercase tracking-tighter text-label-to [font-stretch:semi-condensed]">
+                          A
+                        </span>
+                        {m.recipient_email}
+                      </span>
+                    </p>
+
+
+                    {m.recipient_id === userId && !m.deleted_at && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          onClick={() => void handleSetRead(m, true)}
+                          disabled={!!m.read_at}
+                          className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+                        >
+                          <MailOpen className="size-3.5" /> Segna già letta
+                        </button>
+                        <button
+                          onClick={() => void handleSetRead(m, false)}
+                          disabled={!m.read_at}
+                          className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+                        >
+                          <Mail className="size-3.5" /> Segna da leggere
+                        </button>
+                        <MessageActionsMenu
+                          mode="snooze"
+                          isRead={!!m.read_at}
+                          snoozedUntil={m.snoozed_until}
+                          onSetRead={(read) => void handleSetRead(m, read)}
+                          onSnooze={(iso) => void handleSnooze(m, iso)}
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-3">
+                      {m.status === "scheduled" && m.scheduled_at && (
+                        <span className="flex items-center gap-1 rounded-md border border-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                          <Clock className="size-3" />
+                          {new Date(m.scheduled_at).toLocaleString("it-IT")}
+                        </span>
+                      )}
+                      {!m.is_encrypted && (
+                        <span className="flex items-center gap-1 rounded-md border border-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
+                          <AlertTriangle className="size-3" /> Non cifrata
+                        </span>
+                      )}
+                      {m.is_spam && (
+                        <span className="flex items-center gap-1 rounded-md border border-destructive bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
+                          <AlertTriangle className="size-3" /> Spam
+                          {m.spam_reason ? ` · ${m.spam_reason}` : ""}
+                        </span>
+                      )}
+                      {!m.is_spam && (m.spam_score ?? 0) >= 45 && (
+                        <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
+                          <AlertTriangle className="size-3" /> Sospetta
+                          {m.spam_reason ? ` · ${m.spam_reason}` : ""}
+                        </span>
+                      )}
+                      <time className="font-mono text-xs text-muted-foreground">
+                        {new Date(m.created_at).toLocaleString("it-IT")}
+                      </time>
+                      <button
+                        onClick={() => void handleToggleStar(m)}
+                        aria-label={m.is_starred ? "Togli da speciali" : "Segna come speciale"}
+                        className={m.is_starred ? "text-gold" : "text-muted-foreground"}
+                      >
+                        <Star className={`size-4 ${m.is_starred ? "fill-current" : ""}`} />
+                      </button>
+                      {m.recipient_id === userId && !m.deleted_at && (
+                        <MessageActionsMenu
+                          isRead={!!m.read_at}
+                          snoozedUntil={m.snoozed_until}
+                          isSpam={m.is_spam}
+                          onSetRead={(read) => void handleSetRead(m, read)}
+                          onSnooze={(iso) => void handleSnooze(m, iso)}
+                          onReportSpam={() => void handleReportSpam(m, true)}
+                          onReportNotSpam={() => void handleReportSpam(m, false)}
+                        />
+                      )}
+                      {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (
+                        <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
+                          <Clock className="size-3" />
+                          {new Date(m.snoozed_until).toLocaleString("it-IT")}
+                        </span>
+                      )}
+                      {folders.folders.length > 0 && (
+                        <select
+                          aria-label="Sposta in cartella"
+                          value={m.folder_id ?? ""}
+                          onChange={(e) => void handleMoveToFolder(m.id, e.target.value || null)}
+                          className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-muted-foreground"
+                        >
+                          <option value="">Nessuna cartella</option>
+                          {folders.folders.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      {m.deleted_at ? (
+                        <>
+                          <button
+                            onClick={() => void handleRestore(m.id)}
+                            aria-label="Ripristina messaggio"
+                            className="text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            <Undo2 className="size-4" />
+                          </button>
+                          <button
+                            onClick={() => void handlePurge(m.id)}
+                            aria-label="Elimina definitivamente"
+                            className="text-destructive"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => void handleDelete(m.id)}
+                            aria-label="Sposta nel cestino"
+                            className="text-muted-foreground transition-colors hover:text-destructive"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                          <button
+                            onClick={() => void handleArchive(m, !m.archived_at)}
+                            title={m.archived_at ? "Togli dall'archivio" : "Archivia e segna come letta"}
+                            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium tracking-tight text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            <Archive className="size-3.5" />
+                            {m.archived_at ? "Disarchivia" : "Archivia"}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {open ? (
+                    <div className="mt-3 rounded-lg border border-border bg-surface-raised p-4">
+                      <h3 className="font-semibold">{open.subject}</h3>
+                      {!m.is_encrypted && (
+                        <p className="mt-1 text-xs font-bold text-destructive">
+                          Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
+                        </p>
+                      )}
+                      <MailBodyText
+                        text={open.body}
+                        className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
+                      />
+
+                      {(attachments[m.id]?.length ?? 0) > 0 && (
+                        <ul className="mt-3 space-y-1 border-t border-border pt-3">
+                          {attachments[m.id]!.map((a) => (
+                            <li key={a.id} className="flex items-center justify-between gap-2 text-xs">
+                              <span className="flex min-w-0 items-center gap-3">
+                                {a.mime_type.startsWith("image/") && userId && privateKeyRef.current ? (
+                                  <AttachmentPreview
+                                    row={a}
+                                    userId={userId}
+                                    privateKey={privateKeyRef.current}
+                                  />
+                                ) : null}
+                                <Paperclip className="size-3 shrink-0 text-primary" />
+                                <span className="truncate">{a.filename}</span>
+                                <span className="text-muted-foreground">{formatBytes(a.size_bytes)}</span>
+                              </span>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => void handleDownloadAttachment(a)}
+                              >
+                                <Download className="size-4" /> Scarica
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                        <Button size="sm" variant="secondary" onClick={() => openReply(m, false, false)}>
+                          <Reply className="size-4" /> Rispondi
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => openReply(m, true, false)}>
+                          <ReplyAll className="size-4" /> Rispondi a tutti
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => openReply(m, false, true)}>
+                          <Forward className="size-4" /> Inoltra
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-3 rounded-lg border border-border bg-background/60 p-4">
+                      <p className="truncate font-mono text-xs text-muted-foreground">
+                        {(m.ciphertext ?? "").slice(0, 96)}…
+                      </p>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="mt-3"
+                        onClick={() => void handleDecrypt(m)}
+                      >
+                        <Unlock className="size-4" /> Decifra con la chiave privata
+                      </Button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+            </div>
+          </div>
+          </div>
+          )}
+
+        </section>
+      </div>
+      <SiteFooter />
+    </div>
+  );
+}
