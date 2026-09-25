@@ -235,7 +235,7 @@ function DigitalSignaturePage() {
             </div>
           </div>
           <Button asChild size="sm" variant="secondary">
-            <Link to="/mailcripty">
+            <Link to="/dashboard">
               <ArrowLeft className="size-4" /> Dashboard
             </Link>
           </Button>

@@ -1511,7 +1511,7 @@ function MailPage() {
               </Link>
             </Button>
             <Button asChild variant="secondary" size="sm">
-              <Link to="/mailcripty">
+              <Link to="/dashboard">
                 <LayoutDashboard className="size-4" /> Dashboard
               </Link>
             </Button>
