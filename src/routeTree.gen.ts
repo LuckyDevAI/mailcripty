@@ -26,6 +26,7 @@ import { Route as SicurezzaRouteImport } from './routes/sicurezza'
 import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
 import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
 import { Route as WarrantCanaryRouteImport } from './routes/warrant-canary'
+import { Route as AuthenticatedAziendaRouteImport } from './routes/_authenticated/azienda'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
@@ -133,6 +134,11 @@ const WarrantCanaryRoute = WarrantCanaryRouteImport.update({
   id: '/warrant-canary',
   path: '/warrant-canary',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAziendaRoute = AuthenticatedAziendaRouteImport.update({
+  id: '/azienda',
+  path: '/azienda',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
   id: '/calendario',
@@ -272,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/azienda': typeof AuthenticatedAziendaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
@@ -313,6 +320,7 @@ export interface FileRoutesByTo {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/azienda': typeof AuthenticatedAziendaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
@@ -356,6 +364,7 @@ export interface FileRoutesById {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/_authenticated/azienda': typeof AuthenticatedAziendaRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
@@ -399,6 +408,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/azienda'
     | '/calendario'
     | '/dashboard'
     | '/firma-digitale'
@@ -440,6 +450,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/azienda'
     | '/calendario'
     | '/dashboard'
     | '/firma-digitale'
@@ -482,6 +493,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/_authenticated/azienda'
     | '/_authenticated/calendario'
     | '/_authenticated/dashboard'
     | '/_authenticated/firma-digitale'
@@ -661,6 +673,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WarrantCanaryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/azienda': {
+      id: '/_authenticated/azienda'
+      path: '/azienda'
+      fullPath: '/azienda'
+      preLoaderRoute: typeof AuthenticatedAziendaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/calendario': {
       id: '/_authenticated/calendario'
       path: '/calendario'
@@ -826,6 +845,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAziendaRoute: typeof AuthenticatedAziendaRoute
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFirmaDigitaleRoute: typeof AuthenticatedFirmaDigitaleRoute
@@ -839,6 +859,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAziendaRoute: AuthenticatedAziendaRoute,
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFirmaDigitaleRoute: AuthenticatedFirmaDigitaleRoute,

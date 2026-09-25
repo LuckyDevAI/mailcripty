@@ -12,7 +12,7 @@ FAQ ufficiali:
 - Master Password: sblocca le chiavi locali. Non è recuperabile: se viene persa, i messaggi cifrati non sono più decifrabili. La sessione resta sbloccata per 5 ore.
 - Passkey: si può sbloccare l'account anche con passkey/WebAuthn sui dispositivi supportati.
 - Piani: Free 500 MB (promo 3 mesi), Pro 10 GB a 10 € (PROMO 1 ANNO, + 4 alias), Top 50 GB a 40 € (PROMO 1 ANNO, + 6 alias). Pagina /piani.
-- Alias: si creano nella dashboard /mailcripty; vengono aggiunti automaticamente alla rubrica.
+- Alias: si creano nella dashboard /dashboard; vengono aggiunti automaticamente alla rubrica.
 - Email esterne: si possono ricevere e inviare messaggi verso indirizzi non cifrati; in quel caso appare un banner rosso "NON CIFRATA".
 - Spam AI: filtro antispam automatico con cartella "Spam AI" e azioni "Aggiungi a spam" / "Non è spam e aggiungi a rubrica".
 - App desktop: Windows, macOS e Linux, con aggiornamenti automatici firmati. Download dalla pagina /desktop.
