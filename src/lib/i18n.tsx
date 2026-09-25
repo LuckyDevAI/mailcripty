@@ -1580,12 +1580,15 @@ export function translate(lang: string, key: string, vars?: Record<string, strin
 
 export function detectLang(): LangCode {
   if (typeof navigator === "undefined") return "it";
-  const full = navigator.language || "it";
-  const exact = LANGUAGES.find((l) => l.code.toLowerCase() === full.toLowerCase())?.code;
-  if (exact) return exact;
-  const base = full.slice(0, 2).toLowerCase();
-  const match = LANGUAGES.find((l) => l.code === base)?.code;
-  return match ?? "it";
+  const prefs = [...(navigator.languages ?? []), navigator.language].filter(Boolean);
+  for (const full of prefs) {
+    const exact = LANGUAGES.find((l) => l.code.toLowerCase() === full.toLowerCase())?.code;
+    if (exact) return exact;
+    const base = full.slice(0, 2).toLowerCase();
+    const match = LANGUAGES.find((l) => l.code === base)?.code;
+    if (match) return match;
+  }
+  return "en";
 }
 
 type I18nValue = {
@@ -1621,11 +1624,13 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, lang);
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const setLang = useCallback((l: LangCode) => setLangState(l), []);
+  const setLang = useCallback((l: LangCode) => {
+    localStorage.setItem(STORAGE_KEY, l);
+    setLangState(l);
+  }, []);
   const t = useCallback(
     (key: string, vars?: Record<string, string>) => translate(lang, key, vars),
     // eslint-disable-next-line react-hooks/exhaustive-deps
