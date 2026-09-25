@@ -185,6 +185,8 @@ export function MasterPasswordSection({ userId, bare }: { userId: string | null;
           </p>
         </div>
       )}
-    </section>
+    </>
   );
+  if (bare) return <div>{body}</div>;
+  return <section className="panel p-6">{body}</section>;
 }

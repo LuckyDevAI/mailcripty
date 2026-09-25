@@ -148,6 +148,8 @@ export function TwoFactorSection({ bare }: { bare?: boolean }) {
           passaggi
         </Button>
       )}
-    </section>
+    </>
   );
+  if (bare) return <div>{body}</div>;
+  return <section className="panel p-6">{body}</section>;
 }
