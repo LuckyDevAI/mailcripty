@@ -14,6 +14,7 @@ import { usePlan } from "@/hooks/usePlan";
 import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
+import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import {
   AutoreplySection,
   ReadingPaneSection,
@@ -301,7 +302,14 @@ function DashboardPage() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-6 py-8">
-        <h1 className="text-xl font-semibold">Il tuo account</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-xl font-semibold">Il tuo account</h1>
+          <SettingsDialog
+            userId={profile?.id ?? null}
+            email={profile?.email ?? ""}
+            publicKeyJwk={profile?.public_key_jwk ?? null}
+          />
+        </div>
 
         {/* Le sezioni sono in ordine alfabetico. */}
         <div className="space-y-4">
