@@ -436,25 +436,75 @@ function DashboardPage() {
           </section>
         </div>
 
-        <MailSettingsSection userId={userId} />
+        <Collapsible
+          icon={PanelRight}
+          title="Riquadro di lettura"
+          open={!!openSections["riquadro"]}
+          onToggle={() => toggleSection("riquadro")}
+        >
+          <ReadingPaneSection userId={userId} bare />
+        </Collapsible>
 
-        <MasterPasswordSection userId={userId} />
+        <Collapsible
+          icon={PenLine}
+          title="Firma personale"
+          open={!!openSections["firma"]}
+          onToggle={() => toggleSection("firma")}
+        >
+          <SignatureSection userId={userId} bare />
+        </Collapsible>
 
-        <TwoFactorSection />
+        <Collapsible
+          icon={Reply}
+          title="Risposta automatica"
+          open={!!openSections["risposta"]}
+          onToggle={() => toggleSection("risposta")}
+        >
+          <AutoreplySection userId={userId} bare />
+        </Collapsible>
 
-        <section className="panel flex flex-wrap items-center justify-between gap-3 p-6">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <KeyRound className="size-4 text-primary" /> Firma digitale
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+        <Collapsible
+          icon={ShieldAlert}
+          title="Filtro antispam A.I."
+          open={!!openSections["antispam"]}
+          onToggle={() => toggleSection("antispam")}
+        >
+          <SpamFilterSection userId={userId} bare />
+        </Collapsible>
+
+        <Collapsible
+          icon={KeyRound}
+          title="Cambia Master Password"
+          open={!!openSections["master"]}
+          onToggle={() => toggleSection("master")}
+        >
+          <MasterPasswordSection userId={userId} bare />
+        </Collapsible>
+
+        <Collapsible
+          icon={ShieldCheck}
+          title="Verifica in due passaggi (2FA)"
+          open={!!openSections["2fa"]}
+          onToggle={() => toggleSection("2fa")}
+        >
+          <TwoFactorSection bare />
+        </Collapsible>
+
+        <Collapsible
+          icon={KeyRound}
+          title="Firma digitale"
+          open={!!openSections["firmadigitale"]}
+          onToggle={() => toggleSection("firmadigitale")}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
               Carica la chiave privata cifrata, scarica il backup e gestisci le firme salvate.
             </p>
+            <Button asChild variant="secondary">
+              <Link to="/firma-digitale">Apri gestione firma</Link>
+            </Button>
           </div>
-          <Button asChild variant="secondary">
-            <Link to="/firma-digitale">Apri gestione firma</Link>
-          </Button>
-        </section>
+        </Collapsible>
 
 
         <section className="panel p-6">
