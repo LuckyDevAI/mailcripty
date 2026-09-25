@@ -15,7 +15,7 @@ export function FontPicker({
   const { font, setFont } = useFont();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const current = FONTS.find((f) => f.id === font) ?? FONTS[0];
+  const current = FONTS.find((f) => f.id === font);
 
   useEffect(() => {
     if (!open) return;
@@ -61,7 +61,7 @@ export function FontPicker({
                   setOpen(false);
                 }}
                 className={`flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-accent ${
-                  current.id === f.id ? "bg-accent" : ""
+                  current?.id === f.id ? "bg-accent" : ""
                 }`}
               >
                 <span className="min-w-0 flex-1">
@@ -81,7 +81,7 @@ export function FontPicker({
                     {SAMPLE}
                   </span>
                 </span>
-                {current.id === f.id ? (
+                {current?.id === f.id ? (
                   <Check className="mt-1 size-4 shrink-0 text-primary" />
                 ) : null}
               </button>

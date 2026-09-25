@@ -105,7 +105,8 @@ const FontContext = createContext<Ctx | null>(null);
 
 function applyFont(id: FontId) {
   if (typeof document === "undefined") return;
-  const def = FONTS.find((f) => f.id === id) ?? FONTS[0];
+  const def = FONTS.find((f) => f.id === id);
+  if (!def) return;
   document.documentElement.style.setProperty("--font-sans", def.stack);
 }
 
