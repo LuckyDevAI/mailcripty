@@ -88,6 +88,42 @@ type ProfileRow = {
   created_at: string;
 };
 
+function Collapsible({
+  icon: Icon,
+  title,
+  aside,
+  open,
+  onToggle,
+  children,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  aside?: React.ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="panel p-6">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="flex w-full items-center justify-between gap-2 text-left"
+        aria-expanded={open}
+      >
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <Icon className="size-4 text-primary" /> {title}
+          {aside}
+        </h2>
+        <ChevronDown
+          className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && <div className="mt-4">{children}</div>}
+    </section>
+  );
+}
+
 function DashboardPage() {
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
