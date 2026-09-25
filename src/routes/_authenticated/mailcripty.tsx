@@ -303,12 +303,26 @@ function DashboardPage() {
                 </dd>
               </div>
             </dl>
+            </>
+            )}
           </section>
 
           <section className="panel p-6">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <ShieldCheck className="size-4 text-primary" /> Piano e spazio
-            </h2>
+            <button
+              type="button"
+              onClick={() => toggleSection("piano")}
+              className="flex w-full items-center justify-between gap-2 text-left"
+              aria-expanded={!!openSections.piano}
+            >
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <ShieldCheck className="size-4 text-primary" /> Piano e spazio
+              </h2>
+              <ChevronDown
+                className={`size-4 text-muted-foreground transition-transform ${openSections.piano ? "rotate-180" : ""}`}
+              />
+            </button>
+            {openSections.piano && (
+            <>
             <p className="mt-4 font-mono text-2xl">{planInfo.plan.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {formatBytes(planInfo.usedBytes)} usati su {planInfo.plan.quotaLabel}
