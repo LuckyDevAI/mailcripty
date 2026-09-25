@@ -180,6 +180,8 @@ export function InvoicesSection({ bare = false }: { bare?: boolean }) {
           )}
         </DialogContent>
       </Dialog>
-    </section>
+    </>
   );
+
+  return bare ? <div className="mt-4">{body}</div> : <section className="panel p-6">{body}</section>;
 }
