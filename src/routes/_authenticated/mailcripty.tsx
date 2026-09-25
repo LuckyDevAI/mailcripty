@@ -257,16 +257,16 @@ function DashboardPage() {
               type="button"
               onClick={() => toggleSection("indirizzo")}
               className="flex w-full items-center justify-between gap-2 text-left"
-              aria-expanded={!!openSections.indirizzo}
+              aria-expanded={!!openSections["indirizzo"]}
             >
               <h2 className="flex items-center gap-2 text-base font-semibold">
                 <Mail className="size-4 text-primary" /> Indirizzo principale
               </h2>
               <ChevronDown
-                className={`size-4 text-muted-foreground transition-transform ${openSections.indirizzo ? "rotate-180" : ""}`}
+                className={`size-4 text-muted-foreground transition-transform ${openSections["indirizzo"] ? "rotate-180" : ""}`}
               />
             </button>
-            {openSections.indirizzo && (
+            {openSections["indirizzo"] && (
             <>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
               <span className="font-mono text-sm">{primary}</span>
@@ -312,16 +312,16 @@ function DashboardPage() {
               type="button"
               onClick={() => toggleSection("piano")}
               className="flex w-full items-center justify-between gap-2 text-left"
-              aria-expanded={!!openSections.piano}
+              aria-expanded={!!openSections["piano"]}
             >
               <h2 className="flex items-center gap-2 text-base font-semibold">
                 <ShieldCheck className="size-4 text-primary" /> Piano e spazio
               </h2>
               <ChevronDown
-                className={`size-4 text-muted-foreground transition-transform ${openSections.piano ? "rotate-180" : ""}`}
+                className={`size-4 text-muted-foreground transition-transform ${openSections["piano"] ? "rotate-180" : ""}`}
               />
             </button>
-            {openSections.piano && (
+            {openSections["piano"] && (
             <>
             <p className="mt-4 font-mono text-2xl">{planInfo.plan.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -365,16 +365,16 @@ function DashboardPage() {
               type="button"
               onClick={() => toggleSection("fatture")}
               className="flex w-full items-center justify-between gap-2 text-left"
-              aria-expanded={!!openSections.fatture}
+              aria-expanded={!!openSections["fatture"]}
             >
               <h2 className="flex items-center gap-2 text-base font-semibold">
                 <ShieldCheck className="size-4 text-primary" /> Fatture
               </h2>
               <ChevronDown
-                className={`size-4 text-muted-foreground transition-transform ${openSections.fatture ? "rotate-180" : ""}`}
+                className={`size-4 text-muted-foreground transition-transform ${openSections["fatture"] ? "rotate-180" : ""}`}
               />
             </button>
-            {openSections.fatture && <InvoicesSection bare />}
+            {openSections["fatture"] && <InvoicesSection bare />}
           </section>
         </div>
 
