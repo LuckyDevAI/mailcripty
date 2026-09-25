@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Download, Globe, Moon, Palette, Settings, Sun, Type, Upload } from "lucide-react";
+import { Download, Globe, MousePointer2, Moon, Palette, Settings, Sun, Type, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,8 @@ import {
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { FontSettingsSection } from "@/components/layout/FontPicker";
 import { THEMES, useTheme } from "@/lib/theme";
+import { getTipsEnabled, setTipsEnabled } from "@/components/layout/MouseTips";
+import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { encryptMessage } from "@/lib/crypto";
 
@@ -123,6 +125,26 @@ function ImportSection({ userId, email, publicKeyJwk }: Props) {
   );
 }
 
+function MouseTipsSettingsSection() {
+  const [on, setOn] = useState(true);
+  useEffect(() => setOn(getTipsEnabled()), []);
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <p className="text-xs text-muted-foreground">
+        Mostra una spiegazione in MAIUSCOLO sopra ogni pulsante e funzione, al passaggio del mouse.
+      </p>
+      <Switch
+        checked={on}
+        aria-label="Attiva o disattiva i Mouse Tips"
+        onCheckedChange={(v) => {
+          setOn(v);
+          setTipsEnabled(v);
+        }}
+      />
+    </div>
+  );
+}
+
 export function SettingsDialog(props: Props) {
   return (
     <Dialog>
@@ -151,6 +173,9 @@ export function SettingsDialog(props: Props) {
           </Section>
           <Section icon={Globe} title="Lingua">
             <LanguagePicker />
+          </Section>
+          <Section icon={MousePointer2} title="Mouse Tips">
+            <MouseTipsSettingsSection />
           </Section>
           <Section icon={Palette} title="Temi">
             <ThemeSettingsSection />
