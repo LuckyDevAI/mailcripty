@@ -1,4 +1,4 @@
-// Persistenza locale (5 ore) del segreto che sblocca la cassaforte.
+// Persistenza locale (5 ore) del segreto che sblocca la cassetta postale.
 // Il segreto resta solo sul dispositivo, offuscato, e scade automaticamente.
 
 export const VAULT_SESSION_HOURS = 5;
