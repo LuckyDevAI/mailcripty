@@ -76,22 +76,30 @@ export function MasterPasswordSection({ userId, bare }: { userId: string | null;
   };
 
   if (loading) {
-    return (
+    return bare ? (
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Carico le impostazioni di sicurezza…
+      </p>
+    ) : (
       <section className="panel flex items-center gap-2 p-6 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" /> Carico le impostazioni di sicurezza…
       </section>
     );
   }
 
-  return (
-    <section className="panel p-6">
-      <h2 className="flex items-center gap-2 text-base font-semibold">
-        <ShieldAlert className="size-4 text-primary" /> Cambia Master Password
-      </h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        La Master Password protegge la tua chiave privata: il cambio avviene solo nel browser, il
-        server riceve unicamente il nuovo blob cifrato. Le email già ricevute restano leggibili.
-      </p>
+  const body = (
+    <>
+      {!bare && (
+        <>
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <ShieldAlert className="size-4 text-primary" /> Cambia Master Password
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            La Master Password protegge la tua chiave privata: il cambio avviene solo nel browser, il
+            server riceve unicamente il nuovo blob cifrato. Le email già ricevute restano leggibili.
+          </p>
+        </>
+      )}
 
       {!blob ? (
         <p className="mt-4 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
