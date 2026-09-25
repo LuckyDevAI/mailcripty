@@ -14,7 +14,12 @@ import { usePlan } from "@/hooks/usePlan";
 import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
-import { MailSettingsSection } from "@/components/mail/MailSettingsSection";
+import {
+  AutoreplySection,
+  ReadingPaneSection,
+  SignatureSection,
+  SpamFilterSection,
+} from "@/components/mail/MailSettingsSection";
 import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
 import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 
@@ -36,7 +41,11 @@ import {
   Loader2,
   LogOut,
   Mail,
+  PanelRight,
+  PenLine,
   Plus,
+  Reply,
+  ShieldAlert,
   ShieldCheck,
   Trash2,
   XCircle,
@@ -211,7 +220,14 @@ function DashboardPage() {
   }
 
   const primary = profile?.mailcripty_address ?? profile?.email ?? "—";
-  const maxAliases = userId === ADMIN_UID ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
+  const maxAliases =
+    userId === ADMIN_UID
+      ? ADMIN_MAX_ALIASES
+      : planInfo.tier === "top"
+        ? 10
+        : planInfo.tier === "pro"
+          ? 4
+          : 0;
   const slotsLeft = maxAliases - aliases.length;
 
   return (
