@@ -340,6 +340,12 @@ function DashboardPage() {
                 onClick={async () => {
                   try {
                     const url = await openPortal({});
+                    if (!url) {
+                      toast.info("Nessun abbonamento attivo", {
+                        description: "Il tuo piano non è collegato a un abbonamento a pagamento.",
+                      });
+                      return;
+                    }
                     window.open(url, "_blank", "noopener");
                   } catch (e) {
                     toast.error("Portale non disponibile", {
