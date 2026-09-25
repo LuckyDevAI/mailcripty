@@ -35,6 +35,7 @@ import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/m
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedOrgRouteImport } from './routes/_authenticated/org'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
+import { Route as ApiCronSyncRouteImport } from './routes/api/cron-sync'
 import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
 import { Route as SicuroTokenRouteImport } from './routes/sicuro.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
@@ -181,6 +182,11 @@ const AuthenticatedRubricaRoute = AuthenticatedRubricaRouteImport.update({
   path: '/rubrica',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiCronSyncRoute = ApiCronSyncRouteImport.update({
+  id: '/api/cron-sync',
+  path: '/api/cron-sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSupportChatRoute = ApiSupportChatRouteImport.update({
   id: '/api/support-chat',
   path: '/api/support-chat',
@@ -287,6 +293,7 @@ export interface FileRoutesByFullPath {
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/cron-sync': typeof ApiCronSyncRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
@@ -329,6 +336,7 @@ export interface FileRoutesByTo {
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/cron-sync': typeof ApiCronSyncRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
@@ -373,6 +381,7 @@ export interface FileRoutesById {
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/_authenticated/org': typeof AuthenticatedOrgRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/cron-sync': typeof ApiCronSyncRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
@@ -417,6 +426,7 @@ export interface FileRouteTypes {
     | '/mailcripty'
     | '/org'
     | '/rubrica'
+    | '/api/cron-sync'
     | '/api/support-chat'
     | '/sicuro/$token'
     | '/admin/versioni'
@@ -459,6 +469,7 @@ export interface FileRouteTypes {
     | '/mailcripty'
     | '/org'
     | '/rubrica'
+    | '/api/cron-sync'
     | '/api/support-chat'
     | '/sicuro/$token'
     | '/admin/versioni'
@@ -502,6 +513,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mailcripty'
     | '/_authenticated/org'
     | '/_authenticated/rubrica'
+    | '/api/cron-sync'
     | '/api/support-chat'
     | '/sicuro/$token'
     | '/_authenticated/admin/versioni'
@@ -537,6 +549,7 @@ export interface RootRouteChildren {
   TrasparenzaRoute: typeof TrasparenzaRoute
   Verifica2faRoute: typeof Verifica2faRoute
   WarrantCanaryRoute: typeof WarrantCanaryRoute
+  ApiCronSyncRoute: typeof ApiCronSyncRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
@@ -736,6 +749,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRubricaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/cron-sync': {
+      id: '/api/cron-sync'
+      path: '/api/cron-sync'
+      fullPath: '/api/cron-sync'
+      preLoaderRoute: typeof ApiCronSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/support-chat': {
       id: '/api/support-chat'
       path: '/api/support-chat'
@@ -893,6 +913,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrasparenzaRoute: TrasparenzaRoute,
   Verifica2faRoute: Verifica2faRoute,
   WarrantCanaryRoute: WarrantCanaryRoute,
+  ApiCronSyncRoute: ApiCronSyncRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
   SicuroTokenRoute: SicuroTokenRoute,
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,

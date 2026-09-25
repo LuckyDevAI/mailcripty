@@ -1197,6 +1197,10 @@ export type Database = {
     }
     Functions: {
       admin_platform_stats: { Args: { _requester: string }; Returns: Json }
+      admin_set_vault_secret: {
+        Args: { p_name: string; p_secret: string }
+        Returns: undefined
+      }
       bump_spam_tokens: {
         Args: { _tokens: string[]; _verdict: string }
         Returns: number
