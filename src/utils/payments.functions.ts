@@ -26,7 +26,7 @@ export const openCustomerPortal = createServerFn({ method: "POST" })
       .limit(1)
       .maybeSingle();
 
-    if (!sub) throw new Error("Nessun abbonamento attivo");
+    if (!sub) return null;
 
     const { getPaddleClient } = await import("@/lib/paddle.server");
     const paddle = getPaddleClient(sub.environment as PaddleEnv);
