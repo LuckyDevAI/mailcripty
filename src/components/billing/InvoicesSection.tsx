@@ -28,7 +28,7 @@ function formatAmount(total: string | null, currency: string) {
   }
 }
 
-export function InvoicesSection() {
+export function InvoicesSection({ bare = false }: { bare?: boolean }) {
   const fetchInvoices = useServerFn(listInvoices);
   const fetchPdf = useServerFn(getInvoicePdfUrl);
   const [invoices, setInvoices] = useState<InvoiceRow[] | null>(null);
@@ -71,12 +71,19 @@ export function InvoicesSection() {
     }
   };
 
-  return (
-    <section className="panel p-6">
+  const body = (
+    <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <FileText className="size-4 text-primary" /> Fatture
-        </h2>
+        {bare ? (
+          <p className="text-sm text-muted-foreground">
+            Scarica o consulta i PDF delle tue fatture: sono emesse dal nostro rivenditore
+            autorizzato e includono l'IVA del tuo paese.
+          </p>
+        ) : (
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <FileText className="size-4 text-primary" /> Fatture
+          </h2>
+        )}
         <button
           type="button"
           onClick={() => void load()}
@@ -85,10 +92,12 @@ export function InvoicesSection() {
           <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} /> Aggiorna
         </button>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Scarica o consulta i PDF delle tue fatture: sono emesse dal nostro rivenditore autorizzato e
-        includono l'IVA del tuo paese.
-      </p>
+      {!bare && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Scarica o consulta i PDF delle tue fatture: sono emesse dal nostro rivenditore autorizzato
+          e includono l'IVA del tuo paese.
+        </p>
+      )}
 
       {loading ? (
         <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
@@ -171,6 +180,8 @@ export function InvoicesSection() {
           )}
         </DialogContent>
       </Dialog>
-    </section>
+    </>
   );
+
+  return bare ? <div className="mt-4">{body}</div> : <section className="panel p-6">{body}</section>;
 }

@@ -29,6 +29,7 @@ import {
 import {
   AtSign,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Inbox,
   KeyRound,
@@ -91,6 +92,9 @@ function DashboardPage() {
   const [orgDomains, setOrgDomains] = useState<string[]>([]);
   const [hasOrg, setHasOrg] = useState(false);
   const [aliasDomain, setAliasDomain] = useState("");
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+  const toggleSection = (key: string) =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   const planInfo = usePlan(userId);
   const openPortal = useServerFn(openCustomerPortal);
 
@@ -247,11 +251,23 @@ function DashboardPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-6 py-8">
         <h1 className="text-xl font-semibold">Il tuo account</h1>
 
-        <div className="grid gap-6 lg:grid-cols-3">
-          <section className="panel p-6 lg:col-span-2">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <Mail className="size-4 text-primary" /> Indirizzo principale
-            </h2>
+        <div className="space-y-4">
+          <section className="panel p-6">
+            <button
+              type="button"
+              onClick={() => toggleSection("indirizzo")}
+              className="flex w-full items-center justify-between gap-2 text-left"
+              aria-expanded={!!openSections["indirizzo"]}
+            >
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <Mail className="size-4 text-primary" /> Indirizzo principale
+              </h2>
+              <ChevronDown
+                className={`size-4 text-muted-foreground transition-transform ${openSections["indirizzo"] ? "rotate-180" : ""}`}
+              />
+            </button>
+            {openSections["indirizzo"] && (
+            <>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
               <span className="font-mono text-sm">{primary}</span>
               <button
@@ -287,12 +303,26 @@ function DashboardPage() {
                 </dd>
               </div>
             </dl>
+            </>
+            )}
           </section>
 
           <section className="panel p-6">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <ShieldCheck className="size-4 text-primary" /> Piano e spazio
-            </h2>
+            <button
+              type="button"
+              onClick={() => toggleSection("piano")}
+              className="flex w-full items-center justify-between gap-2 text-left"
+              aria-expanded={!!openSections["piano"]}
+            >
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <ShieldCheck className="size-4 text-primary" /> Piano e spazio
+              </h2>
+              <ChevronDown
+                className={`size-4 text-muted-foreground transition-transform ${openSections["piano"] ? "rotate-180" : ""}`}
+              />
+            </button>
+            {openSections["piano"] && (
+            <>
             <p className="mt-4 font-mono text-2xl">{planInfo.plan.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {formatBytes(planInfo.usedBytes)} usati su {planInfo.plan.quotaLabel}
@@ -326,10 +356,27 @@ function DashboardPage() {
                 Attivo fino al {new Date(planInfo.expiresAt).toLocaleDateString("it-IT")}
               </p>
             )}
+            </>
+            )}
+          </section>
+
+          <section className="panel p-6">
+            <button
+              type="button"
+              onClick={() => toggleSection("fatture")}
+              className="flex w-full items-center justify-between gap-2 text-left"
+              aria-expanded={!!openSections["fatture"]}
+            >
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <ShieldCheck className="size-4 text-primary" /> Fatture
+              </h2>
+              <ChevronDown
+                className={`size-4 text-muted-foreground transition-transform ${openSections["fatture"] ? "rotate-180" : ""}`}
+              />
+            </button>
+            {openSections["fatture"] && <InvoicesSection bare />}
           </section>
         </div>
-
-        <InvoicesSection />
 
         <MailSettingsSection userId={userId} />
 
