@@ -14,7 +14,12 @@ import { usePlan } from "@/hooks/usePlan";
 import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
-import { MailSettingsSection } from "@/components/mail/MailSettingsSection";
+import {
+  AutoreplySection,
+  ReadingPaneSection,
+  SignatureSection,
+  SpamFilterSection,
+} from "@/components/mail/MailSettingsSection";
 import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
 import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 
@@ -36,7 +41,11 @@ import {
   Loader2,
   LogOut,
   Mail,
+  PanelRight,
+  PenLine,
   Plus,
+  Reply,
+  ShieldAlert,
   ShieldCheck,
   Trash2,
   XCircle,
@@ -49,12 +58,12 @@ export const Route = createFileRoute("/_authenticated/mailcripty")({
       {
         name: "description",
         content:
-          "Gestisci il tuo account MailCripty: indirizzo principale, fino a 4 alias @mailcripty.com, piano e spazio usato.",
+          "Gestisci il tuo account MailCripty: indirizzo principale, alias in base al piano, spazio usato.",
       },
       { property: "og:title", content: "Dashboard account — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Indirizzo principale, 4 alias, piano e spazio: tutto il tuo account MailCripty.",
+        content: "Indirizzo principale, alias, piano e spazio: tutto il tuo account MailCripty.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -63,8 +72,8 @@ export const Route = createFileRoute("/_authenticated/mailcripty")({
   component: DashboardPage,
 });
 
-const DEFAULT_MAX_ALIASES = 4;
 // Limite esteso (50 alias) riservato all'account amministratore admin.dev.ai@mailcripty.com.
+// Per gli altri account il limite dipende dal piano: FREE 0, PRO 4, TOP 10.
 const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
 const ADMIN_MAX_ALIASES = 50;
 
@@ -78,6 +87,42 @@ type ProfileRow = {
   public_key_jwk: string | null;
   created_at: string;
 };
+
+function Collapsible({
+  icon: Icon,
+  title,
+  aside,
+  open,
+  onToggle,
+  children,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  aside?: React.ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="panel p-6">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="flex w-full items-center justify-between gap-2 text-left"
+        aria-expanded={open}
+      >
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <Icon className="size-4 text-primary" /> {title}
+          {aside}
+        </h2>
+        <ChevronDown
+          className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && <div className="mt-4">{children}</div>}
+    </section>
+  );
+}
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -211,7 +256,14 @@ function DashboardPage() {
   }
 
   const primary = profile?.mailcripty_address ?? profile?.email ?? "—";
-  const maxAliases = userId === ADMIN_UID ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
+  const maxAliases =
+    userId === ADMIN_UID
+      ? ADMIN_MAX_ALIASES
+      : planInfo.tier === "top"
+        ? 10
+        : planInfo.tier === "pro"
+          ? 4
+          : 0;
   const slotsLeft = maxAliases - aliases.length;
 
   return (
@@ -384,41 +436,93 @@ function DashboardPage() {
           </section>
         </div>
 
-        <MailSettingsSection userId={userId} />
+        <Collapsible
+          icon={PanelRight}
+          title="Riquadro di lettura"
+          open={!!openSections["riquadro"]}
+          onToggle={() => toggleSection("riquadro")}
+        >
+          <ReadingPaneSection userId={userId} bare />
+        </Collapsible>
 
-        <MasterPasswordSection userId={userId} />
+        <Collapsible
+          icon={PenLine}
+          title="Firma personale"
+          open={!!openSections["firma"]}
+          onToggle={() => toggleSection("firma")}
+        >
+          <SignatureSection userId={userId} bare />
+        </Collapsible>
 
-        <TwoFactorSection />
+        <Collapsible
+          icon={Reply}
+          title="Risposta automatica"
+          open={!!openSections["risposta"]}
+          onToggle={() => toggleSection("risposta")}
+        >
+          <AutoreplySection userId={userId} bare />
+        </Collapsible>
 
-        <section className="panel flex flex-wrap items-center justify-between gap-3 p-6">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <KeyRound className="size-4 text-primary" /> Firma digitale
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+        <Collapsible
+          icon={ShieldAlert}
+          title="Filtro antispam A.I."
+          open={!!openSections["antispam"]}
+          onToggle={() => toggleSection("antispam")}
+        >
+          <SpamFilterSection userId={userId} bare />
+        </Collapsible>
+
+        <Collapsible
+          icon={KeyRound}
+          title="Cambia Master Password"
+          open={!!openSections["master"]}
+          onToggle={() => toggleSection("master")}
+        >
+          <MasterPasswordSection userId={userId} bare />
+        </Collapsible>
+
+        <Collapsible
+          icon={ShieldCheck}
+          title="Verifica in due passaggi (2FA)"
+          open={!!openSections["2fa"]}
+          onToggle={() => toggleSection("2fa")}
+        >
+          <TwoFactorSection bare />
+        </Collapsible>
+
+        <Collapsible
+          icon={KeyRound}
+          title="Firma digitale"
+          open={!!openSections["firmadigitale"]}
+          onToggle={() => toggleSection("firmadigitale")}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
               Carica la chiave privata cifrata, scarica il backup e gestisci le firme salvate.
             </p>
+            <Button asChild variant="secondary">
+              <Link to="/firma-digitale">Apri gestione firma</Link>
+            </Button>
           </div>
-          <Button asChild variant="secondary">
-            <Link to="/firma-digitale">Apri gestione firma</Link>
-          </Button>
-        </section>
+        </Collapsible>
 
 
-        <section className="panel p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <AtSign className="size-4 text-primary" /> Alias @mailcripty.com
-            </h2>
-            <span className="font-mono text-xs text-muted-foreground">
+        <Collapsible
+          icon={AtSign}
+          title="Alias @mailcripty.com"
+          aside={
+            <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
               {aliases.length}/{maxAliases} alias · {1 + aliases.length}/{1 + maxAliases}{" "}
               indirizzi totali
             </span>
-          </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Ogni account può avere fino a {maxAliases} alias sullo stesso dominio: la posta
-            indirizzata a un
-            alias arriva nella stessa cassaforte, cifrata con le tue chiavi.
+          }
+          open={!!openSections["alias"]}
+          onToggle={() => toggleSection("alias")}
+        >
+          <p className="text-sm text-muted-foreground">
+            Ogni account può avere fino a 4 alias (piano PRO) e 10 alias (piano TOP) sullo stesso
+            dominio: la posta indirizzata a un alias arriva nella stessa cassaforte, cifrata con le
+            tue chiavi.
           </p>
 
           <ul className="mt-4 space-y-2">
@@ -522,10 +626,12 @@ function DashboardPage() {
             </div>
           ) : (
             <p className="mt-5 rounded-lg border border-border bg-surface-raised p-4 text-sm text-muted-foreground">
-              Hai raggiunto il massimo di {maxAliases} alias. Elimina un alias per liberare uno slot.
+              {maxAliases === 0
+                ? "Gli alias sono disponibili dal piano PRO (4 alias) e dal piano TOP (10 alias)."
+                : `Hai raggiunto il massimo di ${maxAliases} alias del tuo piano. Elimina un alias per liberare uno slot.`}
             </p>
           )}
-        </section>
+        </Collapsible>
       </main>
       <SiteFooter />
     </div>

@@ -25,7 +25,7 @@ function toList(text: string) {
   );
 }
 
-type SectionProps = { userId: string | null; bare?: boolean };
+type SectionProps = { userId: string | null; bare?: boolean | undefined };
 
 function Shell({
   bare,
@@ -34,7 +34,7 @@ function Shell({
   description,
   children,
 }: {
-  bare?: boolean;
+  bare?: boolean | undefined;
   icon: React.ReactNode;
   title: string;
   description: string;
