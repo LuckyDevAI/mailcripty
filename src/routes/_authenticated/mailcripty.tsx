@@ -58,12 +58,12 @@ export const Route = createFileRoute("/_authenticated/mailcripty")({
       {
         name: "description",
         content:
-          "Gestisci il tuo account MailCripty: indirizzo principale, fino a 4 alias @mailcripty.com, piano e spazio usato.",
+          "Gestisci il tuo account MailCripty: indirizzo principale, alias in base al piano, spazio usato.",
       },
       { property: "og:title", content: "Dashboard account — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Indirizzo principale, 4 alias, piano e spazio: tutto il tuo account MailCripty.",
+        content: "Indirizzo principale, alias, piano e spazio: tutto il tuo account MailCripty.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -72,8 +72,8 @@ export const Route = createFileRoute("/_authenticated/mailcripty")({
   component: DashboardPage,
 });
 
-const DEFAULT_MAX_ALIASES = 4;
 // Limite esteso (50 alias) riservato all'account amministratore admin.dev.ai@mailcripty.com.
+// Per gli altri account il limite dipende dal piano: FREE 0, PRO 4, TOP 10.
 const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
 const ADMIN_MAX_ALIASES = 50;
 
