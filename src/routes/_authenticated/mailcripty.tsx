@@ -1510,11 +1510,6 @@ function MailPage() {
                 <CalendarDays className="size-4" /> Calendario
               </Link>
             </Button>
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/dashboard">
-                <LayoutDashboard className="size-4" /> Dashboard
-              </Link>
-            </Button>
             <ExportMailboxButton
               messages={messages}
               decryptRow={decryptRow}
@@ -1524,6 +1519,11 @@ function MailPage() {
               }}
               disabled={!unlocked}
             />
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/dashboard">
+                <LayoutDashboard className="size-4" /> Dashboard
+              </Link>
+            </Button>
             <div className="flex flex-nowrap items-center gap-2">
               <DeleteAccountButton className="h-6 gap-1 px-2 text-[0.65rem] [&_svg]:size-3" />
               <Button variant="exit" size="sm" onClick={() => void handleSignOut()} className="h-6 gap-1 px-2 text-[0.65rem]">
