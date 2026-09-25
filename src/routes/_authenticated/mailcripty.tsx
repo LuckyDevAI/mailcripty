@@ -79,7 +79,6 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { DeleteAccountButton } from "@/components/account/DeleteAccountButton";
 import { ExportMailboxButton } from "@/components/mail/ExportMailboxButton";
-import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
 import {
   enrollPasskey,
@@ -1457,7 +1456,6 @@ function MailPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <StorageMeter plan={planInfo.plan} usedBytes={planInfo.usedBytes} percent={planInfo.percent} />
             {senderAddresses.length > 0 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
