@@ -202,6 +202,7 @@ export function SiteFooter() {
               <Lock className="size-4" /> {t("nav.signin")}
             </Link>
             <ThemePicker />
+            <FontPicker />
             <LanguagePicker />
           </div>
         </div>

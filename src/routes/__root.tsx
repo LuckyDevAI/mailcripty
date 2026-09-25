@@ -135,12 +135,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+      <FontProvider>
       <I18nProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <MouseTips />
         <Toaster position="top-right" />
       </I18nProvider>
+      </FontProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
