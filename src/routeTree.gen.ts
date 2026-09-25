@@ -31,6 +31,7 @@ import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
+import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedOrgRouteImport } from './routes/_authenticated/org'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
@@ -160,6 +161,11 @@ const AuthenticatedGmailRoute = AuthenticatedGmailRouteImport.update({
   path: '/gmail',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMailRoute = AuthenticatedMailRouteImport.update({
+  id: '/mail',
+  path: '/mail',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMailcriptyRoute = AuthenticatedMailcriptyRouteImport.update({
   id: '/mailcripty',
   path: '/mailcripty',
@@ -277,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/gmail': typeof AuthenticatedGmailRoute
+  '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
@@ -318,6 +325,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/gmail': typeof AuthenticatedGmailRoute
+  '/mail': typeof AuthenticatedMailRoute
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
@@ -361,6 +369,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
+  '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/_authenticated/org': typeof AuthenticatedOrgRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
@@ -404,6 +413,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/firma-digitale'
     | '/gmail'
+    | '/mail'
     | '/mailcripty'
     | '/org'
     | '/rubrica'
@@ -445,6 +455,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/firma-digitale'
     | '/gmail'
+    | '/mail'
     | '/mailcripty'
     | '/org'
     | '/rubrica'
@@ -487,6 +498,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/firma-digitale'
     | '/_authenticated/gmail'
+    | '/_authenticated/mail'
     | '/_authenticated/mailcripty'
     | '/_authenticated/org'
     | '/_authenticated/rubrica'
@@ -696,6 +708,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGmailRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mail': {
+      id: '/_authenticated/mail'
+      path: '/mail'
+      fullPath: '/mail'
+      preLoaderRoute: typeof AuthenticatedMailRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mailcripty': {
       id: '/_authenticated/mailcripty'
       path: '/mailcripty'
@@ -831,6 +850,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFirmaDigitaleRoute: typeof AuthenticatedFirmaDigitaleRoute
   AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
+  AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMailcriptyRoute: typeof AuthenticatedMailcriptyRoute
   AuthenticatedOrgRoute: typeof AuthenticatedOrgRoute
   AuthenticatedRubricaRoute: typeof AuthenticatedRubricaRoute
@@ -844,6 +864,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFirmaDigitaleRoute: AuthenticatedFirmaDigitaleRoute,
   AuthenticatedGmailRoute: AuthenticatedGmailRoute,
+  AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMailcriptyRoute: AuthenticatedMailcriptyRoute,
   AuthenticatedOrgRoute: AuthenticatedOrgRoute,
   AuthenticatedRubricaRoute: AuthenticatedRubricaRoute,

@@ -261,7 +261,7 @@ function SecureMailbox() {
       }
       await importFn({ data: { ...hashesRef.current, messages: reencrypted } });
       toast.success(t("secure.activated"));
-      navigate({ to: "/mail", replace: true });
+      navigate({ to: "/mailcripty", replace: true });
     } catch (e) {
       toast.error(t("secure.activateFailed"), {
         description: e instanceof Error ? e.message : undefined,

@@ -634,7 +634,7 @@ function DomainsDashboard() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild size="sm" variant="secondary">
-              <Link to="/mail">
+              <Link to="/mailcripty">
                 <Inbox className="size-4" /> Cassetta Postale
               </Link>
             </Button>

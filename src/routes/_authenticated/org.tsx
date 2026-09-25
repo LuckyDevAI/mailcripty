@@ -346,7 +346,7 @@ function OrgPage() {
             </div>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link to="/mail">Torna alla casella</Link>
+            <Link to="/mailcripty">Torna alla casella</Link>
           </Button>
         </div>
       </header>

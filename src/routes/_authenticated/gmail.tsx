@@ -121,7 +121,7 @@ function GmailPage() {
       <header className="border-b border-border">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
           <Logo size={32} withWordmark />
-          <Link to="/mail" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link to="/mailcripty" className="text-sm text-muted-foreground hover:text-foreground">
             <Inbox className="mr-1 inline size-4" /> Torna alla posta
           </Link>
         </div>
