@@ -303,24 +303,193 @@ function DashboardPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-6 py-8">
         <h1 className="text-xl font-semibold">Il tuo account</h1>
 
+        {/* Le sezioni sono in ordine alfabetico. */}
         <div className="space-y-4">
-          <section className="panel p-6">
-            <button
-              type="button"
-              onClick={() => toggleSection("indirizzo")}
-              className="flex w-full items-center justify-between gap-2 text-left"
-              aria-expanded={!!openSections["indirizzo"]}
-            >
-              <h2 className="flex items-center gap-2 text-base font-semibold">
-                <Mail className="size-4 text-primary" /> Indirizzo principale
-              </h2>
-              <ChevronDown
-                className={`size-4 text-muted-foreground transition-transform ${openSections["indirizzo"] ? "rotate-180" : ""}`}
-              />
-            </button>
-            {openSections["indirizzo"] && (
-            <>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
+          <Collapsible
+            icon={AtSign}
+            title="Alias @mailcripty.com"
+            aside={
+              <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
+                {aliases.length}/{maxAliases} alias · {1 + aliases.length}/{1 + maxAliases}{" "}
+                indirizzi totali
+              </span>
+            }
+            open={!!openSections["alias"]}
+            onToggle={() => toggleSection("alias")}
+          >
+            <p className="text-sm text-muted-foreground">
+              Ogni account può avere fino a 4 alias (piano PRO) e 10 alias (piano TOP) sullo stesso
+              dominio: la posta indirizzata a un alias arriva nella stessa cassaforte, cifrata con le
+              tue chiavi.
+            </p>
+
+            <ul className="mt-4 space-y-2">
+              {aliases.map((a) => (
+                <li
+                  key={a.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3"
+                >
+                  <span className="font-mono text-sm">{a.address}</span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void copy(a.address)}
+                      className="text-muted-foreground transition-colors hover:text-primary"
+                      aria-label={`Copia ${a.address}`}
+                    >
+                      <Copy className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void removeAlias(a.id)}
+                      className="text-muted-foreground transition-colors hover:text-destructive"
+                      aria-label={`Elimina ${a.address}`}
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+              {aliases.length === 0 && (
+                <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                  Nessun alias creato. Puoi aggiungerne fino a {maxAliases}.
+                </li>
+              )}
+            </ul>
+
+            {slotsLeft > 0 ? (
+              <div className="mt-5 space-y-2">
+                <Label htmlFor="alias">Nuovo alias</Label>
+                <div className="flex flex-wrap items-stretch gap-3">
+                  <div className="flex min-w-[260px] flex-1 items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
+                    <Input
+                      id="alias"
+                      value={handle}
+                      onChange={(e) =>
+                        setHandle(
+                          normalizeHandleForDomain(e.target.value, aliasDomain || MAIL_DOMAIN),
+                        )
+                      }
+                      placeholder="nome.alias"
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="border-0 bg-transparent focus-visible:ring-0"
+                    />
+                    <span className="flex select-none items-center gap-2 border-l border-border px-3 font-mono text-sm text-muted-foreground">
+                      {orgDomains.length > 0 ? (
+                        <select
+                          aria-label="Dominio dell'alias"
+                          className="bg-transparent font-mono text-sm"
+                          value={aliasDomain || MAIL_DOMAIN}
+                          onChange={(e) => setAliasDomain(e.target.value)}
+                        >
+                          <option value={MAIL_DOMAIN}>{MAIL_DOMAIN}</option>
+                          {orgDomains.map((d) => (
+                            <option key={d} value={`@${d}`}>
+                              @{d}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        MAIL_DOMAIN
+                      )}
+                      {status === "checking" && <Loader2 className="size-4 animate-spin" />}
+                      {status === "free" && <CheckCircle2 className="size-4 text-success" />}
+                      {(status === "taken" || status === "invalid") && (
+                        <XCircle className="size-4 text-destructive" />
+                      )}
+                    </span>
+                  </div>
+                  <Button disabled={status !== "free" || adding} onClick={() => void addAlias()}>
+                    {adding ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+                    Aggiungi alias
+                  </Button>
+                </div>
+                <p
+                  className={
+                    "text-xs " +
+                    (status === "free"
+                      ? "text-success"
+                      : status === "taken" || status === "invalid"
+                        ? "text-destructive"
+                        : "text-muted-foreground")
+                  }
+                >
+                  {status === "free"
+                    ? `${handle}${aliasDomain || MAIL_DOMAIN} è disponibile`
+                    : status === "taken"
+                      ? "Indirizzo già in uso"
+                      : "Da 4 a 20 caratteri: lettere minuscole, numeri, punto, trattino."}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-5 rounded-lg border border-border bg-surface-raised p-4 text-sm text-muted-foreground">
+                {maxAliases === 0
+                  ? "Gli alias sono disponibili dal piano PRO (4 alias) e dal piano TOP (10 alias)."
+                  : `Hai raggiunto il massimo di ${maxAliases} alias del tuo piano. Elimina un alias per liberare uno slot.`}
+              </p>
+            )}
+          </Collapsible>
+
+          <Collapsible
+            icon={KeyRound}
+            title="Cambia Master Password"
+            open={!!openSections["master"]}
+            onToggle={() => toggleSection("master")}
+          >
+            <MasterPasswordSection userId={userId} bare />
+          </Collapsible>
+
+          <Collapsible
+            icon={ShieldCheck}
+            title="Fatture"
+            open={!!openSections["fatture"]}
+            onToggle={() => toggleSection("fatture")}
+          >
+            <InvoicesSection bare />
+          </Collapsible>
+
+          <Collapsible
+            icon={ShieldAlert}
+            title="Filtro antispam A.I."
+            open={!!openSections["antispam"]}
+            onToggle={() => toggleSection("antispam")}
+          >
+            <SpamFilterSection userId={userId} bare />
+          </Collapsible>
+
+          <Collapsible
+            icon={KeyRound}
+            title="Firma digitale"
+            open={!!openSections["firmadigitale"]}
+            onToggle={() => toggleSection("firmadigitale")}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                Carica la chiave privata cifrata, scarica il backup e gestisci le firme salvate.
+              </p>
+              <Button asChild variant="secondary">
+                <Link to="/firma-digitale">Apri gestione firma</Link>
+              </Button>
+            </div>
+          </Collapsible>
+
+          <Collapsible
+            icon={PenLine}
+            title="Firma personale"
+            open={!!openSections["firma"]}
+            onToggle={() => toggleSection("firma")}
+          >
+            <SignatureSection userId={userId} bare />
+          </Collapsible>
+
+          <Collapsible
+            icon={Mail}
+            title="Indirizzo principale"
+            open={!!openSections["indirizzo"]}
+            onToggle={() => toggleSection("indirizzo")}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
               <span className="font-mono text-sm">{primary}</span>
               <button
                 type="button"
@@ -355,27 +524,15 @@ function DashboardPage() {
                 </dd>
               </div>
             </dl>
-            </>
-            )}
-          </section>
+          </Collapsible>
 
-          <section className="panel p-6">
-            <button
-              type="button"
-              onClick={() => toggleSection("piano")}
-              className="flex w-full items-center justify-between gap-2 text-left"
-              aria-expanded={!!openSections["piano"]}
-            >
-              <h2 className="flex items-center gap-2 text-base font-semibold">
-                <ShieldCheck className="size-4 text-primary" /> Piano e spazio
-              </h2>
-              <ChevronDown
-                className={`size-4 text-muted-foreground transition-transform ${openSections["piano"] ? "rotate-180" : ""}`}
-              />
-            </button>
-            {openSections["piano"] && (
-            <>
-            <p className="mt-4 font-mono text-2xl">{planInfo.plan.name}</p>
+          <Collapsible
+            icon={ShieldCheck}
+            title="Piano e spazio"
+            open={!!openSections["piano"]}
+            onToggle={() => toggleSection("piano")}
+          >
+            <p className="font-mono text-2xl">{planInfo.plan.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {formatBytes(planInfo.usedBytes)} usati su {planInfo.plan.quotaLabel}
             </p>
@@ -414,224 +571,35 @@ function DashboardPage() {
                 Attivo fino al {new Date(planInfo.expiresAt).toLocaleDateString("it-IT")}
               </p>
             )}
-            </>
-            )}
-          </section>
+          </Collapsible>
 
-          <section className="panel p-6">
-            <button
-              type="button"
-              onClick={() => toggleSection("fatture")}
-              className="flex w-full items-center justify-between gap-2 text-left"
-              aria-expanded={!!openSections["fatture"]}
-            >
-              <h2 className="flex items-center gap-2 text-base font-semibold">
-                <ShieldCheck className="size-4 text-primary" /> Fatture
-              </h2>
-              <ChevronDown
-                className={`size-4 text-muted-foreground transition-transform ${openSections["fatture"] ? "rotate-180" : ""}`}
-              />
-            </button>
-            {openSections["fatture"] && <InvoicesSection bare />}
-          </section>
+          <Collapsible
+            icon={PanelRight}
+            title="Riquadro di lettura"
+            open={!!openSections["riquadro"]}
+            onToggle={() => toggleSection("riquadro")}
+          >
+            <ReadingPaneSection userId={userId} bare />
+          </Collapsible>
+
+          <Collapsible
+            icon={Reply}
+            title="Risposta automatica"
+            open={!!openSections["risposta"]}
+            onToggle={() => toggleSection("risposta")}
+          >
+            <AutoreplySection userId={userId} bare />
+          </Collapsible>
+
+          <Collapsible
+            icon={ShieldCheck}
+            title="Verifica in due passaggi (2FA)"
+            open={!!openSections["2fa"]}
+            onToggle={() => toggleSection("2fa")}
+          >
+            <TwoFactorSection bare />
+          </Collapsible>
         </div>
-
-        <Collapsible
-          icon={PanelRight}
-          title="Riquadro di lettura"
-          open={!!openSections["riquadro"]}
-          onToggle={() => toggleSection("riquadro")}
-        >
-          <ReadingPaneSection userId={userId} bare />
-        </Collapsible>
-
-        <Collapsible
-          icon={PenLine}
-          title="Firma personale"
-          open={!!openSections["firma"]}
-          onToggle={() => toggleSection("firma")}
-        >
-          <SignatureSection userId={userId} bare />
-        </Collapsible>
-
-        <Collapsible
-          icon={Reply}
-          title="Risposta automatica"
-          open={!!openSections["risposta"]}
-          onToggle={() => toggleSection("risposta")}
-        >
-          <AutoreplySection userId={userId} bare />
-        </Collapsible>
-
-        <Collapsible
-          icon={ShieldAlert}
-          title="Filtro antispam A.I."
-          open={!!openSections["antispam"]}
-          onToggle={() => toggleSection("antispam")}
-        >
-          <SpamFilterSection userId={userId} bare />
-        </Collapsible>
-
-        <Collapsible
-          icon={KeyRound}
-          title="Cambia Master Password"
-          open={!!openSections["master"]}
-          onToggle={() => toggleSection("master")}
-        >
-          <MasterPasswordSection userId={userId} bare />
-        </Collapsible>
-
-        <Collapsible
-          icon={ShieldCheck}
-          title="Verifica in due passaggi (2FA)"
-          open={!!openSections["2fa"]}
-          onToggle={() => toggleSection("2fa")}
-        >
-          <TwoFactorSection bare />
-        </Collapsible>
-
-        <Collapsible
-          icon={KeyRound}
-          title="Firma digitale"
-          open={!!openSections["firmadigitale"]}
-          onToggle={() => toggleSection("firmadigitale")}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              Carica la chiave privata cifrata, scarica il backup e gestisci le firme salvate.
-            </p>
-            <Button asChild variant="secondary">
-              <Link to="/firma-digitale">Apri gestione firma</Link>
-            </Button>
-          </div>
-        </Collapsible>
-
-
-        <Collapsible
-          icon={AtSign}
-          title="Alias @mailcripty.com"
-          aside={
-            <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
-              {aliases.length}/{maxAliases} alias · {1 + aliases.length}/{1 + maxAliases}{" "}
-              indirizzi totali
-            </span>
-          }
-          open={!!openSections["alias"]}
-          onToggle={() => toggleSection("alias")}
-        >
-          <p className="text-sm text-muted-foreground">
-            Ogni account può avere fino a 4 alias (piano PRO) e 10 alias (piano TOP) sullo stesso
-            dominio: la posta indirizzata a un alias arriva nella stessa cassaforte, cifrata con le
-            tue chiavi.
-          </p>
-
-          <ul className="mt-4 space-y-2">
-            {aliases.map((a) => (
-              <li
-                key={a.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3"
-              >
-                <span className="font-mono text-sm">{a.address}</span>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => void copy(a.address)}
-                    className="text-muted-foreground transition-colors hover:text-primary"
-                    aria-label={`Copia ${a.address}`}
-                  >
-                    <Copy className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void removeAlias(a.id)}
-                    className="text-muted-foreground transition-colors hover:text-destructive"
-                    aria-label={`Elimina ${a.address}`}
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              </li>
-            ))}
-            {aliases.length === 0 && (
-              <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                Nessun alias creato. Puoi aggiungerne fino a {maxAliases}.
-              </li>
-            )}
-          </ul>
-
-          {slotsLeft > 0 ? (
-            <div className="mt-5 space-y-2">
-              <Label htmlFor="alias">Nuovo alias</Label>
-              <div className="flex flex-wrap items-stretch gap-3">
-                <div className="flex min-w-[260px] flex-1 items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
-                  <Input
-                    id="alias"
-                    value={handle}
-                    onChange={(e) =>
-                      setHandle(
-                        normalizeHandleForDomain(e.target.value, aliasDomain || MAIL_DOMAIN),
-                      )
-                    }
-                    placeholder="nome.alias"
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="border-0 bg-transparent focus-visible:ring-0"
-                  />
-                  <span className="flex select-none items-center gap-2 border-l border-border px-3 font-mono text-sm text-muted-foreground">
-                    {orgDomains.length > 0 ? (
-                      <select
-                        aria-label="Dominio dell'alias"
-                        className="bg-transparent font-mono text-sm"
-                        value={aliasDomain || MAIL_DOMAIN}
-                        onChange={(e) => setAliasDomain(e.target.value)}
-                      >
-                        <option value={MAIL_DOMAIN}>{MAIL_DOMAIN}</option>
-                        {orgDomains.map((d) => (
-                          <option key={d} value={`@${d}`}>
-                            @{d}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      MAIL_DOMAIN
-                    )}
-                    {status === "checking" && <Loader2 className="size-4 animate-spin" />}
-                    {status === "free" && <CheckCircle2 className="size-4 text-success" />}
-                    {(status === "taken" || status === "invalid") && (
-                      <XCircle className="size-4 text-destructive" />
-                    )}
-                  </span>
-                </div>
-                <Button disabled={status !== "free" || adding} onClick={() => void addAlias()}>
-                  {adding ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-                  Aggiungi alias
-                </Button>
-              </div>
-              <p
-                className={
-                  "text-xs " +
-                  (status === "free"
-                    ? "text-success"
-                    : status === "taken" || status === "invalid"
-                      ? "text-destructive"
-                      : "text-muted-foreground")
-                }
-              >
-                {status === "free"
-                  ? `${handle}${aliasDomain || MAIL_DOMAIN} è disponibile`
-                  : status === "taken"
-                    ? "Indirizzo già in uso"
-                    : "Da 4 a 20 caratteri: lettere minuscole, numeri, punto, trattino."}
-              </p>
-            </div>
-          ) : (
-            <p className="mt-5 rounded-lg border border-border bg-surface-raised p-4 text-sm text-muted-foreground">
-              {maxAliases === 0
-                ? "Gli alias sono disponibili dal piano PRO (4 alias) e dal piano TOP (10 alias)."
-                : `Hai raggiunto il massimo di ${maxAliases} alias del tuo piano. Elimina un alias per liberare uno slot.`}
-            </p>
-          )}
-        </Collapsible>
       </main>
       <SiteFooter />
     </div>
