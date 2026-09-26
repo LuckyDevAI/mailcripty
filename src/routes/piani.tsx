@@ -204,7 +204,7 @@ function PricingPage() {
               </ul>
 
               <Button asChild className="mt-7 w-full" variant="gold">
-                <a href={ENTERPRISE_MAILTO}>{t("pricing.enterpriseCta")}</a>
+                <Link to="/contatti">{t("pricing.enterpriseCta")}</Link>
               </Button>
               <button
                 type="button"
