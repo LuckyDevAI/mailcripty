@@ -14,7 +14,7 @@
 // Deve coincidere con la versione firmata nei pacchetti pubblicati
 // (firma Ed25519 su `${version}|${platform}|${sha256}`). Cambiarla solo
 // insieme a nuovi pacchetti, hash e firme.
-export const DESKTOP_VERSION = "1.0.3";
+export const DESKTOP_VERSION = "1.0.2";
 
 export const DESKTOP_CHECKSUMS = {
   win32: "7792f871bb31a507f548a8280247c2848b754b9d686134fd03e075c0087aa35b",
