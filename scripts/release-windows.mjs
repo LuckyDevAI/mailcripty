@@ -35,8 +35,8 @@ const version =
     ? argv[versionArg + 1]
     : JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 
-if (!/^\d+\.\d+\.\d+$/.test(version)) {
-  console.error(`[release-win] Versione non valida: ${version} (atteso 1.0.3)`);
+if (!/^\d+\.\d+(\.\d+)?$/.test(version)) {
+  console.error(`[release-win] Versione non valida: ${version} (attesa 10.10 o 1.0.3)`);
   process.exit(1);
 }
 
