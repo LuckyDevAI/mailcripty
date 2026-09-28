@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 Mail in entrata: nelle alternative MIME preferire la parte HTML convertita in testo se conserva collegamenti, perché la parte plain può omettere gli URL dei pulsanti; mostrare solo link HTTPS/HTTP senza eseguire HTML remoto.
+
+Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `emojiFilter` (filtro CSS applicato solo in `ThemePicker`), così un tema mostra un'icona del colore richiesto (es. Orange Moon = 🌙 con `hue-rotate(-30deg) saturate(3)`) senza dipendere dal colore nativo del font emoji della piattaforma.
