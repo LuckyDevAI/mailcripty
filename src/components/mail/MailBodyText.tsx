@@ -4,7 +4,13 @@ const URL_RE = /(https?:\/\/[^\s<>()"']+)/g;
 
 /** Mostra il testo dell'email rendendo cliccabili i link. */
 export function MailBodyText({ text, className }: { text: string; className?: string }) {
-  const parts = text.split(URL_RE);
+  // Alcuni mittenti inseriscono decine di righe vuote tra i paragrafi.
+  // Riducile solo nella lettura, senza modificare il messaggio originale.
+  const compactText = text
+    .replace(/\r\n?/g, "\n")
+    .replace(/^[\t \u00a0]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n");
+  const parts = compactText.split(URL_RE);
   return (
     <p className={className}>
       {parts.map((part, i) =>
