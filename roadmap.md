@@ -10,3 +10,6 @@
 
 ## Visibilità dei comandi nella posta
 - [x] Evidenziare i collegamenti e i pulsanti nei temi, e ripristinare i pulsanti delle email HTML quando è disponibile il loro URL.
+
+## Scadenza Master Password
+- [x] Ridurre lo sblocco a 3 ore, bloccare automaticamente la cassetta e aggiornare l'avviso.

@@ -1,11 +1,12 @@
-// Persistenza locale (5 ore) del segreto che sblocca la cassetta postale.
+// Persistenza locale (3 ore) del segreto che sblocca la cassetta postale.
 // Il segreto resta solo sul dispositivo, offuscato, e scade automaticamente.
 
-export const VAULT_SESSION_HOURS = 5;
+export const VAULT_SESSION_HOURS = 3;
 const TTL_MS = VAULT_SESSION_HOURS * 60 * 60 * 1000;
+const PREVIOUS_TTL_MS = 5 * 60 * 60 * 1000;
 const KEY = "mailcripty.vault.session";
 
-type Stored = { u: string; s: string; exp: number };
+type Stored = { u: string; s: string; exp: number; v?: 2 };
 
 const encode = (value: string) =>
   typeof btoa === "function"
@@ -23,7 +24,7 @@ const decode = (value: string) => {
 
 export function saveVaultSession(userId: string, secret: string) {
   if (typeof window === "undefined" || !userId || !secret) return;
-  const payload: Stored = { u: userId, s: encode(secret), exp: Date.now() + TTL_MS };
+  const payload: Stored = { u: userId, s: encode(secret), exp: Date.now() + TTL_MS, v: 2 };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(payload));
   } catch {
@@ -37,7 +38,10 @@ export function readVaultSession(userId: string): { secret: string; expiresAt: n
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Stored;
-    if (parsed.u !== userId || !parsed.exp || parsed.exp <= Date.now()) {
+    // Le sessioni create prima della riduzione da 5 a 3 ore conservano la
+    // scadenza originale: anticipala senza concedere altre ore di accesso.
+    const expiresAt = parsed.v === 2 ? parsed.exp : parsed.exp - (PREVIOUS_TTL_MS - TTL_MS);
+    if (parsed.u !== userId || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
       clearVaultSession();
       return null;
     }
@@ -46,7 +50,7 @@ export function readVaultSession(userId: string): { secret: string; expiresAt: n
       clearVaultSession();
       return null;
     }
-    return { secret, expiresAt: parsed.exp };
+    return { secret, expiresAt };
   } catch {
     return null;
   }
