@@ -133,6 +133,12 @@
     caret-color: rgb(255, 5, 3);
   }
 
+  /* I collegamenti testuali devono restare riconoscibili anche senza hover. */
+  a[href]:not([class*="no-underline"]) {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
 
   h1,
   h2,
