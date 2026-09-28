@@ -194,7 +194,7 @@ function readMimeSection(headers: string, body: string, depth = 0): string {
     }
     if (results.length === 0) return ''
     return contentType.startsWith('multipart/alternative')
-      ? (results.find((part) => part.htmlLink) ?? results[0]).text
+      ? (results.find((part) => part.htmlLink)?.text ?? results[0]?.text ?? '')
       : results.map((part) => part.text).join('\n\n')
   }
 
