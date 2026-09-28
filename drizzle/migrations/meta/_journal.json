@@ -43,6 +43,13 @@
       "when": 1790323791670,
       "tag": "0005_storage_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790594984072,
+      "tag": "0006_billing_profiles",
+      "breakpoints": true
     }
   ]
 }

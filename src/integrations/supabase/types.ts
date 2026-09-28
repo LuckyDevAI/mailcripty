@@ -184,6 +184,60 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_profiles: {
+        Row: {
+          address: string
+          city: string
+          company_name: string | null
+          country: string
+          created_at: string
+          customer_type: string
+          full_name: string
+          pec: string | null
+          postal_code: string
+          province: string | null
+          sdi_code: string | null
+          tax_code: string | null
+          updated_at: string
+          user_id: string
+          vat_number: string | null
+        }
+        Insert: {
+          address: string
+          city: string
+          company_name?: string | null
+          country?: string
+          created_at?: string
+          customer_type?: string
+          full_name: string
+          pec?: string | null
+          postal_code: string
+          province?: string | null
+          sdi_code?: string | null
+          tax_code?: string | null
+          updated_at?: string
+          user_id: string
+          vat_number?: string | null
+        }
+        Update: {
+          address?: string
+          city?: string
+          company_name?: string | null
+          country?: string
+          created_at?: string
+          customer_type?: string
+          full_name?: string
+          pec?: string | null
+          postal_code?: string
+          province?: string | null
+          sdi_code?: string | null
+          tax_code?: string | null
+          updated_at?: string
+          user_id?: string
+          vat_number?: string | null
+        }
+        Relationships: []
+      }
       calendar_events: {
         Row: {
           all_day: boolean
