@@ -6,7 +6,6 @@ import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
 import {
   DESKTOP_CHECKSUMS,
   DESKTOP_HASH_COMMANDS,
-  DESKTOP_VERSION,
   type DesktopPlatform,
 } from "@/lib/desktop-checksums";
 import { useI18n } from "@/lib/i18n";
