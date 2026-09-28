@@ -10,6 +10,7 @@ export function usePaddleCheckout() {
     customerEmail?: string | undefined;
     customData?: Record<string, string>;
     successUrl?: string;
+    address?: { countryCode: string; postalCode?: string };
   }) => {
     setLoading(true);
     try {
@@ -18,7 +19,9 @@ export function usePaddleCheckout() {
 
       window.Paddle.Checkout.open({
         items: [{ priceId: paddlePriceId, quantity: options.quantity ?? 1 }],
-        customer: options.customerEmail ? { email: options.customerEmail } : undefined,
+        customer: options.customerEmail
+          ? { email: options.customerEmail, ...(options.address ? { address: options.address } : {}) }
+          : undefined,
         customData: options.customData,
         settings: {
           displayMode: "overlay",
