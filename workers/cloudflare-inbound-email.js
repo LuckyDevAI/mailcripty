@@ -109,7 +109,7 @@ function boundaryOf(headers) {
  * Gestisce multipart annidati (mixed dentro alternative) e ignora gli allegati.
  */
 function readSection(headers, body, depth = 0) {
-  if (depth > 6) return "";
+  if (depth > 6) return { text: "", htmlWithLink: false };
   const contentType = (headers.match(/content-type:\s*([^;\n]+)/i)?.[1] || "text/plain")
     .trim()
     .toLowerCase();
@@ -119,39 +119,42 @@ function readSection(headers, body, depth = 0) {
 
   if (contentType.startsWith("multipart/")) {
     const boundary = boundaryOf(headers);
-    if (!boundary) return "";
+    if (!boundary) return { text: "", htmlWithLink: false };
     const chunks = body.split(`--${boundary}`).slice(1);
     const results = [];
     for (const chunk of chunks) {
       if (chunk.startsWith("--")) break; // boundary di chiusura
       const part = splitSection(chunk.replace(/^\n/, ""));
-      const text = readSection(part.headers, part.body, depth + 1);
-      if (text) results.push({
-        text,
-        htmlLink: /content-type:\s*text\/html/i.test(part.headers) && /https?:\/\//i.test(text),
-      });
+      const result = readSection(part.headers, part.body, depth + 1);
+      if (result.text) results.push(result);
     }
-    if (results.length === 0) return "";
+    if (results.length === 0) return { text: "", htmlWithLink: false };
     // Preferisci l'HTML quando contiene link che la versione testuale può omettere.
-    return contentType.startsWith("multipart/alternative")
-      ? (results.find((part) => part.htmlLink) || results[0]).text
-      : results.map((part) => part.text).join("\n\n");
+    if (contentType.startsWith("multipart/alternative")) {
+      return results.find((part) => part.htmlWithLink) || results[0];
+    }
+    return {
+      text: results.map((part) => part.text).join("\n\n"),
+      htmlWithLink: results.some((part) => part.htmlWithLink),
+    };
   }
 
   // Gli allegati non fanno parte del corpo leggibile.
-  if (disposition === "attachment") return "";
-  if (!contentType.startsWith("text/")) return "";
+  if (disposition === "attachment") return { text: "", htmlWithLink: false };
+  if (!contentType.startsWith("text/")) return { text: "", htmlWithLink: false };
 
   const decoded = decodeBody(headers, body);
-  return (contentType.startsWith("text/html") ? stripHtml(decoded) : decoded).trim();
+  const isHtml = contentType.startsWith("text/html");
+  const text = (isHtml ? stripHtml(decoded) : decoded).trim();
+  return { text, htmlWithLink: isHtml && /https?:\/\//i.test(text) };
 }
 
 /** Estrae il corpo testuale leggibile da un messaggio MIME grezzo. */
 function extractText(raw) {
   const normalized = raw.replace(/\r\n/g, "\n");
   const { headers, body } = splitSection(normalized);
-  const text = readSection(headers, body);
-  if (text) return text;
+  const result = readSection(headers, body);
+  if (result.text) return result.text;
   // Fallback: nessuna sezione testuale riconosciuta.
   return decodeBody(headers, body).trim();
 }
