@@ -20,6 +20,8 @@ export type ThemeDef = {
   id: ThemeId;
   name: string;
   emoji: string;
+  /** Optional CSS filter applied to the emoji (e.g. tinting a moon orange) */
+  emojiFilter?: string;
   /** CSS color for the round swatch */
   dot: string;
   mode: "dark" | "light";
@@ -32,7 +34,14 @@ export const THEMES: ThemeDef[] = [
   { id: "royal-gold", name: "Royal Gold", emoji: "✨", dot: "oklch(0.79 0.15 85)", mode: "dark" },
   { id: "rainbow", name: "Rainbow", emoji: "🌈", dot: "linear-gradient(135deg,#4f46e5,#e94560,#f7931e)", mode: "dark" },
   { id: "platis-gialos", name: "Platis Gialos", emoji: "🏖️", dot: "oklch(0.85 0.17 100)", mode: "light" },
-  { id: "sun-yellow", name: "Orange Moon", emoji: "🌞", dot: "rgb(255, 214, 0)", mode: "light" },
+  {
+    id: "sun-yellow",
+    name: "Orange Moon",
+    emoji: "🌙",
+    emojiFilter: "hue-rotate(-30deg) saturate(3)",
+    dot: "rgb(255, 214, 0)",
+    mode: "light",
+  },
   { id: "maddalena", name: "Maddalena Beach", emoji: "🌸", dot: "oklch(0.78 0.12 350)", mode: "light" },
   { id: "green-earth", name: "Green Earth", emoji: "🌍", dot: "oklch(0.45 0.13 150)", mode: "dark" },
   { id: "emerald", name: "Emerald", emoji: "🌿", dot: "oklch(0.72 0.19 155)", mode: "dark" },
