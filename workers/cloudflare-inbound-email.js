@@ -126,13 +126,16 @@ function readSection(headers, body, depth = 0) {
       if (chunk.startsWith("--")) break; // boundary di chiusura
       const part = splitSection(chunk.replace(/^\n/, ""));
       const text = readSection(part.headers, part.body, depth + 1);
-      if (text) results.push(text);
+      if (text) results.push({
+        text,
+        htmlLink: /content-type:\s*text\/html/i.test(part.headers) && /https?:\/\//i.test(text),
+      });
     }
     if (results.length === 0) return "";
-    // In alternative preferiamo la prima versione leggibile (text/plain).
+    // Preferisci l'HTML quando contiene link che la versione testuale può omettere.
     return contentType.startsWith("multipart/alternative")
-      ? results[0]
-      : results.join("\n\n");
+      ? (results.find((part) => part.htmlLink) || results[0]).text
+      : results.map((part) => part.text).join("\n\n");
   }
 
   // Gli allegati non fanno parte del corpo leggibile.

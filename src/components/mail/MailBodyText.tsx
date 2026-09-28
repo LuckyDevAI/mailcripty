@@ -96,25 +96,48 @@ export function MailBodyText({ text, className }: { text: string; className?: st
     .replace(/^[\t \u00a0]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n");
 
-  const segments = splitLinks(compactText);
+  // Le email HTML convertite in testo conservano il pulsante come "Etichetta: URL".
+  // Rendilo nuovamente un comando visibile senza mai eseguire HTML del mittente.
+  const ctaLine = /^([^\n:]{2,70}): (https?:\/\/[^\s<>"']+)$/i;
+  const lines = compactText.split('\n');
+
+  const renderSegments = (value: string, prefix: string) => splitLinks(value).map((segment, i) =>
+    segment.href ? (
+      <a
+        key={`${prefix}-${i}`}
+        href={segment.href}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="break-all font-semibold text-primary underline decoration-2 underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        {segment.text}
+      </a>
+    ) : (
+      <Fragment key={`${prefix}-${i}`}>{segment.text}</Fragment>
+    ),
+  );
 
   return (
     <p className={className}>
-      {segments.map((segment, i) =>
-        segment.href ? (
-          <a
-            key={i}
-            href={segment.href}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="break-all font-semibold text-gold underline underline-offset-2 hover:opacity-80"
-          >
-            {segment.text}
-          </a>
-        ) : (
-          <Fragment key={i}>{segment.text}</Fragment>
-        ),
-      )}
+      {lines.map((line, index) => {
+        const cta = line.trim().match(ctaLine);
+        return (
+          <Fragment key={index}>
+            {index > 0 && '\n'}
+            {cta ? (
+              <a
+                href={cta[2]}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                title={cta[2]}
+                className="my-1 inline-flex max-w-full items-center gap-2 break-all rounded-md border border-primary bg-primary px-3 py-2 font-semibold text-primary-foreground underline decoration-current underline-offset-2 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {cta[1]} <span aria-hidden="true">↗</span>
+              </a>
+            ) : renderSegments(line, String(index))}
+          </Fragment>
+        );
+      })}
     </p>
   );
 }

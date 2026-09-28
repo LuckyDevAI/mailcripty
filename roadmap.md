@@ -7,3 +7,6 @@
 ## Posta esterna di terzi
 - Sezione Gmail riservata agli account già attivi al 12 settembre 2026; i nuovi account non ricevono accesso
 - Yahoo: nessun collegamento diretto disponibile; valutare guida all'inoltro automatico verso l'indirizzo MailCripty
+
+## Visibilità dei comandi nella posta
+- [x] Evidenziare i collegamenti e i pulsanti nei temi, e ripristinare i pulsanti delle email HTML quando è disponibile il loro URL.

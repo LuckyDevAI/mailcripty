@@ -182,17 +182,20 @@ function readMimeSection(headers: string, body: string, depth = 0): string {
   if (contentType.startsWith('multipart/')) {
     const boundary = mimeBoundary(headers)
     if (!boundary) return ''
-    const results: string[] = []
+    const results: { text: string; htmlLink: boolean }[] = []
     for (const chunk of body.split(`--${boundary}`).slice(1)) {
       if (chunk.startsWith('--')) break
       const part = splitMimeSection(chunk.replace(/^\n/, ''))
       const text = readMimeSection(part.headers, part.body, depth + 1)
-      if (text) results.push(text)
+      if (text) results.push({
+        text,
+        htmlLink: /content-type:\s*text\/html/i.test(part.headers) && /https?:\/\//i.test(text),
+      })
     }
     if (results.length === 0) return ''
     return contentType.startsWith('multipart/alternative')
-      ? (results[0] as string)
-      : results.join('\n\n')
+      ? (results.find((part) => part.htmlLink)?.text ?? results[0]?.text ?? '')
+      : results.map((part) => part.text).join('\n\n')
   }
 
   if (disposition === 'attachment') return ''
