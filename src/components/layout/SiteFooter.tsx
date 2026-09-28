@@ -41,11 +41,11 @@ export function SiteFooter() {
 
   const legalLinks = [
     { to: "/contatti", label: t("contact.nav") },
-    { to: "/trasparenza", label: "Trasparenza" },
-    { to: "/sicurezza", label: "Sicurezza e audit" },
+    { to: "/trasparenza", label: t("footer.transparency") },
+    { to: "/sicurezza", label: t("footer.securityAudit") },
     { to: "/bug-bounty", label: "Bug bounty" },
     { to: "/warrant-canary", label: "Warrant Canary" },
-    { to: "/codice", label: "Codice crittografico" },
+    { to: "/codice", label: t("footer.cryptoCode") },
     { to: "/eula", label: "EULA" },
     { to: "/cookie", label: t("footer.cookie") },
     { to: "/gdpr", label: t("footer.gdpr") },
