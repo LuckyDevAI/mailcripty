@@ -77,7 +77,7 @@ function TransparencyPage() {
         </p>
         <p>
           <strong>Uso in sessione.</strong> La chiave privata decifrata vive solo nella memoria della
-          scheda del browser per la durata della sessione (massimo 5 ore) e viene cancellata con
+          scheda del browser per la durata della sessione (massimo 3 ore) e viene cancellata con
           «Blocca account», con la disconnessione o alla chiusura della pagina. In alternativa alla
           Master Password si può sbloccare con una <strong>PassKey</strong> (WebAuthn) del sistema
           operativo, che protegge il segreto tramite il chip di sicurezza del dispositivo.

@@ -9,7 +9,7 @@ Rispondi in modo breve, chiaro e cordiale, nella stessa lingua dell'utente.
 
 FAQ ufficiali:
 - Cos'è MailCripty: posta elettronica cifrata end-to-end (AES-256-GCM + RSA-OAEP 2048), chiavi generate e conservate sul dispositivo dell'utente. Nemmeno noi possiamo leggere i messaggi.
-- Master Password: sblocca le chiavi locali. Non è recuperabile: se viene persa, i messaggi cifrati non sono più decifrabili. La sessione resta sbloccata per 5 ore.
+- Master Password: sblocca le chiavi locali. Non è recuperabile: se viene persa, i messaggi cifrati non sono più decifrabili. La sessione resta sbloccata per 3 ore.
 - Passkey: si può sbloccare l'account anche con passkey/WebAuthn sui dispositivi supportati.
 - Piani: Free 500 MB (promo 3 mesi), Pro 10 GB a 10 € (PROMO 1 ANNO, + 4 alias), Top 50 GB a 40 € (PROMO 1 ANNO, + 6 alias). Pagina /piani.
 - Alias: si creano nella dashboard /dashboard; vengono aggiunti automaticamente alla rubrica.
@@ -26,7 +26,7 @@ FAQ ufficiali:
 PROTEZIONI TECNICHE (dettaglio, puoi citarle su richiesta):
 1) Crittografia end-to-end ibrida: contenuti e allegati cifrati con AES-256-GCM (IV casuale a 96 bit per ogni messaggio); la chiave AES di sessione è protetta con RSA-OAEP 2048 + SHA-256 per ciascun destinatario. Tutto avviene nel browser via Web Crypto API: il server riceve solo blob illeggibili.
 2) Zero-knowledge: la coppia di chiavi RSA è generata sul dispositivo. La chiave privata viene cifrata con AES-256-GCM usando una chiave derivata dalla Master Password con PBKDF2-SHA256, 250.000 iterazioni e salt casuale a 128 bit. La Master Password non lascia mai il dispositivo e non è recuperabile.
-3) Sblocco: Master Password oppure Passkey/WebAuthn (autenticazione a chiave pubblica resistente al phishing, con biometria/PIN del dispositivo). Sessione sbloccata max 5 ore, poi le chiavi vengono rimosse dalla memoria.
+3) Sblocco: Master Password oppure Passkey/WebAuthn (autenticazione a chiave pubblica resistente al phishing, con biometria/PIN del dispositivo). Sessione sbloccata max 3 ore, poi le chiavi vengono rimosse dalla memoria.
 4) Verifica identità: fingerprint della chiave pubblica per confrontare i contatti ed evitare attacchi man-in-the-middle; firma digitale disponibile per i messaggi.
 5) Content Security Policy stretta su ogni pagina (default-src 'self', object-src 'none', base-uri 'self', form-action 'self', whitelist minima per backend, pagamenti, font e advertising) contro XSS e injection di script.
 6) HSTS in produzione: max-age 2 anni, includeSubDomains, preload; più upgrade-insecure-requests. Nessun traffico in chiaro.

@@ -380,7 +380,7 @@ function MailPage() {
     [profile, userId],
   );
 
-  // Ripristino automatico della sessione cassetta postale (max 5 ore)
+  // Ripristino automatico della sessione cassetta postale (max 3 ore)
   useEffect(() => {
     if (unlocked || !userId || !profile?.encrypted_private_key) return;
     const saved = readVaultSession(userId);
@@ -389,7 +389,7 @@ function MailPage() {
     void (async () => {
       try {
         const key = await decryptPrivateKey(profile.encrypted_private_key!, saved.secret);
-        if (cancelled) return;
+        if (cancelled || !readVaultSession(userId)) return;
         privateKeyRef.current = key;
         setUnlocked(true);
       } catch {
@@ -401,13 +401,12 @@ function MailPage() {
     };
   }, [unlocked, userId, profile]);
 
-  // Blocco automatico allo scadere delle 5 ore
+  // Blocco automatico allo scadere delle 3 ore
   useEffect(() => {
     if (!unlocked || !userId) return;
     const saved = readVaultSession(userId);
-    if (!saved) return;
-    const timer = window.setTimeout(
-      () => {
+    const lockExpired = () => {
+      if (!readVaultSession(userId)) {
         clearVaultSession();
         privateKeyRef.current = null;
         setDecrypted({});
@@ -415,10 +414,21 @@ function MailPage() {
         toast.info("Cassetta Postale bloccata", {
           description: `Per sicurezza la Master Password va reinserita ogni ${VAULT_SESSION_HOURS} ore.`,
         });
-      },
-      Math.max(1000, saved.expiresAt - Date.now()),
-    );
-    return () => window.clearTimeout(timer);
+      }
+    };
+    if (!saved) {
+      lockExpired();
+      return;
+    }
+    const timer = window.setTimeout(lockExpired, Math.max(0, saved.expiresAt - Date.now()));
+    const onResume = () => lockExpired();
+    window.addEventListener("focus", onResume);
+    document.addEventListener("visibilitychange", onResume);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", onResume);
+      document.removeEventListener("visibilitychange", onResume);
+    };
   }, [unlocked, userId]);
 
 
@@ -513,6 +523,7 @@ function MailPage() {
         .eq("id", userId!);
       if (error) throw new Error(error.message);
       privateKeyRef.current = keyPair.privateKey;
+      if (userId) saveVaultSession(userId, master);
       setProfile((p) =>
         p ? { ...p, public_key_jwk: publicKeyJwk, encrypted_private_key: encryptedPrivateKey } : p,
       );
@@ -1365,7 +1376,7 @@ function MailPage() {
                 Da 5 a 20 caratteri, quello che vuoi tu, MA NON DIMENTICARLA
               </p>
               <p className="text-xs text-muted-foreground">
-                Per sicurezza almeno ogni {VAULT_SESSION_HOURS} ore reinserire la "MASTERPASSWORD"
+                Per sicurezza ogni {VAULT_SESSION_HOURS} ore l'account si blocca: reinserisci la "MASTERPASSWORD"
               </p>
             </div>
             {!hasVault && (
