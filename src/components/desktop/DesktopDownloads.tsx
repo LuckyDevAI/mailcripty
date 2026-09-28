@@ -6,7 +6,6 @@ import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
 import {
   DESKTOP_CHECKSUMS,
   DESKTOP_HASH_COMMANDS,
-  DESKTOP_VERSION,
   type DesktopPlatform,
 } from "@/lib/desktop-checksums";
 import { useI18n } from "@/lib/i18n";
@@ -104,7 +103,7 @@ export function DesktopDownloads() {
 
         <p className="mt-2.5 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
           <ShieldCheck className="size-3 text-primary" />
-          v{DESKTOP_VERSION} · {t("desktop.unsigned")}
+          V10.10 · {t("desktop.unsigned")}
         </p>
         <p className="mt-1 text-[10px] text-muted-foreground">{t("desktop.verify")}</p>
       </div>
