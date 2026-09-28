@@ -170,8 +170,13 @@ function decodeSectionBody(headers: string, body: string) {
   return body
 }
 
-function readMimeSection(headers: string, body: string, depth = 0): string {
-  if (depth > 6) return ''
+type MimeTextResult = {
+  text: string
+  htmlWithLink: boolean
+}
+
+function readMimeSection(headers: string, body: string, depth = 0): MimeTextResult {
+  if (depth > 6) return { text: '', htmlWithLink: false }
   const contentType = (headers.match(/content-type:\s*([^;\n]+)/i)?.[1] ?? 'text/plain')
     .trim()
     .toLowerCase()
@@ -181,28 +186,31 @@ function readMimeSection(headers: string, body: string, depth = 0): string {
 
   if (contentType.startsWith('multipart/')) {
     const boundary = mimeBoundary(headers)
-    if (!boundary) return ''
-    const results: { text: string; htmlLink: boolean }[] = []
+    if (!boundary) return { text: '', htmlWithLink: false }
+    const results: MimeTextResult[] = []
     for (const chunk of body.split(`--${boundary}`).slice(1)) {
       if (chunk.startsWith('--')) break
       const part = splitMimeSection(chunk.replace(/^\n/, ''))
-      const text = readMimeSection(part.headers, part.body, depth + 1)
-      if (text) results.push({
-        text,
-        htmlLink: /content-type:\s*text\/html/i.test(part.headers) && /https?:\/\//i.test(text),
-      })
+      const result = readMimeSection(part.headers, part.body, depth + 1)
+      if (result.text) results.push(result)
     }
-    if (results.length === 0) return ''
-    return contentType.startsWith('multipart/alternative')
-      ? (results.find((part) => part.htmlLink)?.text ?? results[0]?.text ?? '')
-      : results.map((part) => part.text).join('\n\n')
+    if (results.length === 0) return { text: '', htmlWithLink: false }
+    if (contentType.startsWith('multipart/alternative')) {
+      return results.find((part) => part.htmlWithLink) ?? results[0] ?? { text: '', htmlWithLink: false }
+    }
+    return {
+      text: results.map((part) => part.text).join('\n\n'),
+      htmlWithLink: results.some((part) => part.htmlWithLink),
+    }
   }
 
-  if (disposition === 'attachment') return ''
-  if (!contentType.startsWith('text/')) return ''
+  if (disposition === 'attachment') return { text: '', htmlWithLink: false }
+  if (!contentType.startsWith('text/')) return { text: '', htmlWithLink: false }
 
   const decoded = decodeSectionBody(headers, body)
-  return (contentType.startsWith('text/html') ? stripMailHtml(decoded) : decoded).trim()
+  const isHtml = contentType.startsWith('text/html')
+  const text = (isHtml ? stripMailHtml(decoded) : decoded).trim()
+  return { text, htmlWithLink: isHtml && /https?:\/\//i.test(text) }
 }
 
 /** Vero quando il testo salvato è in realtà un messaggio MIME grezzo. */
@@ -220,6 +228,6 @@ export function looksLikeRawMime(value: string) {
 export function extractMimeText(raw: string) {
   const normalized = raw.replace(/\r\n/g, '\n')
   const { headers, body } = splitMimeSection(normalized)
-  const text = readMimeSection(headers, body)
-  return (text || decodeSectionBody(headers, body)).trim()
+  const result = readMimeSection(headers, body)
+  return (result.text || decodeSectionBody(headers, body)).trim()
 }
