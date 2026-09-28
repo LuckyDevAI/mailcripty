@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { MailBodyText } from "@/components/mail/MailBodyText";
 import { HandleField, MAIL_DOMAIN, type HandleStatus } from "@/components/auth/HandleField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { supabase } from "@/integrations/supabase/client";
@@ -336,7 +337,10 @@ function SecureMailbox() {
                     {new Date(m.createdAt).toLocaleString()}
                   </p>
                   {m.subject ? <h2 className="mt-2 font-semibold">{m.subject}</h2> : null}
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{m.body}</p>
+                  <MailBodyText
+                    text={m.body}
+                    className="mt-3 whitespace-pre-wrap text-sm leading-relaxed"
+                  />
                 </article>
               ))}
 
