@@ -32,22 +32,22 @@ export function LanguagePicker({ className = "" }: { className?: string }) {
             title={l.label}
             aria-label={l.label}
             aria-pressed={active}
-            className={`flex flex-col items-center gap-0.5 rounded-md border px-1.5 py-1 transition-colors ${
+            className={`flex flex-col items-center gap-px rounded border px-0.5 py-0.5 transition-colors ${
               active
                 ? "border-primary bg-primary/10"
                 : "border-transparent opacity-60 hover:border-border hover:opacity-100"
             }`}
           >
             <img
-              src={`https://flagcdn.com/w40/${cc}.png`}
+              src={`https://flagcdn.com/w20/${cc}.png`}
               alt=""
               aria-hidden
               loading="lazy"
-              width={20}
-              height={10}
-              className="h-[10px] w-[20px] rounded-[2px] object-cover"
+              width={10}
+              height={5}
+              className="h-[5px] w-[10px] rounded-[1px] object-cover"
             />
-            <span className="font-mono text-[15px] uppercase leading-none tracking-[0.08em]">
+            <span className="font-mono text-[8px] uppercase leading-none tracking-[0.08em]">
               {cc}
             </span>
           </button>
