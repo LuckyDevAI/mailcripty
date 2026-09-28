@@ -66,7 +66,9 @@ export function ThemePicker({ className = "", placement = "top" }: { className?:
                   style={{ background: th.dot }}
                 />
                 <span className="flex-1">{th.name}</span>
-                <span aria-hidden>{th.emoji}</span>
+                <span aria-hidden style={th.emojiFilter ? { filter: th.emojiFilter } : undefined}>
+                  {th.emoji}
+                </span>
               </button>
             ))}
           </div>
