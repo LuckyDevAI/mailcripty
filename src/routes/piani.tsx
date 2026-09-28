@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import promoBadge from "@/assets/promo-1-anno.png.asset.json";
 import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
+import { BillingDetailsDialog, type BillingData } from "@/components/billing/BillingDetailsDialog";
 
 
 
@@ -48,7 +49,9 @@ function PricingPage() {
     });
   }, []);
 
-  const buy = async (plan: PlanDef) => {
+  const [pending, setPending] = useState<PlanDef | null>(null);
+
+  const buy = (plan: PlanDef) => {
     if (!plan.priceId) return;
     if (!user) {
       toast.info("Accedi per abbonarti", {
@@ -56,12 +59,24 @@ function PricingPage() {
       });
       return;
     }
+    setPending(plan);
+  };
+
+  const proceed = async (plan: PlanDef, billing: BillingData) => {
+    if (!plan.priceId || !user) return;
     setBusy(plan.tier);
     try {
       await openCheckout({
         priceId: plan.priceId,
         customerEmail: user.email ?? undefined,
-        customData: { userId: user.id },
+        customData: {
+          userId: user.id,
+          billingType: billing.customer_type,
+          billingName: billing.company_name || billing.full_name,
+          taxCode: billing.tax_code,
+          vatNumber: billing.vat_number,
+        },
+        address: { countryCode: billing.country, postalCode: billing.postal_code },
       });
     } catch (e) {
       toast.error("Checkout non disponibile", {
@@ -74,6 +89,19 @@ function PricingPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {user && pending && (
+        <BillingDetailsDialog
+          open={!!pending}
+          onOpenChange={(o) => !o && setPending(null)}
+          userId={user.id}
+          planName={pending.name ?? pending.tier}
+          onConfirmed={(b) => {
+            const p = pending;
+            setPending(null);
+            void proceed(p, b);
+          }}
+        />
+      )}
       <PaymentTestModeBanner />
       <header className="border-b border-border bg-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
