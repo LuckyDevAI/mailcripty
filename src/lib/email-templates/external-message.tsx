@@ -39,12 +39,16 @@ const Email = ({ senderAddress, subject, body }: Props) => (
         <Heading style={heading}>{subject || '(nessun oggetto)'}</Heading>
         <Text style={meta}>Da: {senderAddress || 'utente MailCripty'}</Text>
         <Hr style={hr} />
-        <Text style={content}>{body || ''}</Text>
+        <Text style={content}>
+          <Linkified text={body || ''} />
+        </Text>
         <Hr style={hr} />
         <Text style={footer}>
           Inviato con MailCripty. Per scambiare messaggi cifrati end-to-end, crea un account
-          gratuito su mailcripty.com e rispondi da lì.
+          gratuito su <a href="https://mailcripty.com" style={footerLink}>mailcripty.com</a> e
+          rispondi da lì.
         </Text>
+
       </Container>
     </Body>
   </Html>
