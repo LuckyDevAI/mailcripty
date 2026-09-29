@@ -143,7 +143,7 @@ function PricingPage() {
                   </span>
                 )}
                 <h2 className="font-mono text-xl font-semibold uppercase tracking-[0.16em]">
-                  {plan.tier === "free" ? "Free 3 mesi" : plan.name}
+                  {plan.tier === "free" ? t("plans.freeTitle") : plan.name}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{t(`plan.${plan.tier}.tagline`)}</p>
                 <span className="mt-6 inline-flex w-fit items-center gap-3">
@@ -153,14 +153,16 @@ function PricingPage() {
                   {plan.tier !== "free" && (
                     <img
                       src={promoBadge.url}
-                      alt="Promo 1 anno, dopo ogni 6 mesi"
+                      alt={t("pricing.promoAlt")}
                       className="h-24 w-24 shrink-0 object-contain"
                       loading="lazy"
                     />
                   )}
                 </span>
 
-                <p className="mt-1 font-mono text-sm text-primary">{plan.quotaLabel} {t("pricing.storage")} cifrato</p>
+                <p className="mt-1 font-mono text-sm text-primary">
+                  {t("pricing.quotaLine").replace("{q}", plan.quotaLabel)}
+                </p>
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
                   {(plan.tier === "free" ? [1, 2, 3, 4] : [2, 3, 4]).map((n) => (
