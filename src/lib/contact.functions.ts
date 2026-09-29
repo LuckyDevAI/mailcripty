@@ -39,7 +39,7 @@ export const sendContactMessage = createServerFn({ method: 'POST' })
 
     const { verifyTurnstile, clientIpFrom } = await import('@/lib/turnstile.server')
     const request = getRequest()
-    const verdict = await verifyTurnstile(data.turnstileToken, clientIpFrom(request))
+    const verdict = await verifyTurnstile(data.turnstileToken, clientIpFrom(request), request.headers.get('host'))
     if (!verdict.ok) return { ok: false, reason: 'captcha' }
 
     try {
