@@ -62,7 +62,7 @@ export const Route = createFileRoute('/api/support-chat')({
 
         // Controllo anti-robot: richiesto solo all'apertura della conversazione.
         if (messages.length === 1) {
-          const verdict = await verifyTurnstile(body.token, clientIpFrom(request))
+          const verdict = await verifyTurnstile(body.token, clientIpFrom(request), request.headers.get('host'))
           if (!verdict.ok)
             return Response.json({ error: 'Verifica anti-robot non superata.' }, { status: 403 })
         }

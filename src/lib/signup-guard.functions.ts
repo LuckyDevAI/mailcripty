@@ -11,6 +11,7 @@ export const verifySignupChallenge = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     const { verifyTurnstile } = await import('@/lib/turnstile.server')
-    const verdict = await verifyTurnstile(data.token ?? null)
+    const { getRequest } = await import('@tanstack/react-start/server')
+    const verdict = await verifyTurnstile(data.token ?? null, null, getRequest().headers.get('host'))
     return { ok: verdict.ok, skipped: verdict.skipped }
   })

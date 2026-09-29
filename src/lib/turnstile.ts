@@ -7,6 +7,15 @@ export const TURNSTILE_SITE_KEY: string =
   (import.meta.env['VITE_TURNSTILE_SITE_KEY'] as string | undefined) ||
   '0x4AAAAAAEpHaoY3h_KZefuQ'
 
+// Domini autorizzati per la chiave reale; altrove (anteprime) si usa la chiave
+// di prova ufficiale di Cloudflare, altrimenti il widget mostra un errore.
+const PROD_HOSTS = ['mailcripty.com', 'www.mailcripty.com', 'mailcripty.app', 'www.mailcripty.app', 'mailcripty.lovable.app']
+const TEST_SITE_KEY = '1x00000000000000000000AA'
+function siteKey(): string {
+  if (typeof window === 'undefined') return TURNSTILE_SITE_KEY
+  return PROD_HOSTS.includes(window.location.hostname) ? TURNSTILE_SITE_KEY : TEST_SITE_KEY
+}
+
 export const TURNSTILE_ENABLED = TURNSTILE_SITE_KEY.length > 0
 
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
@@ -61,7 +70,7 @@ export async function renderTurnstile(
   const ts = api()
   if (!ts) return null
   return ts.render(el, {
-    sitekey: TURNSTILE_SITE_KEY,
+    sitekey: siteKey(),
     callback: onToken,
     'expired-callback': () => onToken(''),
     'error-callback': () => onToken(''),
