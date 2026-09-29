@@ -11,6 +11,8 @@ import {
   Text,
 } from '@react-email/components'
 import type { TemplateEntry } from './registry'
+import { Linkified } from './linkify'
+
 
 interface Props {
   senderAddress?: string
@@ -94,3 +96,5 @@ const meta = { fontSize: '12px', color: '#5b6472', margin: '0 0 12px' }
 const hr = { borderColor: '#e3e8ef', margin: '16px 0' }
 const content = { fontSize: '14px', color: '#0b1220', lineHeight: '22px', whiteSpace: 'pre-wrap' as const }
 const footer = { fontSize: '11px', color: '#7a8493', margin: 0 }
+const footerLink = { color: '#0b3d91', textDecoration: 'underline' as const }
+
