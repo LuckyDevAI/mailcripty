@@ -110,7 +110,6 @@ import {
 import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
 import { useSpamGuard } from "@/hooks/useSpamGuard";
 import { readableMailContent } from "@/lib/mail-content";
-import { MailBodyText } from "@/components/mail/MailBodyText";
 import { TranslatableMailBody } from "@/components/mail/TranslatableMailBody";
 
 
