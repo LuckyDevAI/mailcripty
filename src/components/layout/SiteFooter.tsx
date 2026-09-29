@@ -40,17 +40,17 @@ export function SiteFooter() {
   ];
 
   const legalLinks = [
-    { to: "/contatti", label: t("contact.nav") },
+    { to: "/condizioni", label: t("footer.conditions") },
+    { to: "/privacy", label: t("footer.privacy") },
+    { to: "/eula", label: "EULA" },
+    { to: "/gdpr", label: t("footer.gdpr") },
+    { to: "/cookie", label: t("footer.cookie") },
     { to: "/trasparenza", label: t("footer.transparency") },
     { to: "/sicurezza", label: t("footer.securityAudit") },
+    { to: "/codice", label: t("footer.cryptoCode") },
     { to: "/bug-bounty", label: "Bug bounty" },
     { to: "/warrant-canary", label: "Warrant Canary" },
-    { to: "/codice", label: t("footer.cryptoCode") },
-    { to: "/eula", label: "EULA" },
-    { to: "/rimborsi", label: "Rimborsi" },
-    { to: "/cookie", label: t("footer.cookie") },
-    { to: "/gdpr", label: t("footer.gdpr") },
-    { to: "/privacy", label: t("footer.privacy") },
+    { to: "/contatti", label: t("contact.nav") },
   ] as const;
 
 
@@ -80,7 +80,7 @@ export function SiteFooter() {
         </div>
 
         {open ? (
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
+        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div>
             <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
               {t("footer.desc")}
@@ -155,20 +155,6 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div>
-            <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-foreground">
-              {t("footer.legal")}
-            </h3>
-            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-              {legalLinks.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="transition-colors hover:text-foreground">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
         ) : null}
 
