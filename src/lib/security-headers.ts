@@ -18,6 +18,9 @@ const SCRIPT_SRC = [
   "https://*.lovable.app",
   "https://*.lovable.dev",
   "https://challenges.cloudflare.com",
+  // Traduttore locale: motore WebAssembly (web e app desktop)
+  "'wasm-unsafe-eval'",
+  "https://cdn.jsdelivr.net",
 ];
 
 const CONNECT_SRC = [
@@ -32,6 +35,11 @@ const CONNECT_SRC = [
   "wss://*.lovable.dev",
   "https://*.googlesyndication.com",
   "https://challenges.cloudflare.com",
+  // Traduttore locale: download una tantum dei modelli, poi in cache
+  "https://huggingface.co",
+  "https://*.huggingface.co",
+  "https://*.hf.co",
+  "https://cdn.jsdelivr.net",
 ];
 
 const FRAME_ANCESTORS = [SELF, "https://*.lovable.app", "https://*.lovable.dev", "https://lovable.dev"];
