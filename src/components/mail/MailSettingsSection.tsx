@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useMailSettings } from "@/hooks/useMailSettings";
 import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
+import { MailBodyText } from "@/components/mail/MailBodyText";
+
 
 const SEVERITIES = [
   { value: "permissive", label: "Permissivo" },
@@ -127,10 +129,19 @@ export function SignatureSection({ userId, bare }: SectionProps) {
           placeholder={"Mario Rossi\nMailCripty · comunicazioni cifrate"}
           onChange={(e) => setSignature(e.target.value)}
         />
+        {signature.trim() && (
+          <div className="rounded-lg border border-border/60 bg-muted/30 p-3">
+            <p className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">
+              Anteprima — i link saranno cliccabili nel messaggio
+            </p>
+            <MailBodyText text={signature} className="text-sm" />
+          </div>
+        )}
         <Button disabled={saving || loading} onClick={() => void handleSave()}>
           {saving ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}
           Salva firma
         </Button>
+
       </div>
     </Shell>
   );

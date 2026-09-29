@@ -11,6 +11,8 @@ import {
   Text,
 } from '@react-email/components'
 import type { TemplateEntry } from './registry'
+import { Linkified } from './linkify'
+
 
 interface Props {
   senderAddress?: string
@@ -39,12 +41,16 @@ const Email = ({ senderAddress, subject, body }: Props) => (
         <Heading style={heading}>{subject || '(nessun oggetto)'}</Heading>
         <Text style={meta}>Da: {senderAddress || 'utente MailCripty'}</Text>
         <Hr style={hr} />
-        <Text style={content}>{body || ''}</Text>
+        <Text style={content}>
+          <Linkified text={body || ''} />
+        </Text>
         <Hr style={hr} />
         <Text style={footer}>
           Inviato con MailCripty. Per scambiare messaggi cifrati end-to-end, crea un account
-          gratuito su mailcripty.com e rispondi da lì.
+          gratuito su <a href="https://mailcripty.com" style={footerLink}>mailcripty.com</a> e
+          rispondi da lì.
         </Text>
+
       </Container>
     </Body>
   </Html>
@@ -90,3 +96,5 @@ const meta = { fontSize: '12px', color: '#5b6472', margin: '0 0 12px' }
 const hr = { borderColor: '#e3e8ef', margin: '16px 0' }
 const content = { fontSize: '14px', color: '#0b1220', lineHeight: '22px', whiteSpace: 'pre-wrap' as const }
 const footer = { fontSize: '11px', color: '#7a8493', margin: 0 }
+const footerLink = { color: '#0b3d91', textDecoration: 'underline' as const }
+
