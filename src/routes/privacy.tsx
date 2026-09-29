@@ -31,9 +31,10 @@ function PrivacyPage() {
     >
       <LegalSection title="1. Titolare del trattamento">
         <p>
-          Il titolare del trattamento è <strong>MailCripty</strong>, gestore del servizio
-          MAILCRIPTY, contattabile all'indirizzo <strong>info@mailcripty.com</strong> per
-          qualsiasi richiesta relativa ai dati personali.
+          Il titolare del trattamento è <strong>Algeri Luca</strong>, gestore del servizio
+          MAILCRIPTY (mailcripty.com), contattabile all'indirizzo{" "}
+          <strong>info@mailcripty.com</strong> per qualsiasi richiesta relativa ai dati
+          personali.
         </p>
       </LegalSection>
 

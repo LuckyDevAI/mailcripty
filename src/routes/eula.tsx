@@ -31,10 +31,11 @@ function EulaPage() {
     >
       <LegalSection title="1. Licenza e parti del contratto">
         <p>
-          Il presente contratto è stipulato tra te e <strong>MailCripty</strong>, titolare e
-          fornitore del servizio MAILCRIPTY. Ti viene concessa una licenza personale, non
-          esclusiva, non trasferibile e revocabile per usare MAILCRIPTY e la relativa app
-          desktop secondo il piano attivo. Il software resta di proprietà di MailCripty.
+          Il presente contratto è stipulato tra te e <strong>Algeri Luca</strong>, titolare e
+          fornitore del servizio MAILCRIPTY (mailcripty.com). Ti viene concessa una licenza
+          personale, non esclusiva, non trasferibile e revocabile per usare MAILCRIPTY e la
+          relativa app desktop secondo il piano attivo. Il software resta di proprietà di
+          Algeri Luca.
         </p>
       </LegalSection>
 
