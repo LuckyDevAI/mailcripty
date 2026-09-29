@@ -196,7 +196,7 @@ export function SiteFooter() {
           </span>
           <nav
             aria-label={t("footer.legal")}
-            className="flex min-w-0 flex-nowrap items-center gap-3 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex min-w-0 flex-nowrap items-center gap-2.5 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {legalLinks.map((l) => (
               <Link
