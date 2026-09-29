@@ -110,7 +110,7 @@ import {
 import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
 import { useSpamGuard } from "@/hooks/useSpamGuard";
 import { readableMailContent } from "@/lib/mail-content";
-import { MailBodyText } from "@/components/mail/MailBodyText";
+import { TranslatableMailBody } from "@/components/mail/TranslatableMailBody";
 
 
 
@@ -2270,7 +2270,7 @@ function MailPage() {
                           Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
                         </p>
                       )}
-                      <MailBodyText
+                      <TranslatableMailBody
                         text={open.body}
                         className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
                       />
