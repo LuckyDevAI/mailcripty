@@ -91,7 +91,7 @@ export function TranslatableMailBody({
           )}
         </div>
       )}
-      <MailBodyText text={body} className={className} />
+      <MailBodyText text={body} {...(className ? { className } : {})} />
     </div>
   );
 }
