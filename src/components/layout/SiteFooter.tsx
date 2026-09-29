@@ -202,6 +202,27 @@ export function SiteFooter() {
             </Link>
           </div>
         </div>
+
+        {/* Righe legal: tutte le voci legali su 1 sola riga, sempre visibili */}
+        <div className="mt-3 flex items-center gap-3 text-[11px] text-muted-foreground">
+          <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/70">
+            {t("footer.legal")}
+          </span>
+          <nav
+            aria-label={t("footer.legal")}
+            className="flex min-w-0 flex-nowrap items-center gap-3 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {legalLinks.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="shrink-0 underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </div>
     </footer>
     </>
