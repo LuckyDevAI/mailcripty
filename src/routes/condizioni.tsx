@@ -143,7 +143,7 @@ function ConditionsPage() {
       <LegalSection title="7. Responsabilità">
         <p>
           Facciamo il possibile per proteggere i tuoi dati con cifratura end-to-end e
-          architettura zero-knowledge. Non siamo responsabili per danni derivanti dalla perte
+          architettura zero-knowledge. Non siamo responsabili per danni derivanti dalla perdita
           della Master Password, da accesso non autorizzato ottenuto tramite le tue
           credenziali, o da interruzioni di terzi (provider internet, infrastrutture cloud).
           La nostra responsabilità complessiva è limitata all&apos;importo pagato per il piano
