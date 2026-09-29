@@ -17,7 +17,9 @@ export function SupportChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [token, setToken] = useState("");
+  const [token, setTokenState] = useState("");
+  const tokenRef = useRef("");
+  const setToken = (v: string) => { tokenRef.current = v; setTokenState(v); };
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -37,11 +39,15 @@ export function SupportChat() {
     setMessages(next);
     setInput("");
     setLoading(true);
+    // Attende che la verifica anti-robot sia pronta prima della prima domanda.
+    if (TURNSTILE_ENABLED && messages.length === 0) {
+      for (let i = 0; i < 60 && !tokenRef.current; i++) await new Promise((r) => setTimeout(r, 250));
+    }
     try {
       const res = await fetch("/api/support-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, token }),
+        body: JSON.stringify({ messages: next, token: tokenRef.current || token }),
       });
       const data = (await res.json()) as { reply?: string; error?: string };
       setMessages((prev) => [
@@ -97,7 +103,7 @@ export function SupportChat() {
           </div>
         ))}
         {loading && <p className="text-xs text-muted-foreground">{t("support.writing")}</p>}
-        {TURNSTILE_ENABLED && messages.length === 0 && (
+        {TURNSTILE_ENABLED && (messages.length <= 1) && (
           <div className="pt-2">
             <TurnstileWidget onToken={setToken} />
           </div>
