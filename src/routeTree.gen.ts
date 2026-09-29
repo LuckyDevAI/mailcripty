@@ -22,6 +22,7 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RimborsiRouteImport } from './routes/rimborsi'
 import { Route as SicurezzaRouteImport } from './routes/sicurezza'
 import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
 import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
@@ -113,6 +114,11 @@ const PianiRoute = PianiRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RimborsiRoute = RimborsiRouteImport.update({
+  id: '/rimborsi',
+  path: '/rimborsi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SicurezzaRoute = SicurezzaRouteImport.update({
@@ -274,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
+  '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
@@ -316,6 +323,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
+  '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
@@ -360,6 +368,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
+  '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
@@ -404,6 +413,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/piani'
     | '/privacy'
+    | '/rimborsi'
     | '/sicurezza'
     | '/trasparenza'
     | '/verifica-2fa'
@@ -446,6 +456,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/piani'
     | '/privacy'
+    | '/rimborsi'
     | '/sicurezza'
     | '/trasparenza'
     | '/verifica-2fa'
@@ -489,6 +500,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/piani'
     | '/privacy'
+    | '/rimborsi'
     | '/sicurezza'
     | '/trasparenza'
     | '/verifica-2fa'
@@ -533,6 +545,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PianiRoute: typeof PianiRoute
   PrivacyRoute: typeof PrivacyRoute
+  RimborsiRoute: typeof RimborsiRoute
   SicurezzaRoute: typeof SicurezzaRoute
   TrasparenzaRoute: typeof TrasparenzaRoute
   Verifica2faRoute: typeof Verifica2faRoute
@@ -643,6 +656,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rimborsi': {
+      id: '/rimborsi'
+      path: '/rimborsi'
+      fullPath: '/rimborsi'
+      preLoaderRoute: typeof RimborsiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sicurezza': {
@@ -889,6 +909,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PianiRoute: PianiRoute,
   PrivacyRoute: PrivacyRoute,
+  RimborsiRoute: RimborsiRoute,
   SicurezzaRoute: SicurezzaRoute,
   TrasparenzaRoute: TrasparenzaRoute,
   Verifica2faRoute: Verifica2faRoute,

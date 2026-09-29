@@ -47,6 +47,7 @@ export function SiteFooter() {
     { to: "/warrant-canary", label: "Warrant Canary" },
     { to: "/codice", label: t("footer.cryptoCode") },
     { to: "/eula", label: "EULA" },
+    { to: "/rimborsi", label: "Rimborsi" },
     { to: "/cookie", label: t("footer.cookie") },
     { to: "/gdpr", label: t("footer.gdpr") },
     { to: "/privacy", label: t("footer.privacy") },
