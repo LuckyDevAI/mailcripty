@@ -307,8 +307,16 @@ function HomeLanding() {
         {/* CTA finale */}
         <section className="mx-auto w-full max-w-4xl px-6 py-20 text-center">
           <h2 className="text-balance font-mono text-2xl font-bold leading-snug sm:text-3xl">
-            {t("home.cta.title")} <span className="text-gradient">mailcripty.com</span>.
+            {t("home.cta.title")}{" "}
+            <a
+              href="https://mailcripty.com"
+              className="text-gradient underline decoration-2 underline-offset-4 hover:opacity-80"
+            >
+              mailcripty.com
+            </a>
+            .
           </h2>
+
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild variant="gold" size="lg">
               <Link to="/">{t("home.cta.b1")}</Link>
