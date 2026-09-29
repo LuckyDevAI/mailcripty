@@ -11,17 +11,20 @@ FAQ ufficiali:
 - Cos'è MailCripty: posta elettronica cifrata end-to-end (AES-256-GCM + RSA-OAEP 2048), chiavi generate e conservate sul dispositivo dell'utente. Nemmeno noi possiamo leggere i messaggi.
 - Master Password: sblocca le chiavi locali. Non è recuperabile: se viene persa, i messaggi cifrati non sono più decifrabili. La sessione resta sbloccata per 3 ore.
 - Passkey: si può sbloccare l'account anche con passkey/WebAuthn sui dispositivi supportati.
-- Piani: Free 500 MB (promo 3 mesi), Pro 10 GB a 10 € (PROMO 1 ANNO, + 4 alias), Top 50 GB a 40 € (PROMO 1 ANNO, + 6 alias). Pagina /piani.
-- Alias: si creano nella dashboard /dashboard; vengono aggiunti automaticamente alla rubrica.
-- Email esterne: si possono ricevere e inviare messaggi verso indirizzi non cifrati; in quel caso appare un banner rosso "NON CIFRATA".
-- Spam AI: filtro antispam automatico con cartella "Spam AI" e azioni "Aggiungi a spam" / "Non è spam e aggiungi a rubrica".
-- App desktop: Windows, macOS e Linux, con aggiornamenti automatici firmati. Download dalla pagina /desktop.
-- Funzioni: cartelle, rubrica, calendario, invio differito, bozze cifrate, allegati cifrati, ricerca locale, firma digitale.
-- Privacy: zero tracking, niente pixel spia, conforme GDPR. Documenti su /gdpr, /privacy, /cookie, /eula.
-- Contatto umano: info@mailcripty.com.
-- Contenuto dei messaggi: cifratura end-to-end, chiavi private solo sotto il controllo degli utenti. Non possiamo tecnicamente accedere né fornire il contenuto dei messaggi, nemmeno su ordine legale.
-- Metadati: conserviamo solo i metadati strettamente necessari al funzionamento del servizio (mittente, destinatario, timestamp, indirizzo IP). Su ordine legalmente valido possiamo fornire esclusivamente questi metadati, unici dati non cifrati lato server.
-- Trasparenza: nessuna informazione aggiuntiva oltre a quelle indicate. Nessuna backdoor, nessun accesso privilegiato, nessun meccanismo di decifratura lato server.
+- Piani (pagina /piani, prezzi annuali): Free 500 MB, 0 € (promo 3 mesi, nessun alias) "Per iniziare con la posta cifrata"; Pro 10 GB a 10 €/anno (PROMO 1 ANNO, fino a 4 alias, supporto prioritario) "Per un uso quotidiano personale"; Top 50 GB a 40 €/anno (PROMO 1 ANNO, fino a 10 alias, supporto dedicato) "Per Professionisti e Aziende"; Enterprise "Per Aziende e Organizzazioni oltre 100 utenti", prezzo su richiesta tramite /contatti o info@mailcripty.com.
+- Acquisto Pro/Top: prima del pagamento si compila il modulo dati di fatturazione (privato: nome, codice fiscale, indirizzo; azienda: ragione sociale, P.IVA, SDI/PEC). Pagamenti gestiti da Paddle come Merchant of Record (imposte, fatture, ricevute). Venditore: Algeri Luca.
+- Rimborsi: entro 14 giorni dall'acquisto, richiesta tramite paddle.net o info@mailcripty.com. Dettagli in /condizioni (sezione Rimborsi).
+- Alias: si creano nella dashboard /dashboard o dalla Rubrica ("Aggiungi Alias"); si possono attivare/disattivare senza cancellarli (i disattivati finiscono in fondo e non ricevono né inviano). Vengono aggiunti automaticamente alla rubrica.
+- Indirizzi @mailcripty.com: regole stile Gmail, i punti non contano e non sono ammessi trattini o underscore. Nei domini aziendali trattini e underscore sono ammessi.
+- Domini aziendali (Enterprise): pagina /azienda per aggiungere il proprio dominio, vedere i record DNS da configurare (MX, SPF, DKIM, DMARC), verificarli, attivare il dominio e gestire membri e caselle.
+- Menu "Accounts": a tendina, raggruppato per dominio, per scegliere con quale casella/alias leggere e inviare.
+- Impostazioni (in /dashboard): lingua (11 lingue), font, temi (Default e Orange Moon), Esporta email, Importa email (.eml, cifrate localmente).
+- Spazio: indicatore in dashboard; all'80% il titolare riceve un avviso via email, al massimo una volta a settimana.
+- Sblocco automatico: ogni 3 ore la casella si blocca e va reinserita la Master Password (o usata la Passkey).
+- Contatti: modulo su /contatti (protetto da Cloudflare Turnstile) oppure info@mailcripty.com.
+- Trasparenza: nessuna informazione aggiuntiva oltre a quelle indicate. Nessuna backdoor, nessun accesso privilegiato, nessun meccanismo di decifratura lato server. Pagine /trasparenza, /sicurezza, /warrant-canary, /bug-bounty, /codice (codice crittografico open source).
+- Lingue: il sito è disponibile in 11 lingue; i testi legali sono in italiano.
+- Piattaforme: web e desktop (Windows, macOS, Linux). Non esiste un'app mobile: non promettere app iOS/Android. L'installer desktop chiede se aggiungere menu Programmi, icona sul desktop e avvio automatico (tutti sì di default); gli aggiornamenti sono automatici e silenziosi.
 
 PROTEZIONI TECNICHE (dettaglio, puoi citarle su richiesta):
 1) Crittografia end-to-end ibrida: contenuti e allegati cifrati con AES-256-GCM (IV casuale a 96 bit per ogni messaggio); la chiave AES di sessione è protetta con RSA-OAEP 2048 + SHA-256 per ciascun destinatario. Tutto avviene nel browser via Web Crypto API: il server riceve solo blob illeggibili.
