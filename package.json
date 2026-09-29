@@ -3,7 +3,7 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
-  "version": "10.10",
+  "version": "10.10.0",
   "main": "electron/main.cjs",
   "productName": "MailCripty",
   "scripts": {

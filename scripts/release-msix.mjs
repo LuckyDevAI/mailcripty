@@ -80,8 +80,10 @@ if (identityName) overrides.push(`-c.appx.identityName=${identityName}`);
 if (publisher) overrides.push(`-c.appx.publisher=${publisher}`);
 if (publisherName) overrides.push(`-c.appx.publisherDisplayName=${publisherName}`);
 
+// Su Windows l'eseguibile è npx.cmd: senza shell né estensione lo spawn fallisce con ENOENT.
+const npxBin = process.platform === "win32" ? "npx.cmd" : "npx";
 execFileSync(
-  "npx",
+  npxBin,
   [
     "electron-builder",
     "--win",
@@ -91,7 +93,7 @@ execFileSync(
     `-c.extraMetadata.version=${version}`,
     ...overrides,
   ],
-  { cwd: root, stdio: "inherit" },
+  { cwd: root, stdio: "inherit", shell: process.platform === "win32" },
 );
 
 console.log(
