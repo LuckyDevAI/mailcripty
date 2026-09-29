@@ -74,8 +74,8 @@ function EulaPage() {
           >
             Termini per l'acquirente di Paddle
           </a>
-          . Per la politica di rimborso consulta la pagina{" "}
-          <a href="/rimborsi" className="text-primary underline">
+          . Per la politica di rimborso consulta la sezione{" "}
+          <a href="/condizioni#rimborsi" className="text-primary underline">
             Rimborsi
           </a>
           .
