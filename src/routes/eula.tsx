@@ -29,11 +29,12 @@ function EulaPage() {
       title="EULA — Contratto di licenza con l'utente finale"
       intro="Utilizzando MAILCRIPTY, via web o tramite l'app desktop, accetti i termini che seguono."
     >
-      <LegalSection title="1. Licenza">
+      <LegalSection title="1. Licenza e parti del contratto">
         <p>
-          Ti viene concessa una licenza personale, non esclusiva, non trasferibile e revocabile per
-          usare MAILCRIPTY e la relativa app desktop secondo il piano attivo. Il software resta di
-          proprietà del titolare.
+          Il presente contratto è stipulato tra te e <strong>MailCripty</strong>, titolare e
+          fornitore del servizio MAILCRIPTY. Ti viene concessa una licenza personale, non
+          esclusiva, non trasferibile e revocabile per usare MAILCRIPTY e la relativa app
+          desktop secondo il piano attivo. Il software resta di proprietà di MailCripty.
         </p>
       </LegalSection>
 
@@ -57,6 +58,26 @@ function EulaPage() {
           Il piano Free include 500 MB di spazio cifrato. I piani Pro (10 GB, 10 €/anno) e Top (50 GB,
           40 €/anno) hanno durata annuale. Al superamento della quota l'invio di nuovi messaggi
           viene bloccato fino a liberazione di spazio o passaggio a un piano superiore.
+        </p>
+        <p>
+          Il nostro processo di ordine è gestito dal nostro rivenditore online{" "}
+          <strong>Paddle.com</strong>. Paddle.com è il <strong>Merchant of Record</strong> per
+          tutti i nostri ordini: Paddle fornisce tutta l'assistenza clienti relativa agli
+          acquisti e gestisce i resi e i rimborsi. Per pagamenti, fatturazione, imposte,
+          cancellazione e rimborsi si applicano i{" "}
+          <a
+            href="https://www.paddle.com/legal/checkout-buyer-terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline"
+          >
+            Termini per l'acquirente di Paddle
+          </a>
+          . Per la politica di rimborso consulta la pagina{" "}
+          <a href="/rimborsi" className="text-primary underline">
+            Rimborsi
+          </a>
+          .
         </p>
       </LegalSection>
 

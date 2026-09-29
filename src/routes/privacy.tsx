@@ -31,9 +31,9 @@ function PrivacyPage() {
     >
       <LegalSection title="1. Titolare del trattamento">
         <p>
-          Il titolare del trattamento è il gestore del servizio MAILCRIPTY, contattabile
-          all'indirizzo <strong>info@mailcripty.com</strong> per qualsiasi richiesta relativa
-          ai dati personali.
+          Il titolare del trattamento è <strong>MailCripty</strong>, gestore del servizio
+          MAILCRIPTY, contattabile all'indirizzo <strong>info@mailcripty.com</strong> per
+          qualsiasi richiesta relativa ai dati personali.
         </p>
       </LegalSection>
 
@@ -72,6 +72,15 @@ function PrivacyPage() {
         <p>
           I dati sono ospitati presso fornitori di infrastruttura cloud che agiscono come
           responsabili del trattamento. Non vendiamo né cediamo dati personali a terzi.
+        </p>
+        <p>
+          Per la vendita degli abbonamenti a pagamento ci avvaliamo di{" "}
+          <strong>Paddle.com Market Ltd</strong> (<strong>Paddle</strong>), che agisce come
+          Merchant of Record: gestisce ordini, pagamenti, imposte, fatturazione ed eventuali
+          rimborsi. A Paddle vengono trasmessi i dati necessari all'acquisto (email, dati
+          fiscali e di fatturazione, dettagli del pagamento); MailCripty non vede né conserva
+          i dati della tua carta. Ulteriori destinatari possono essere consulenti
+          professionali (legali, contabili) e autorità competenti, ove richiesto dalla legge.
         </p>
       </LegalSection>
 
