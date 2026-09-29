@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as BugBountyRouteImport } from './routes/bug-bounty'
 import { Route as CodiceRouteImport } from './routes/codice'
+import { Route as CondizioniRouteImport } from './routes/condizioni'
 import { Route as ContattiRouteImport } from './routes/contatti'
 import { Route as CookieRouteImport } from './routes/cookie'
 import { Route as DesktopRouteImport } from './routes/desktop'
@@ -69,6 +70,11 @@ const BugBountyRoute = BugBountyRouteImport.update({
 const CodiceRoute = CodiceRouteImport.update({
   id: '/codice',
   path: '/codice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CondizioniRoute = CondizioniRouteImport.update({
+  id: '/condizioni',
+  path: '/condizioni',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContattiRoute = ContattiRouteImport.update({
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
+  '/condizioni': typeof CondizioniRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
@@ -314,6 +321,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
+  '/condizioni': typeof CondizioniRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
@@ -359,6 +367,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
+  '/condizioni': typeof CondizioniRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
@@ -404,6 +413,7 @@ export interface FileRouteTypes {
     | '/'
     | '/bug-bounty'
     | '/codice'
+    | '/condizioni'
     | '/contatti'
     | '/cookie'
     | '/desktop'
@@ -447,6 +457,7 @@ export interface FileRouteTypes {
     | '/'
     | '/bug-bounty'
     | '/codice'
+    | '/condizioni'
     | '/contatti'
     | '/cookie'
     | '/desktop'
@@ -491,6 +502,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/bug-bounty'
     | '/codice'
+    | '/condizioni'
     | '/contatti'
     | '/cookie'
     | '/desktop'
@@ -536,6 +548,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   BugBountyRoute: typeof BugBountyRoute
   CodiceRoute: typeof CodiceRoute
+  CondizioniRoute: typeof CondizioniRoute
   ContattiRoute: typeof ContattiRoute
   CookieRoute: typeof CookieRoute
   DesktopRoute: typeof DesktopRoute
@@ -593,6 +606,13 @@ declare module '@tanstack/react-router' {
       path: '/codice'
       fullPath: '/codice'
       preLoaderRoute: typeof CodiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/condizioni': {
+      id: '/condizioni'
+      path: '/condizioni'
+      fullPath: '/condizioni'
+      preLoaderRoute: typeof CondizioniRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contatti': {
@@ -900,6 +920,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   BugBountyRoute: BugBountyRoute,
   CodiceRoute: CodiceRoute,
+  CondizioniRoute: CondizioniRoute,
   ContattiRoute: ContattiRoute,
   CookieRoute: CookieRoute,
   DesktopRoute: DesktopRoute,
