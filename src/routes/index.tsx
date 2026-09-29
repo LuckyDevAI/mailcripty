@@ -250,7 +250,7 @@ function Landing() {
                   </span>
                   {p.tier !== "free" && (
                     <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
-                      Promo per il primo anno. (poi ogni 6 mesi)
+                      {t("pricing.promoTip")}
                     </span>
                   )}
                 </span>
