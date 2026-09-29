@@ -28,7 +28,7 @@ jobs:
           node-version: 20
 
       - name: Installa dipendenze
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: Genera icone e asset Store
         run: node scripts/make-store-assets.mjs
@@ -75,7 +75,7 @@ jobs:
           node-version: 20
 
       - name: Installa dipendenze
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
 
       - name: Genera icone e asset Store
         run: node scripts/make-store-assets.mjs
