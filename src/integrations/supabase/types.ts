@@ -877,6 +877,30 @@ export type Database = {
           },
         ]
       }
+      spam_filter_state: {
+        Row: {
+          config: Json
+          model: Json
+          stats: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          config?: Json
+          model?: Json
+          stats?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          config?: Json
+          model?: Json
+          stats?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       spam_job_state: {
         Row: {
           id: string
@@ -1206,6 +1230,7 @@ export type Database = {
           spam_filter_enabled: boolean
           spam_safelist: string[]
           spam_severity: string
+          trash_retention_days: number
           updated_at: string
           user_id: string
         }
@@ -1223,6 +1248,7 @@ export type Database = {
           spam_filter_enabled?: boolean
           spam_safelist?: string[]
           spam_severity?: string
+          trash_retention_days?: number
           updated_at?: string
           user_id: string
         }
@@ -1240,6 +1266,7 @@ export type Database = {
           spam_filter_enabled?: boolean
           spam_safelist?: string[]
           spam_severity?: string
+          trash_retention_days?: number
           updated_at?: string
           user_id?: string
         }
@@ -1296,6 +1323,7 @@ export type Database = {
           public_key_jwk: string
         }[]
       }
+      mailbox_storage_bytes: { Args: never; Returns: number }
       match_spam_signatures: {
         Args: { match_count?: number; query_embedding: string }
         Returns: {
@@ -1309,6 +1337,7 @@ export type Database = {
         Args: { _plan: Database["public"]["Enums"]["plan_tier"] }
         Returns: number
       }
+      purge_old_trash: { Args: never; Returns: number }
       resolve_inbound_recipient: { Args: { _address: string }; Returns: string }
       resolve_login_email: { Args: { _address: string }; Returns: string }
       storage_used_bytes: { Args: { _user_id: string }; Returns: number }
