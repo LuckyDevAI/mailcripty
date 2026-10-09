@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { splitLinks } from "@/lib/mail-links";
+import { shortenLink, splitLinks } from "@/lib/mail-links";
 
 
 /** Mostra il testo dell'email rendendo cliccabili i link. */
@@ -23,9 +23,10 @@ export function MailBodyText({ text, className }: { text: string; className?: st
         href={segment.href}
         target="_blank"
         rel="noopener noreferrer nofollow"
+        title={segment.href}
         className="break-all font-semibold text-primary underline decoration-2 underline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       >
-        {segment.text}
+        {shortenLink(segment.text)}
       </a>
     ) : (
       <Fragment key={`${prefix}-${i}`}>{segment.text}</Fragment>
