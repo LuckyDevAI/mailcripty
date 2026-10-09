@@ -18,7 +18,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { useI18n } from "@/lib/i18n";
-import billboardEmpty from "@/assets/cartellone-vuoto.jpg";
+import billboardFront from "@/assets/mailcripty-billboard-front.png.asset.json";
 
 export const Route = createFileRoute("/home")({
   head: () => ({
@@ -124,7 +124,7 @@ function HomeLanding() {
         <section className="mx-auto w-full max-w-5xl px-6 pb-16 pt-16 text-center">
           <div className="billboard-container">
             <img
-              src={billboardEmpty}
+              src={billboardFront.url}
               alt=""
               width={1376}
               height={768}
