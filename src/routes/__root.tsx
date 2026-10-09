@@ -85,17 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MAILCRIPTY — Posta cifrata end-to-end" },
-      {
-        name: "description",
-        content:
-          "MAILCRIPTY: email con cifratura end-to-end, chiavi generate nel browser e architettura zero-knowledge.",
-      },
-      { property: "og:title", content: "MAILCRIPTY — Posta cifrata end-to-end" },
-      {
-        property: "og:description",
-        content: "Email cifrate end-to-end con chiavi che non lasciano mai il tuo dispositivo.",
-      },
+      { property: "og:site_name", content: "MAILCRIPTY" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
