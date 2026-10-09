@@ -617,7 +617,7 @@
 .billboard-text {
   --billboard-x: 25%;      /* posizione orizzontale sul cartellone */
   --billboard-y: 37.5%;    /* posizione verticale sul cartellone */
-  --billboard-w: 50%;      /* larghezza del blocco di testo */
+  --billboard-w: 54%;      /* larghezza del blocco di testo */
   --billboard-tilt: -10deg;/* inclinazione del testo */
   position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
   margin: 0; text-align: left;
