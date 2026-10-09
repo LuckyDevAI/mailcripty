@@ -616,13 +616,13 @@
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
   --billboard-x: 16.5%;    /* posizione orizzontale sul cartellone (centrato nel pannello) */
-  --billboard-y: 43%;      /* posizione verticale sul cartellone (centrato nel pannello) */
+  --billboard-y: 45%;      /* posizione verticale sul cartellone (centrato nel pannello) */
   --billboard-w: 63%;      /* larghezza del blocco di testo */
   --billboard-tilt: -11deg; /* inclinazione del testo */
   position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
   margin: 0; text-align: left;
   color: var(--billboard-ink); font-family: 'Courier New', Courier, monospace;
-  font-weight: 700; font-size: 5cqi; line-height: 1; letter-spacing: -0.01em;
+  font-weight: 700; font-size: 4.9cqi; line-height: 1; letter-spacing: -0.01em;
   transform-origin: center left;
   transform: perspective(650px) rotateY(24deg) rotateX(3deg) rotateZ(var(--billboard-tilt)) skewY(-1.5deg);
   text-shadow: 2px 4px 12px rgb(0 0 0 / 0.45);
