@@ -5,7 +5,8 @@ const it: Dict = {
   "home.nav.plans": "Piani",
   "home.nav.create": "Crea / Login",
   "home.hero.h1a": "La tua Email non è un cartellone pubblicitario.",
-  "home.hero.h1b": "Rendila illeggibile a chiunque tranne a te.",
+  "home.hero.h1b": "Rendila illeggibile a chiunque",
+  "home.hero.h1b_tail": " tranne a te.",
   "home.hero.desc":
     "Contratti, contabili di bonifico, dati fiscali e comunicazioni confidenziali. Ogni giorno le email standard viaggiano in chiaro. MailCripty protegge aziende e privati con crittografia end-to-end a prova di intercettazione. Zero tracking, zero compromessi.",
   "home.hero.cta1": "Crea il tuo account sicuro",
@@ -144,7 +145,8 @@ const en: Dict = {
   "home.nav.plans": "Plans",
   "home.nav.create": "Create / Login",
   "home.hero.h1a": "Your Email is not a billboard.",
-  "home.hero.h1b": "Make it unreadable to everyone but you.",
+  "home.hero.h1b": "Make it unreadable to everyone",
+  "home.hero.h1b_tail": " but you.",
   "home.hero.desc":
     "Contracts, payment receipts, tax data and confidential communications. Every day standard email travels in plain text. MailCripty protects companies and individuals with interception-proof end-to-end encryption. Zero tracking, zero compromises.",
   "home.hero.cta1": "Create your secure account",
@@ -281,7 +283,8 @@ const es: Dict = {
   "home.nav.plans": "Planes",
   "home.nav.create": "Crear / Acceder",
   "home.hero.h1a": "Tu Email no es una valla publicitaria.",
-  "home.hero.h1b": "Hazlo ilegible para todos menos para ti.",
+  "home.hero.h1b": "Hazlo ilegible para todos",
+  "home.hero.h1b_tail": " menos para ti.",
   "home.hero.desc":
     "Contratos, justificantes de transferencia, datos fiscales y comunicaciones confidenciales. Cada día el correo estándar viaja en claro. MailCripty protege a empresas y particulares con cifrado de extremo a extremo a prueba de interceptación. Cero rastreo, cero concesiones.",
   "home.hero.cta1": "Crea tu cuenta segura",
@@ -421,7 +424,8 @@ const fr: Dict = {
   "home.nav.plans": "Offres",
   "home.nav.create": "Créer / Connexion",
   "home.hero.h1a": "Votre Email n'est pas un panneau publicitaire.",
-  "home.hero.h1b": "Rendez-le illisible pour tous, sauf pour vous.",
+  "home.hero.h1b": "Rendez-le illisible pour tous,",
+  "home.hero.h1b_tail": " sauf pour vous.",
   "home.hero.desc":
     "Contrats, avis de virement, données fiscales et communications confidentielles. Chaque jour, les e-mails standard circulent en clair. MailCripty protège entreprises et particuliers avec un chiffrement de bout en bout à l'épreuve des interceptions. Zéro tracking, zéro compromis.",
   "home.hero.cta1": "Créez votre compte sécurisé",
@@ -561,7 +565,8 @@ const de: Dict = {
   "home.nav.plans": "Tarife",
   "home.nav.create": "Erstellen / Anmelden",
   "home.hero.h1a": "Ihre Email ist keine Reklametafel.",
-  "home.hero.h1b": "Machen Sie sie für alle unlesbar – außer für Sie.",
+  "home.hero.h1b": "Machen Sie sie für alle unlesbar –",
+  "home.hero.h1b_tail": " außer für Sie.",
   "home.hero.desc":
     "Verträge, Überweisungsbelege, Steuerdaten und vertrauliche Kommunikation. Jeden Tag reisen Standard-E-Mails im Klartext. MailCripty schützt Unternehmen und Privatpersonen mit abhörsicherer Ende-zu-Ende-Verschlüsselung. Kein Tracking, keine Kompromisse.",
   "home.hero.cta1": "Sicheres Konto erstellen",
@@ -701,7 +706,8 @@ const pt: Dict = {
   "home.nav.plans": "Planos",
   "home.nav.create": "Criar / Entrar",
   "home.hero.h1a": "O seu Email não é um outdoor.",
-  "home.hero.h1b": "Torne-o ilegível para todos exceto para si.",
+  "home.hero.h1b": "Torne-o ilegível para todos",
+  "home.hero.h1b_tail": " exceto para si.",
   "home.hero.desc":
     "Contratos, comprovativos de transferência, dados fiscais e comunicações confidenciais. Todos os dias os e-mails normais viajam em claro. O MailCripty protege empresas e particulares com cifragem ponta a ponta à prova de interceção. Zero rastreio, zero compromissos.",
   "home.hero.cta1": "Crie a sua conta segura",
@@ -841,7 +847,8 @@ const ru: Dict = {
   "home.nav.plans": "Тарифы",
   "home.nav.create": "Создать / Войти",
   "home.hero.h1a": "Ваш Email — не рекламный щит.",
-  "home.hero.h1b": "Сделайте его нечитаемым для всех, кроме вас.",
+  "home.hero.h1b": "Сделайте его нечитаемым для всех,",
+  "home.hero.h1b_tail": " кроме вас.",
   "home.hero.desc":
     "Договоры, платёжные поручения, налоговые данные и конфиденциальная переписка. Каждый день обычные письма передаются в открытом виде. MailCripty защищает компании и частных лиц сквозным шифрованием, устойчивым к перехвату. Никакой слежки, никаких компромиссов.",
   "home.hero.cta1": "Создать защищённый аккаунт",
@@ -981,7 +988,8 @@ const zh: Dict = {
   "home.nav.plans": "套餐",
   "home.nav.create": "创建 / 登录",
   "home.hero.h1a": "你的 Email 不是广告牌。",
-  "home.hero.h1b": "让除你之外的任何人都无法读取。",
+  "home.hero.h1b": "让任何人都无法读取，",
+  "home.hero.h1b_tail": "除你之外。",
   "home.hero.desc":
     "合同、汇款凭证、税务数据和机密通信。标准电子邮件每天都以明文传输。MailCripty 以防截获的端到端加密保护企业与个人。零跟踪，零妥协。",
   "home.hero.cta1": "创建你的安全账户",
@@ -1103,7 +1111,8 @@ const hi: Dict = {
   "home.nav.plans": "योजनाएँ",
   "home.nav.create": "बनाएँ / लॉगिन",
   "home.hero.h1a": "आपका Email कोई विज्ञापन बोर्ड नहीं है।",
-  "home.hero.h1b": "इसे आपके सिवा सबके लिए अपठनीय बनाइए।",
+  "home.hero.h1b": "इसे सबके लिए अपठनीय बनाइए,",
+  "home.hero.h1b_tail": " आपके सिवा।",
   "home.hero.desc":
     "अनुबंध, भुगतान रसीदें, कर संबंधी डेटा और गोपनीय संचार। रोज़ाना सामान्य ईमेल सादे रूप में यात्रा करते हैं। MailCripty कंपनियों और व्यक्तियों को इंटरसेप्शन-प्रूफ एंड-टू-एंड एन्क्रिप्शन से सुरक्षित रखता है। ज़ीरो ट्रैकिंग, कोई समझौता नहीं।",
   "home.hero.cta1": "अपना सुरक्षित खाता बनाएँ",
@@ -1235,7 +1244,8 @@ const bn: Dict = {
   "home.nav.plans": "প্ল্যান",
   "home.nav.create": "তৈরি / লগইন",
   "home.hero.h1a": "আপনার Email কোনো বিলবোর্ড নয়।",
-  "home.hero.h1b": "আপনি ছাড়া আর কারও কাছে একে অপাঠ্য করে তুলুন।",
+  "home.hero.h1b": "আর কারও কাছে একে অপাঠ্য করে তুলুন,",
+  "home.hero.h1b_tail": " আপনি ছাড়া।",
   "home.hero.desc":
     "চুক্তি, লেনদেনের রসিদ, কর সংক্রান্ত তথ্য ও গোপনীয় যোগাযোগ। প্রতিদিন সাধারণ ইমেইল খোলা অবস্থায় চলাচল করে। MailCripty প্রতিষ্ঠান ও ব্যক্তিকে ইন্টারসেপশন-প্রুফ এন্ড-টু-এন্ড এনক্রিপশনে সুরক্ষা দেয়। শূন্য ট্র্যাকিং, কোনো আপস নয়।",
   "home.hero.cta1": "আপনার নিরাপদ অ্যাকাউন্ট তৈরি করুন",
