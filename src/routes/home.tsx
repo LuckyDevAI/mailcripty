@@ -35,7 +35,7 @@ export const Route = createFileRoute("/home")({
       {
         property: "og:description",
         content:
-          "La tua posta non è un cartellone pubblicitario. Crittografia end-to-end a prova di intercettazione, zero tracking, zero compromessi.",
+          "La tua Email non è un cartellone pubblicitario. Crittografia end-to-end a prova di intercettazione, zero tracking, zero compromessi.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
