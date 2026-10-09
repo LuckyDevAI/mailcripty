@@ -18,7 +18,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { useI18n } from "@/lib/i18n";
-import billboardFront from "@/assets/mailcripty-billboard-front.png.asset.json";
+import billboardFront from "@/assets/mailcripty-billboard-rooftop.jpg.asset.json";
 
 export const Route = createFileRoute("/home")({
   head: () => ({
@@ -126,8 +126,8 @@ function HomeLanding() {
             <img
               src={billboardFront.url}
               alt=""
-              width={1376}
-              height={768}
+              width={1920}
+              height={1072}
               fetchPriority="high"
               className="billboard-bg"
             />
