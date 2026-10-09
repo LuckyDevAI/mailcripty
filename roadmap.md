@@ -17,3 +17,7 @@
 ## Link e promemoria
 - [x] Link lunghi mostrati corti nelle email
 - [x] Promemoria evento a tendina (minuti/ore/giorni)
+
+## Traduttore
+- [x] Traduzione IA lato server ripristinata (il push da GitHub aveva rimesso il traduttore locale)
+- [x] Selezione del testo nel riquadro di lettura ripristinata
