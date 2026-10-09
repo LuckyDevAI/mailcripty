@@ -611,7 +611,7 @@
 }
 
 /* Cartellone home: testo reale sopra il cartellone vuoto */
-:root { --billboard-ink: #ffffff; --billboard-accent: #7db4ff; --billboard-cta: rgb(5, 255, 3); }
+:root { --billboard-ink: #ffffff; --billboard-accent: #7db4ff; --billboard-alert: rgb(255, 2, 3); }
 .billboard-container { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; overflow: hidden; container-type: inline-size; }
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
@@ -631,7 +631,7 @@
 /* Scritte bianca e azzurra attaccate: nessuno spazio tra le due righe */
 .billboard-text > span + span { margin-top: 0; }
 .billboard-highlight { color: var(--billboard-accent); text-shadow: 0 2px 6px rgb(0 0 0 / 0.8), 2px 5px 18px rgb(0 0 0 / 0.65); }
-.billboard-accent { color: var(--billboard-cta); text-shadow: 0 2px 6px rgb(0 0 0 / 0.8), 2px 5px 18px rgb(0 0 0 / 0.65); }
+.billboard-word { color: var(--billboard-alert); text-shadow: 0 2px 6px rgb(0 0 0 / 0.8), 2px 5px 18px rgb(0 0 0 / 0.65); }
 @media (max-width: 640px) {
   .billboard-text { --billboard-x: 20%; --billboard-w: 38%; font-size: 3.35cqi; }
   .billboard-text > span + span { margin-top: 0; }
