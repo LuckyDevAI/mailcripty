@@ -143,7 +143,7 @@ const it: Dict = {
 const en: Dict = {
   "home.nav.plans": "Plans",
   "home.nav.create": "Create / Login",
-  "home.hero.h1a": "Your mail is not a billboard.",
+  "home.hero.h1a": "Your Email is not a billboard.",
   "home.hero.h1b": "Make it unreadable to everyone but you.",
   "home.hero.desc":
     "Contracts, payment receipts, tax data and confidential communications. Every day standard email travels in plain text. MailCripty protects companies and individuals with interception-proof end-to-end encryption. Zero tracking, zero compromises.",
@@ -206,7 +206,7 @@ const en: Dict = {
     "Send a direct invitation to colleagues, accountants, clients and suppliers with one click from your dashboard.",
   "home.net.2t": "Automatic encrypted signature",
   "home.net.2d":
-    'Add the badge "This communication is protected by MailCripty.com — Switch to armoured mail too" at the bottom of your messages.',
+    'Add the badge "This communication is protected by MailCripty.com — Switch to encrypted Email too" at the bottom of your messages.',
   "home.net.3t": "Instant onboarding for those who reply",
   "home.net.3d":
     "Your contacts can read and reply to your encrypted messages instantly by creating a free trial account in 30 seconds.",
@@ -280,7 +280,7 @@ const en: Dict = {
 const es: Dict = {
   "home.nav.plans": "Planes",
   "home.nav.create": "Crear / Acceder",
-  "home.hero.h1a": "Tu correo no es una valla publicitaria.",
+  "home.hero.h1a": "Tu Email no es una valla publicitaria.",
   "home.hero.h1b": "Hazlo ilegible para todos menos para ti.",
   "home.hero.desc":
     "Contratos, justificantes de transferencia, datos fiscales y comunicaciones confidenciales. Cada día el correo estándar viaja en claro. MailCripty protege a empresas y particulares con cifrado de extremo a extremo a prueba de interceptación. Cero rastreo, cero concesiones.",
@@ -346,7 +346,7 @@ const es: Dict = {
     "Envía una invitación directa a colegas, asesores, clientes y proveedores con un clic desde tu panel.",
   "home.net.2t": "Firma cifrada automática",
   "home.net.2d":
-    'Añade al pie el distintivo "Esta comunicación está protegida por MailCripty.com — Pásate tú también al correo blindado".',
+    'Añade al pie el distintivo "Esta comunicación está protegida por MailCripty.com — Pásate tú también al Email cifrado".',
   "home.net.3t": "Alta inmediata para quien te responde",
   "home.net.3d":
     "Tus contactos pueden leer y responder tus mensajes cifrados al instante creando una cuenta de prueba gratuita en 30 segundos.",
@@ -420,7 +420,7 @@ const es: Dict = {
 const fr: Dict = {
   "home.nav.plans": "Offres",
   "home.nav.create": "Créer / Connexion",
-  "home.hero.h1a": "Votre courrier n'est pas un panneau publicitaire.",
+  "home.hero.h1a": "Votre Email n'est pas un panneau publicitaire.",
   "home.hero.h1b": "Rendez-le illisible pour tous, sauf pour vous.",
   "home.hero.desc":
     "Contrats, avis de virement, données fiscales et communications confidentielles. Chaque jour, les e-mails standard circulent en clair. MailCripty protège entreprises et particuliers avec un chiffrement de bout en bout à l'épreuve des interceptions. Zéro tracking, zéro compromis.",
@@ -486,7 +486,7 @@ const fr: Dict = {
     "Envoyez une invitation directe à vos collègues, comptables, clients et fournisseurs en un clic depuis votre tableau de bord.",
   "home.net.2t": "Signature chiffrée automatique",
   "home.net.2d":
-    'Ajoutez en bas de page le badge « Cette communication est protégée par MailCripty.com — Passez vous aussi au courrier blindé ».',
+    'Ajoutez en bas de page le badge « Cette communication est protégée par MailCripty.com — Passez vous aussi à l’Email chiffré ».',
   "home.net.3t": "Onboarding immédiat pour ceux qui répondent",
   "home.net.3d":
     "Vos contacts peuvent lire et répondre à vos messages chiffrés instantanément en créant un compte d'essai gratuit en 30 secondes.",
@@ -560,7 +560,7 @@ const fr: Dict = {
 const de: Dict = {
   "home.nav.plans": "Tarife",
   "home.nav.create": "Erstellen / Anmelden",
-  "home.hero.h1a": "Ihre Post ist keine Reklametafel.",
+  "home.hero.h1a": "Ihre Email ist keine Reklametafel.",
   "home.hero.h1b": "Machen Sie sie für alle unlesbar – außer für Sie.",
   "home.hero.desc":
     "Verträge, Überweisungsbelege, Steuerdaten und vertrauliche Kommunikation. Jeden Tag reisen Standard-E-Mails im Klartext. MailCripty schützt Unternehmen und Privatpersonen mit abhörsicherer Ende-zu-Ende-Verschlüsselung. Kein Tracking, keine Kompromisse.",
@@ -626,7 +626,7 @@ const de: Dict = {
     "Senden Sie mit einem Klick aus Ihrem Dashboard eine direkte Einladung an Kollegen, Steuerberater, Kunden und Lieferanten.",
   "home.net.2t": "Automatische verschlüsselte Signatur",
   "home.net.2d":
-    '„Diese Nachricht ist durch MailCripty.com geschützt – Wechseln auch Sie zur gepanzerten Post" als Badge am Seitenende.',
+    'Fügen Sie am Seitenende das Badge „Diese Nachricht ist durch MailCripty.com geschützt – Wechseln auch Sie zur verschlüsselten Email“ hinzu.',
   "home.net.3t": "Sofortiges Onboarding für Antwortende",
   "home.net.3d":
     "Ihre Kontakte können Ihre verschlüsselten Nachrichten sofort lesen und beantworten, indem sie in 30 Sekunden ein kostenloses Testkonto erstellen.",
@@ -700,7 +700,7 @@ const de: Dict = {
 const pt: Dict = {
   "home.nav.plans": "Planos",
   "home.nav.create": "Criar / Entrar",
-  "home.hero.h1a": "O seu correio não é um outdoor.",
+  "home.hero.h1a": "O seu Email não é um outdoor.",
   "home.hero.h1b": "Torne-o ilegível para todos exceto para si.",
   "home.hero.desc":
     "Contratos, comprovativos de transferência, dados fiscais e comunicações confidenciais. Todos os dias os e-mails normais viajam em claro. O MailCripty protege empresas e particulares com cifragem ponta a ponta à prova de interceção. Zero rastreio, zero compromissos.",
@@ -766,7 +766,7 @@ const pt: Dict = {
     "Envie um convite direto a colegas, contabilistas, clientes e fornecedores com um clique no seu painel.",
   "home.net.2t": "Assinatura cifrada automática",
   "home.net.2d":
-    'Adicione no rodapé o selo "Esta comunicação está protegida pelo MailCripty.com — Passe também para o correio blindado".',
+    'Adicione no rodapé o selo "Esta comunicação está protegida pelo MailCripty.com — Passe também para o Email cifrado".',
   "home.net.3t": "Adesão imediata para quem responde",
   "home.net.3d":
     "Os seus contactos podem ler e responder às mensagens cifradas de imediato, criando uma conta de teste gratuita em 30 segundos.",
@@ -840,8 +840,8 @@ const pt: Dict = {
 const ru: Dict = {
   "home.nav.plans": "Тарифы",
   "home.nav.create": "Создать / Войти",
-  "home.hero.h1a": "Ваша почта — не рекламный щит.",
-  "home.hero.h1b": "Сделайте её нечитаемой для всех, кроме вас.",
+  "home.hero.h1a": "Ваш Email — не рекламный щит.",
+  "home.hero.h1b": "Сделайте его нечитаемым для всех, кроме вас.",
   "home.hero.desc":
     "Договоры, платёжные поручения, налоговые данные и конфиденциальная переписка. Каждый день обычные письма передаются в открытом виде. MailCripty защищает компании и частных лиц сквозным шифрованием, устойчивым к перехвату. Никакой слежки, никаких компромиссов.",
   "home.hero.cta1": "Создать защищённый аккаунт",
@@ -906,7 +906,7 @@ const ru: Dict = {
     "Отправьте прямое приглашение коллегам, бухгалтерам, клиентам и поставщикам одним кликом из панели.",
   "home.net.2t": "Автоматическая зашифрованная подпись",
   "home.net.2d":
-    'Добавьте внизу письма значок «Это сообщение защищено MailCripty.com — переходите и вы на бронированную почту».',
+    'Добавьте внизу письма значок «Это сообщение защищено MailCripty.com — переходите и вы на зашифрованный Email».',
   "home.net.3t": "Мгновенный старт для отвечающих",
   "home.net.3d":
     "Ваши контакты смогут читать и отвечать на зашифрованные сообщения сразу, создав бесплатный пробный аккаунт за 30 секунд.",
@@ -980,7 +980,7 @@ const ru: Dict = {
 const zh: Dict = {
   "home.nav.plans": "套餐",
   "home.nav.create": "创建 / 登录",
-  "home.hero.h1a": "你的邮件不是广告牌。",
+  "home.hero.h1a": "你的 Email 不是广告牌。",
   "home.hero.h1b": "让除你之外的任何人都无法读取。",
   "home.hero.desc":
     "合同、汇款凭证、税务数据和机密通信。标准电子邮件每天都以明文传输。MailCripty 以防截获的端到端加密保护企业与个人。零跟踪，零妥协。",
@@ -1034,7 +1034,7 @@ const zh: Dict = {
   "home.net.1t": "邀请你的联系人",
   "home.net.1d": "在控制台一键向同事、会计、客户和供应商发送直接邀请。",
   "home.net.2t": "自动加密签名",
-  "home.net.2d": "在页脚添加徽章“本通信由 MailCripty.com 保护——你也来使用装甲邮件吧”。",
+  "home.net.2d": "在页脚添加徽章“本通信由 MailCripty.com 保护——你也来使用加密 Email 吧”。",
   "home.net.3t": "回复者即时上手",
   "home.net.3d": "你的联系人只需 30 秒创建免费试用账户，即可立即阅读并回复加密消息。",
   "home.steps.title": "三步操作流程",
@@ -1102,7 +1102,7 @@ const zh: Dict = {
 const hi: Dict = {
   "home.nav.plans": "योजनाएँ",
   "home.nav.create": "बनाएँ / लॉगिन",
-  "home.hero.h1a": "आपका मेल कोई विज्ञापन बोर्ड नहीं है।",
+  "home.hero.h1a": "आपका Email कोई विज्ञापन बोर्ड नहीं है।",
   "home.hero.h1b": "इसे आपके सिवा सबके लिए अपठनीय बनाइए।",
   "home.hero.desc":
     "अनुबंध, भुगतान रसीदें, कर संबंधी डेटा और गोपनीय संचार। रोज़ाना सामान्य ईमेल सादे रूप में यात्रा करते हैं। MailCripty कंपनियों और व्यक्तियों को इंटरसेप्शन-प्रूफ एंड-टू-एंड एन्क्रिप्शन से सुरक्षित रखता है। ज़ीरो ट्रैकिंग, कोई समझौता नहीं।",
@@ -1163,7 +1163,7 @@ const hi: Dict = {
     "अपने डैशबोर्ड से एक क्लिक में सहकर्मियों, लेखाकारों, ग्राहकों और आपूर्तिकर्ताओं को सीधा निमंत्रण भेजें।",
   "home.net.2t": "स्वचालित एन्क्रिप्टेड हस्ताक्षर",
   "home.net.2d":
-    'नीचे यह बैज जोड़ें: "यह संचार MailCripty.com द्वारा सुरक्षित है — आप भी सुरक्षित मेल अपनाइए"।',
+    'नीचे यह बैज जोड़ें: "यह संचार MailCripty.com द्वारा सुरक्षित है — आप भी एन्क्रिप्टेड Email अपनाइए"।',
   "home.net.3t": "उत्तर देने वालों के लिए तुरंत ऑनबोर्डिंग",
   "home.net.3d":
     "आपके संपर्क 30 सेकंड में मुफ़्त ट्रायल खाता बनाकर आपके एन्क्रिप्टेड संदेश तुरंत पढ़ और उत्तर दे सकते हैं।",
@@ -1234,7 +1234,7 @@ const hi: Dict = {
 const bn: Dict = {
   "home.nav.plans": "প্ল্যান",
   "home.nav.create": "তৈরি / লগইন",
-  "home.hero.h1a": "আপনার মেইল কোনো বিলবোর্ড নয়।",
+  "home.hero.h1a": "আপনার Email কোনো বিলবোর্ড নয়।",
   "home.hero.h1b": "আপনি ছাড়া আর কারও কাছে একে অপাঠ্য করে তুলুন।",
   "home.hero.desc":
     "চুক্তি, লেনদেনের রসিদ, কর সংক্রান্ত তথ্য ও গোপনীয় যোগাযোগ। প্রতিদিন সাধারণ ইমেইল খোলা অবস্থায় চলাচল করে। MailCripty প্রতিষ্ঠান ও ব্যক্তিকে ইন্টারসেপশন-প্রুফ এন্ড-টু-এন্ড এনক্রিপশনে সুরক্ষা দেয়। শূন্য ট্র্যাকিং, কোনো আপস নয়।",
@@ -1294,7 +1294,7 @@ const bn: Dict = {
     "ড্যাশবোর্ড থেকে এক ক্লিকে সহকর্মী, হিসাবরক্ষক, গ্রাহক ও সরবরাহকারীদের সরাসরি আমন্ত্রণ পাঠান।",
   "home.net.2t": "স্বয়ংক্রিয় এনক্রিপ্টেড স্বাক্ষর",
   "home.net.2d":
-    '"এই যোগাযোগ MailCripty.com দ্বারা সুরক্ষিত — আপনিও সুরক্ষিত মেইলে আসুন" ব্যাজটি নিচে যুক্ত করুন।',
+     '"এই যোগাযোগ MailCripty.com দ্বারা সুরক্ষিত — আপনিও এনক্রিপ্টেড Email ব্যবহার করুন" ব্যাজটি নিচে যুক্ত করুন।',
   "home.net.3t": "উত্তরদাতাদের তাৎক্ষণিক অনবোর্ডিং",
   "home.net.3d":
     "আপনার পরিচিতরা ৩০ সেকেন্ডে বিনামূল্যে ট্রায়াল অ্যাকাউন্ট খুলে সঙ্গে সঙ্গে এনক্রিপ্টেড বার্তা পড়তে ও উত্তর দিতে পারেন।",
