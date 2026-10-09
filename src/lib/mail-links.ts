@@ -64,6 +64,15 @@ export const LINK_RE = new RegExp(
 
 export type LinkSegment = { text: string; href?: string };
 
+/** Versione corta e leggibile di un link: dominio + inizio percorso, senza parametri. */
+export function shortenLink(link: string, max = 40): string {
+  const bare = link.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+  const noQuery = (bare.split(/[?#]/)[0] ?? "").replace(/\/$/, "");
+  const hasMore = noQuery.length < bare.replace(/\/$/, "").length;
+  if (noQuery.length <= max) return hasMore ? `${noQuery}…` : noQuery;
+  return `${noQuery.slice(0, max - 1)}…`;
+}
+
 /** Divide il testo in parti di solo testo e parti cliccabili. */
 export function splitLinks(text: string): LinkSegment[] {
   const segments: LinkSegment[] = [];

@@ -66,6 +66,7 @@ function CalendarPage() {
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [reminder, setReminder] = useState("30");
+  const [reminderUnit, setReminderUnit] = useState(1);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -104,6 +105,7 @@ function CalendarPage() {
       return;
     }
     if (!userId) return;
+    const reminderMinutes = reminder && Number(reminder) > 0 ? Math.round(Number(reminder) * reminderUnit) : null;
     setSaving(true);
     const { error } = await supabase.from("calendar_events").insert({
       user_id: userId,
@@ -111,7 +113,7 @@ function CalendarPage() {
       description: description.trim() || null,
       location: location.trim() || null,
       starts_at: new Date(startsAt).toISOString(),
-      reminder_minutes: reminder ? Number(reminder) : null,
+      reminder_minutes: reminderMinutes,
     });
     setSaving(false);
     if (error) {
@@ -123,7 +125,7 @@ function CalendarPage() {
     setLocation("");
     setDescription("");
     toast.success("Evento creato", {
-      description: reminder ? `Promemoria email ${reminder} minuti prima.` : undefined,
+      description: reminderMinutes ? `Promemoria email ${formatReminder(reminderMinutes)} prima.` : undefined,
     });
     void load();
   };
@@ -239,7 +241,7 @@ function CalendarPage() {
                       minute: "2-digit",
                     })}
                     {e.location ? ` · ${e.location}` : ""}
-                    {e.reminder_minutes ? ` · promemoria ${e.reminder_minutes}′ prima` : ""}
+                    {e.reminder_minutes ? ` · promemoria ${formatReminder(e.reminder_minutes)} prima` : ""}
                   </p>
                   {e.description && (
                     <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
@@ -291,15 +293,27 @@ function CalendarPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="e-rem">Promemoria email (minuti prima)</Label>
-              <Input
-                id="e-rem"
-                type="number"
-                min={0}
-                max={1440}
-                value={reminder}
-                onChange={(e) => setReminder(e.target.value)}
-              />
+              <Label htmlFor="e-rem">Promemoria email (prima dell'evento)</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="e-rem"
+                  type="number"
+                  min={0}
+                  value={reminder}
+                  onChange={(e) => setReminder(e.target.value)}
+                  className="w-24"
+                />
+                <select
+                  aria-label="Unità del promemoria"
+                  value={reminderUnit}
+                  onChange={(e) => setReminderUnit(Number(e.target.value))}
+                  className="h-10 flex-1 rounded-md border border-primary bg-background px-3 text-sm text-foreground"
+                >
+                  <option value={1}>Minuti</option>
+                  <option value={60}>Ore</option>
+                  <option value={1440}>Giorni</option>
+                </select>
+              </div>
             </div>
             <Button className="w-full" disabled={saving} onClick={() => void handleCreate()}>
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
@@ -311,4 +325,10 @@ function CalendarPage() {
       <SiteFooter />
     </div>
   );
+}
+
+function formatReminder(min: number): string {
+  if (min % 1440 === 0) return `${min / 1440} ${min === 1440 ? "giorno" : "giorni"}`;
+  if (min % 60 === 0) return `${min / 60} ${min === 60 ? "ora" : "ore"}`;
+  return `${min} ${min === 1 ? "minuto" : "minuti"}`;
 }
