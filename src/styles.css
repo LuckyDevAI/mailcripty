@@ -622,10 +622,14 @@
   position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
   margin: 0; text-align: left;
   color: var(--billboard-ink); font-family: 'Courier New', Courier, monospace;
-  font-weight: 700; font-size: 3.89cqi; line-height: 1.05; letter-spacing: -0.01em;
+  font-weight: 700; font-size: 3.55cqi; line-height: 1.05; letter-spacing: -0.01em;
   transform-origin: center left;
-  transform: perspective(1200px) rotateY(17deg) rotateX(3deg) rotateZ(var(--billboard-tilt)) skewY(-1.5deg);
+  transform: perspective(850px) rotateY(32deg) rotateX(3deg) rotateZ(var(--billboard-tilt)) skewY(-1.5deg);
   text-shadow: 2px 4px 12px rgb(0 0 0 / 0.45);
 }
 .billboard-text > span + span { margin-top: 1cqi; }
 .billboard-highlight { color: var(--billboard-accent); }
+/* Su schermi stretti il lato sinistro (più vicino, quindi più grande) esce sopra il pannello: ridimensiono e abbasso */
+@media (max-width: 640px) {
+  .billboard-text { --billboard-y: 59%; font-size: 2.65cqi; }
+}
