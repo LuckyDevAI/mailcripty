@@ -104,7 +104,7 @@ function HomeLanding() {
   const { t } = useI18n();
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-surface/60 backdrop-blur">
+      <header className="relative z-50 border-b border-border bg-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Logo size={36} withWordmark tagline />
           <nav className="flex items-center gap-2">
