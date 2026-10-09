@@ -2288,13 +2288,7 @@ function MailPage() {
                           onReportNotSpam={() => void handleReportSpam(m, false)}
                         />
                       )}
-<<<<<<< HEAD
                       {!(m.recipient_id === userId && !m.deleted_at) && <MailTranslateButton />}
-=======
-                      {!(m.recipient_id === userId && !m.deleted_at) && (
-                        <MailTranslateButton />
-                      )}
->>>>>>> 3155082fddd80f48d40fbe37bc42d486564da006
                       {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (
                         <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
                           <Clock className="size-3" />
@@ -2366,10 +2360,7 @@ function MailPage() {
                         </p>
                       )}
                       <MailTranslatedBody className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground" />
-<<<<<<< HEAD
 
-=======
->>>>>>> 3155082fddd80f48d40fbe37bc42d486564da006
                       {(attachments[m.id]?.length ?? 0) > 0 && (
                         <ul className="mt-3 space-y-1 border-t border-border pt-3">
                           {attachments[m.id]!.map((a) => (
