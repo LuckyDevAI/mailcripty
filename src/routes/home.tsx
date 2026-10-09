@@ -18,6 +18,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { useI18n } from "@/lib/i18n";
+import securityBillboard from "@/assets/mailcripty-security-billboard.png.asset.json";
 
 export const Route = createFileRoute("/home")({
   head: () => ({
@@ -121,13 +122,15 @@ function HomeLanding() {
       <main className="grid-lines flex-1">
         {/* Hero */}
         <section className="mx-auto w-full max-w-5xl px-6 pb-16 pt-16 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <Lock className="size-3" /> zero-knowledge
-          </span>
-          <h1 className="mt-6 text-balance font-mono text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-            {t("home.hero.h1a")}{" "}
-            <span className="text-gradient">{t("home.hero.h1b")}</span>
-          </h1>
+          <h1 className="sr-only">{t("home.hero.h1a")} {t("home.hero.h1b")}</h1>
+          <img
+            src={securityBillboard.url}
+            alt={t("home.hero.h1a")}
+            width={1024}
+            height={572}
+            fetchPriority="high"
+            className="block h-auto w-full object-contain"
+          />
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">
             {t("home.hero.desc")}
           </p>
