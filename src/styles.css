@@ -611,7 +611,7 @@
 }
 
 /* Cartellone home: testo reale sopra il cartellone vuoto */
-:root { --billboard-ink: #ffffff; --billboard-accent: #7db4ff; }
+:root { --billboard-ink: #ffffff; --billboard-accent: rgb(5, 255, 3); }
 .billboard-container { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; overflow: hidden; container-type: inline-size; }
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
