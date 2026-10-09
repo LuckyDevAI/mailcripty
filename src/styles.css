@@ -624,7 +624,7 @@
   color: var(--billboard-ink); font-family: 'Courier New', Courier, monospace;
   font-weight: 700; font-size: 3.89cqi; line-height: 1.05; letter-spacing: -0.01em;
   transform-origin: center left;
-  transform: perspective(1200px) rotateY(17deg) rotateX(3deg) rotateZ(var(--billboard-tilt)) skewY(-1.5deg);
+  transform: perspective(850px) rotateY(32deg) rotateX(3deg) rotateZ(var(--billboard-tilt)) skewY(-1.5deg);
   text-shadow: 2px 4px 12px rgb(0 0 0 / 0.45);
 }
 .billboard-text > span + span { margin-top: 1cqi; }
