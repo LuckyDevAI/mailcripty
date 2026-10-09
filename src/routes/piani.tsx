@@ -31,7 +31,33 @@ export const Route = createFileRoute("/piani")({
         content: "Scegli lo spazio cifrato: 500 MB gratis, 10 GB a 10 €/anno, 50 GB a 40 €/anno, Enterprise su richiesta.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/piani" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: "MAILCRIPTY",
+          description: "Posta elettronica cifrata end-to-end con architettura zero-knowledge.",
+          brand: { "@type": "Brand", name: "MAILCRIPTY" },
+          url: "https://mailcripty.com/piani",
+          offers: [
+            { name: "Free — 500 MB", price: "0" },
+            { name: "Pro — 10 GB", price: "10" },
+            { name: "Top — 50 GB", price: "40" },
+          ].map((o) => ({
+            "@type": "Offer",
+            name: o.name,
+            price: o.price,
+            priceCurrency: "EUR",
+            availability: "https://schema.org/InStock",
+            url: "https://mailcripty.com/piani",
+          })),
+        }),
+      },
     ],
   }),
   component: PricingPage,
