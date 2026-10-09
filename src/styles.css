@@ -615,11 +615,12 @@
 .billboard-container { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; overflow: hidden; container-type: inline-size; }
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
-  position: absolute; top: 30%; left: 12%; width: 50%; margin: 0; text-align: left;
-  color: var(--billboard-ink); font-family: 'JetBrains Mono', 'Courier New', monospace;
-  font-weight: 700; font-size: 3.4cqw; line-height: 1.35; letter-spacing: -0.02em;
-  transform: perspective(1000px) rotateY(10deg) rotateX(3deg) rotateZ(-1deg);
-  text-shadow: 2px 4px 10px rgb(0 0 0 / 0.4);
+  position: absolute; top: 31.5%; left: 11%; width: 54%; margin: 0; text-align: left;
+  color: var(--billboard-ink); font-family: 'Courier New', Courier, monospace;
+  font-weight: 700; font-size: 3.5cqi; line-height: 1.45; letter-spacing: -0.01em;
+  transform-origin: center left;
+  transform: perspective(1200px) rotateY(17deg) rotateX(3deg) rotateZ(-3.5deg) skewY(-1.5deg);
+  text-shadow: 2px 4px 12px rgb(0 0 0 / 0.45);
 }
-.billboard-text > span + span { margin-top: 0.6em; }
+.billboard-text > span + span { margin-top: 4.5cqi; }
 .billboard-highlight { color: var(--billboard-accent); }
