@@ -631,5 +631,5 @@
 .billboard-highlight { color: var(--billboard-accent); }
 /* Su schermi stretti il lato sinistro (più vicino, quindi più grande) esce sopra il pannello: ridimensiono e abbasso */
 @media (max-width: 640px) {
-  .billboard-text { --billboard-y: 59%; font-size: 5.3cqi; }
+  .billboard-text { --billboard-y: 40%; font-size: 4cqi; }
 }
