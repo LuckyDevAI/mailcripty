@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
-import promoBadge from "@/assets/promo-1-anno.png.asset.json";
+import promoBadge from "@/assets/promo-award-new.png.asset.json";
 import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { BillingDetailsDialog, type BillingData } from "@/components/billing/BillingDetailsDialog";
 
