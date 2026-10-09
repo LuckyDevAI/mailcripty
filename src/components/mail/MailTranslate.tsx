@@ -3,8 +3,7 @@ import { Languages, Loader2, Lock, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { MailBodyText } from "@/components/mail/MailBodyText";
 import { useI18n } from "@/lib/i18n";
-import { useServerFn } from "@tanstack/react-start";
-import { translateMail } from "@/lib/translate.functions";
+import { detectLang, modelFor, translateText } from "@/lib/localTranslate";
 
 const NAMES: Record<string, string> = {
   it: "italiano",
@@ -32,7 +31,7 @@ type Ctx = {
 const MailTranslateCtx = createContext<Ctx | null>(null);
 
 /**
- * Traduzione dell'email eseguita lato server con IA.
+ * Traduzione eseguita interamente sul dispositivo.
  * Il provider tiene lo stato, il pulsante vive nella barra azioni in alto,
  * il corpo tradotto dove prima c'era il testo del messaggio.
  */
@@ -45,32 +44,41 @@ export function MailTranslateProvider({
 }) {
   const { lang } = useI18n();
   const target = NAMES[lang] ? lang : "it";
+  const source = detectLang(text);
   const visible = text.trim().length > 0;
-  const canTranslate = visible;
-  const translateFn = useServerFn(translateMail);
+  const canTranslate = source !== target && !!modelFor(source, target);
 
   const [translatedText, setTranslatedText] = useState<string | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
   const [busy, setBusy] = useState(false);
-  const progress = 0;
+  const [progress, setProgress] = useState(0);
 
   const toggle = () => {
+    if (!canTranslate) {
+      toast.info(source === target ? `Questa email è già in ${NAMES[target] ?? "italiano"}.` : "Traduzione locale non disponibile per questa lingua.");
+      return;
+    }
     if (translatedText) {
       setShowOriginal((v) => !v);
       return;
     }
     setBusy(true);
-    const toastId = toast.loading("Traduzione in corso…");
+    setProgress(0);
+    const toastId = toast.loading("Traduzione in corso sul tuo dispositivo…", {
+      description: "La prima volta scarica il modello (circa 40 MB), poi resta in memoria.",
+    });
     void (async () => {
       try {
-        const r = await translateFn({ data: { text: text.slice(0, 60000), target } });
-        if (!r.ok) throw new Error(r.error);
-        setTranslatedText(r.text);
+        const result = await translateText(text, source, target, setProgress);
+        setTranslatedText(result);
         setShowOriginal(false);
-        toast.success("Email tradotta", { id: toastId });
+        toast.success("Email tradotta", { id: toastId, description: undefined });
       } catch (err) {
         console.error("[traduttore]", err);
-        toast.error(err instanceof Error ? err.message : "Traduzione non riuscita", { id: toastId });
+        toast.error("Traduzione non riuscita", {
+          id: toastId,
+          description: "Controlla la connessione per il primo download del modello e riprova.",
+        });
       } finally {
         setBusy(false);
       }
@@ -114,14 +122,14 @@ export function MailTranslateButton({ className }: { className?: string }) {
       type="button"
       onClick={toggle}
       disabled={busy || !visible}
-      aria-label={`Traduci in ${targetName}`}
-      title={`Traduci in ${targetName}`}
+      aria-label={`Traduci in ${targetName} (locale)`}
+      title={`Traduci in ${targetName} (locale)`}
       className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-primary bg-surface px-1.5 py-0.5 text-[10px] font-medium leading-tight text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-wait disabled:opacity-80 [&_svg]:text-primary${className ? ` ${className}` : ""}`}
     >
       {busy ? (
         <>
           <Loader2 className="size-3! animate-spin" />
-          Traduco
+          {progress > 0 ? `Modello ${progress}%` : "Traduco"}
         </>
       ) : translated ? (
         <>
@@ -146,7 +154,7 @@ export function MailTranslatedBody({ className }: { className?: string }) {
       {translated && !showOriginal && (
         <p className="mt-2 flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
           <Lock className="size-3 text-primary" />
-          Traduzione automatica IA
+          Tradotto sul tuo dispositivo, nessun dato inviato all'esterno
         </p>
       )}
       <MailBodyText text={bodyText} {...(className ? { className } : {})} />
