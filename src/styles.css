@@ -629,3 +629,7 @@
 }
 .billboard-text > span + span { margin-top: 1cqi; }
 .billboard-highlight { color: var(--billboard-accent); }
+/* Su schermi stretti il lato sinistro (più vicino, quindi più grande) esce sopra il pannello: ridimensiono e abbasso */
+@media (max-width: 640px) {
+  .billboard-text { --billboard-y: 45%; font-size: 2.8cqi; }
+}
