@@ -615,8 +615,8 @@
 .billboard-container { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; overflow: hidden; container-type: inline-size; }
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
-  --billboard-x: 11%;      /* posizione orizzontale sul cartellone */
-  --billboard-y: 19%;      /* posizione verticale sul cartellone */
+  --billboard-x: 16.5%;    /* posizione orizzontale sul cartellone (centrato nel pannello) */
+  --billboard-y: 29%;      /* posizione verticale sul cartellone (centrato nel pannello) */
   --billboard-w: 68%;      /* larghezza del blocco di testo */
   --billboard-tilt: -2deg; /* inclinazione del testo */
   position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
@@ -631,5 +631,5 @@
 .billboard-highlight { color: var(--billboard-accent); }
 /* Su schermi stretti il lato sinistro (più vicino, quindi più grande) esce sopra il pannello: ridimensiono e abbasso */
 @media (max-width: 640px) {
-  .billboard-text { --billboard-y: 40%; font-size: 4cqi; }
+  .billboard-text { --billboard-y: 47%; font-size: 4cqi; }
 }
