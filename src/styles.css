@@ -615,10 +615,10 @@
 .billboard-container { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; overflow: hidden; container-type: inline-size; }
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
-  --billboard-x: 12%;      /* posizione orizzontale sul cartellone */
-  --billboard-y: 13%;      /* posizione verticale sul cartellone */
+  --billboard-x: 15%;      /* posizione orizzontale sul cartellone */
+  --billboard-y: 17%;      /* posizione verticale sul cartellone */
   --billboard-w: 60%;      /* larghezza del blocco di testo */
-  --billboard-tilt: -10deg;/* inclinazione del testo */
+  --billboard-tilt: -6deg; /* inclinazione del testo */
   position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
   margin: 0; text-align: left;
   color: var(--billboard-ink); font-family: 'Courier New', Courier, monospace;
