@@ -15,5 +15,5 @@
 - [x] Ridurre lo sblocco a 3 ore, bloccare automaticamente la cassetta e aggiornare l'avviso.
 
 ## Link e promemoria
-- [ ] Link lunghi mostrati corti nelle email
-- [ ] Promemoria evento a tendina (minuti/ore/giorni)
+- [x] Link lunghi mostrati corti nelle email
+- [x] Promemoria evento a tendina (minuti/ore/giorni)
