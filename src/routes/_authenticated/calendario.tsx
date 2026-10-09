@@ -326,3 +326,9 @@ function CalendarPage() {
     </div>
   );
 }
+
+function formatReminder(min: number): string {
+  if (min % 1440 === 0) return `${min / 1440} ${min === 1440 ? "giorno" : "giorni"}`;
+  if (min % 60 === 0) return `${min / 60} ${min === 60 ? "ora" : "ore"}`;
+  return `${min} ${min === 1 ? "minuto" : "minuti"}`;
+}
