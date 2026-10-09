@@ -33,3 +33,6 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 ## Account settings
 
 - Keep account and interface preferences on the existing authenticated /dashboard route rather than a separate dialog, so old account links and checkout returns remain valid.
+
+## Local translation
+- Translate bounded prose segments individually in the browser worker and keep URLs/email addresses outside inference; validate output before displaying it to prevent corrupted links and runaway repetition.
