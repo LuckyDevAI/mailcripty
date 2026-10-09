@@ -139,6 +139,7 @@ function HomeLanding() {
                 {t("home.hero.h1b_tail")}
               </span>
             </h1>
+            <p className="billboard-sub">{t("home.hero.h1c")}</p>
           </div>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">
             {t("home.hero.desc")}
