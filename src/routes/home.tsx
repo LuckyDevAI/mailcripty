@@ -133,7 +133,10 @@ function HomeLanding() {
             />
             <h1 className="billboard-text">
               <span className="block">{t("home.hero.h1a")}</span>
-              <span className="billboard-highlight block">{t("home.hero.h1b")}</span>
+              <span className="billboard-highlight block">
+                {t("home.hero.h1b")}
+                <span className="billboard-accent">{t("home.hero.h1b_tail")}</span>
+              </span>
             </h1>
           </div>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">
