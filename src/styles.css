@@ -618,7 +618,7 @@
   --billboard-x: 16.5%;    /* posizione orizzontale sul cartellone (centrato nel pannello) */
   --billboard-y: 26%;      /* posizione verticale sul cartellone (centrato nel pannello) */
   --billboard-w: 68%;      /* larghezza del blocco di testo */
-  --billboard-tilt: -2deg; /* inclinazione del testo */
+  --billboard-tilt: -15deg; /* inclinazione del testo */
   position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
   margin: 0; text-align: left;
   color: var(--billboard-ink); font-family: 'Courier New', Courier, monospace;
