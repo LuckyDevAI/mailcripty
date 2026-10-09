@@ -616,20 +616,20 @@
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
   --billboard-x: 17%;
-  --billboard-y: 26%;
+  --billboard-cy: 44.35%;
   --billboard-w: 38%;
-  position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
+  position: absolute; top: var(--billboard-cy); left: var(--billboard-x); width: var(--billboard-w);
   margin: 0; text-align: left;
   color: var(--billboard-ink); font-family: 'Courier New', Courier, monospace;
   font-weight: 700; font-size: 3.2cqi; line-height: 1; letter-spacing: 0;
   transform-origin: center;
-  transform: none;
+  transform: translateY(-50%);
   text-shadow: 2px 4px 12px rgb(0 0 0 / 0.45);
 }
 /* Tra la scritta bianca e quella azzurra: 1,5 righe vuote (line-height è 1, quindi 1,5 × font-size) */
 .billboard-text > span + span { margin-top: 4.8cqi; }
 .billboard-highlight { color: var(--billboard-accent); }
 @media (max-width: 640px) {
-  .billboard-text { --billboard-x: 16%; --billboard-y: 25%; --billboard-w: 39%; font-size: 3.1cqi; }
+  .billboard-text { --billboard-x: 16%; --billboard-w: 39%; font-size: 3.1cqi; }
   .billboard-text > span + span { margin-top: 4.65cqi; }
 }
