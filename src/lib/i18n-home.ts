@@ -18,7 +18,7 @@ const it: Dict = {
   "home.problem.alert1": "Privacy sempre meno rispettata.",
   "home.problem.alert2a": "A.I. sempre più potenti,",
   "home.problem.alert2b": "a volte fuori controllo.",
-  "home.problem.alert3": "Chiudi la porta delle tue emails.",
+  "home.problem.alert3": "Chiudi la porta delle tue Emails.",
   "home.problem.1t": "Fatture e coordinate bancarie",
   "home.problem.1d":
     "Facili prede per attacchi di tipo BEC (Business Email Compromise) e deviazione pagamenti.",
@@ -157,7 +157,7 @@ const en: Dict = {
   "home.problem.alert1": "Privacy is respected less and less.",
   "home.problem.alert2a": "A.I. systems grow ever more powerful,",
   "home.problem.alert2b": "sometimes beyond control.",
-  "home.problem.alert3": "Lock the door on your email.",
+  "home.problem.alert3": "Lock the door on your Emails.",
   "home.problem.1t": "Invoices and bank details",
   "home.problem.1d": "Easy prey for BEC (Business Email Compromise) attacks and payment diversion.",
   "home.problem.2t": "Agreements and NDAs",
@@ -294,7 +294,7 @@ const es: Dict = {
   "home.problem.alert1": "La privacidad se respeta cada vez menos.",
   "home.problem.alert2a": "IAs cada vez más potentes,",
   "home.problem.alert2b": "a veces fuera de control.",
-  "home.problem.alert3": "Cierra la puerta de tus correos.",
+  "home.problem.alert3": "Cierra la puerta de tus Emails.",
   "home.problem.1t": "Facturas y datos bancarios",
   "home.problem.1d":
     "Presa fácil de los ataques BEC (Business Email Compromise) y del desvío de pagos.",
@@ -434,7 +434,7 @@ const fr: Dict = {
   "home.problem.alert1": "La vie privée est de moins en moins respectée.",
   "home.problem.alert2a": "Des IA de plus en plus puissantes,",
   "home.problem.alert2b": "parfois hors de contrôle.",
-  "home.problem.alert3": "Fermez la porte de vos e-mails.",
+  "home.problem.alert3": "Fermez la porte de vos Emails.",
   "home.problem.1t": "Factures et coordonnées bancaires",
   "home.problem.1d":
     "Proies faciles des attaques BEC (Business Email Compromise) et du détournement de paiements.",
@@ -574,7 +574,7 @@ const de: Dict = {
   "home.problem.alert1": "Privatsphäre wird immer weniger respektiert.",
   "home.problem.alert2a": "KI-Systeme werden immer mächtiger,",
   "home.problem.alert2b": "manchmal unkontrollierbar.",
-  "home.problem.alert3": "Schließen Sie die Tür Ihrer E-Mails.",
+  "home.problem.alert3": "Schließen Sie die Tür Ihrer Emails.",
   "home.problem.1t": "Rechnungen und Bankdaten",
   "home.problem.1d":
     "Leichte Beute für BEC-Angriffe (Business Email Compromise) und Zahlungsumleitung.",
@@ -714,7 +714,7 @@ const pt: Dict = {
   "home.problem.alert1": "A privacidade é cada vez menos respeitada.",
   "home.problem.alert2a": "IAs cada vez mais poderosas,",
   "home.problem.alert2b": "por vezes fora de controlo.",
-  "home.problem.alert3": "Feche a porta dos seus e-mails.",
+  "home.problem.alert3": "Feche a porta dos seus Emails.",
   "home.problem.1t": "Faturas e dados bancários",
   "home.problem.1d":
     "Presa fácil para ataques BEC (Business Email Compromise) e desvio de pagamentos.",
