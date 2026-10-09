@@ -7,7 +7,7 @@ const it: Dict = {
   "home.hero.h1a": "La tua Email non è un cartellone pubblicitario.",
   "home.hero.h1b": "Rendila ",
   "home.hero.h1b_word": "illeggibile",
-  "home.hero.h1b_tail": " a chiunque tranne a te.",
+  "home.hero.h1b_tail": " a chiunque tranne che a te.",
   "home.hero.h1c": "Tutti dovrebbero averla.",
   "home.hero.desc":
     "Contratti, contabili di bonifico, dati fiscali e comunicazioni confidenziali. Ogni giorno le email standard viaggiano in chiaro. MailCripty protegge aziende e privati con crittografia end-to-end a prova di intercettazione. Zero tracking, zero compromessi.",
