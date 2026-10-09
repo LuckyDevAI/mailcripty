@@ -51,22 +51,39 @@ export const checkHandleAvailable = createServerFn({ method: 'POST' })
 
 
 /**
- * Risolve il nome utente digitato all'accesso nell'indirizzo reale dell'account.
- * Sugli indirizzi @mailcripty.com i punti non contano (regole stile Gmail):
- * algeri.luca@ e algeriluca@ portano allo stesso account.
+ * Accesso con indirizzo @mailcripty.com (i punti non contano, regole stile Gmail).
+ * L'email reale dell'account non viene mai restituita a chi non conosce la password:
+ * l'accesso avviene qui e al browser tornano solo i token di sessione.
  */
-export const resolveLoginEmail = createServerFn({ method: 'POST' })
+export const signInWithAddress = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) =>
-    z.object({ address: z.string().trim().toLowerCase().min(3).max(255) }).parse(data),
+    z
+      .object({
+        address: z.string().trim().toLowerCase().min(3).max(255),
+        password: z.string().min(1).max(1024),
+      })
+      .parse(data),
   )
   .handler(async ({ data }) => {
-    if (!data.address.endsWith('@mailcripty.com')) return { email: data.address }
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: email, error } = await supabaseAdmin.rpc('resolve_login_email' as never, {
-      _address: data.address,
-    } as never)
-    if (error) return { email: data.address }
-    return { email: (email as string | null) ?? data.address }
+    let email = data.address
+    if (email.endsWith('@mailcripty.com')) {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const { data: resolved } = await supabaseAdmin.rpc('resolve_login_email' as never, {
+        _address: email,
+      } as never)
+      if (typeof resolved === 'string' && resolved) email = resolved
+    }
+    const { createClient } = await import('@supabase/supabase-js')
+    const client = createClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!, {
+      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    })
+    const { data: auth, error } = await client.auth.signInWithPassword({ email, password: data.password })
+    if (error || !auth.session) return { ok: false as const, error: 'Credenziali non valide' }
+    return {
+      ok: true as const,
+      access_token: auth.session.access_token,
+      refresh_token: auth.session.refresh_token,
+    }
   })
 
 /** Ricerca del destinatario MailCripty (chiave pubblica) per gli utenti attivi. */

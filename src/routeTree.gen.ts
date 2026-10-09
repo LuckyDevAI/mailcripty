@@ -21,6 +21,7 @@ import { Route as EulaRouteImport } from './routes/eula'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RimborsiRouteImport } from './routes/rimborsi'
@@ -28,6 +29,7 @@ import { Route as SicurezzaRouteImport } from './routes/sicurezza'
 import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
 import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
 import { Route as WarrantCanaryRouteImport } from './routes/warrant-canary'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAziendaRouteImport } from './routes/_authenticated/azienda'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -39,6 +41,7 @@ import { Route as AuthenticatedOrgRouteImport } from './routes/_authenticated/or
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
 import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
 import { Route as SicuroTokenRouteImport } from './routes/sicuro.$token'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
 import { Route as ApiPublicCryptoSourceRouteImport } from './routes/api/public/crypto-source'
@@ -46,6 +49,7 @@ import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
 import { Route as ApiPublicOauthGmailReturnRouteImport } from './routes/api/public/oauth-gmail-return'
+import { Route as ApiPublicSendRouteImport } from './routes/api/public/send'
 import { Route as ApiPublicSpamRetrainRouteImport } from './routes/api/public/spam-retrain'
 import { Route as OauthGmailReturnRouteImport } from './routes/oauth/gmail/return'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
@@ -112,6 +116,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PianiRoute = PianiRouteImport.update({
   id: '/piani',
   path: '/piani',
@@ -147,6 +156,12 @@ const WarrantCanaryRoute = WarrantCanaryRouteImport.update({
   path: '/warrant-canary',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAziendaRoute = AuthenticatedAziendaRouteImport.update({
   id: '/azienda',
   path: '/azienda',
@@ -203,6 +218,11 @@ const SicuroTokenRoute = SicuroTokenRouteImport.update({
   path: '/sicuro/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -240,6 +260,11 @@ const ApiPublicOauthGmailReturnRoute =
     path: '/api/public/oauth-gmail-return',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicSendRoute = ApiPublicSendRouteImport.update({
+  id: '/api/public/send',
+  path: '/api/public/send',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSpamRetrainRoute = ApiPublicSpamRetrainRouteImport.update({
   id: '/api/public/spam-retrain',
   path: '/api/public/spam-retrain',
@@ -285,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/rimborsi': typeof RimborsiRoute
@@ -292,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/azienda': typeof AuthenticatedAziendaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -303,12 +330,14 @@ export interface FileRoutesByFullPath {
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
+  '/api/public/send': typeof ApiPublicSendRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -329,6 +358,7 @@ export interface FileRoutesByTo {
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/rimborsi': typeof RimborsiRoute
@@ -336,6 +366,7 @@ export interface FileRoutesByTo {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/azienda': typeof AuthenticatedAziendaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -347,12 +378,14 @@ export interface FileRoutesByTo {
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
+  '/api/public/send': typeof ApiPublicSendRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -375,6 +408,7 @@ export interface FileRoutesById {
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
   '/privacy': typeof PrivacyRoute
   '/rimborsi': typeof RimborsiRoute
@@ -382,6 +416,7 @@ export interface FileRoutesById {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/azienda': typeof AuthenticatedAziendaRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -393,12 +428,14 @@ export interface FileRoutesById {
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/sicuro/$token': typeof SicuroTokenRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
+  '/api/public/send': typeof ApiPublicSendRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -421,6 +458,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/home'
     | '/login'
+    | '/mcp'
     | '/piani'
     | '/privacy'
     | '/rimborsi'
@@ -428,6 +466,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/.well-known/oauth-protected-resource'
     | '/azienda'
     | '/calendario'
     | '/dashboard'
@@ -439,12 +478,14 @@ export interface FileRouteTypes {
     | '/rubrica'
     | '/api/support-chat'
     | '/sicuro/$token'
+    | '/.lovable/oauth/consent'
     | '/admin/versioni'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/oauth-gmail-return'
+    | '/api/public/send'
     | '/api/public/spam-retrain'
     | '/oauth/gmail/return'
     | '/admin/'
@@ -465,6 +506,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/home'
     | '/login'
+    | '/mcp'
     | '/piani'
     | '/privacy'
     | '/rimborsi'
@@ -472,6 +514,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/.well-known/oauth-protected-resource'
     | '/azienda'
     | '/calendario'
     | '/dashboard'
@@ -483,12 +526,14 @@ export interface FileRouteTypes {
     | '/rubrica'
     | '/api/support-chat'
     | '/sicuro/$token'
+    | '/.lovable/oauth/consent'
     | '/admin/versioni'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/oauth-gmail-return'
+    | '/api/public/send'
     | '/api/public/spam-retrain'
     | '/oauth/gmail/return'
     | '/admin'
@@ -510,6 +555,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/home'
     | '/login'
+    | '/mcp'
     | '/piani'
     | '/privacy'
     | '/rimborsi'
@@ -517,6 +563,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/azienda'
     | '/_authenticated/calendario'
     | '/_authenticated/dashboard'
@@ -528,12 +575,14 @@ export interface FileRouteTypes {
     | '/_authenticated/rubrica'
     | '/api/support-chat'
     | '/sicuro/$token'
+    | '/.lovable/oauth/consent'
     | '/_authenticated/admin/versioni'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/oauth-gmail-return'
+    | '/api/public/send'
     | '/api/public/spam-retrain'
     | '/oauth/gmail/return'
     | '/_authenticated/admin/'
@@ -556,6 +605,7 @@ export interface RootRouteChildren {
   GdprRoute: typeof GdprRoute
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
+  McpRoute: typeof McpRoute
   PianiRoute: typeof PianiRoute
   PrivacyRoute: typeof PrivacyRoute
   RimborsiRoute: typeof RimborsiRoute
@@ -563,13 +613,16 @@ export interface RootRouteChildren {
   TrasparenzaRoute: typeof TrasparenzaRoute
   Verifica2faRoute: typeof Verifica2faRoute
   WarrantCanaryRoute: typeof WarrantCanaryRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
   ApiPublicOauthGmailReturnRoute: typeof ApiPublicOauthGmailReturnRoute
+  ApiPublicSendRoute: typeof ApiPublicSendRoute
   ApiPublicSpamRetrainRoute: typeof ApiPublicSpamRetrainRoute
   OauthGmailReturnRoute: typeof OauthGmailReturnRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -664,6 +717,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/piani': {
       id: '/piani'
       path: '/piani'
@@ -711,6 +771,13 @@ declare module '@tanstack/react-router' {
       path: '/warrant-canary'
       fullPath: '/warrant-canary'
       preLoaderRoute: typeof WarrantCanaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/azienda': {
@@ -790,6 +857,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SicuroTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/admin'
@@ -837,6 +911,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/oauth-gmail-return'
       fullPath: '/api/public/oauth-gmail-return'
       preLoaderRoute: typeof ApiPublicOauthGmailReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/send': {
+      id: '/api/public/send'
+      path: '/api/public/send'
+      fullPath: '/api/public/send'
+      preLoaderRoute: typeof ApiPublicSendRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/spam-retrain': {
@@ -928,6 +1009,7 @@ const rootRouteChildren: RootRouteChildren = {
   GdprRoute: GdprRoute,
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
+  McpRoute: McpRoute,
   PianiRoute: PianiRoute,
   PrivacyRoute: PrivacyRoute,
   RimborsiRoute: RimborsiRoute,
@@ -935,13 +1017,17 @@ const rootRouteChildren: RootRouteChildren = {
   TrasparenzaRoute: TrasparenzaRoute,
   Verifica2faRoute: Verifica2faRoute,
   WarrantCanaryRoute: WarrantCanaryRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
   SicuroTokenRoute: SicuroTokenRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,
   ApiPublicOauthGmailReturnRoute: ApiPublicOauthGmailReturnRoute,
+  ApiPublicSendRoute: ApiPublicSendRoute,
   ApiPublicSpamRetrainRoute: ApiPublicSpamRetrainRoute,
   OauthGmailReturnRoute: OauthGmailReturnRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,

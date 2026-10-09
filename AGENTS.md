@@ -11,4 +11,25 @@
 
 Mail in entrata: nelle alternative MIME preferire la parte HTML convertita in testo se conserva collegamenti, perché la parte plain può omettere gli URL dei pulsanti; mostrare solo link HTTPS/HTTP senza eseguire HTML remoto.
 
+Incoming mail stores the MIME From address in sender_email and keeps the SMTP envelope sender in external_address, because bounce addresses must not replace the visible sender or reply target.
+
 Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `emojiFilter` (filtro CSS applicato solo in `ThemePicker`), così un tema mostra un'icona del colore richiesto (es. Orange Moon = 🌙 con `hue-rotate(-30deg) saturate(3)`) senza dipendere dal colore nativo del font emoji della piattaforma.
+
+## Dipendenze
+
+- `package.json` deve contenere solo pacchetti realmente pubblicati: dopo ogni modifica, rigenerare `bun.lock` (`bun install`) e `package-lock.json` (`npm install --package-lock-only`), perché l'anteprima installa con bun e il workflow MSIX su GitHub installa con npm.
+- La posta in entrata inoltra il MIME grezzo in base64 e lo analizza lato server con `postal-mime`; il parser manuale del Worker resta solo come fallback per testo e compatibilità.
+- L'invio usa due comandi espliciti: quello cifrato conserva la cifratura interna o il link protetto esterno, quello non cifrato richiede conferma e salva il testo in chiaro; la separazione evita di inviare inconsapevolmente contenuti leggibili.
+
+## Dati e prestazioni
+
+- Conteggi e somme sulla posta si calcolano nel database (es. `mailbox_storage_bytes()`, `security invoker` così RLS resta valido), non scaricando le righe: il corpo cifrato di ogni email è pesante e al client serve solo il risultato.
+- Le colonne pesanti (corpo ed envelope cifrato) si scaricano solo quando servono davvero, ad esempio all'apertura della sezione "Esporta email"; all'avvio della dashboard bastano `id, recipient_id, read_at`.
+
+## Marchio
+
+- Render brand marks through the shared Logo component and derive desktop/browser icons from the favicon source, so web and desktop stay visually consistent.
+
+## Account settings
+
+- Keep account and interface preferences on the existing authenticated /dashboard route rather than a separate dialog, so old account links and checkout returns remain valid.

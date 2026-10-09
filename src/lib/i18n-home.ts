@@ -3,7 +3,7 @@ type Dict = Record<string, string>;
 
 const it: Dict = {
   "home.nav.plans": "Piani",
-  "home.nav.create": "Crea account",
+  "home.nav.create": "Crea / Login",
   "home.hero.h1a": "La tua posta non è un cartellone pubblicitario.",
   "home.hero.h1b": "Rendila illeggibile a chiunque tranne a te.",
   "home.hero.desc":
@@ -15,6 +15,10 @@ const it: Dict = {
   "home.problem.title": "Il Problema: l'illusione della sicurezza via email",
   "home.problem.desc":
     "Inviare un'email tradizionale equivale a spedire una cartolina postale: chiunque si trovi lungo il tragitto (provider di rete, server terzi, attaccanti man-in-the-middle) può leggerne il contenuto.",
+  "home.problem.alert1": "Privacy sempre meno rispettata.",
+  "home.problem.alert2a": "A.I. sempre più potenti,",
+  "home.problem.alert2b": "a volte fuori controllo.",
+  "home.problem.alert3": "Chiudi la porta delle tue emails.",
   "home.problem.1t": "Fatture e coordinate bancarie",
   "home.problem.1d":
     "Facili prede per attacchi di tipo BEC (Business Email Compromise) e deviazione pagamenti.",
@@ -138,7 +142,7 @@ const it: Dict = {
 
 const en: Dict = {
   "home.nav.plans": "Plans",
-  "home.nav.create": "Create account",
+  "home.nav.create": "Create / Login",
   "home.hero.h1a": "Your mail is not a billboard.",
   "home.hero.h1b": "Make it unreadable to everyone but you.",
   "home.hero.desc":
@@ -150,6 +154,10 @@ const en: Dict = {
   "home.problem.title": "The problem: the illusion of email security",
   "home.problem.desc":
     "Sending a traditional email is like mailing a postcard: anyone along the way (network providers, third-party servers, man-in-the-middle attackers) can read its contents.",
+  "home.problem.alert1": "Privacy is respected less and less.",
+  "home.problem.alert2a": "A.I. systems grow ever more powerful,",
+  "home.problem.alert2b": "sometimes beyond control.",
+  "home.problem.alert3": "Lock the door on your email.",
   "home.problem.1t": "Invoices and bank details",
   "home.problem.1d": "Easy prey for BEC (Business Email Compromise) attacks and payment diversion.",
   "home.problem.2t": "Agreements and NDAs",
@@ -271,7 +279,7 @@ const en: Dict = {
 
 const es: Dict = {
   "home.nav.plans": "Planes",
-  "home.nav.create": "Crear cuenta",
+  "home.nav.create": "Crear / Acceder",
   "home.hero.h1a": "Tu correo no es una valla publicitaria.",
   "home.hero.h1b": "Hazlo ilegible para todos menos para ti.",
   "home.hero.desc":
@@ -283,6 +291,10 @@ const es: Dict = {
   "home.problem.title": "El problema: la ilusión de la seguridad por correo",
   "home.problem.desc":
     "Enviar un correo tradicional equivale a mandar una postal: cualquiera en el trayecto (proveedores de red, servidores de terceros, atacantes man-in-the-middle) puede leer su contenido.",
+  "home.problem.alert1": "La privacidad se respeta cada vez menos.",
+  "home.problem.alert2a": "IAs cada vez más potentes,",
+  "home.problem.alert2b": "a veces fuera de control.",
+  "home.problem.alert3": "Cierra la puerta de tus correos.",
   "home.problem.1t": "Facturas y datos bancarios",
   "home.problem.1d":
     "Presa fácil de los ataques BEC (Business Email Compromise) y del desvío de pagos.",
@@ -407,7 +419,7 @@ const es: Dict = {
 
 const fr: Dict = {
   "home.nav.plans": "Offres",
-  "home.nav.create": "Créer un compte",
+  "home.nav.create": "Créer / Connexion",
   "home.hero.h1a": "Votre courrier n'est pas un panneau publicitaire.",
   "home.hero.h1b": "Rendez-le illisible pour tous, sauf pour vous.",
   "home.hero.desc":
@@ -419,6 +431,10 @@ const fr: Dict = {
   "home.problem.title": "Le problème : l'illusion de la sécurité par e-mail",
   "home.problem.desc":
     "Envoyer un e-mail traditionnel revient à envoyer une carte postale : toute personne sur le trajet (fournisseurs réseau, serveurs tiers, attaquants man-in-the-middle) peut en lire le contenu.",
+  "home.problem.alert1": "La vie privée est de moins en moins respectée.",
+  "home.problem.alert2a": "Des IA de plus en plus puissantes,",
+  "home.problem.alert2b": "parfois hors de contrôle.",
+  "home.problem.alert3": "Fermez la porte de vos e-mails.",
   "home.problem.1t": "Factures et coordonnées bancaires",
   "home.problem.1d":
     "Proies faciles des attaques BEC (Business Email Compromise) et du détournement de paiements.",
@@ -543,7 +559,7 @@ const fr: Dict = {
 
 const de: Dict = {
   "home.nav.plans": "Tarife",
-  "home.nav.create": "Konto erstellen",
+  "home.nav.create": "Erstellen / Anmelden",
   "home.hero.h1a": "Ihre Post ist keine Reklametafel.",
   "home.hero.h1b": "Machen Sie sie für alle unlesbar – außer für Sie.",
   "home.hero.desc":
@@ -555,6 +571,10 @@ const de: Dict = {
   "home.problem.title": "Das Problem: die Illusion von E-Mail-Sicherheit",
   "home.problem.desc":
     "Eine klassische E-Mail zu senden ist wie eine Postkarte zu verschicken: Jeder auf dem Weg (Netzanbieter, Drittserver, Man-in-the-Middle-Angreifer) kann den Inhalt lesen.",
+  "home.problem.alert1": "Privatsphäre wird immer weniger respektiert.",
+  "home.problem.alert2a": "KI-Systeme werden immer mächtiger,",
+  "home.problem.alert2b": "manchmal unkontrollierbar.",
+  "home.problem.alert3": "Schließen Sie die Tür Ihrer E-Mails.",
   "home.problem.1t": "Rechnungen und Bankdaten",
   "home.problem.1d":
     "Leichte Beute für BEC-Angriffe (Business Email Compromise) und Zahlungsumleitung.",
@@ -679,7 +699,7 @@ const de: Dict = {
 
 const pt: Dict = {
   "home.nav.plans": "Planos",
-  "home.nav.create": "Criar conta",
+  "home.nav.create": "Criar / Entrar",
   "home.hero.h1a": "O seu correio não é um outdoor.",
   "home.hero.h1b": "Torne-o ilegível para todos exceto para si.",
   "home.hero.desc":
@@ -691,6 +711,10 @@ const pt: Dict = {
   "home.problem.title": "O problema: a ilusão da segurança por e-mail",
   "home.problem.desc":
     "Enviar um e-mail tradicional é como enviar um postal: qualquer pessoa no percurso (operadores de rede, servidores terceiros, atacantes man-in-the-middle) pode ler o conteúdo.",
+  "home.problem.alert1": "A privacidade é cada vez menos respeitada.",
+  "home.problem.alert2a": "IAs cada vez mais poderosas,",
+  "home.problem.alert2b": "por vezes fora de controlo.",
+  "home.problem.alert3": "Feche a porta dos seus e-mails.",
   "home.problem.1t": "Faturas e dados bancários",
   "home.problem.1d":
     "Presa fácil para ataques BEC (Business Email Compromise) e desvio de pagamentos.",
@@ -815,7 +839,7 @@ const pt: Dict = {
 
 const ru: Dict = {
   "home.nav.plans": "Тарифы",
-  "home.nav.create": "Создать аккаунт",
+  "home.nav.create": "Создать / Войти",
   "home.hero.h1a": "Ваша почта — не рекламный щит.",
   "home.hero.h1b": "Сделайте её нечитаемой для всех, кроме вас.",
   "home.hero.desc":
@@ -827,6 +851,10 @@ const ru: Dict = {
   "home.problem.title": "Проблема: иллюзия безопасности электронной почты",
   "home.problem.desc":
     "Отправить обычное письмо — всё равно что послать открытку: любой на пути (сетевые провайдеры, сторонние серверы, атакующие «человек посередине») может прочитать содержимое.",
+  "home.problem.alert1": "Конфиденциальность соблюдают всё меньше.",
+  "home.problem.alert2a": "ИИ становятся всё могущественнее,",
+  "home.problem.alert2b": "порой вне контроля.",
+  "home.problem.alert3": "Закройте дверь вашей переписке.",
   "home.problem.1t": "Счета и банковские реквизиты",
   "home.problem.1d":
     "Лёгкая добыча для атак BEC (Business Email Compromise) и подмены платёжных данных.",
@@ -951,7 +979,7 @@ const ru: Dict = {
 
 const zh: Dict = {
   "home.nav.plans": "套餐",
-  "home.nav.create": "创建账户",
+  "home.nav.create": "创建 / 登录",
   "home.hero.h1a": "你的邮件不是广告牌。",
   "home.hero.h1b": "让除你之外的任何人都无法读取。",
   "home.hero.desc":
@@ -962,6 +990,10 @@ const zh: Dict = {
   "home.problem.title": "问题：电子邮件安全的假象",
   "home.problem.desc":
     "发送传统邮件就像寄一张明信片：途中的任何一方（网络提供商、第三方服务器、中间人攻击者）都能读取内容。",
+  "home.problem.alert1": "隐私越来越不被尊重。",
+  "home.problem.alert2a": "人工智能越来越强大，",
+  "home.problem.alert2b": "有时甚至失控。",
+  "home.problem.alert3": "为你的邮件关上门。",
   "home.problem.1t": "发票与银行账号",
   "home.problem.1d": "极易成为 BEC（商业邮件诈骗）攻击和付款劫持的目标。",
   "home.problem.2t": "协议与保密协议",
@@ -1069,7 +1101,7 @@ const zh: Dict = {
 
 const hi: Dict = {
   "home.nav.plans": "योजनाएँ",
-  "home.nav.create": "खाता बनाएँ",
+  "home.nav.create": "बनाएँ / लॉगिन",
   "home.hero.h1a": "आपका मेल कोई विज्ञापन बोर्ड नहीं है।",
   "home.hero.h1b": "इसे आपके सिवा सबके लिए अपठनीय बनाइए।",
   "home.hero.desc":
@@ -1081,6 +1113,10 @@ const hi: Dict = {
   "home.problem.title": "समस्या: ईमेल सुरक्षा का भ्रम",
   "home.problem.desc":
     "पारंपरिक ईमेल भेजना पोस्टकार्ड भेजने जैसा है: रास्ते में मौजूद कोई भी (नेटवर्क प्रदाता, थर्ड-पार्टी सर्वर, मैन-इन-द-मिडल हमलावर) उसकी सामग्री पढ़ सकता है।",
+  "home.problem.alert1": "गोपनीयता का सम्मान दिन-प्रतिदिन कम होता जा रहा है।",
+  "home.problem.alert2a": "ए.आई. दिन-प्रतिदिन अधिक शक्तिशाली,",
+  "home.problem.alert2b": "कभी-कभी नियंत्रण से बाहर।",
+  "home.problem.alert3": "अपने ईमेल का द्वार बंद करें।",
   "home.problem.1t": "चालान और बैंक विवरण",
   "home.problem.1d": "BEC (बिज़नेस ईमेल कॉम्प्रोमाइज़) हमलों और भुगतान मोड़ने का आसान शिकार।",
   "home.problem.2t": "समझौते और NDA",
@@ -1197,7 +1233,7 @@ const hi: Dict = {
 
 const bn: Dict = {
   "home.nav.plans": "প্ল্যান",
-  "home.nav.create": "অ্যাকাউন্ট তৈরি করুন",
+  "home.nav.create": "তৈরি / লগইন",
   "home.hero.h1a": "আপনার মেইল কোনো বিলবোর্ড নয়।",
   "home.hero.h1b": "আপনি ছাড়া আর কারও কাছে একে অপাঠ্য করে তুলুন।",
   "home.hero.desc":
@@ -1208,6 +1244,10 @@ const bn: Dict = {
   "home.problem.title": "সমস্যা: ইমেইল নিরাপত্তার বিভ্রম",
   "home.problem.desc":
     "প্রচলিত ইমেইল পাঠানো মানে পোস্টকার্ড পাঠানো: পথে থাকা যে কেউ (নেটওয়ার্ক সরবরাহকারী, তৃতীয় পক্ষের সার্ভার, ম্যান-ইন-দ্য-মিডল আক্রমণকারী) এর বিষয়বস্তু পড়তে পারে।",
+  "home.problem.alert1": "গোপনীয়তার সম্মান ক্রমশ কমে যাচ্ছে।",
+  "home.problem.alert2a": "এআই ক্রমশ শক্তিশালী,",
+  "home.problem.alert2b": "কখনও নিয়ন্ত্রণের বাইরে।",
+  "home.problem.alert3": "আপনার ইমেলের দরজা বন্ধ করুন।",
   "home.problem.1t": "চালান ও ব্যাংক তথ্য",
   "home.problem.1d": "BEC (বিজনেস ইমেইল কম্প্রোমাইজ) আক্রমণ ও পেমেন্ট সরানোর সহজ শিকার।",
   "home.problem.2t": "চুক্তি ও NDA",

@@ -10,7 +10,8 @@ import { useI18n } from "@/lib/i18n";
 import { offerCredentialSave } from "@/lib/passkey";
 import { MAIL_DOMAIN } from "@/components/auth/HandleField";
 import { mfaPending } from "@/lib/mfa";
-import { resolveLoginEmail } from "@/lib/directory.functions";
+import { signInWithAddress } from "@/lib/directory.functions";
+import { goToPendingNext } from "@/lib/mcp-return";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -46,10 +47,11 @@ function LoginPage() {
     const typed = raw.includes("@") ? raw : raw + MAIL_DOMAIN;
     setLoading(true);
     // I punti non contano su @mailcripty.com: risolviamo l'indirizzo reale.
-    const { email } = await resolveLoginEmail({ data: { address: typed } }).catch(() => ({
-      email: typed,
-    }));
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const res = await signInWithAddress({ data: { address: typed, password } }).catch(() => null);
+    const { data: sess, error } = res?.ok
+      ? await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token })
+      : { data: null, error: new Error(res?.error ?? "Credenziali non valide") };
+    const email = sess?.user?.email ?? typed;
     setLoading(false);
     if (error) {
       toast.error(t("err.signin"), { description: error.message });
@@ -60,6 +62,7 @@ function LoginPage() {
       navigate({ to: "/verifica-2fa", replace: true });
       return;
     }
+    if (goToPendingNext()) return;
     navigate({ to: "/mailcripty", replace: true });
   };
 

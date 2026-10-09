@@ -224,7 +224,7 @@ function ContactsPage() {
           {aliasOpen && (
             <div className="mt-3 space-y-1.5 rounded-lg border border-border bg-surface-raised p-2.5">
               <p className="text-[11px] font-semibold">Nuovo alias</p>
-              <div className="flex items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
+              <div className="flex items-stretch rounded-md border-2 border-ring bg-surface focus-within:ring-1 focus-within:ring-ring">
                 <Input
                   aria-label="Nome dell'alias"
                   value={aliasHandle}

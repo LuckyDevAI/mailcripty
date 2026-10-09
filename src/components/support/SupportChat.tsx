@@ -7,7 +7,7 @@ import { TURNSTILE_ENABLED } from "@/lib/turnstile";
 
 export const SUPPORT_CHAT_EVENT = "mailcripty:open-support";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = { role: "user" | "assistant"; content: string; sig?: string };
 
 const FAQ_KEYS = ["support.faq1", "support.faq2", "support.faq3", "support.faq4"];
 
@@ -18,8 +18,14 @@ export function SupportChat() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [token, setTokenState] = useState("");
+  const [needsVerify, setNeedsVerify] = useState(false);
   const tokenRef = useRef("");
-  const setToken = (v: string) => { tokenRef.current = v; setTokenState(v); };
+  const sessionRef = useRef("");
+  const setToken = (v: string) => {
+    tokenRef.current = v;
+    setTokenState(v);
+    if (v) setNeedsVerify(false);
+  };
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -44,12 +50,27 @@ export function SupportChat() {
       for (let i = 0; i < 60 && !tokenRef.current; i++) await new Promise((r) => setTimeout(r, 250));
     }
     try {
-      const res = await fetch("/api/support-chat", {
+      let res = await fetch("/api/support-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, token: tokenRef.current || token }),
+        body: JSON.stringify({ messages: next, token: tokenRef.current || token, session: sessionRef.current }),
       });
-      const data = (await res.json()) as { reply?: string; error?: string };
+      // Sessione anti-robot scaduta (30 min): ripropone il controllo e riprova una volta.
+      if (res.status === 403 && TURNSTILE_ENABLED) {
+        sessionRef.current = "";
+        setToken("");
+        setNeedsVerify(true);
+        for (let i = 0; i < 240 && !tokenRef.current; i++) await new Promise((r) => setTimeout(r, 250));
+        if (tokenRef.current) {
+          res = await fetch("/api/support-chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: next, token: tokenRef.current, session: "" }),
+          });
+        }
+      }
+      const data = (await res.json()) as { reply?: string; error?: string; sig?: string; session?: string };
+      if (data.session) sessionRef.current = data.session;
       setMessages((prev) => [
         ...prev,
         {
@@ -58,6 +79,7 @@ export function SupportChat() {
             data.reply ??
             data.error ??
             t("support.error"),
+          ...(data.reply && data.sig ? { sig: data.sig } : {}),
         },
       ]);
     } catch {
@@ -103,9 +125,10 @@ export function SupportChat() {
           </div>
         ))}
         {loading && <p className="text-xs text-muted-foreground">{t("support.writing")}</p>}
-        {TURNSTILE_ENABLED && (messages.length <= 1) && (
+        {TURNSTILE_ENABLED && (messages.length <= 1 || needsVerify) && (
           <div className="pt-2">
-            <TurnstileWidget onToken={setToken} />
+            {/* key: forza un nuovo controllo quando la sessione anti-robot scade */}
+            <TurnstileWidget key={needsVerify ? "reverify" : "initial"} onToken={setToken} />
           </div>
         )}
         {messages.length === 0 && (

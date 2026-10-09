@@ -355,3 +355,50 @@ export function SpamFilterSection({ userId, bare }: SectionProps) {
     </Shell>
   );
 }
+
+const TRASH_OPTIONS = [
+  { days: 30, label: "1 mese" },
+  { days: 90, label: "3 mesi" },
+  { days: 180, label: "6 mesi" },
+  { days: 365, label: "1 anno" },
+] as const;
+
+/** Svuotamento automatico del cestino dopo il periodo scelto. */
+export function TrashRetentionSection({ userId, bare }: SectionProps) {
+  const { settings, loading, save } = useMailSettings(userId);
+  return (
+    <Shell
+      bare={bare}
+      icon={<PenLine className="size-4 text-primary" />}
+      title="Cestino"
+      description="I messaggi nel cestino vengono cancellati definitivamente dopo il periodo scelto."
+    >
+      <p className="text-sm text-muted-foreground">
+        Cancella definitivamente i messaggi nel cestino dopo:
+      </p>
+      <div className="mt-2 flex gap-1 rounded-lg border border-border bg-surface-raised p-1">
+        {TRASH_OPTIONS.map((o) => (
+          <button
+            key={o.days}
+            type="button"
+            disabled={loading}
+            onClick={() =>
+              void save({ trash_retention_days: o.days }).then(({ error }) =>
+                error
+                  ? toast.error("Impostazione non salvata", { description: error })
+                  : toast.success(`Cestino: cancellazione dopo ${o.label}`),
+              )
+            }
+            className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+              settings.trash_retention_days === o.days
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </Shell>
+  );
+}

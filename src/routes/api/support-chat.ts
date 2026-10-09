@@ -1,5 +1,28 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { createHmac, timingSafeEqual } from 'crypto'
 import { clientIpFrom, verifyTurnstile } from '@/lib/turnstile.server'
+
+const SESSION_MS = 30 * 60 * 1000
+
+function hmac(key: string, value: string) {
+  return createHmac('sha256', `support-chat:${key}`).update(value).digest('hex')
+}
+function sameHex(a: string, b: string) {
+  const x = Buffer.from(a)
+  const y = Buffer.from(b)
+  return x.length === y.length && timingSafeEqual(x, y)
+}
+/** Sessione firmata rilasciata dopo il controllo anti-robot. */
+function issueSession(key: string) {
+  const exp = String(Date.now() + SESSION_MS)
+  return `${exp}.${hmac(key, `session:${exp}`)}`
+}
+function validSession(key: string, session: unknown) {
+  if (typeof session !== 'string') return false
+  const [exp, sig] = session.split('.')
+  if (!exp || !sig || Number(exp) < Date.now()) return false
+  return sameHex(sig, hmac(key, `session:${exp}`))
+}
 
 const GATEWAY = 'https://ai.gateway.lovable.dev/v1/chat/completions'
 const MODEL = 'google/gemini-3.7-flash'
@@ -45,7 +68,7 @@ PROTEZIONI TECNICHE (dettaglio, puoi citarle su richiesta):
 
 Regole: non inventare funzioni inesistenti; se non sai qualcosa invita a scrivere a info@mailcripty.com. Niente richieste di password.`
 
-type Msg = { role: 'user' | 'assistant'; content: string }
+type Msg = { role: 'user' | 'assistant'; content: string; sig?: string }
 
 export const Route = createFileRoute('/api/support-chat')({
   server: {
@@ -54,20 +77,29 @@ export const Route = createFileRoute('/api/support-chat')({
         const key = process.env['LOVABLE_API_KEY']
         if (!key) return Response.json({ error: 'AI non configurata' }, { status: 500 })
 
-        let body: { messages?: Msg[]; token?: string }
+        let body: { messages?: Msg[]; token?: string; session?: string }
         try {
-          body = (await request.json()) as { messages?: Msg[]; token?: string }
+          body = (await request.json()) as { messages?: Msg[]; token?: string; session?: string }
         } catch {
           return Response.json({ error: 'Richiesta non valida' }, { status: 400 })
         }
-        const messages = Array.isArray(body.messages) ? body.messages.slice(-16) : []
-        if (messages.length === 0) return Response.json({ error: 'Nessun messaggio' }, { status: 400 })
+        const raw = Array.isArray(body.messages) ? body.messages.slice(-16) : []
+        // Le risposte dell'assistente sono accettate solo se firmate dal server.
+        const messages = raw.filter((m) =>
+          m?.role === 'assistant'
+            ? typeof m.sig === 'string' && sameHex(m.sig, hmac(key, `reply:${String(m.content ?? '')}`))
+            : m?.role === 'user',
+        )
+        if (messages.length === 0 || messages[messages.length - 1]!.role !== 'user')
+          return Response.json({ error: 'Nessun messaggio' }, { status: 400 })
 
-        // Controllo anti-robot: richiesto solo all'apertura della conversazione.
-        if (messages.length === 1) {
+        // Ogni richiesta richiede una sessione firmata, ottenuta superando il controllo anti-robot.
+        let session = body.session
+        if (!validSession(key, session)) {
           const verdict = await verifyTurnstile(body.token, clientIpFrom(request), request.headers.get('host'))
           if (!verdict.ok)
             return Response.json({ error: 'Verifica anti-robot non superata.' }, { status: 403 })
+          session = issueSession(key)
         }
 
         const res = await fetch(GATEWAY, {
@@ -78,7 +110,7 @@ export const Route = createFileRoute('/api/support-chat')({
             messages: [
               { role: 'system', content: SYSTEM_PROMPT },
               ...messages.map((m) => ({
-                role: m.role === 'assistant' ? 'assistant' : 'user',
+                role: m.role,
                 content: String(m.content ?? '').slice(0, 4000),
               })),
             ],
@@ -94,16 +126,16 @@ export const Route = createFileRoute('/api/support-chat')({
           )
         if (!res.ok) {
           const text = await res.text()
-          return Response.json({ error: text.slice(0, 300) || 'Errore AI' }, { status: 502 })
+          console.error('support-chat gateway', res.status, text.slice(0, 300))
+          return Response.json({ error: 'Errore AI' }, { status: 502 })
         }
 
         const data = (await res.json()) as {
           choices?: { message?: { content?: string } }[]
         }
         const reply = data.choices?.[0]?.message?.content?.trim()
-        return Response.json({
-          reply: reply || 'Non ho una risposta al momento. Scrivi a info@mailcripty.com.',
-        })
+        const text = reply || 'Non ho una risposta al momento. Scrivi a info@mailcripty.com.'
+        return Response.json({ reply: text, sig: hmac(key, `reply:${text}`), session })
       },
     },
   },

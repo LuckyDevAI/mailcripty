@@ -10,15 +10,14 @@ export function usePlan(userId: string | null) {
 
   const refresh = useCallback(async () => {
     if (!userId) return;
-    const [{ data: planRow }, { data: msgs }] = await Promise.all([
+    const [{ data: planRow }, { data: bytes }] = await Promise.all([
       supabase
         .from("user_plans")
         .select("plan, expires_at")
         .eq("user_id", userId)
         .maybeSingle(),
-      supabase
-        .from("messages")
-        .select("ciphertext, encrypted_aes_key, sender_ciphertext, sender_encrypted_aes_key"),
+      // Summed inside the database: no message bodies cross the wire for a byte count.
+      supabase.rpc("mailbox_storage_bytes"),
     ]);
 
     const active =
@@ -28,16 +27,7 @@ export function usePlan(userId: string | null) {
     setTier(active);
     setExpiresAt(planRow?.expires_at ?? null);
 
-    const total = (msgs ?? []).reduce(
-      (sum, m) =>
-        sum +
-        (m.ciphertext?.length ?? 0) +
-        (m.encrypted_aes_key?.length ?? 0) +
-        (m.sender_ciphertext?.length ?? 0) +
-        (m.sender_encrypted_aes_key?.length ?? 0),
-      0,
-    );
-    setUsedBytes(total);
+    setUsedBytes(Number(bytes ?? 0));
     setLoading(false);
   }, [userId]);
 

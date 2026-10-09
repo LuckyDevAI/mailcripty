@@ -1,5 +1,6 @@
+import { SpamFilterPanel } from "@/spam-filter/SpamFilterPanel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { checkHandleAvailable } from "@/lib/directory.functions";
 import { syncAliasContacts } from "@/lib/aliasContacts";
@@ -14,17 +15,24 @@ import { usePlan } from "@/hooks/usePlan";
 import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
-import { SettingsDialog } from "@/components/settings/SettingsDialog";
+import { MouseTipsSettingsSection, ThemeSettingsSection } from "@/components/settings/SettingsDialog";
+import { FontSettingsSection } from "@/components/layout/FontPicker";
+import { LanguagePicker } from "@/components/layout/LanguagePicker";
+import { ExportMailboxButton, type ExportableMessage } from "@/components/mail/ExportMailboxButton";
+import { ImportMailboxButton } from "@/components/mail/ImportMailboxButton";
 import {
   AutoreplySection,
   ReadingPaneSection,
+  TrashRetentionSection,
   SignatureSection,
   SpamFilterSection,
 } from "@/components/mail/MailSettingsSection";
 import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
 import { TwoFactorSection } from "@/components/security/TwoFactorSection";
+import { useI18n } from "@/lib/i18n";
 
-import { fingerprint } from "@/lib/crypto";
+import { decryptMessage, decryptPrivateKey, fingerprint, type EncryptedBlob } from "@/lib/crypto";
+import { readVaultSession } from "@/lib/vaultSession";
 import { formatBytes } from "@/lib/plans";
 import {
   MAIL_DOMAIN,
@@ -37,11 +45,15 @@ import {
   CheckCircle2,
   ChevronDown,
   Copy,
+  Download,
   Inbox,
   KeyRound,
   Loader2,
   LogOut,
   Mail,
+  Globe,
+  MousePointer2,
+  Palette,
   PanelRight,
   PenLine,
   Plus,
@@ -49,22 +61,24 @@ import {
   ShieldAlert,
   ShieldCheck,
   Trash2,
+  Type,
+  Upload,
   XCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard account — MAILCRIPTY" },
+      { title: "Impostazioni account — MAILCRIPTY" },
       {
         name: "description",
         content:
-          "Gestisci il tuo account MailCripty: indirizzo principale, alias in base al piano, spazio usato.",
+          "Gestisci le impostazioni MailCripty: account, alias, sicurezza, lingua, carattere e temi.",
       },
-      { property: "og:title", content: "Dashboard account — MAILCRIPTY" },
+      { property: "og:title", content: "Impostazioni account — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Indirizzo principale, alias, piano e spazio: tutto il tuo account MailCripty.",
+        content: "Impostazioni di account, posta e interfaccia MailCripty in una sola pagina.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -86,7 +100,32 @@ type ProfileRow = {
   display_name: string | null;
   mailcripty_address: string | null;
   public_key_jwk: string | null;
+  encrypted_private_key: EncryptedBlob | null;
   created_at: string;
+};
+
+type DashboardMessage = ExportableMessage & {
+  sender_id: string;
+  recipient_id: string;
+  iv: string | null;
+  ciphertext: string | null;
+  encrypted_aes_key: string | null;
+  sender_iv: string | null;
+  sender_ciphertext: string | null;
+  sender_encrypted_aes_key: string | null;
+};
+
+// Only the columns the .eml exporter needs; never pull the whole row on page load.
+const EXPORT_COLUMNS =
+  "id, sender_email, recipient_email, sender_id, recipient_id, is_encrypted, plain_subject, plain_body, created_at, iv, ciphertext, encrypted_aes_key, sender_iv, sender_ciphertext, sender_encrypted_aes_key";
+
+
+type SectionDef = {
+  id: string;
+  icon: React.ComponentType<{ className?: string }>;
+  labelKey: string;
+  aside?: React.ReactNode;
+  body: React.ReactNode;
 };
 
 function Collapsible({
@@ -105,31 +144,38 @@ function Collapsible({
   children: React.ReactNode;
 }) {
   return (
-    <section className="panel p-6">
+    <section className="panel px-3 py-1.5">
       <button
         type="button"
         onClick={onToggle}
         className="flex w-full items-center justify-between gap-2 text-left"
         aria-expanded={open}
       >
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Icon className="size-4 text-primary" /> {title}
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <Icon className="size-3.5 text-primary" /> {title}
           {aside}
         </h2>
         <ChevronDown
-          className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          className={`size-3.5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {open && <div className="mt-4">{children}</div>}
+      {open && <div className="mt-2">{children}</div>}
     </section>
   );
 }
 
 function DashboardPage() {
+  const { lang, t } = useI18n();
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [aliases, setAliases] = useState<AliasRow[]>([]);
+  const [messages, setMessages] = useState<DashboardMessage[]>([]);
+  const [exportLoading, setExportLoading] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
+  const exportRowsLoaded = useRef(false);
+  const [exportKey, setExportKey] = useState<CryptoKey | null>(null);
   const [loading, setLoading] = useState(true);
   const [handle, setHandle] = useState("");
   const [status, setStatus] = useState<"idle" | "invalid" | "checking" | "free" | "taken">("idle");
@@ -149,15 +195,18 @@ function DashboardPage() {
     const uid = userData.user?.id ?? null;
     setUserId(uid);
     if (!uid) return;
-    const [{ data: prof }, { data: al }, { data: msgs }] = await Promise.all([
+    const [{ data: prof }, { data: al }, { data: msgs }, { data: adminRole, error: roleError }] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id, email, display_name, mailcripty_address, public_key_jwk, created_at")
+        .select("id, email, display_name, mailcripty_address, public_key_jwk, encrypted_private_key, created_at")
         .eq("id", uid)
         .maybeSingle(),
       supabase.from("user_aliases").select("id, address, created_at").order("created_at"),
+      // Counters only: bodies and envelopes are fetched lazily when exporting.
       supabase.from("messages").select("id, recipient_id, read_at"),
+      supabase.from("user_roles").select("role").eq("user_id", uid).eq("role", "admin").maybeSingle(),
     ]);
+    setIsAdmin(!roleError && adminRole?.role === "admin");
     setProfile((prof as ProfileRow | null) ?? null);
     setAliases((al as AliasRow[] | null) ?? []);
     const { data: memberships } = await supabase.from("org_members").select("org_id");
@@ -179,9 +228,67 @@ function DashboardPage() {
     setLoading(false);
   }, []);
 
+  const ensureExportRows = useCallback(async () => {
+    if (exportRowsLoaded.current) return;
+    setExportLoading(true);
+    setExportFailed(false);
+    try {
+      const { data, error } = await supabase.from("messages").select(EXPORT_COLUMNS);
+      if (error) {
+        setExportFailed(true);
+        toast.error("Impossibile caricare i messaggi", { description: error.message });
+        return;
+      }
+      exportRowsLoaded.current = true;
+      setMessages((data as DashboardMessage[] | null) ?? []);
+    } finally {
+      setExportLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (openSections["esporta"]) void ensureExportRows();
+  }, [openSections["esporta"], ensureExportRows]);
+
+  useEffect(() => {
+    if (!userId || !profile?.encrypted_private_key) return;
+    const session = readVaultSession(userId);
+    if (!session) return;
+    let active = true;
+    void decryptPrivateKey(profile.encrypted_private_key, session.secret)
+      .then((key) => {
+        if (active) setExportKey(key);
+      })
+      .catch(() => setExportKey(null));
+    return () => {
+      active = false;
+    };
+  }, [userId, profile]);
+
+  const decryptExportRow = useCallback(
+    async (row: DashboardMessage) => {
+      if (!exportKey) return null;
+      const sentExternally = row.sender_id === userId && row.recipient_id !== userId;
+      const envelope = sentExternally
+        ? row.sender_iv && row.sender_ciphertext && row.sender_encrypted_aes_key
+          ? { iv: row.sender_iv, ciphertext: row.sender_ciphertext, encryptedAesKey: row.sender_encrypted_aes_key }
+          : null
+        : row.iv && row.ciphertext && row.encrypted_aes_key
+          ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
+          : null;
+      if (!envelope) return null;
+      try {
+        return JSON.parse(await decryptMessage(envelope, exportKey)) as { subject: string; body: string };
+      } catch {
+        return null;
+      }
+    },
+    [exportKey, userId],
+  );
 
   useEffect(() => {
     if (!handle) {
@@ -267,78 +374,62 @@ function DashboardPage() {
           : 0;
   const slotsLeft = maxAliases - aliases.length;
 
-  return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-surface/70 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <Logo size={38} />
-            <div>
-              <p className="font-mono text-sm font-semibold tracking-[0.18em]">MAILCRIPTY</p>
-              <p className="text-xs text-muted-foreground">Dashboard account</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <StorageMeter
-              plan={planInfo.plan}
-              usedBytes={planInfo.usedBytes}
-              percent={planInfo.percent}
-            />
-            <Button asChild size="sm" variant="secondary">
-              <Link to="/mailcripty">
-                <Inbox className="size-4" /> Cassetta Postale
-              </Link>
-            </Button>
-            {hasOrg && (
-              <Button asChild size="sm" variant="outline">
-                <Link to="/azienda">Azienda</Link>
-              </Button>
-            )}
-            <Button variant="destructive" size="sm" onClick={() => void signOut()}>
-              <LogOut className="size-4" /> Esci
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-6 py-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-semibold">Il tuo account</h1>
-          <SettingsDialog
-            userId={profile?.id ?? null}
-            email={profile?.email ?? ""}
-            publicKeyJwk={profile?.public_key_jwk ?? null}
-          />
-        </div>
-
-        {/* Le sezioni sono in ordine alfabetico. */}
-        <div className="space-y-4">
-          <Collapsible
-            icon={AtSign}
-            title="Alias @mailcripty.com"
-            aside={
-              <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
-                {aliases.length}/{maxAliases} alias · {1 + aliases.length}/{1 + maxAliases}{" "}
-                indirizzi totali
-              </span>
-            }
-            open={!!openSections["alias"]}
-            onToggle={() => toggleSection("alias")}
-          >
+  const collator = new Intl.Collator(lang, { sensitivity: "base", numeric: true });
+  const sections: SectionDef[] = [
+    {
+      id: "font",
+      icon: Type,
+      labelKey: "dash.font",
+      body: <FontSettingsSection />,
+    },
+    {
+      id: "lingua",
+      icon: Globe,
+      labelKey: "dash.language",
+      body: <LanguagePicker />,
+    },
+    {
+      id: "mouseTips",
+      icon: MousePointer2,
+      labelKey: "dash.mouseTips",
+      body: <MouseTipsSettingsSection />,
+    },
+    {
+      id: "temi",
+      icon: Palette,
+      labelKey: "dash.themes",
+      body: <ThemeSettingsSection />,
+    },
+    {
+      id: "alias",
+      icon: AtSign,
+      labelKey: "dash.alias",
+      aside: (
+        <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
+          {t("dash.aliasCount", {
+            used: String(aliases.length),
+            max: String(maxAliases),
+            total: String(1 + aliases.length),
+            totalMax: String(1 + maxAliases),
+          })}
+        </span>
+      ),
+      body: (
+        <>
             <p className="text-sm text-muted-foreground">
               Ogni account può avere fino a 4 alias (piano PRO) e 10 alias (piano TOP) sullo stesso
               dominio: la posta indirizzata a un alias arriva nella stessa cassetta postale, cifrata con le
               tue chiavi.
             </p>
 
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-2 space-y-1">
               {aliases.map((a) => (
                 <li
                   key={a.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-1"
                 >
                   <span className="font-mono text-sm">{a.address}</span>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => void copy(a.address)}
@@ -359,17 +450,19 @@ function DashboardPage() {
                 </li>
               ))}
               {aliases.length === 0 && (
-                <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                <li className="rounded-lg border border-dashed border-border p-2.5 text-center text-sm text-muted-foreground">
                   Nessun alias creato. Puoi aggiungerne fino a {maxAliases}.
                 </li>
               )}
             </ul>
 
             {slotsLeft > 0 ? (
-              <div className="mt-5 space-y-2">
-                <Label htmlFor="alias">Nuovo alias</Label>
-                <div className="flex flex-wrap items-stretch gap-3">
-                  <div className="flex min-w-[260px] flex-1 items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
+              <div className="mt-2 space-y-1">
+                <Label htmlFor="alias" className="text-xs">
+                  Nuovo alias
+                </Label>
+                <div className="flex flex-wrap items-stretch gap-2">
+                  <div className="flex min-w-[260px] flex-1 items-stretch rounded-md border-2 border-ring bg-surface focus-within:ring-1 focus-within:ring-ring">
                     <Input
                       id="alias"
                       value={handle}
@@ -391,9 +484,11 @@ function DashboardPage() {
                           value={aliasDomain || MAIL_DOMAIN}
                           onChange={(e) => setAliasDomain(e.target.value)}
                         >
-                          <option value={MAIL_DOMAIN}>{MAIL_DOMAIN}</option>
+                          <option value={MAIL_DOMAIN} className="bg-popover text-popover-foreground">
+                            {MAIL_DOMAIN}
+                          </option>
                           {orgDomains.map((d) => (
-                            <option key={d} value={`@${d}`}>
+                            <option key={d} value={`@${d}`} className="bg-popover text-popover-foreground">
                               @{d}
                             </option>
                           ))}
@@ -431,47 +526,89 @@ function DashboardPage() {
                 </p>
               </div>
             ) : (
-              <p className="mt-5 rounded-lg border border-border bg-surface-raised p-4 text-sm text-muted-foreground">
+              <p className="mt-2 rounded-lg border border-border bg-surface-raised p-2.5 text-sm text-muted-foreground">
                 {maxAliases === 0
                   ? "Gli alias sono disponibili dal piano PRO (4 alias) e dal piano TOP (10 alias)."
                   : `Hai raggiunto il massimo di ${maxAliases} alias del tuo piano. Elimina un alias per liberare uno slot.`}
               </p>
             )}
-          </Collapsible>
-
-          <Collapsible
-            icon={KeyRound}
-            title="Cambia Master Password"
-            open={!!openSections["master"]}
-            onToggle={() => toggleSection("master")}
-          >
+        </>
+      ),
+    },
+    {
+      id: "master",
+      icon: KeyRound,
+      labelKey: "dash.master",
+      body: (
+        <>
             <MasterPasswordSection userId={userId} bare />
-          </Collapsible>
-
-          <Collapsible
-            icon={ShieldCheck}
-            title="Fatture"
-            open={!!openSections["fatture"]}
-            onToggle={() => toggleSection("fatture")}
-          >
+        </>
+      ),
+    },
+    {
+      id: "fatture",
+      icon: ShieldCheck,
+      labelKey: "dash.invoices",
+      body: (
+        <>
             <InvoicesSection bare />
-          </Collapsible>
-
-          <Collapsible
-            icon={ShieldAlert}
-            title="Filtro antispam A.I."
-            open={!!openSections["antispam"]}
-            onToggle={() => toggleSection("antispam")}
-          >
-            <SpamFilterSection userId={userId} bare />
-          </Collapsible>
-
-          <Collapsible
-            icon={KeyRound}
-            title="Firma digitale"
-            open={!!openSections["firmadigitale"]}
-            onToggle={() => toggleSection("firmadigitale")}
-          >
+        </>
+      ),
+    },
+    {
+      id: "esporta",
+      icon: Download,
+      labelKey: "dash.export",
+      body: (
+        <>
+            <p className="mb-2 text-sm text-muted-foreground">
+              Scarica la posta in formato .eml. Per decifrare i messaggi, la Cassetta Postale deve essere sbloccata.
+            </p>
+            {exportFailed ? (
+              <Button size="sm" variant="outline" onClick={() => void ensureExportRows()}>
+                Riprova a caricare i messaggi
+              </Button>
+            ) : exportLoading || !exportRowsLoaded.current ? (
+              <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" /> Carico i messaggi da esportare…
+              </span>
+            ) : (
+              <ExportMailboxButton
+                messages={messages}
+                decryptRow={decryptExportRow}
+                keyBackup={{
+                  publicKeyJwk: profile?.public_key_jwk ?? null,
+                  encryptedPrivateKey: profile?.encrypted_private_key ?? null,
+                }}
+                disabled={!exportKey}
+              />
+            )}
+            {!exportKey && (
+              <Button asChild size="sm" variant="outline" className="ml-2">
+                <Link to="/mailcripty">Sblocca la Cassetta Postale</Link>
+              </Button>
+            )}
+        </>
+      ),
+    },
+    {
+      id: "antispam",
+      icon: ShieldAlert,
+      labelKey: "dash.spam",
+      body: <SpamFilterSection userId={userId} bare />,
+    },
+    ...(isAdmin ? [{
+      id: "antispam-ai",
+      icon: ShieldAlert,
+      labelKey: "dash.antispam",
+      body: <SpamFilterPanel userId={userId} />,
+    }] : []),
+    {
+      id: "firmadigitale",
+      icon: KeyRound,
+      labelKey: "dash.dsign",
+      body: (
+        <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
                 Carica la chiave privata cifrata, scarica il backup e gestisci le firme salvate.
@@ -480,24 +617,26 @@ function DashboardPage() {
                 <Link to="/firma-digitale">Apri gestione firma</Link>
               </Button>
             </div>
-          </Collapsible>
-
-          <Collapsible
-            icon={PenLine}
-            title="Firma personale"
-            open={!!openSections["firma"]}
-            onToggle={() => toggleSection("firma")}
-          >
+        </>
+      ),
+    },
+    {
+      id: "firma",
+      icon: PenLine,
+      labelKey: "dash.signature",
+      body: (
+        <>
             <SignatureSection userId={userId} bare />
-          </Collapsible>
-
-          <Collapsible
-            icon={Mail}
-            title="Indirizzo principale"
-            open={!!openSections["indirizzo"]}
-            onToggle={() => toggleSection("indirizzo")}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
+        </>
+      ),
+    },
+    {
+      id: "indirizzo",
+      icon: Mail,
+      labelKey: "dash.address",
+      body: (
+        <>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-raised px-3 py-1">
               <span className="font-mono text-sm">{primary}</span>
               <button
                 type="button"
@@ -508,52 +647,70 @@ function DashboardPage() {
                 <Copy className="size-4" />
               </button>
             </div>
-            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-border p-3">
+            <dl className="mt-2 grid gap-2 sm:grid-cols-2">
+              <div className="rounded-lg border border-border p-2">
                 <dt className="text-xs text-muted-foreground">Nome visualizzato</dt>
-                <dd className="mt-1 text-sm">{profile?.display_name ?? "—"}</dd>
+                <dd className="mt-0.5 text-sm">{profile?.display_name ?? "—"}</dd>
               </div>
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg border border-border p-2">
                 <dt className="text-xs text-muted-foreground">Impronta chiave pubblica</dt>
-                <dd className="mt-1 font-mono text-sm">
+                <dd className="mt-0.5 font-mono text-sm">
                   {profile?.public_key_jwk ? fingerprint(profile.public_key_jwk) : "chiavi non ancora generate"}
                 </dd>
               </div>
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg border border-border p-2">
                 <dt className="text-xs text-muted-foreground">Messaggi in archivio</dt>
-                <dd className="mt-1 text-sm">
+                <dd className="mt-0.5 text-sm">
                   {counts.total} · <span className="text-primary">{counts.unread} non letti</span>
                 </dd>
               </div>
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg border border-border p-2">
                 <dt className="text-xs text-muted-foreground">Account attivo dal</dt>
-                <dd className="mt-1 text-sm">
+                <dd className="mt-0.5 text-sm">
                   {profile?.created_at ? new Date(profile.created_at).toLocaleDateString("it-IT") : "—"}
                 </dd>
               </div>
             </dl>
-          </Collapsible>
-
-          <Collapsible
-            icon={ShieldCheck}
-            title="Piano e spazio"
-            open={!!openSections["piano"]}
-            onToggle={() => toggleSection("piano")}
-          >
-            <p className="font-mono text-2xl">{planInfo.plan.name}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
+        </>
+      ),
+    },
+    {
+      id: "importa",
+      icon: Upload,
+      labelKey: "dash.import",
+      body: (
+        <>
+            <p className="mb-2 text-sm text-muted-foreground">
+              Scegli uno o più file .eml: saranno cifrati sul dispositivo e aggiunti alla Posta in arrivo.
+            </p>
+            <ImportMailboxButton
+              userId={userId}
+              email={profile?.email ?? ""}
+              publicKeyJwk={profile?.public_key_jwk ?? null}
+            />
+        </>
+      ),
+    },
+    {
+      id: "piano",
+      icon: ShieldCheck,
+      labelKey: "dash.plan",
+      body: (
+        <>
+            <p className="font-mono text-lg">{planInfo.plan.name}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">
               {formatBytes(planInfo.usedBytes)} usati su {planInfo.plan.quotaLabel}
             </p>
-            <p className="mt-1 text-sm text-primary">
+            <p className="mt-0.5 text-sm text-primary">
               {formatBytes(Math.max(planInfo.plan.quotaBytes - planInfo.usedBytes, 0))} liberi
             </p>
-            <Button asChild variant="gold" className="mt-4 w-full">
+            <Button asChild variant="gold" className="mt-2 w-full">
               <Link to="/piani">Gestisci il piano</Link>
             </Button>
             {planInfo.tier !== "free" && (
               <Button
                 variant="secondary"
-                className="mt-2 w-full"
+                className="mt-1 w-full"
                 onClick={async () => {
                   try {
                     const url = await openPortal({});
@@ -579,34 +736,107 @@ function DashboardPage() {
                 Attivo fino al {new Date(planInfo.expiresAt).toLocaleDateString("it-IT")}
               </p>
             )}
-          </Collapsible>
-
-          <Collapsible
-            icon={PanelRight}
-            title="Riquadro di lettura"
-            open={!!openSections["riquadro"]}
-            onToggle={() => toggleSection("riquadro")}
-          >
+        </>
+      ),
+    },
+    {
+      id: "riquadro",
+      icon: PanelRight,
+      labelKey: "dash.readingPane",
+      body: (
+        <>
             <ReadingPaneSection userId={userId} bare />
-          </Collapsible>
-
-          <Collapsible
-            icon={Reply}
-            title="Risposta automatica"
-            open={!!openSections["risposta"]}
-            onToggle={() => toggleSection("risposta")}
-          >
+        </>
+      ),
+    },
+    {
+      id: "cestino",
+      icon: Trash2,
+      labelKey: "dash.trash",
+      body: (
+        <>
+            <TrashRetentionSection userId={userId} bare />
+        </>
+      ),
+    },
+    {
+      id: "risposta",
+      icon: Reply,
+      labelKey: "dash.autoReply",
+      body: (
+        <>
             <AutoreplySection userId={userId} bare />
-          </Collapsible>
-
-          <Collapsible
-            icon={ShieldCheck}
-            title="Verifica in due passaggi (2FA)"
-            open={!!openSections["2fa"]}
-            onToggle={() => toggleSection("2fa")}
-          >
+        </>
+      ),
+    },
+    {
+      id: "2fa",
+      icon: ShieldCheck,
+      labelKey: "dash.twoFa",
+      body: (
+        <>
             <TwoFactorSection bare />
-          </Collapsible>
+        </>
+      ),
+    },
+  ];
+  const orderedSections = [...sections].sort((a, b) =>
+    collator.compare(t(a.labelKey), t(b.labelKey)),
+  );
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-border bg-surface/70 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Logo size={28} />
+            <div className="min-w-0">
+              <p className="truncate font-mono text-xs font-semibold tracking-[0.18em]">MAILCRIPTY</p>
+              <p className="truncate text-[10px] text-muted-foreground">Impostazioni account</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <StorageMeter
+              plan={planInfo.plan}
+              usedBytes={planInfo.usedBytes}
+              percent={planInfo.percent}
+            />
+            <Button asChild size="sm" variant="secondary">
+              <Link to="/mailcripty">
+                <Inbox className="size-4" /> Cassetta Postale
+              </Link>
+            </Button>
+            {hasOrg && (
+              <Button asChild size="sm" variant="outline">
+                <Link to="/azienda">Azienda</Link>
+              </Button>
+            )}
+            <Button variant="destructive" size="sm" onClick={() => void signOut()}>
+              <LogOut className="size-4" /> Esci
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-base font-semibold">Impostazioni</h1>
+        </div>
+
+        {/* Le sezioni sono ordinate alfabeticamente con la lingua scelta. */}
+        <div className="space-y-1.5">
+          {orderedSections.map((s) => (
+            <Collapsible
+              key={s.id}
+              icon={s.icon}
+              title={t(s.labelKey)}
+              aside={s.aside}
+              open={!!openSections[s.id]}
+              onToggle={() => toggleSection(s.id)}
+            >
+              {s.body}
+            </Collapsible>
+          ))}
         </div>
       </main>
       <SiteFooter />

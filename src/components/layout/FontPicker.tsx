@@ -98,7 +98,7 @@ export function FontSettingsSection() {
   const { font, setFont } = useFont();
 
   return (
-    <section className="panel space-y-3 p-4">
+    <section className="space-y-3">
       <div>
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <Type className="size-4 text-primary" /> Carattere dell'interfaccia

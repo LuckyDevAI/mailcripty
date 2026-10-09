@@ -20,7 +20,7 @@ import { PasswordField } from "@/components/auth/PasswordField";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { TURNSTILE_ENABLED } from "@/lib/turnstile";
 import { verifySignupChallenge } from "@/lib/signup-guard.functions";
-import { resolveLoginEmail } from "@/lib/directory.functions";
+import { signInWithAddress } from "@/lib/directory.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -154,12 +154,13 @@ function Landing() {
       navigate({ to: "/mailcripty", replace: true });
     } else {
       const typed = email.trim().toLowerCase();
-      const signinEmail = (
-        await resolveLoginEmail({
-          data: { address: typed.includes("@") ? typed : typed + MAIL_DOMAIN },
-        }).catch(() => ({ email: typed }))
-      ).email;
-      const { error } = await supabase.auth.signInWithPassword({ email: signinEmail, password });
+      const res = await signInWithAddress({
+        data: { address: typed.includes("@") ? typed : typed + MAIL_DOMAIN, password },
+      }).catch(() => null);
+      const { data: sess, error } = res?.ok
+        ? await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token })
+        : { data: null, error: new Error(res?.error ?? "Credenziali non valide") };
+      const signinEmail = sess?.user?.email ?? typed;
       setLoading(false);
       if (error) {
         toast.error(t("err.signin"), { description: error.message });
@@ -194,78 +195,7 @@ function Landing() {
         </div>
       </header>
       <main className="grid-lines flex-1">
-      <div className="mx-auto w-full max-w-6xl px-6 pt-4">
-        <AdSlot />
-      </div>
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 pb-14 pt-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
-        <section>
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <Lock className="size-3" /> {t("hero.badge")}
-          </span>
-          <div className="mt-6 flex items-center gap-4">
-            <Logo size={64} />
-            <h1 className="font-mono text-5xl font-bold tracking-tight sm:text-6xl">
-              <span className="text-gradient">MAILCRIPTY</span>
-            </h1>
-          </div>
-          <p className="mt-5 max-w-lg whitespace-pre-line text-lg leading-relaxed text-muted-foreground [text-wrap:normal]">
-            {t("hero.desc")
-              .split("\n")
-              .map((line, i, arr) => (
-                <span key={i} className={i === arr.length - 1 && arr.length > 1 ? "font-bold text-foreground" : undefined}>
-                  {line}
-                  {i < arr.length - 1 ? "\n" : null}
-                </span>
-              ))}
-          </p>
-
-          <ul className="mt-10 space-y-4">
-            {features.map((f) => (
-              <li key={f.key} className="flex items-start gap-4">
-                <span className="mt-0.5 rounded-lg border border-border bg-surface-raised p-2 text-primary">
-                  <f.icon className="size-5" />
-                </span>
-                <div>
-                  <p className="font-medium">{t(`feat.${f.key}.t`)}</p>
-                  <p className="text-sm text-muted-foreground">{t(`feat.${f.key}.d`)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-10 rounded-xl border border-border bg-surface-raised p-5">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              {t("plans.block")}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              {PLAN_LIST.map((p) => (
-                <span
-                  key={p.tier}
-                  className="group relative inline-flex rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-                >
-                  <span className="font-mono font-semibold">{p.name}</span>{" "}
-                  <span className="text-muted-foreground">
-                    &nbsp;{p.quotaLabel}
-                    {p.tier === "free" ? ` ${t("plans.freeSuffix")}` : ` · ${p.priceLabel}`}
-                  </span>
-                  {p.tier !== "free" && (
-                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
-                      {t("pricing.promoTip")}
-                    </span>
-                  )}
-                </span>
-              ))}
-            </div>
-
-            <Link
-              to="/piani"
-              className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-primary hover:underline"
-            >
-              {t("plans.compare")} <Sparkles className="size-3.5" />
-            </Link>
-          </div>
-        </section>
-
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 pb-14 pt-8">
         <section className="panel p-8">
           {confirmSent ? (
             <div className="space-y-4 text-center">
@@ -366,6 +296,78 @@ function Landing() {
             </>
           )}
         </section>
+
+        <section>
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <Lock className="size-3" /> {t("hero.badge")}
+          </span>
+          <div className="mt-6 flex items-center gap-4">
+            <Logo size={64} />
+            <h1 className="font-mono text-5xl font-bold tracking-tight sm:text-6xl">
+              <span className="text-gradient">MAILCRIPTY</span>
+            </h1>
+          </div>
+          <p className="mt-5 max-w-lg whitespace-pre-line text-lg leading-relaxed text-muted-foreground [text-wrap:normal]">
+            {t("hero.desc")
+              .split("\n")
+              .map((line, i, arr) => (
+                <span key={i} className={i === arr.length - 1 && arr.length > 1 ? "font-bold text-foreground" : undefined}>
+                  {line}
+                  {i < arr.length - 1 ? "\n" : null}
+                </span>
+              ))}
+          </p>
+
+          <ul className="mt-10 space-y-4">
+            {features.map((f) => (
+              <li key={f.key} className="flex items-start gap-4">
+                <span className="mt-0.5 rounded-lg border border-border bg-surface-raised p-2 text-primary">
+                  <f.icon className="size-5" />
+                </span>
+                <div>
+                  <p className="font-medium">{t(`feat.${f.key}.t`)}</p>
+                  <p className="text-sm text-muted-foreground">{t(`feat.${f.key}.d`)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-10 rounded-xl border border-border bg-surface-raised p-5">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              {t("plans.block")}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {PLAN_LIST.map((p) => (
+                <span
+                  key={p.tier}
+                  className="group relative inline-flex rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                >
+                  <span className="font-mono font-semibold">{p.name}</span>{" "}
+                  <span className="text-muted-foreground">
+                    &nbsp;{p.quotaLabel}
+                    {p.tier === "free" ? ` ${t("plans.freeSuffix")}` : ` · ${p.priceLabel}`}
+                  </span>
+                  {p.tier !== "free" && (
+                    <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                      {t("pricing.promoTip")}
+                    </span>
+                  )}
+                </span>
+              ))}
+            </div>
+
+            <Link
+              to="/piani"
+              className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-primary hover:underline"
+            >
+              {t("plans.compare")} <Sparkles className="size-3.5" />
+            </Link>
+          </div>
+        </section>
+
+      </div>
+      <div className="mx-auto w-full max-w-6xl px-6 pb-8">
+        <AdSlot />
       </div>
       <DesktopDownloads />
       </main>

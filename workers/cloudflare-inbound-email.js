@@ -9,7 +9,7 @@
  *   INBOUND_ENDPOINT      (opzionale, default https://mailcripty.com/api/public/inbound-email)
  */
 
-async function readStream(stream, limit = 200000) {
+async function readStreamBytes(stream, limit = 36_000_000) {
   const reader = stream.getReader();
   const chunks = [];
   let size = 0;
@@ -17,7 +17,7 @@ async function readStream(stream, limit = 200000) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.length;
-    if (size > limit * 4) break;
+    if (size > limit) throw new Error("messaggio oltre il limite di 36 MB");
     chunks.push(value);
   }
   const merged = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
@@ -26,7 +26,15 @@ async function readStream(stream, limit = 200000) {
     merged.set(c, offset);
     offset += c.length;
   }
-  return new TextDecoder().decode(merged).slice(0, limit);
+  return merged;
+}
+
+function bytesToBase64(bytes) {
+  let result = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    result += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(result);
 }
 
 /** Decodifica quoted-printable (=XX e soft break). */
@@ -141,12 +149,82 @@ function readSection(headers, body, depth = 0) {
 
   // Gli allegati non fanno parte del corpo leggibile.
   if (disposition === "attachment") return { text: "", htmlWithLink: false };
+  if (/(?:^|;)\s*(?:file)?name\s*=/i.test(headers) && !contentType.startsWith("text/")) {
+    return { text: "", htmlWithLink: false };
+  }
   if (!contentType.startsWith("text/")) return { text: "", htmlWithLink: false };
 
   const decoded = decodeBody(headers, body);
   const isHtml = contentType.startsWith("text/html");
   const text = (isHtml ? stripHtml(decoded) : decoded).trim();
   return { text, htmlWithLink: isHtml && /https?:\/\//i.test(text) };
+}
+
+/** Decodifica un nome file RFC 2047 / RFC 2231 in modo tollerante. */
+function decodeFilename(value) {
+  let v = String(value || "").trim().replace(/^"|"$/g, "");
+  const rfc2231 = v.match(/^[^']*'[^']*'(.*)$/);
+  if (rfc2231) {
+    try { return decodeURIComponent(rfc2231[1]); } catch { return rfc2231[1]; }
+  }
+  return v.replace(/=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g, (_m, _cs, enc, data) => {
+    try {
+      if (enc.toUpperCase() === "B") {
+        const bin = atob(data);
+        return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+      }
+      return decodeQuotedPrintable(data.replace(/_/g, " "));
+    } catch { return data; }
+  });
+}
+
+/** Raccoglie ricorsivamente gli allegati (base64) di una sezione MIME. */
+function collectAttachments(headers, body, out, depth = 0) {
+  if (depth > 8 || out.length >= 20) return;
+  const unfolded = headers.replace(/\n[ \t]+/g, " ");
+  const contentType = (unfolded.match(/content-type:\s*([^;\n]+)/i)?.[1] || "text/plain").trim().toLowerCase();
+  if (contentType.startsWith("multipart/")) {
+    const boundary = boundaryOf(unfolded);
+    if (!boundary) return;
+    for (const chunk of body.split(`--${boundary}`).slice(1)) {
+      if (chunk.startsWith("--")) break;
+      const part = splitSection(chunk.replace(/^\n/, ""));
+      collectAttachments(part.headers, part.body, out, depth + 1);
+    }
+    return;
+  }
+  const disposition = (unfolded.match(/content-disposition:\s*([^;\n]+)/i)?.[1] || "").trim().toLowerCase();
+  const nameMatch =
+    unfolded.match(/filename\*\s*=\s*("?)([^";\n]+)\1/i) ||
+    unfolded.match(/filename\s*=\s*("?)([^";\n]+)\1/i) ||
+    unfolded.match(/[^e]name\s*=\s*("?)([^";\n]+)\1/i);
+  const isAttachment = disposition === "attachment" || (nameMatch && !contentType.startsWith("text/plain") && !contentType.startsWith("text/html")) || (disposition === "inline" && nameMatch);
+  if (!isAttachment) return;
+  const enc = (unfolded.match(/content-transfer-encoding:\s*([^\s;]+)/i)?.[1] || "").toLowerCase();
+  let data;
+  if (enc === "base64") {
+    data = body.replace(/[^A-Za-z0-9+/=]/g, "");
+  } else {
+    const text = enc === "quoted-printable" ? decodeQuotedPrintable(body) : body;
+    const bytes = new TextEncoder().encode(text);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    data = btoa(bin);
+  }
+  if (!data) return;
+  out.push({
+    filename: decodeFilename(nameMatch ? nameMatch[2] : "allegato").slice(0, 200) || "allegato",
+    mime: contentType || "application/octet-stream",
+    data,
+  });
+}
+
+function extractAttachments(raw) {
+  const normalized = raw.replace(/\r\n/g, "\n");
+  const { headers, body } = splitSection(normalized);
+  const out = [];
+  try { collectAttachments(headers, body, out); } catch (e) { console.error("allegati", e); }
+  return out;
 }
 
 /** Estrae il corpo testuale leggibile da un messaggio MIME grezzo. */
@@ -198,8 +276,16 @@ export default {
       env.INBOUND_ENDPOINT || "https://mailcripty.com/api/public/inbound-email";
 
     let text = "";
+    let attachments = [];
+    let rawMime = "";
     try {
-      text = extractText(await readStream(message.raw));
+      const rawBytes = await readStreamBytes(message.raw);
+      const raw = new TextDecoder().decode(rawBytes);
+      text = extractText(raw).slice(0, 200000);
+      attachments = extractAttachments(raw);
+      // Il server rianalizza il MIME completo con un parser dedicato. Questo
+      // evita di perdere allegati con boundary, nomi o codifiche non standard.
+      rawMime = bytesToBase64(rawBytes);
     } catch (e) {
       console.error("lettura messaggio fallita", e);
     }
@@ -209,6 +295,8 @@ export default {
       from: String(message.from || "").toLowerCase().trim(),
       subject: (message.headers.get("subject") || "").slice(0, 300),
       text,
+      attachments,
+      rawMime,
     };
 
     const res = await fetch(endpoint, {

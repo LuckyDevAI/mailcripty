@@ -1,3 +1,11 @@
+## Impostazioni unificate
+- [ ] Unire le preferenze di interfaccia e account nella pagina Impostazioni, mantenendo il vecchio indirizzo /dashboard funzionante.
+
+## Marchio
+- [x] Sostituire il logo precedente con il nuovo nelle pagine, nell'icona browser e nella sorgente delle icone desktop.
+- [x] Sostituire il logo principale con l'immagine fornita, aggiornando icona e favicon.
+- [x] Rimuovere la scacchiera incorporata dal logo principale e rendere trasparente il suo sfondo.
+- [x] Portare l'anno di copyright da 2020 a 2025 nel piè di pagina, nel pacchetto desktop e nella licenza.
 
 ## Piano Enterprise (da fare dopo il filtro antispam)
 - Dominio aziendale personalizzato per l'organizzazione
@@ -14,6 +22,7 @@
 ## Scadenza Master Password
 - [x] Ridurre lo sblocco a 3 ore, bloccare automaticamente la cassetta e aggiornare l'avviso.
 
+<<<<<<< HEAD
 ## Link e promemoria
 - [x] Link lunghi mostrati corti nelle email
 - [x] Promemoria evento a tendina (minuti/ore/giorni)
@@ -21,3 +30,12 @@
 ## Traduttore
 - [x] Traduzione IA lato server ripristinata (il push da GitHub aveva rimesso il traduttore locale)
 - [x] Selezione del testo nel riquadro di lettura ripristinata
+=======
+## 2026-10-01 — SMTP per campagne
+- Da screenshot di un'altra chat: vuole mittente campagne@mailcripty.com + SMTP vero (smtp.mailcripty.com:465, utente/password). MailCripty non ha SMTP: se lo strumento campagne accetta solo SMTP -> provider esterno (Brevo/SMTP2GO/Mailgun) + DNS su mailcripty.com (SPF/DKIM su un sottodominio nuovo, notify.* resta delegato a Lovable); se accetta chiamata web -> /api/public/send con mittente campagne@. In attesa di sapere cosa accetta lo strumento.
+- Scelta confermata: strumento campagne via chiamata web (API). Endpoint /api/public/send aggiornato per leggere MAILCRIPTY_API_TOKEN (fallback APP_SEND_TOKEN). Alias campagne@mailcripty.com creato per l'account admin (le risposte arrivano in cassetta). Token da far salvare all'utente nel modulo sicuro (mai in chat); configurare poi nello strumento campagne POST https://mailcripty.com/api/public/send con Authorization: Bearer <token> e from campagne@mailcripty.com.
+
+## Home
+- [x] Banda d'avviso nella sezione «Il Problema»: privacy in calo, A.I. fuori controllo, «Chiudi la porta delle tue email» + pulsante di registrazione, in tutte le lingue.
+- [x] Tre frasi della banda in monospazio grassetto con la grandezza dello screen, seconda frase su due righe dopo la virgola e «emails» in italiano.
+>>>>>>> 3155082fddd80f48d40fbe37bc42d486564da006

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/brand/Logo";
 import { mfaPending } from "@/lib/mfa";
+import { goToPendingNext } from "@/lib/mcp-return";
 
 export const Route = createFileRoute("/verifica-2fa")({
   ssr: false,
@@ -37,7 +38,7 @@ function TwoFactorPage() {
 
   useEffect(() => {
     void (async () => {
-      if (!(await mfaPending())) navigate({ to: "/mailcripty", replace: true });
+      if (!(await mfaPending()) && !goToPendingNext()) navigate({ to: "/mailcripty", replace: true });
     })();
   }, [navigate]);
 
@@ -62,6 +63,7 @@ function TwoFactorPage() {
       setCode("");
       return;
     }
+    if (goToPendingNext()) return;
     navigate({ to: "/mailcripty", replace: true });
   };
 

@@ -1,6 +1,6 @@
 appId: com.mailcripty.app
 productName: MailCripty
-copyright: Copyright © 2020-2030 MAILCRIPTY
+copyright: Copyright © 2025-2030 MAILCRIPTY
 
 directories:
   output: electron-release

@@ -101,3 +101,17 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** Scarica e decifra un allegato restituendolo come File (usato per l'inoltro). */
+export async function decryptAttachmentFile(
+  row: AttachmentRow,
+  userId: string,
+  privateKey: CryptoKey,
+): Promise<File> {
+  const { data, error } = await supabase.storage.from("attachments").download(row.storage_path);
+  if (error || !data) throw new Error(error?.message ?? "File non disponibile");
+  const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
+  if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
+  const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
+  return new File([plain], row.filename, { type: row.mime_type || "application/octet-stream" });
+}
