@@ -616,16 +616,16 @@
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
   --billboard-x: 25%;      /* posizione orizzontale sul cartellone */
-  --billboard-y: 44%;      /* posizione verticale sul cartellone */
-  --billboard-w: 50%;      /* larghezza del blocco di testo */
+  --billboard-y: 36.5%;    /* posizione verticale sul cartellone */
+  --billboard-w: 54%;      /* larghezza del blocco di testo */
   --billboard-tilt: -10deg;/* inclinazione del testo */
   position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
   margin: 0; text-align: left;
   color: var(--billboard-ink); font-family: 'Courier New', Courier, monospace;
-  font-weight: 700; font-size: 3.24cqi; line-height: 1.2; letter-spacing: -0.01em;
+  font-weight: 700; font-size: 3.89cqi; line-height: 1.05; letter-spacing: -0.01em;
   transform-origin: center left;
   transform: perspective(1200px) rotateY(17deg) rotateX(3deg) rotateZ(var(--billboard-tilt)) skewY(-1.5deg);
   text-shadow: 2px 4px 12px rgb(0 0 0 / 0.45);
 }
-.billboard-text > span + span { margin-top: 1.68cqi; }
+.billboard-text > span + span { margin-top: 1cqi; }
 .billboard-highlight { color: var(--billboard-accent); }
