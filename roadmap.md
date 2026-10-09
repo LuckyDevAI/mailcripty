@@ -35,5 +35,6 @@
 - [x] Promemoria evento a tendina (minuti/ore/giorni)
 
 ## Traduttore
+- [ ] Correggere ripetizioni e collegamenti alterati nella traduzione locale; verificare con una mail di prova.
 - [x] Traduttore locale sul dispositivo (privacy, nessun credito)
 - [x] Selezione del testo nel riquadro di lettura ripristinata

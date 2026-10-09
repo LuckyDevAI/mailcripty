@@ -1,5 +1,6 @@
 // Traduttore locale: i modelli girano dentro il browser / app desktop.
 // Nessun testo lascia mai il dispositivo.
+import { splitTranslationText, restoreTranslatedPart } from "./translation-text";
 
 export type TranslateLang = "it" | "en" | "es" | "fr" | "de" | "pt" | "ru" | "zh";
 
@@ -106,8 +107,6 @@ export function isModelReady(model: string): boolean {
   return ready.has(model);
 }
 
-const URL_TOKEN = /(https?:\/\/\S+|\S+@\S+\.\S+)/g;
-
 /** Traduce il testo mantenendo paragrafi, link e indirizzi email intatti. */
 export async function translateText(
   text: string,
@@ -121,35 +120,33 @@ export async function translateText(
   const translator = await loadModel(model, onProgress);
 
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
-  const kept: string[] = [];
-  const indexes: number[] = [];
+  const parts = lines.map(splitTranslationText);
+  const destinations: Array<{ line: number; part: number }> = [];
   const payload: string[] = [];
-
-  lines.forEach((line, i) => {
-    const trimmed = line.trim();
-    // Righe vuote, link puri e indirizzi restano identici.
-    if (!trimmed || /^(https?:\/\/\S+|\S+@\S+\.\S+|[-=_*~]{2,})$/.test(trimmed)) return;
-    indexes.push(i);
-    payload.push(trimmed.replace(URL_TOKEN, " ⟦LINK⟧ "));
-    kept.push(trimmed);
+  parts.forEach((line, lineIndex) => {
+    line.forEach((part, partIndex) => {
+      if (!part.translate) return;
+      destinations.push({ line: lineIndex, part: partIndex });
+      payload.push(part.text.trim());
+    });
   });
 
   if (payload.length === 0) return text;
 
-  const out = [...lines];
-  const BATCH = 8;
+  const BATCH = 1;
   for (let i = 0; i < payload.length; i += BATCH) {
     const slice = payload.slice(i, i + BATCH);
     const result = await translator(slice);
-    result.forEach((r, j) => {
-      const lineIndex = indexes[i + j]!;
-      const original = kept[i + j]!;
-      const tokens = original.match(URL_TOKEN) ?? [];
-      let translated = r.translation_text ?? original;
-      for (const token of tokens) translated = translated.replace(/⟦LINK⟧/, token);
-      out[lineIndex] = translated.replace(/\s*⟦LINK⟧\s*/g, " ").trim();
-    });
+    if (result.length !== slice.length) throw new Error("incomplete-local-translation");
+    for (let j = 0; j < result.length; j++) {
+      const destination = destinations[i + j];
+      const translated = result[j];
+      if (!destination || !translated) throw new Error("incomplete-local-translation");
+      const part = parts[destination.line]?.[destination.part];
+      if (!part) throw new Error("incomplete-local-translation");
+      part.text = restoreTranslatedPart(part.text, translated.translation_text);
+    }
   }
 
-  return out.join("\n");
+  return parts.map((line) => line.map((part) => part.text).join("")).join("\n");
 }
