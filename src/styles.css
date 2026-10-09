@@ -615,8 +615,8 @@
 .billboard-container { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; overflow: hidden; container-type: inline-size; }
 .billboard-bg { width: 100%; display: block; height: auto; }
 .billboard-text {
-  --billboard-x: 19%;      /* posizione orizzontale sul cartellone */
-  --billboard-y: 33%;      /* posizione verticale sul cartellone */
+  --billboard-x: 23%;      /* posizione orizzontale sul cartellone */
+  --billboard-y: 41%;      /* posizione verticale sul cartellone */
   --billboard-w: 46%;      /* larghezza del blocco di testo */
   --billboard-tilt: -15deg;/* inclinazione del testo */
   position: absolute; top: var(--billboard-y); left: var(--billboard-x); width: var(--billboard-w);
