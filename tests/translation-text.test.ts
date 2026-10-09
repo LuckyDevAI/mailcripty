@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { splitTranslationText, isUsableTranslation, restoreTranslatedPart } from "./translation-text";
+import { splitTranslationText, isUsableTranslation, restoreTranslatedPart } from "../src/lib/translation-text";
 
 describe("private local translation", () => {
   test("keeps links and addresses outside model input, including surrounding punctuation", () => {
