@@ -4,7 +4,7 @@ type Dict = Record<string, string>;
 const it: Dict = {
   "home.nav.plans": "Piani",
   "home.nav.create": "Crea / Login",
-  "home.hero.h1a": "La tua posta non è un cartellone pubblicitario.",
+  "home.hero.h1a": "La tua Email non è un cartellone pubblicitario.",
   "home.hero.h1b": "Rendila illeggibile a chiunque tranne a te.",
   "home.hero.desc":
     "Contratti, contabili di bonifico, dati fiscali e comunicazioni confidenziali. Ogni giorno le email standard viaggiano in chiaro. MailCripty protegge aziende e privati con crittografia end-to-end a prova di intercettazione. Zero tracking, zero compromessi.",
@@ -24,7 +24,7 @@ const it: Dict = {
     "Facili prede per attacchi di tipo BEC (Business Email Compromise) e deviazione pagamenti.",
   "home.problem.2t": "Accordi e NDA",
   "home.problem.2d":
-    "Proprietà intellettuale esposta su server commerciali che indicizzano le caselle di posta.",
+    "Proprietà intellettuale esposta su server commerciali che indicizzano le caselle Email.",
   "home.problem.3t": "Dati personali e documenti",
   "home.problem.3d":
     "Codici fiscali, carte d'identità e ricevute archiviati a tempo indeterminato e rivenduti ai data broker.",
@@ -69,7 +69,7 @@ const it: Dict = {
     "Invia un invito diretto a colleghi, commercialisti, clienti e fornitori con un clic dalla tua dashboard.",
   "home.net.2t": "Firma crittografata automatica",
   "home.net.2d":
-    'Aggiungi a fondo pagina il badge "Questa comunicazione è protetta da MailCripty.com — Passa anche tu alla posta blindata".',
+    'Aggiungi a fondo pagina il badge "Questa comunicazione è protetta da MailCripty.com — Passa anche tu alla Email blindata".',
   "home.net.3t": "Onboarding immediato per chi ti risponde",
   "home.net.3d":
     "I tuoi contatti possono leggere e rispondere ai tuoi messaggi cifrati istantaneamente, creando un account di prova gratuito in 30 secondi.",
