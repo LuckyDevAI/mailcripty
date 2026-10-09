@@ -20,6 +20,8 @@ const SCRIPT_SRC = [
   "https://challenges.cloudflare.com",
   // Traduttore locale: motore WebAssembly (web e app desktop)
   "'wasm-unsafe-eval'",
+  // Il worker di Transformers.js nasce da un URL blob: (vedi worker-src qui sotto)
+  "blob:",
   "https://cdn.jsdelivr.net",
 ];
 

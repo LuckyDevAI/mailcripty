@@ -35,8 +35,12 @@ export const startGmailConnect = createServerFn({ method: "POST" })
     const request = getRequest();
     if (!request) throw new Error("OAuth must start from an app request.");
     const url = new URL(request.url);
+    // Solo host noti: un header inoltrato non può scegliere la destinazione OAuth.
+    const forwarded = url.hostname === "localhost" ? request.headers.get("x-forwarded-host") : null;
     const sandboxHost =
-      url.hostname === "localhost" ? request.headers.get("x-forwarded-host") : null;
+      forwarded && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(lovable\.app|lovableproject\.com|lovable\.dev)$/i.test(forwarded)
+        ? forwarded
+        : null;
     const returnUrl = new URL(
       "/api/public/oauth-gmail-return",
       sandboxHost ? `https://${sandboxHost}` : url.origin,

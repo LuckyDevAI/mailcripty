@@ -76,7 +76,7 @@ export function ReadingPaneChooser({
           className="cursor-pointer rounded-md bg-transparent py-0.5 text-[11px] font-medium text-foreground outline-none"
         >
           {OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
+            <option key={o.value} value={o.value} className="bg-popover text-popover-foreground">
               {o.label}
             </option>
           ))}

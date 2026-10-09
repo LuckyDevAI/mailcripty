@@ -16,8 +16,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { ThemePicker } from "@/components/layout/ThemePicker";
-import { FontPicker } from "@/components/layout/FontPicker";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { useI18n } from "@/lib/i18n";
 
@@ -113,8 +111,6 @@ function HomeLanding() {
               {t("home.nav.plans")}
             </Link>
             <LanguagePicker />
-            <ThemePicker placement="bottom" />
-            <FontPicker placement="bottom" />
             <Button asChild variant="gold" size="sm">
               <Link to="/">{t("home.nav.create")}</Link>
             </Button>
@@ -157,6 +153,25 @@ function HomeLanding() {
             <p className="mt-4 max-w-3xl text-muted-foreground">
               {t("home.problem.desc")}
             </p>
+            <div className="mt-8 rounded-xl border border-primary/40 bg-primary/5 px-8 py-8">
+              <p className="font-mono text-[clamp(24px,4.3vw,48px)] font-bold leading-tight tracking-tight text-foreground">
+                {t("home.problem.alert1")}
+              </p>
+              <p className="mt-3 font-mono text-[clamp(24px,4.3vw,48px)] font-bold leading-tight tracking-tight text-foreground">
+                {t("home.problem.alert2a")}
+              </p>
+              <p className="font-mono text-[clamp(24px,4.3vw,48px)] font-bold leading-tight tracking-tight text-foreground">
+                {t("home.problem.alert2b")}
+              </p>
+              <p className="mt-3 font-mono text-[clamp(24px,4.3vw,48px)] font-bold leading-tight tracking-tight text-primary">
+                {t("home.problem.alert3")}
+              </p>
+              <div className="mt-7">
+                <Button asChild variant="gold" size="lg">
+                  <Link to="/">{t("home.hero.cta1")}</Link>
+                </Button>
+              </div>
+            </div>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {problems.map((p) => (
                 <article key={p.k} className="panel p-6">

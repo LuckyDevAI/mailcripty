@@ -107,7 +107,12 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
             r.has_attachments ? "si" : "no",
             r.status,
           ]
-            .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+            .map((v) => {
+              // Neutralizza formule nei fogli di calcolo (=, +, -, @, tab, CR).
+              const cell = String(v ?? "");
+              const safe = /^[=+\-@\t\r]/.test(cell) ? `'${cell}` : cell;
+              return `"${safe.replace(/"/g, '""')}"`;
+            })
             .join(","),
         ),
       ].join("\n");

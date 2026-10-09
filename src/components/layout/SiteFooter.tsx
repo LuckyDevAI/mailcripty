@@ -8,7 +8,7 @@ import winAsset from "@/assets/desktop-win.zip.asset.json";
 import macAsset from "@/assets/desktop-mac.zip.asset.json";
 import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
 
-const START_YEAR = 2020;
+const START_YEAR = 2025;
 
 export function SiteFooter() {
   const { t } = useI18n();

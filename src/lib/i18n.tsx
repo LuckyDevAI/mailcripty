@@ -1,4 +1,5 @@
 import { HOME_DICTS } from "@/lib/i18n-home";
+import { DASH_DICTS } from "@/lib/i18n-dashboard";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export const LANGUAGES = [
@@ -1623,14 +1624,21 @@ const BASE: Record<string, Dict> = {
 };
 
 const DICTS: Record<string, Dict> = Object.fromEntries(
-  Object.entries(BASE).map(([code, dict]) => [code, { ...dict, ...(HOME_DICTS[code] ?? {}) }]),
+  Object.entries(BASE).map(([code, dict]) => [
+    code,
+    { ...dict, ...(HOME_DICTS[code] ?? {}), ...(DASH_DICTS[code] ?? {}) },
+  ]),
 );
 
 /** Dizionari di base (codice) — usati dal pannello admin come riferimento. */
 export const BASE_DICTS = DICTS;
 
 /** Elenco completo delle chiavi traducibili. */
-export const TRANSLATION_KEYS = Object.keys({ ...en, ...HOME_DICTS["en"] }).sort();
+export const TRANSLATION_KEYS = Object.keys({
+  ...en,
+  ...HOME_DICTS["en"],
+  ...DASH_DICTS["en"],
+}).sort();
 
 /** Testo di default (da codice) per una lingua/chiave. */
 export function baseTranslation(lang: string, key: string): string {

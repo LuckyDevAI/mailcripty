@@ -87,7 +87,7 @@ function ContactPage() {
   };
 
   const field =
-    "h-10 w-full rounded-md border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
+    "h-10 w-full rounded-md border-2 border-ring bg-surface px-3 text-sm outline-none focus:border-ring";
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -170,7 +170,7 @@ function ContactPage() {
                 rows={7}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full rounded-md border border-border bg-surface p-3 text-sm outline-none focus:border-primary"
+                className="w-full rounded-md border-2 border-ring bg-surface p-3 text-sm outline-none focus:border-ring"
               />
               <span className="mt-1 block text-right font-mono text-[10px] text-muted-foreground">
                 {message.length}/2000

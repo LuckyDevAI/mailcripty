@@ -115,7 +115,7 @@ export function HandleField({
     <div className="space-y-2">
       <Label htmlFor="handle" style={{ color: "rgb(255 5 3)" }}>{t("auth.handleLabel")}</Label>
       <div className="flex items-start gap-2">
-        <div className="flex min-w-0 flex-1 items-stretch rounded-md border border-border bg-surface focus-within:ring-1 focus-within:ring-ring">
+        <div className="flex min-w-0 flex-1 items-stretch rounded-md border-2 border-ring bg-surface focus-within:ring-1 focus-within:ring-ring">
           <Input
             id="handle"
             value={value}

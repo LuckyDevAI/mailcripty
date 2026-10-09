@@ -1,3 +1,4 @@
+import { useSpamFilter } from "@/spam-filter/useSpamFilter";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,7 +30,7 @@ import {
   Forward,
   Inbox,
   KeyRound,
-  LayoutDashboard,
+  Settings,
   Loader2,
   LockKeyhole,
   LogOut,
@@ -70,6 +71,7 @@ import {
   downloadAttachment,
   formatBytes,
   uploadEncryptedAttachment,
+  decryptAttachmentFile,
   MAX_ATTACHMENTS_BYTES,
   type AttachmentRow,
 } from "@/lib/attachments";
@@ -77,8 +79,7 @@ import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { DeleteAccountButton } from "@/components/account/DeleteAccountButton";
-import { ExportMailboxButton } from "@/components/mail/ExportMailboxButton";
+import { AccountMenu } from "@/components/account/AccountMenu";
 import { usePlan } from "@/hooks/usePlan";
 import {
   enrollPasskey,
@@ -240,7 +241,6 @@ function MailPage() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
-  const [secureMode, setSecureMode] = useState(false);
   const [secureIssued, setSecureIssued] = useState<{ to: string; code: string; link: string } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
@@ -258,6 +258,7 @@ function MailPage() {
   const createSecure = useServerFn(createSecureThread);
   const markSpam = useServerFn(reportSpam);
   const markNotSpam = useServerFn(reportNotSpam);
+  const spamLearner = useSpamFilter(userId);
   const listSenders = useServerFn(listMySenderAddresses);
   const isExternalRecipient = Boolean(
     to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
@@ -495,8 +496,26 @@ function MailPage() {
         void loadMessages();
         void loadAttachments();
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "attachments" }, () => {
+        void loadAttachments();
+      })
       .subscribe();
+    // Rete di sicurezza: nelle app desktop/wrapper (es. Singlebox) il canale
+    // in tempo reale può cadere in silenzio dopo sospensione o cambio rete.
+    const refresh = () => {
+      if (document.visibilityState === "hidden") return;
+      void loadMessages();
+      void loadAttachments();
+    };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    const poll = window.setInterval(refresh, 60_000);
     return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      window.clearInterval(poll);
       void supabase.removeChannel(channel);
     };
   }, [unlocked, loadMessages, loadAttachments]);
@@ -586,7 +605,7 @@ function MailPage() {
 
   const withSignature = (text: string) =>
     useSignature && settings.signature_enabled && settings.signature.trim()
-      ? `${text}\n\nProvaci ora:\n${settings.signature.trim()}`
+      ? `${text}\n\nCordiali saluti.\n${settings.signature.trim()}`
       : text;
 
   // Domini scritti male che vanno corretti automaticamente in mailcripty.com
@@ -619,7 +638,7 @@ function MailPage() {
       .map(fixDomain);
 
 
-  const handleSend = async () => {
+  const handleSend = async (mode: "encrypted" | "plain") => {
     if (moderation?.suspended || moderation?.mail_frozen) {
       toast.error(
         moderation.suspended ? "Account sospeso" : "Casella congelata",
@@ -643,6 +662,14 @@ function MailPage() {
       });
       return;
     }
+    if (mode === "encrypted" && scheduledAt && recipients.some((r) => !r.endsWith("@mailcripty.com"))) {
+      toast.error("L'invio cifrato verso indirizzi esterni non può essere programmato", {
+        description: "Rimuovi la data di invio oppure scegli Invia senza cifratura.",
+      });
+      return;
+    }
+    if (mode === "plain" &&
+      !window.confirm("Inviare senza cifratura? Il contenuto sarà leggibile dal servizio e dal destinatario.")) return;
     if (attachedBytes > MAX_ATTACHMENTS_BYTES) {
       toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
       return;
@@ -670,14 +697,14 @@ function MailPage() {
     setSending(true);
     try {
       for (const address of recipients) {
-        await sendToOne(address);
+        await sendToOne(address, mode);
       }
     } finally {
       setSending(false);
     }
   };
 
-  const sendToOne = async (recipientAddress: string) => {
+  const sendToOne = async (recipientAddress: string, mode: "encrypted" | "plain") => {
     try {
       const finalBody = withSignature(body);
       const { recipient } = await lookupRecipientAddress({
@@ -687,7 +714,7 @@ function MailPage() {
         scheduledAt && new Date(scheduledAt) > new Date()
           ? new Date(scheduledAt).toISOString()
           : null;
-      if (!recipient && secureMode && !scheduleIso) {
+      if (!recipient && mode === "encrypted" && !scheduleIso) {
         // Cassetta sicura: il contenuto resta cifrato, l'email porta solo il link.
         if (files.length > 0) {
           toast.warning("Allegati non inviati", {
@@ -761,6 +788,42 @@ function MailPage() {
           });
         }
         void loadMessages();
+        void planInfo.refresh();
+        return;
+      }
+      if (mode === "plain") {
+        if (files.length > 0 && !recipient.public_key_jwk) {
+          throw new Error("Il destinatario non ha ancora le chiavi necessarie per gli allegati.");
+        }
+        const { data: inserted, error: insertError } = await supabase.from("messages").insert({
+          sender_id: userId,
+          recipient_id: recipient.id,
+          sender_email: fromAddress && senderAddresses.includes(fromAddress)
+            ? fromAddress : profile?.email ?? "",
+          recipient_email: recipient.email,
+          is_encrypted: false,
+          plain_subject: subject,
+          plain_body: finalBody,
+          status: scheduleIso ? "scheduled" : "sent",
+          scheduled_at: scheduleIso,
+          in_reply_to: replyTo?.id ?? null,
+          thread_id: replyTo?.threadId ?? null,
+          has_attachments: files.length > 0,
+        }).select("id").single();
+        if (insertError) throw new Error(insertError.message);
+        for (const file of files) {
+          if (!userId || !recipient.public_key_jwk) break;
+          const { error: upError } = await uploadEncryptedAttachment({
+            file, userId, messageId: inserted.id, recipientId: recipient.id,
+            recipientPublicKeyJwk: recipient.public_key_jwk,
+            senderPublicKeyJwk: profile?.public_key_jwk ?? null,
+          });
+          if (upError) toast.error(`Allegato "${file.name}" non caricato`, { description: upError });
+        }
+        resetComposer();
+        toast.warning(scheduleIso ? "Messaggio non cifrato programmato" : "Messaggio inviato senza cifratura");
+        void loadMessages();
+        void loadAttachments();
         void planInfo.refresh();
         return;
       }
@@ -921,6 +984,26 @@ function MailPage() {
     );
     setReplyTo(forward ? null : { id: row.id, threadId: row.thread_id ?? row.id });
     setFiles([]);
+    const fwdRows = forward ? (attachments[row.id] ?? []) : [];
+    if (fwdRows.length > 0) {
+      const pk = privateKeyRef.current;
+      const uid = userId;
+      if (!pk || !uid) {
+        toast.error("Sblocca la posta per inoltrare gli allegati");
+      } else {
+        const tid = toast.loading(`Preparo ${fwdRows.length} allegati da inoltrare…`);
+        void Promise.allSettled(fwdRows.map((a) => decryptAttachmentFile(a, uid, pk))).then(
+          (res) => {
+            const ok = res.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+            setFiles((prev) => [...prev, ...ok]);
+            toast.dismiss(tid);
+            if (ok.length < fwdRows.length)
+              toast.error(`${fwdRows.length - ok.length} allegati non recuperabili`);
+            else toast.success(`${ok.length} allegati aggiunti all'inoltro`);
+          },
+        );
+      }
+    }
     setComposeOpen(true);
     window.setTimeout(() => {
       const el = bodyRef.current;
@@ -1070,6 +1153,20 @@ function MailPage() {
     try {
       if (spam) await markSpam({ data: { messageId: row.id } });
       else await markNotSpam({ data: { messageId: row.id } });
+      {
+        const plain = decrypted[row.id];
+        spamLearner.reportEmail(
+          {
+            id: row.id,
+            from: row.sender_email || "",
+            subject: plain?.subject ?? "",
+            body: plain?.body ?? "",
+            headers: {},
+            receivedAt: new Date(),
+          },
+          spam,
+        );
+      }
       advanceSelection(row.id);
       setMessages((prev) =>
 
@@ -1523,34 +1620,14 @@ function MailPage() {
                 <CalendarDays className="size-4" /> Calendario
               </Link>
             </Button>
-            <ExportMailboxButton
-              messages={messages}
-              decryptRow={decryptRow}
-              keyBackup={{
-                publicKeyJwk: profile?.public_key_jwk ?? null,
-                encryptedPrivateKey: profile?.encrypted_private_key ?? null,
-              }}
-              disabled={!unlocked}
-            />
+            <div className="flex flex-nowrap items-center gap-2">
+              <AccountMenu onSignOut={() => void handleSignOut()} onLock={handleLock} />
+            </div>
             <Button asChild variant="secondary" size="sm">
               <Link to="/dashboard">
-                <LayoutDashboard className="size-4" /> Dashboard
+                <Settings className="size-4" /> Impostazioni
               </Link>
             </Button>
-            <div className="flex flex-nowrap items-center gap-2">
-              <DeleteAccountButton className="h-6 gap-1 px-2 text-[0.65rem] [&_svg]:size-3" />
-              <Button variant="exit" size="sm" onClick={() => void handleSignOut()} className="h-6 gap-1 px-2 text-[0.65rem]">
-                <LogOut className="size-3" /> Esci account
-              </Button>
-              <span className="group relative inline-flex">
-                <Button variant="success" size="sm" onClick={handleLock} className="h-6 gap-1 whitespace-nowrap px-2 text-[0.65rem]">
-                  <LockKeyhole className="size-3" /> Blocca account
-                </Button>
-                <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
-                  Rientra con Master Password
-                </span>
-              </span>
-            </div>
           </div>
         </div>
       </header>
@@ -1584,7 +1661,7 @@ function MailPage() {
                 <Label htmlFor="from">Mittente</Label>
                 <select
                   id="from"
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  className="w-full rounded-md border-2 border-ring bg-background px-3 py-2 text-sm"
                   value={fromAddress || senderAddresses[0]}
                   onChange={(e) => setFromAddress(e.target.value)}
                 >
@@ -1694,12 +1771,29 @@ function MailPage() {
               <Label htmlFor="files" className="flex items-center gap-2">
                 <Paperclip className="size-4 text-primary" /> Allegati cifrati (max 25 MB)
               </Label>
-              <Input
-                id="files"
-                type="file"
-                multiple
-                onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-              />
+              <div className="relative">
+                <Input
+                  id="files"
+                  type="file"
+                  multiple
+                  onChange={(e) => {
+                    const picked = Array.from(e.target.files ?? []);
+                    if (picked.length) {
+                      setFiles((prev) => {
+                        const known = new Set(prev.map((f) => `${f.name}:${f.size}`));
+                        return [...prev, ...picked.filter((f) => !known.has(`${f.name}:${f.size}`))];
+                      });
+                    }
+                    e.target.value = "";
+                  }}
+                  className="cursor-pointer appearance-none text-transparent file:hidden"
+                />
+                <span className="pointer-events-none absolute inset-y-0 left-3 right-3 flex items-center truncate text-sm text-foreground">
+                  {files.length > 0
+                    ? `${files.length} file allegat${files.length === 1 ? "o" : "i"}. Aggiungi file:`
+                    : "Scegli file: nessun file selezionato"}
+                </span>
+              </div>
               {files.length > 0 && (
                 <ul className="space-y-1 text-xs text-muted-foreground">
                   {files.map((f) => (
@@ -1740,22 +1834,6 @@ function MailPage() {
                 Annulla risposta e svuota il modulo
               </button>
             )}
-            {isExternalRecipient && (
-              <label className="flex items-start gap-2 rounded-lg border border-primary/50 bg-primary/5 p-3 text-xs">
-                <input
-                  type="checkbox"
-                  checked={secureMode}
-                  onChange={(e) => setSecureMode(e.target.checked)}
-                  className="mt-0.5 size-4 accent-[hsl(var(--primary))]"
-                />
-                <span>
-                  <strong>Invia in cassetta sicura (cifrata)</strong> — il destinatario riceve solo
-                  un link: il contenuto resta cifrato e si apre con un codice di accesso, senza
-                  creare un account. Il link scade dopo 30 giorni. Non disponibile con l'invio
-                  differito.
-                </span>
-              </label>
-            )}
             {secureIssued && (
               <div className="rounded-lg border border-primary/50 bg-surface-raised p-3 text-xs">
                 <p className="font-semibold">
@@ -1787,34 +1865,34 @@ function MailPage() {
                 </div>
               </div>
             )}
-            {isExternalRecipient && !secureMode && (
+            {isExternalRecipient && (
               <div className="flex items-start gap-2 rounded-lg border-2 border-destructive bg-destructive/10 p-3">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
                 <p className="text-xs font-bold text-destructive">
-                  ATTENZIONE: QUESTA EMAIL NON SARÀ CRIPTATA.
+                  Se scegli "Invia senza cifratura", questa email non sarà criptata.
                   <br />
-                  Il destinatario non è un account MailCripty: il messaggio viaggerà in chiaro come
-                  una normale email, con l'avviso di non criptatura in rosso nel testo.
+                  Per proteggere il contenuto verso questo indirizzo, scegli "Cifra e invia":
+                  il destinatario riceverà un link protetto da codice, valido 30 giorni.
                 </p>
               </div>
             )}
             {/* Campo trappola: invisibile alle persone, i bot lo compilano. */}
             <input type="text" {...spamGuard.honeypotProps} />
-            <Button className="w-full" disabled={sending} onClick={() => void handleSend()}>
-
-              {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-              {scheduledAt
-                ? "Programma invio"
-                : isExternalRecipient
-                  ? secureMode
-                    ? "Cifra e invia link protetto"
-                    : "Invia in chiaro"
-                  : "Cifra e invia"}
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button className="min-w-0 px-2 text-xs" disabled={sending} onClick={() => void handleSend("encrypted")}>
+                {sending ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
+                <span className="truncate">{scheduledAt ? "Programma cifrato" : "Cifra e invia"}</span>
+              </Button>
+              <Button variant="danger" className="min-w-0 px-2 text-xs" disabled={sending} onClick={() => void handleSend("plain")}>
+                {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+                <span className="truncate">Invia senza cifratura</span>
+              </Button>
+            </div>
             <p className="text-xs text-muted-foreground">
-              Verso account MailCripty oggetto e corpo vengono cifrati prima di lasciare il
-              dispositivo. Verso indirizzi esterni l'email parte in chiaro con avviso. Con l'invio
-              differito il messaggio resta in "Programmati" fino all'orario scelto.
+              "Cifra e invia" protegge oggetto e testo: verso indirizzi esterni invia un link
+              protetto da codice (senza allegati né invio differito). "Invia senza cifratura"
+              lascia oggetto e testo leggibili. Con l'invio differito il messaggio resta in
+              "Programmati" fino all'orario scelto.
             </p>
           </div>
         </section>
@@ -2254,9 +2332,11 @@ function MailPage() {
                           <button
                             onClick={() => void handleDelete(m.id)}
                             aria-label="Sposta nel cestino"
-                            className="text-muted-foreground transition-colors hover:text-destructive"
+                            title="Sposta nel cestino"
+                            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium tracking-tight text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
                           >
-                            <Trash2 className="size-4" />
+                            <Trash2 className="size-3.5" />
+                            Cestina
                           </button>
                           <button
                             onClick={() => void handleArchive(m, !m.archived_at)}

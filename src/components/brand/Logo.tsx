@@ -1,4 +1,5 @@
-import logoAsset from "@/assets/mailcripty-logo.png.asset.json";
+import fullLogo from "@/assets/mailcripty-transparent.png.asset.json";
+import iconLogo from "@/assets/mailcripty-icon.png.asset.json";
 import { cn } from "@/lib/utils";
 
 type LogoProps = {
@@ -8,29 +9,19 @@ type LogoProps = {
   tagline?: boolean;
 };
 
-export function Logo({ className, size = 36, withWordmark = false, tagline = false }: LogoProps) {
+export function Logo({ className, size = 36, withWordmark = false }: LogoProps) {
   return (
-    <span className={cn("inline-flex items-center gap-3", className)}>
+    <span className={cn("inline-flex items-center", className)}>
       <img
-        src={logoAsset.url}
-        alt="MailCripty — secure & encrypted mail"
-        width={size}
-        height={size}
-        style={{ width: size, height: size }}
-        className="shrink-0 rounded-md object-contain"
-        loading="lazy"
+        src={withWordmark ? fullLogo.url : iconLogo.url}
+        alt={withWordmark ? "MailCripty — Secure & Encrypted Mail. Everyone should have it!" : "MailCripty"}
+        width={withWordmark ? 1024 : size}
+        height={withWordmark ? 232 : size}
+        style={withWordmark ? { width: Math.round(Math.max(220, size * 6.1)), height: "auto" } : { width: size, height: size }}
+        className="block max-w-full shrink-0 object-contain"
+        loading="eager"
         decoding="async"
       />
-      {withWordmark && (
-        <span className="leading-tight">
-          <span className="block font-mono text-sm font-semibold tracking-[0.18em]">MAILCRIPTY</span>
-          {tagline && (
-            <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-              secure &amp; encrypted mail
-            </span>
-          )}
-        </span>
-      )}
     </span>
   );
 }

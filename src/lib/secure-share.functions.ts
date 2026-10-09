@@ -12,7 +12,21 @@ const createSchema = z.object({
   tokenHash: z.string().length(64),
   otpHash: z.string().length(64),
   salt: z.string().min(8).max(64),
-  link: z.string().url().max(500),
+  link: z
+    .string()
+    .url()
+    .max(500)
+    .refine((v) => {
+      try {
+        const u = new URL(v)
+        const okHost =
+          ['mailcripty.com', 'www.mailcripty.com', 'mailcripty.app', 'www.mailcripty.app'].includes(u.hostname) ||
+          /\.lovable\.app$/.test(u.hostname)
+        return u.protocol === 'https:' && okHost && /^\/sicuro\/[A-Za-z0-9_-]+$/.test(u.pathname)
+      } catch {
+        return false
+      }
+    }, 'Link non valido'),
   body: blob,
   subject: blob,
 })
@@ -105,7 +119,7 @@ async function loadThread(tokenHash: string) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
   const { data } = await supabaseAdmin
     .from('secure_threads')
-    .select('id, sender_id, sender_address, recipient_email, otp_hash, salt, expires_at')
+    .select('id, sender_id, sender_address, recipient_email, guest_user_id, otp_hash, salt, expires_at')
     .eq('token_hash', tokenHash)
     .maybeSingle()
   if (!data) return null
@@ -287,6 +301,15 @@ export const importSecureThreadToInbox = createServerFn({ method: 'POST' })
       .maybeSingle()
     const address =
       (profile?.mailcripty_address as string | null) ?? (profile?.email as string | null) ?? ''
+
+    // Solo il destinatario del link può importare la conversazione, e una sola volta.
+    const recipient = String(thread.recipient_email ?? '').toLowerCase()
+    const mine = [profile?.email, profile?.mailcripty_address]
+      .filter(Boolean)
+      .map((v) => String(v).toLowerCase())
+    if (!mine.includes(recipient) || (thread.guest_user_id && thread.guest_user_id !== userId)) {
+      return { ok: false as const, imported: 0 }
+    }
 
     if (data.messages.length > 0) {
       const { error } = await supabaseAdmin.from('messages').insert(

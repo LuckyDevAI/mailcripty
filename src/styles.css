@@ -603,3 +603,9 @@
   background-color: color-mix(in oklab, var(--surface-raised) 80%, white);
   caret-color: rgb(255, 5, 3);
 }
+
+/* Evidenziazione visibile quando si seleziona il testo (es. per copiare un'email) */
+::selection {
+  background-color: color-mix(in oklab, var(--primary) 35%, transparent);
+  color: var(--foreground);
+}
