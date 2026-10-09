@@ -110,7 +110,11 @@ import {
 import { reportSpam, reportNotSpam } from "@/lib/spam.functions";
 import { useSpamGuard } from "@/hooks/useSpamGuard";
 import { readableMailContent } from "@/lib/mail-content";
-import { TranslatableMailBody } from "@/components/mail/TranslatableMailBody";
+import {
+  MailTranslateProvider,
+  MailTranslateButton,
+  MailTranslatedBody,
+} from "@/components/mail/MailTranslate";
 
 
 
@@ -2115,6 +2119,7 @@ function MailPage() {
                 : readableMailContent(m.plain_subject, m.plain_body);
               return (
                 <article key={m.id} className="rounded-xl border border-border bg-surface p-4">
+                  <MailTranslateProvider text={open?.body ?? ""}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-muted-foreground">
                       <span>
@@ -2148,13 +2153,16 @@ function MailPage() {
                         >
                           <Mail className="size-3.5" /> Segna da leggere
                         </button>
-                        <MessageActionsMenu
-                          mode="snooze"
-                          isRead={!!m.read_at}
-                          snoozedUntil={m.snoozed_until}
-                          onSetRead={(read) => void handleSetRead(m, read)}
-                          onSnooze={(iso) => void handleSnooze(m, iso)}
-                        />
+                        <div className="flex flex-nowrap items-center gap-1">
+                          <MessageActionsMenu
+                            mode="snooze"
+                            isRead={!!m.read_at}
+                            snoozedUntil={m.snoozed_until}
+                            onSetRead={(read) => void handleSetRead(m, read)}
+                            onSnooze={(iso) => void handleSnooze(m, iso)}
+                          />
+                          <MailTranslateButton />
+                        </div>
                       </div>
                     )}
                     <div className="flex flex-wrap items-center gap-3">
@@ -2202,6 +2210,7 @@ function MailPage() {
                           onReportNotSpam={() => void handleReportSpam(m, false)}
                         />
                       )}
+                      {!(m.recipient_id === userId && !m.deleted_at) && <MailTranslateButton />}
                       {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (
                         <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
                           <Clock className="size-3" />
@@ -2263,17 +2272,14 @@ function MailPage() {
                   </div>
 
                   {open ? (
-                    <div className="mt-3 rounded-lg border border-border bg-surface-raised p-4">
+                    <div className="mt-3 select-text rounded-lg border border-border bg-surface-raised p-4 [cursor:text]">
                       <h3 className="font-semibold">{open.subject}</h3>
                       {!m.is_encrypted && (
                         <p className="mt-1 text-xs font-bold text-destructive">
                           Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
                         </p>
                       )}
-                      <TranslatableMailBody
-                        text={open.body}
-                        className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
-                      />
+                      <MailTranslatedBody className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground" />
 
                       {(attachments[m.id]?.length ?? 0) > 0 && (
                         <ul className="mt-3 space-y-1 border-t border-border pt-3">
@@ -2329,6 +2335,7 @@ function MailPage() {
                       </Button>
                     </div>
                   )}
+                  </MailTranslateProvider>
                 </article>
               );
             })}
