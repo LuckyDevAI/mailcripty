@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { CalendarDays, ChevronLeft, ChevronRight, Inbox, Loader2, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Inbox, Loader2, Plus, Trash2, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/calendario")({
   head: () => ({
@@ -67,6 +67,7 @@ function CalendarPage() {
   const [description, setDescription] = useState("");
   const [reminder, setReminder] = useState("30");
   const [reminderUnit, setReminderUnit] = useState(1);
+  const [reminderOn, setReminderOn] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -105,7 +106,8 @@ function CalendarPage() {
       return;
     }
     if (!userId) return;
-    const reminderMinutes = reminder && Number(reminder) > 0 ? Math.round(Number(reminder) * reminderUnit) : null;
+    const reminderMinutes =
+      reminderOn && reminder && Number(reminder) > 0 ? Math.round(Number(reminder) * reminderUnit) : null;
     setSaving(true);
     const { error } = await supabase.from("calendar_events").insert({
       user_id: userId,
@@ -209,8 +211,12 @@ function CalendarPage() {
                     {day.getDate()}
                   </span>
                   {count > 0 && (
-                    <span className="mt-1 block truncate rounded bg-primary px-1 py-0.5 text-[10px] font-semibold text-primary-foreground">
-                      {count} eventi
+                    <span
+                      title={(byDay.get(key) ?? []).map((ev) => ev.title).join(", ")}
+                      className="mt-1 block truncate rounded bg-primary px-1 py-0.5 text-[10px] font-semibold text-primary-foreground"
+                    >
+                      {(byDay.get(key) ?? [])[0]?.title}
+                      {count > 1 ? ` +${count - 1}` : ""}
                     </span>
                   )}
                 </button>
@@ -293,27 +299,54 @@ function CalendarPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="e-rem">Promemoria email (prima dell'evento)</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="e-rem"
-                  type="number"
-                  min={0}
-                  value={reminder}
-                  onChange={(e) => setReminder(e.target.value)}
-                  className="w-24"
-                />
-                <select
-                  aria-label="Unità del promemoria"
-                  value={reminderUnit}
-                  onChange={(e) => setReminderUnit(Number(e.target.value))}
-                  className="h-10 flex-1 rounded-md border border-primary bg-background px-3 text-sm text-foreground"
+              <Label htmlFor="e-rem">Promemoria (prima dell'evento)</Label>
+              {reminderOn ? (
+                <div className="flex items-center gap-2">
+                  <select
+                    aria-label="Tipo di promemoria"
+                    value="email"
+                    onChange={() => undefined}
+                    className="h-10 rounded-md border border-primary bg-background px-2 text-sm text-foreground"
+                  >
+                    <option value="email">Email</option>
+                  </select>
+                  <Input
+                    id="e-rem"
+                    type="number"
+                    min={1}
+                    value={reminder}
+                    onChange={(e) => setReminder(e.target.value)}
+                    className="w-16"
+                  />
+                  <select
+                    aria-label="Unità del promemoria"
+                    value={reminderUnit}
+                    onChange={(e) => setReminderUnit(Number(e.target.value))}
+                    className="h-10 flex-1 rounded-md border border-primary bg-background px-2 text-sm text-foreground"
+                  >
+                    <option value={1}>minuti</option>
+                    <option value={60}>ore</option>
+                    <option value={1440}>giorni</option>
+                    <option value={10080}>settimane</option>
+                  </select>
+                  <button
+                    type="button"
+                    aria-label="Rimuovi promemoria"
+                    onClick={() => setReminderOn(false)}
+                    className="text-muted-foreground hover:text-destructive"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setReminderOn(true)}
+                  className="text-sm font-semibold text-primary hover:underline"
                 >
-                  <option value={1}>Minuti</option>
-                  <option value={60}>Ore</option>
-                  <option value={1440}>Giorni</option>
-                </select>
-              </div>
+                  Aggiungi notifica
+                </button>
+              )}
             </div>
             <Button className="w-full" disabled={saving} onClick={() => void handleCreate()}>
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
