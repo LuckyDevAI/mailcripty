@@ -42,7 +42,7 @@ export function useSpamFilter(userId: string | null) {
   const [updateError, setUpdateError] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const rules = [...DEFAULT_RULES, ...remoteRules];
+  const rules = [...DEFAULT_RULES, ...KEYWORD_RULES, ...remoteRules];
 
   // Caricamento: prima la cache locale (immediata), poi il database (fonte vera).
   useEffect(() => {
@@ -53,6 +53,7 @@ export function useSpamFilter(userId: string | null) {
       setModel({ ...DEFAULT_MODEL, ...local.model });
       setStats({ ...DEFAULT_STATS, ...local.stats });
       setConfig({ ...DEFAULT_CONFIG, ...local.config });
+      if (Array.isArray(local.remoteRules)) setRemoteRules(local.remoteRules);
     }
     supabase
       .from("spam_filter_state")
@@ -76,7 +77,7 @@ export function useSpamFilter(userId: string | null) {
   // Salvataggio (cache subito, database dopo 2 secondi di calma).
   useEffect(() => {
     if (!userId || !loaded) return;
-    const payload: Persisted = { model, stats, config };
+    const payload: Persisted = { model, stats, config, remoteRules };
     try {
       localStorage.setItem(key(userId), JSON.stringify(payload));
     } catch {
@@ -92,7 +93,7 @@ export function useSpamFilter(userId: string | null) {
         updated_at: new Date().toISOString(),
       });
     }, 2000);
-  }, [userId, loaded, model, stats, config]);
+  }, [userId, loaded, model, stats, config, remoteRules]);
 
   const fetchRemoteRules = useCallback(async () => {
     if (!config.enableRemoteRules) return;
