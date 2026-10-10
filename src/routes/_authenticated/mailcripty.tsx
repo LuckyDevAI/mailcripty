@@ -2353,13 +2353,16 @@ function MailPage() {
 
                   {open ? (
                     <div className="mt-3 select-text rounded-lg border border-border bg-surface-raised p-4 [cursor:text]">
-                      <h3 className="font-semibold">{open.subject}</h3>
+                      <h3 className="border-b-2 border-border pb-3 text-base font-bold text-foreground">
+                        <span className="mr-2 font-mono text-xs uppercase tracking-[0.16em] text-primary">OGGETTO:</span>
+                        {open.subject}
+                      </h3>
                       {!m.is_encrypted && (
-                        <p className="mt-1 text-xs font-bold text-destructive">
+                        <p className="mt-3 text-xs font-bold text-destructive">
                           Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
                         </p>
                       )}
-                      <MailTranslatedBody className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground" />
+                      <MailTranslatedBody className="mt-4 whitespace-pre-wrap text-sm text-muted-foreground" />
 
                       {(attachments[m.id]?.length ?? 0) > 0 && (
                         <ul className="mt-3 space-y-1 border-t border-border pt-3">
