@@ -24,7 +24,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <LegalPage
+    <LegalPage pageKey="privacy"
       eyebrow="Legale"
       title="Informativa sulla privacy"
       intro="MAILCRIPTY è progettata per sapere il meno possibile su di te: i messaggi vengono cifrati sul tuo dispositivo prima di raggiungere i nostri server."

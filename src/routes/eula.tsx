@@ -24,7 +24,7 @@ export const Route = createFileRoute("/eula")({
 
 function EulaPage() {
   return (
-    <LegalPage
+    <LegalPage pageKey="eula"
       eyebrow="Legale"
       title="EULA — Contratto di licenza con l'utente finale"
       intro="Utilizzando MAILCRIPTY, via web o tramite l'app desktop, accetti i termini che seguono."

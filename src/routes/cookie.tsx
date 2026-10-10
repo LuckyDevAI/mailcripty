@@ -24,7 +24,7 @@ export const Route = createFileRoute("/cookie")({
 
 function CookiePage() {
   return (
-    <LegalPage
+    <LegalPage pageKey="cookie"
       eyebrow="Legale"
       title="Cookie policy"
       intro="Usiamo il minimo indispensabile: cookie tecnici per tenerti connesso e archiviazione locale per le chiavi crittografiche."
