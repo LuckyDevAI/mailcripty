@@ -202,7 +202,7 @@ export function AutoreplySection({ userId, bare }: SectionProps) {
           Attiva risposta automatica (fuori sede)
         </label>
         <div className="space-y-2">
-          <Label htmlFor="auto-subject">Oggetto</Label>
+          <Label htmlFor="auto-subject" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">OGGETTO:</Label>
           <Input
             id="auto-subject"
             value={autoSubject}
