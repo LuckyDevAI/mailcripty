@@ -2353,10 +2353,12 @@ function MailPage() {
 
                   {open ? (
                     <div className="mt-3 select-text rounded-lg border border-border bg-surface-raised p-4 [cursor:text]">
-                      <h3 className="border-b-2 border-border pb-3 text-base font-bold text-foreground">
-                        <span className="mr-2 font-mono text-xs uppercase tracking-[0.16em] text-primary">OGGETTO:</span>
-                        {open.subject}
-                      </h3>
+                      <div className="space-y-2">
+                        <p className="text-sm font-semibold text-foreground">Oggetto</p>
+                        <h3 className="rounded-lg border-2 border-primary bg-background px-4 py-2.5 text-sm font-medium text-foreground">
+                          {open.subject}
+                        </h3>
+                      </div>
                       {!m.is_encrypted && (
                         <p className="mt-3 text-xs font-bold text-destructive">
                           Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
