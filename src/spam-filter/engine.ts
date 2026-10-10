@@ -11,6 +11,46 @@ export const DEFAULT_RULES: SpamRule[] = [
   { id: "r6", pattern: "X-Mailer: (?:bulk|mass)", field: "headers", weight: 4.0, description: "Invio di massa", lastUpdated: T },
 ];
 
+/**
+ * Database di parole chiave v1.0.4: pesi 0-1 sommati e normalizzati, soglia 0.75.
+ * Il server può pubblicare versioni nuove; il browser lo tiene in cache locale.
+ */
+export const KEYWORD_DB = {
+  version: "1.0.4",
+  threshold: 0.75,
+  rules: [
+    { keyword: "gratis", weight: 0.4 },
+    { keyword: "vinci", weight: 0.5 },
+    { keyword: "clicca qui", weight: 0.6 },
+    { keyword: "urgenza", weight: 0.3 },
+    { keyword: "offerta esclusiva", weight: 0.8 },
+    { keyword: "bitcoin", weight: 0.4 },
+  ],
+} as const;
+
+/** Punteggio 0-1 del database parole chiave su un testo qualsiasi. */
+export function scoreKeywordDb(text: string): number {
+  const lower = text.toLowerCase();
+  let w = 0;
+  for (const r of KEYWORD_DB.rules) if (lower.includes(r.keyword)) w += r.weight;
+  return Math.min(1, w);
+}
+
+/** true se il testo supera la soglia del database parole chiave. */
+export function checkIsSpam(text: string): boolean {
+  return scoreKeywordDb(text) >= KEYWORD_DB.threshold;
+}
+
+// Le parole chiave entrano nel motore come regole normali (peso ricalibrato sulla scala 0-10).
+export const KEYWORD_RULES: SpamRule[] = KEYWORD_DB.rules.map((r, i) => ({
+  id: `kw-${i}`,
+  pattern: r.keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+  field: "any" as const,
+  weight: r.weight * 2.5,
+  description: `Parola chiave sospetta (db ${KEYWORD_DB.version})`,
+  lastUpdated: T,
+}));
+
 const MAX_WORDS = 5000; // limite del vocabolario per non far crescere il modello all'infinito
 const regexCache = new Map<string, RegExp | null>();
 

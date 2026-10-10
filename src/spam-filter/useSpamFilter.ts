@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { getClientSpamRules } from "@/lib/spam-guard.functions";
 import type { Email, SpamRule, BayesianModel, SpamFilterConfig, FilterStats } from "./types";
-import { DEFAULT_RULES, computeSpamScore, updateBayesianModel } from "./engine";
+import { DEFAULT_RULES, KEYWORD_RULES, computeSpamScore, updateBayesianModel } from "./engine";
 
 export const DEFAULT_CONFIG: SpamFilterConfig = {
   threshold: 5.0,
@@ -14,7 +14,7 @@ export const DEFAULT_CONFIG: SpamFilterConfig = {
 const DEFAULT_MODEL: BayesianModel = { spamWords: {}, hamWords: {}, totalSpam: 0, totalHam: 0 };
 const DEFAULT_STATS: FilterStats = { totalProcessed: 0, totalSpam: 0, totalHam: 0, lastRuleUpdate: null };
 
-type Persisted = { model: BayesianModel; stats: FilterStats; config: SpamFilterConfig };
+type Persisted = { model: BayesianModel; stats: FilterStats; config: SpamFilterConfig; remoteRules: SpamRule[] };
 const key = (uid: string) => `mailcripty.spamfilter.${uid}`;
 
 function readLocal(uid: string): Persisted | null {
@@ -42,7 +42,7 @@ export function useSpamFilter(userId: string | null) {
   const [updateError, setUpdateError] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const rules = [...DEFAULT_RULES, ...remoteRules];
+  const rules = [...DEFAULT_RULES, ...KEYWORD_RULES, ...remoteRules];
 
   // Caricamento: prima la cache locale (immediata), poi il database (fonte vera).
   useEffect(() => {
@@ -53,6 +53,7 @@ export function useSpamFilter(userId: string | null) {
       setModel({ ...DEFAULT_MODEL, ...local.model });
       setStats({ ...DEFAULT_STATS, ...local.stats });
       setConfig({ ...DEFAULT_CONFIG, ...local.config });
+      if (Array.isArray(local.remoteRules)) setRemoteRules(local.remoteRules);
     }
     supabase
       .from("spam_filter_state")
@@ -76,7 +77,7 @@ export function useSpamFilter(userId: string | null) {
   // Salvataggio (cache subito, database dopo 2 secondi di calma).
   useEffect(() => {
     if (!userId || !loaded) return;
-    const payload: Persisted = { model, stats, config };
+    const payload: Persisted = { model, stats, config, remoteRules };
     try {
       localStorage.setItem(key(userId), JSON.stringify(payload));
     } catch {
@@ -92,7 +93,7 @@ export function useSpamFilter(userId: string | null) {
         updated_at: new Date().toISOString(),
       });
     }, 2000);
-  }, [userId, loaded, model, stats, config]);
+  }, [userId, loaded, model, stats, config, remoteRules]);
 
   const fetchRemoteRules = useCallback(async () => {
     if (!config.enableRemoteRules) return;
