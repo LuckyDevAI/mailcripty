@@ -339,14 +339,14 @@ function SecureMailbox() {
                   {m.subject ? (
                     <div className="flex items-center gap-3">
                       <p className="w-20 shrink-0 text-sm font-semibold text-foreground">Oggetto</p>
-                      <h2 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-4 py-2.5 text-sm font-medium text-foreground">
+                      <h2 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-3 py-1.5 text-sm font-medium text-foreground">
                         {m.subject}
                       </h2>
                     </div>
                   ) : null}
                   <MailBodyText
                     text={m.body}
-                    className="mt-4 whitespace-pre-wrap text-sm leading-relaxed"
+                    className="mt-2 whitespace-pre-wrap text-sm leading-relaxed"
                   />
                 </article>
               ))}
