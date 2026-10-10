@@ -227,7 +227,7 @@ function GmailPage() {
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label htmlFor="gmail-subject">Oggetto</Label>
+                  <Label htmlFor="gmail-subject" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">OGGETTO:</Label>
                   <Input
                     id="gmail-subject"
                     value={subject}
