@@ -1692,7 +1692,7 @@ function MailPage() {
               </datalist>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="subject" className="font-mono text-xs uppercase tracking-[0.16em] text-primary">OGGETTO:</Label>
+              <Label htmlFor="subject" >Oggetto</Label>
               <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
             </div>
             <div className="space-y-2">
