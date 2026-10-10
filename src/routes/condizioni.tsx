@@ -25,7 +25,7 @@ export const Route = createFileRoute("/condizioni")({
 
 function ConditionsPage() {
   return (
-    <LegalPage
+    <LegalPage pageKey="condizioni"
       eyebrow="Legale"
       title="Condizioni di utilizzo"
       intro="Le regole che accettano tutti gli utenti MAILCRIPTY: come funziona il servizio, chi gestisce i pagamenti, quando puoi essere rimborsato e quali comportamenti sono ammessi."

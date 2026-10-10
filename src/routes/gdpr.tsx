@@ -24,7 +24,7 @@ export const Route = createFileRoute("/gdpr")({
 
 function GdprPage() {
   return (
-    <LegalPage
+    <LegalPage pageKey="gdpr"
       eyebrow="Legale"
       title="Conformità GDPR (UE 2016/679)"
       intro="MAILCRIPTY applica per progettazione i principi di minimizzazione e protezione dei dati: la cifratura end-to-end rende i contenuti inaccessibili anche a noi."
