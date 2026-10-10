@@ -2352,19 +2352,19 @@ function MailPage() {
                   </div>
 
                   {open ? (
-                    <div className="mt-3 select-text rounded-lg border border-border bg-surface-raised p-4 [cursor:text]">
+                    <div className="mt-2 select-text rounded-lg border border-border bg-surface-raised p-3 [cursor:text]">
                       <div className="flex items-center gap-3">
                         <p className="w-20 shrink-0 text-sm font-semibold text-foreground">Oggetto</p>
-                        <h3 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-4 py-2.5 text-sm font-medium text-foreground">
+                        <h3 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-3 py-1.5 text-sm font-medium text-foreground">
                           {open.subject}
                         </h3>
                       </div>
                       {!m.is_encrypted && (
-                        <p className="mt-3 text-xs font-bold text-destructive">
+                        <p className="mt-2 text-xs font-bold text-destructive">
                           Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
                         </p>
                       )}
-                      <MailTranslatedBody className="mt-4 whitespace-pre-wrap text-sm text-muted-foreground" />
+                      <MailTranslatedBody className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground" />
 
                       {(attachments[m.id]?.length ?? 0) > 0 && (
                         <ul className="mt-3 space-y-1 border-t border-border pt-3">
