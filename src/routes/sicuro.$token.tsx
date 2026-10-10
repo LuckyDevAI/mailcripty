@@ -336,10 +336,15 @@ function SecureMailbox() {
                     {m.direction === "outbound" ? meta.senderAddress : meta.recipientEmail} ·{" "}
                     {new Date(m.createdAt).toLocaleString()}
                   </p>
-                  {m.subject ? <h2 className="mt-2 font-semibold">{m.subject}</h2> : null}
+                  {m.subject ? (
+                    <h2 className="mt-2 border-b-2 border-border pb-3 font-bold">
+                      <span className="mr-2 font-mono text-xs uppercase tracking-[0.16em] text-primary">OGGETTO:</span>
+                      {m.subject}
+                    </h2>
+                  ) : null}
                   <MailBodyText
                     text={m.body}
-                    className="mt-3 whitespace-pre-wrap text-sm leading-relaxed"
+                    className="mt-4 whitespace-pre-wrap text-sm leading-relaxed"
                   />
                 </article>
               ))}
