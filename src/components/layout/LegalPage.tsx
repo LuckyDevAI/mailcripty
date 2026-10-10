@@ -2,20 +2,28 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { LanguagePicker } from "@/components/layout/LanguagePicker";
+import { useI18n } from "@/lib/i18n";
+import { LEGAL_TRANSLATIONS } from "@/lib/legal-translations";
 
 export function LegalPage({
   eyebrow,
   title,
   intro,
   updated = "30 agosto 2026",
+  pageKey,
   children,
 }: {
+  pageKey?: string;
   eyebrow: string;
   title: string;
   intro: string;
   updated?: string;
   children: ReactNode;
 }) {
+  const { lang } = useI18n();
+  const code = lang === "en-US" ? "en" : lang;
+  const translated = pageKey && code !== "it" ? LEGAL_TRANSLATIONS[pageKey]?.[code] : undefined;
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/60 backdrop-blur">
@@ -23,15 +31,25 @@ export function LegalPage({
           <Link to="/">
             <Logo size={36} withWordmark tagline />
           </Link>
+          <div className="flex items-center gap-4">
+          <LanguagePicker />
           <Link
             to="/"
             className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground"
           >
-            Torna al sito
+            {code === "it" ? "Torna al sito" : code === "en" ? "Back to site" : "←"}
           </Link>
+          </div>
         </div>
       </header>
 
+      {translated ? (
+        <main
+          lang={code}
+          className="mx-auto w-full max-w-3xl flex-1 px-6 py-14"
+          dangerouslySetInnerHTML={{ __html: translated }}
+        />
+      ) : (
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
           {eyebrow}
@@ -44,6 +62,7 @@ export function LegalPage({
 
         <div className="mt-10 space-y-8">{children}</div>
       </main>
+      )}
 
       <SiteFooter />
     </div>
