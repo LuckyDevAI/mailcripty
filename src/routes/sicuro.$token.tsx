@@ -337,8 +337,8 @@ function SecureMailbox() {
                     {new Date(m.createdAt).toLocaleString()}
                   </p>
                   {m.subject ? (
-                    <div className="flex items-center gap-3">
-                      <p className="w-20 shrink-0 text-sm font-semibold text-foreground">Oggetto</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="shrink-0 text-sm font-semibold text-foreground">Oggetto</p>
                       <h2 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-3 py-1.5 text-sm font-medium text-foreground">
                         {m.subject}
                       </h2>

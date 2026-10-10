@@ -1441,7 +1441,7 @@ function MailPage() {
       <main className="grid-lines flex flex-1 items-center justify-center px-6 py-12">
         <div className="panel w-full max-w-md p-8">
           <Logo className="mb-6" size={44} withWordmark tagline />
-          <div className="mb-6 flex items-center gap-3">
+          <div className="mb-6 flex items-center gap-1.5">
             <span className="rounded-lg border border-border bg-surface-raised p-2 text-primary">
               {hasVault ? <LockKeyhole className="size-5" /> : <KeyRound className="size-5" />}
             </span>
@@ -1550,7 +1550,7 @@ function MailPage() {
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/70 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5">
             <Logo size={38} />
             <div>
             <p className="flex flex-wrap items-center gap-2 font-mono text-sm font-semibold tracking-[0.18em]">
@@ -1691,8 +1691,8 @@ function MailPage() {
                 ))}
               </datalist>
             </div>
-            <div className="flex items-center gap-3">
-              <Label htmlFor="subject" className="w-20 shrink-0">Oggetto</Label>
+            <div className="flex items-center gap-1.5">
+              <Label htmlFor="subject" className="shrink-0">Oggetto</Label>
               <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} className="flex-1" />
             </div>
             <div className="space-y-2">
@@ -2353,8 +2353,8 @@ function MailPage() {
 
                   {open ? (
                     <div className="mt-2 select-text rounded-lg border border-border bg-surface-raised p-3 [cursor:text]">
-                      <div className="flex items-center gap-3">
-                        <p className="w-20 shrink-0 text-sm font-semibold text-foreground">Oggetto</p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="shrink-0 text-sm font-semibold text-foreground">Oggetto</p>
                         <h3 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-3 py-1.5 text-sm font-medium text-foreground">
                           {open.subject}
                         </h3>

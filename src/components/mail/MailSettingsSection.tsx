@@ -201,8 +201,8 @@ export function AutoreplySection({ userId, bare }: SectionProps) {
           />
           Attiva risposta automatica (fuori sede)
         </label>
-        <div className="flex items-center gap-3">
-          <Label htmlFor="auto-subject" className="w-20 shrink-0">Oggetto</Label>
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor="auto-subject" className="shrink-0">Oggetto</Label>
           <Input
             id="auto-subject"
             value={autoSubject}
