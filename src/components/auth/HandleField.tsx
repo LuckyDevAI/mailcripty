@@ -134,7 +134,7 @@ export function HandleField({
             )}
           </span>
         </div>
-        <div className="flex w-20 shrink-0 flex-col items-center">
+        <div className="flex shrink-0 flex-col items-center">
           <Button
             type="button"
             variant="outline"
