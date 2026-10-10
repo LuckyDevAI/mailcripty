@@ -103,7 +103,10 @@ export function SpamFilterPanel({ userId }: { userId: string | null }) {
       <div className="space-y-2 border-t border-border pt-4">
         <h4 className="text-sm font-semibold">Prova un'email</h4>
         <Input placeholder="Mittente" value={test.from} onChange={(e) => setTest({ ...test, from: e.target.value })} />
-        <Input placeholder="Oggetto" value={test.subject} onChange={(e) => setTest({ ...test, subject: e.target.value})} />
+        <div className="flex items-center gap-3">
+          <Label htmlFor="spam-test-subject" className="w-20 shrink-0">Oggetto</Label>
+          <Input id="spam-test-subject" placeholder="Oggetto" value={test.subject} onChange={(e) => setTest({ ...test, subject: e.target.value})} className="flex-1" />
+        </div>
         <Textarea placeholder="Testo" rows={3} value={test.body} onChange={(e) => setTest({ ...test, body: e.target.value })} />
         <Button size="sm" onClick={runTest}>Analizza</Button>
         {result && (

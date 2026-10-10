@@ -1691,9 +1691,9 @@ function MailPage() {
                 ))}
               </datalist>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="subject" >Oggetto</Label>
-              <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
+            <div className="flex items-center gap-3">
+              <Label htmlFor="subject" className="w-20 shrink-0">Oggetto</Label>
+              <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} className="flex-1" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="body">Messaggio</Label>
@@ -2353,9 +2353,9 @@ function MailPage() {
 
                   {open ? (
                     <div className="mt-3 select-text rounded-lg border border-border bg-surface-raised p-4 [cursor:text]">
-                      <div className="space-y-2">
-                        <p className="text-sm font-semibold text-foreground">Oggetto</p>
-                        <h3 className="rounded-lg border-2 border-primary bg-background px-4 py-2.5 text-sm font-medium text-foreground">
+                      <div className="flex items-center gap-3">
+                        <p className="w-20 shrink-0 text-sm font-semibold text-foreground">Oggetto</p>
+                        <h3 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-4 py-2.5 text-sm font-medium text-foreground">
                           {open.subject}
                         </h3>
                       </div>

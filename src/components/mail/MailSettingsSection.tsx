@@ -201,12 +201,13 @@ export function AutoreplySection({ userId, bare }: SectionProps) {
           />
           Attiva risposta automatica (fuori sede)
         </label>
-        <div className="space-y-2">
-          <Label htmlFor="auto-subject" >Oggetto</Label>
+        <div className="flex items-center gap-3">
+          <Label htmlFor="auto-subject" className="w-20 shrink-0">Oggetto</Label>
           <Input
             id="auto-subject"
             value={autoSubject}
             onChange={(e) => setAutoSubject(e.target.value)}
+            className="flex-1"
           />
         </div>
         <Textarea
