@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { getClientSpamRules } from "@/lib/spam-guard.functions";
 import type { Email, SpamRule, BayesianModel, SpamFilterConfig, FilterStats } from "./types";
-import { DEFAULT_RULES, computeSpamScore, updateBayesianModel } from "./engine";
+import { DEFAULT_RULES, KEYWORD_RULES, computeSpamScore, updateBayesianModel } from "./engine";
 
 export const DEFAULT_CONFIG: SpamFilterConfig = {
   threshold: 5.0,
@@ -14,7 +14,7 @@ export const DEFAULT_CONFIG: SpamFilterConfig = {
 const DEFAULT_MODEL: BayesianModel = { spamWords: {}, hamWords: {}, totalSpam: 0, totalHam: 0 };
 const DEFAULT_STATS: FilterStats = { totalProcessed: 0, totalSpam: 0, totalHam: 0, lastRuleUpdate: null };
 
-type Persisted = { model: BayesianModel; stats: FilterStats; config: SpamFilterConfig };
+type Persisted = { model: BayesianModel; stats: FilterStats; config: SpamFilterConfig; remoteRules: SpamRule[] };
 const key = (uid: string) => `mailcripty.spamfilter.${uid}`;
 
 function readLocal(uid: string): Persisted | null {
