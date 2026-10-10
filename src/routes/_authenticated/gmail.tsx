@@ -226,12 +226,13 @@ function GmailPage() {
                     placeholder="info@domain.com"
                   />
                 </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="gmail-subject" >Oggetto</Label>
+                <div className="flex items-center gap-3">
+                  <Label htmlFor="gmail-subject" className="w-20 shrink-0">Oggetto</Label>
                   <Input
                     id="gmail-subject"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
+                    className="flex-1"
                   />
                 </div>
                 <div className="grid gap-1.5">
