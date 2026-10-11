@@ -38,3 +38,5 @@
 - [x] Correggere ripetizioni e collegamenti alterati nella traduzione locale; verificato il modello nel browser con una mail di prova e URL/indirizzi intatti.
 - [x] Traduttore locale sul dispositivo (privacy, nessun credito)
 - [x] Selezione del testo nel riquadro di lettura ripristinata
+
+- [ ] App Android su Google Play: caricare i secret firma su GitHub, eseguire workflow Android, caricare AAB in Play Console
