@@ -5,6 +5,18 @@ const htmlEntities: Record<string, string> = {
   lt: '<',
   nbsp: ' ',
   quot: '"',
+  zwnj: '',
+  zwj: '',
+  shy: '',
+  lrm: '',
+  rlm: '',
+}
+
+/** Spaziatori invisibili usati per il "preheader padding" delle newsletter. */
+export function stripInvisibleMailChars(value: string) {
+  return value
+    .replace(/&(zwnj|zwj|shy|lrm|rlm);|&#(8203|8204|8205|8206|8207|173|847|65279);|&#x(200b|200c|200d|200e|200f|ad|34f|feff);/gi, '')
+    .replace(/[\u200b-\u200f\u00ad\u034f\u2060\ufeff]/g, '')
 }
 
 function decodeHtmlEntities(value: string) {
