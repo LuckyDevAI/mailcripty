@@ -1,13 +1,15 @@
 import { Fragment } from "react";
 import { shortenLink, splitLinks } from "@/lib/mail-links";
+import { stripInvisibleMailChars } from "@/lib/mail-content";
 
 
 /** Mostra il testo dell'email rendendo cliccabili i link. */
 export function MailBodyText({ text, className }: { text: string; className?: string }) {
   // Alcuni mittenti inseriscono decine di righe vuote tra i paragrafi.
   // Riducile solo nella lettura, senza modificare il messaggio originale.
-  const compactText = text
+  const compactText = stripInvisibleMailChars(text)
     .replace(/\r\n?/g, "\n")
+    .replace(/[ \u00a0]{2,}/g, " ")
     .replace(/^[\t \u00a0]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n");
 
