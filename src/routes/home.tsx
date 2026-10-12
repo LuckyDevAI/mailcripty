@@ -152,6 +152,24 @@ function HomeLanding() {
               <Link to="/piani">{t("home.hero.cta2")}</Link>
             </Button>
           </div>
+          <div className="mt-6 flex justify-center">
+            <a
+              href="https://play.google.com/store/apps/details?id=com.mailcripty.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Get it on Google Play"
+              className="transition-opacity hover:opacity-85"
+            >
+              <img
+                src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+                alt="Get it on Google Play"
+                width={646}
+                height={250}
+                loading="lazy"
+                className="h-16 w-auto"
+              />
+            </a>
+          </div>
           <p className="mt-5 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
             {t("home.hero.proof")}
           </p>
