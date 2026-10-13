@@ -3,7 +3,84 @@
 import { pipeline, env } from "@huggingface/transformers";
 
 env.allowLocalModels = false;
-env.useBrowserCache = true;
+env.useBrowserCache = false;
+
+// Cache persistente su IndexedDB: il modello si scarica una volta sola e
+// sopravvive alla chiusura del browser, agli aggiornamenti del sito e ai
+// riavvii (la Cache API predefinita veniva spesso svuotata o disabilitata).
+const DB_NAME = "mailcripty-translate";
+const STORE = "models";
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error("indexeddb-unavailable"));
+  });
+}
+
+type CachedFile = { data: ArrayBuffer; type: string; length: string };
+
+async function idbGet(key: string): Promise<CachedFile | undefined> {
+  const db = await openDb();
+  try {
+    return await new Promise((resolve, reject) => {
+      const req = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
+      req.onsuccess = () => resolve(req.result as CachedFile | undefined);
+      req.onerror = () => reject(req.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+async function idbPut(key: string, value: CachedFile): Promise<void> {
+  const db = await openDb();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+/** Cache compatibile con l'API Cache della libreria, ma salvata su IndexedDB. */
+const persistentCache = {
+  async match(request: string): Promise<Response | undefined> {
+    try {
+      const file = await idbGet(request);
+      if (!file) return undefined;
+      const headers = new Headers({ "content-type": file.type || "application/octet-stream" });
+      if (file.length) headers.set("content-length", file.length);
+      return new Response(file.data, { headers });
+    } catch {
+      return undefined;
+    }
+  },
+  async put(request: string, response: Response): Promise<void> {
+    try {
+      const data = await response.arrayBuffer();
+      await idbPut(request, {
+        data,
+        type: response.headers.get("content-type") ?? "",
+        length: response.headers.get("content-length") ?? "",
+      });
+    } catch (err) {
+      console.warn("[traduttore] salvataggio modello in cache non riuscito:", err);
+    }
+  },
+};
+
+env.useCustomCache = true;
+env.customCache = persistentCache;
 
 type Pipe = (input: string[], opts: Record<string, unknown>) => Promise<Array<{ translation_text: string }>>;
 const pipes = new Map<string, Promise<Pipe>>();
