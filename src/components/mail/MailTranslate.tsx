@@ -64,8 +64,10 @@ export function MailTranslateProvider({
     }
     setBusy(true);
     setProgress(0);
+    // Chiede al browser di non eliminare mai la cache del modello.
+    void navigator.storage?.persist?.();
     const toastId = toast.loading("Traduzione in corso sul tuo dispositivo…", {
-      description: "La prima volta scarica il modello (circa 40 MB), poi resta in memoria.",
+      description: "Il modello si scarica una sola volta, poi resta salvato sul dispositivo.",
     });
     void (async () => {
       try {
