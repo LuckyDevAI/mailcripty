@@ -138,6 +138,49 @@ export function MessageActionsMenu({
           Tra 1 mese
         </DropdownMenuItem>
 
+        <DropdownMenuLabel className="flex items-center gap-2">
+          <Clock className="size-4 text-primary" /> Ora e minuti
+        </DropdownMenuLabel>
+        <div
+          className="flex items-center gap-2 px-2 py-1"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <select
+            aria-label="Ora"
+            value={hm.h}
+            onChange={(e) => setHm((s) => ({ ...s, h: Number(e.target.value) }))}
+            className="w-full min-w-0 rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
+          >
+            {Array.from({ length: 24 }, (_, i) => (
+              <option key={i} value={i}>
+                {String(i).padStart(2, "0")}
+              </option>
+            ))}
+          </select>
+          <span className="text-xs text-muted-foreground">:</span>
+          <select
+            aria-label="Minuti"
+            value={hm.m}
+            onChange={(e) => setHm((s) => ({ ...s, m: Number(e.target.value) }))}
+            className="w-full min-w-0 rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
+          >
+            {[0, 10, 20, 30, 40, 50].map((m) => (
+              <option key={m} value={m}>
+                {String(m).padStart(2, "0")}
+              </option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={applyHourMinute}
+            aria-label="Conferma ora e minuti"
+          >
+            <Check className="size-4" />
+          </Button>
+        </div>
+
         <div
           className="flex items-end gap-2 px-2 py-2"
           onClick={(e) => e.stopPropagation()}
