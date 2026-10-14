@@ -16,6 +16,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
 import { MouseTipsSettingsSection, ThemeSettingsSection } from "@/components/settings/SettingsDialog";
+import { DataRegionSettingsSection } from "@/components/settings/DataRegionSection";
 import { FontSettingsSection } from "@/components/layout/FontPicker";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { ExportMailboxButton, type ExportableMessage } from "@/components/mail/ExportMailboxButton";
@@ -52,7 +53,7 @@ import {
   LogOut,
   Mail,
   Globe,
-  MousePointer2,
+  MousePointer2, MapPin,
   Palette,
   PanelRight,
   PenLine,
@@ -393,6 +394,12 @@ function DashboardPage() {
       icon: MousePointer2,
       labelKey: "dash.mouseTips",
       body: <MouseTipsSettingsSection />,
+    },
+    {
+      id: "dataRegion",
+      icon: MapPin,
+      labelKey: "dash.dataRegion",
+      body: <DataRegionSettingsSection />,
     },
     {
       id: "temi",
