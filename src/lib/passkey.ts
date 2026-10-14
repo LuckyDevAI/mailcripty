@@ -223,6 +223,91 @@ export async function unlockWithPasskey(userId: string): Promise<string> {
   return dec.decode(plain);
 }
 
+// ---------------- Accesso all'account con passkey ----------------
+// Le credenziali di accesso (e opzionalmente la Master Password) vengono
+// cifrate con il segreto PRF della passkey e restano solo su questo dispositivo.
+
+const LOGIN_KEY = "mailcripty.passkey-login";
+
+type LoginPayload = { email: string; password: string };
+
+export function hasLoginPasskey(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return !!window.localStorage.getItem(LOGIN_KEY);
+  } catch {
+    return false;
+  }
+}
+
+export function removeLoginPasskey() {
+  try {
+    window.localStorage.removeItem(LOGIN_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function prfAssert(credentialId: string, salt: Uint8Array<ArrayBuffer>): Promise<ArrayBuffer | null> {
+  const a = (await navigator.credentials.get({
+    publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rpId: window.location.hostname,
+      allowCredentials: [{ type: "public-key", id: unb64url(credentialId) }],
+      userVerification: "required",
+      timeout: 60_000,
+      extensions: { prf: { eval: { first: salt } } } as AuthenticationExtensionsClientInputs,
+    },
+  })) as PublicKeyCredential | null;
+  return a ? prfResult(a) : null;
+}
+
+export async function enrollLoginPasskey(payload: LoginPayload): Promise<void> {
+  if (isEmbedded()) throw new Error(EMBEDDED_PASSKEY_MESSAGE);
+  if (!isPasskeySupported()) throw new Error("Le passkey non sono supportate su questo dispositivo.");
+  const prfSalt = crypto.getRandomValues(new Uint8Array(32));
+  const credential = (await navigator.credentials.create({
+    publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: "MailCripty", id: window.location.hostname },
+      user: { id: enc.encode("login:" + payload.email), name: payload.email, displayName: payload.email },
+      pubKeyCredParams: [
+        { type: "public-key", alg: -7 },
+        { type: "public-key", alg: -257 },
+      ],
+      authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
+      timeout: 60_000,
+      attestation: "none",
+      extensions: { prf: { eval: { first: prfSalt } } } as AuthenticationExtensionsClientInputs,
+    },
+  })) as PublicKeyCredential | null;
+  if (!credential) throw new Error("Registrazione passkey annullata.");
+  const credentialId = b64url(credential.rawId);
+  const secret = prfResult(credential) ?? (await prfAssert(credentialId, prfSalt));
+  if (!secret) throw new Error("Questo autenticatore non supporta l'estensione PRF.");
+  const key = await keyFromPrf(secret);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    enc.encode(JSON.stringify(payload)),
+  );
+  const record: PasskeyRecord = { credentialId, prfSalt: b64(prfSalt), iv: b64(iv), ciphertext: b64(ciphertext) };
+  window.localStorage.setItem(LOGIN_KEY, JSON.stringify(record));
+}
+
+export async function loginWithPasskey(): Promise<LoginPayload> {
+  if (isEmbedded()) throw new Error(EMBEDDED_PASSKEY_MESSAGE);
+  const raw = window.localStorage.getItem(LOGIN_KEY);
+  if (!raw) throw new Error("Nessuna passkey di accesso su questo dispositivo.");
+  const record = JSON.parse(raw) as PasskeyRecord;
+  const secret = await prfAssert(record.credentialId, unb64(record.prfSalt));
+  if (!secret) throw new Error("Accesso con passkey non riuscito.");
+  const key = await keyFromPrf(secret);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(record.iv) }, key, unb64(record.ciphertext));
+  return JSON.parse(dec.decode(plain)) as LoginPayload;
+}
+
 /**
  * Propone al gestore di password del sistema (Windows Credential Manager,
  * 1Password, Bitwarden, iCloud Keychain…) di salvare le credenziali.

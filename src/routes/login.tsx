@@ -1,13 +1,21 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { Fingerprint } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useI18n } from "@/lib/i18n";
-import { offerCredentialSave } from "@/lib/passkey";
+import {
+  enrollLoginPasskey,
+  hasLoginPasskey,
+  isEmbedded,
+  isPlatformAuthenticatorAvailable,
+  loginWithPasskey,
+  offerCredentialSave,
+} from "@/lib/passkey";
 import { MAIL_DOMAIN } from "@/components/auth/HandleField";
 import { mfaPending } from "@/lib/mfa";
 import { signInWithAddress } from "@/lib/directory.functions";
@@ -39,31 +47,62 @@ function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [canPasskey, setCanPasskey] = useState(false);
+  const [savedPasskey, setSavedPasskey] = useState(false);
+  const [remember, setRemember] = useState(false);
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const raw = username.trim().toLowerCase();
-    if (!raw || !password) return;
-    const typed = raw.includes("@") ? raw : raw + MAIL_DOMAIN;
+  useEffect(() => {
+    setSavedPasskey(hasLoginPasskey());
+    void isPlatformAuthenticatorAvailable().then((ok) => setCanPasskey(ok && !isEmbedded()));
+  }, []);
+
+  const doLogin = async (typed: string, pwd: string, enroll: boolean) => {
     setLoading(true);
     // I punti non contano su @mailcripty.com: risolviamo l'indirizzo reale.
-    const res = await signInWithAddress({ data: { address: typed, password } }).catch(() => null);
+    const res = await signInWithAddress({ data: { address: typed, password: pwd } }).catch(() => null);
     const { data: sess, error } = res?.ok
       ? await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token })
       : { data: null, error: new Error(res?.error ?? "Credenziali non valide") };
     const email = sess?.user?.email ?? typed;
-    setLoading(false);
     if (error) {
+      setLoading(false);
       toast.error(t("err.signin"), { description: error.message });
       return;
     }
-    await offerCredentialSave(email, password);
+    if (enroll) {
+      try {
+        await enrollLoginPasskey({ email, password: pwd });
+        toast.success("Passkey attivata: la prossima volta accedi con un tocco");
+      } catch (e) {
+        toast.error("Passkey non attivata", { description: (e as Error).message });
+      }
+    } else {
+      await offerCredentialSave(email, pwd);
+    }
+    setLoading(false);
     if (await mfaPending()) {
       navigate({ to: "/verifica-2fa", replace: true });
       return;
     }
     if (goToPendingNext()) return;
     navigate({ to: "/mailcripty", replace: true });
+  };
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = username.trim().toLowerCase();
+    if (!raw || !password) return;
+    const typed = raw.includes("@") ? raw : raw + MAIL_DOMAIN;
+    await doLogin(typed, password, remember && canPasskey);
+  };
+
+  const onPasskey = async () => {
+    try {
+      const p = await loginWithPasskey();
+      await doLogin(p.email, p.password, false);
+    } catch (e) {
+      toast.error("Accesso con passkey non riuscito", { description: (e as Error).message });
+    }
   };
 
   return (
@@ -95,6 +134,12 @@ function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
+          {canPasskey && !savedPasskey && (
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+              Attiva l'accesso con passkey su questo dispositivo
+            </label>
+          )}
           <Button
             type="submit"
             className="h-auto min-h-10 w-full whitespace-pre-line text-balance px-4 py-2.5 text-center leading-snug"
@@ -102,6 +147,11 @@ function LoginPage() {
           >
             {loading ? t("auth.wait") : t("auth.signin")}
           </Button>
+          {savedPasskey && (
+            <Button type="button" variant="outline" className="w-full" disabled={loading} onClick={onPasskey}>
+              <Fingerprint className="size-4" /> Accedi con passkey
+            </Button>
+          )}
         </form>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           <Link to="/" className="underline underline-offset-4">
