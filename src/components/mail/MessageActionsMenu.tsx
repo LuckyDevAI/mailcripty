@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlarmClock, Check, MailOpen, Mail, MoreHorizontal, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AlarmClock, Check, Clock, MailOpen, Mail, MoreHorizontal, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -40,6 +40,25 @@ export function MessageActionsMenu({
   onReportNotSpam,
 }: Props) {
   const [custom, setCustom] = useState("");
+
+  // Ora/minuto predefiniti: prossimo slot da 10 minuti
+  const [hm, setHm] = useState(() => {
+    const d = new Date();
+    let h = d.getHours();
+    let m = Math.ceil((d.getMinutes() + 1) / 10) * 10;
+    if (m >= 60) {
+      m = 0;
+      h = (h + 1) % 24;
+    }
+    return { h, m };
+  });
+
+  const applyHourMinute = () => {
+    const d = new Date();
+    d.setHours(hm.h, hm.m, 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+    onSnooze(d.toISOString());
+  };
 
   const quick = (hours: number) => {
     const d = new Date(Date.now() + hours * 3600_000);
@@ -118,6 +137,49 @@ export function MessageActionsMenu({
         >
           Tra 1 mese
         </DropdownMenuItem>
+
+        <DropdownMenuLabel className="flex items-center gap-2">
+          <Clock className="size-4 text-primary" /> Ora e minuti
+        </DropdownMenuLabel>
+        <div
+          className="flex items-center gap-2 px-2 py-1"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <select
+            aria-label="Ora"
+            value={hm.h}
+            onChange={(e) => setHm((s) => ({ ...s, h: Number(e.target.value) }))}
+            className="w-full min-w-0 rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
+          >
+            {Array.from({ length: 24 }, (_, i) => (
+              <option key={i} value={i}>
+                {String(i).padStart(2, "0")}
+              </option>
+            ))}
+          </select>
+          <span className="text-xs text-muted-foreground">:</span>
+          <select
+            aria-label="Minuti"
+            value={hm.m}
+            onChange={(e) => setHm((s) => ({ ...s, m: Number(e.target.value) }))}
+            className="w-full min-w-0 rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
+          >
+            {[0, 10, 20, 30, 40, 50].map((m) => (
+              <option key={m} value={m}>
+                {String(m).padStart(2, "0")}
+              </option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={applyHourMinute}
+            aria-label="Conferma ora e minuti"
+          >
+            <Check className="size-4" />
+          </Button>
+        </div>
 
         <div
           className="flex items-end gap-2 px-2 py-2"
