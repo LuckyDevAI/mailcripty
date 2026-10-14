@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlarmClock, Check, MailOpen, Mail, MoreHorizontal, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AlarmClock, Check, Clock, MailOpen, Mail, MoreHorizontal, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -40,6 +40,25 @@ export function MessageActionsMenu({
   onReportNotSpam,
 }: Props) {
   const [custom, setCustom] = useState("");
+
+  // Ora/minuto predefiniti: prossimo slot da 10 minuti
+  const [hm, setHm] = useState(() => {
+    const d = new Date();
+    let h = d.getHours();
+    let m = Math.ceil((d.getMinutes() + 1) / 10) * 10;
+    if (m >= 60) {
+      m = 0;
+      h = (h + 1) % 24;
+    }
+    return { h, m };
+  });
+
+  const applyHourMinute = () => {
+    const d = new Date();
+    d.setHours(hm.h, hm.m, 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+    onSnooze(d.toISOString());
+  };
 
   const quick = (hours: number) => {
     const d = new Date(Date.now() + hours * 3600_000);
