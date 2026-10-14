@@ -52,7 +52,7 @@ import {
   LogOut,
   Mail,
   Globe,
-  MousePointer2,
+  MousePointer2, MapPin,
   Palette,
   PanelRight,
   PenLine,
@@ -390,7 +390,7 @@ function DashboardPage() {
     },
     {
       id: "mouseTips",
-      icon: MousePointer2,
+      icon: MousePointer2, MapPin,
       labelKey: "dash.mouseTips",
       body: <MouseTipsSettingsSection />,
     },
