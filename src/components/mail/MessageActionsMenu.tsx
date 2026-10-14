@@ -109,6 +109,15 @@ export function MessageActionsMenu({
         <DropdownMenuItem onSelect={() => quick(3)}>Tra 3 ore</DropdownMenuItem>
         <DropdownMenuItem onSelect={tomorrowMorning}>Domani mattina (08:00)</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => quick(24 * 7)}>Tra una settimana</DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => {
+            const d = new Date();
+            d.setMonth(d.getMonth() + 1);
+            onSnooze(d.toISOString());
+          }}
+        >
+          Tra 1 mese
+        </DropdownMenuItem>
 
         <div
           className="flex items-end gap-2 px-2 py-2"
