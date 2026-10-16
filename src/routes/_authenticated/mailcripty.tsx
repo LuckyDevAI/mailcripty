@@ -24,6 +24,7 @@ import {
   CalendarDays,
   ChevronDown,
   Clock,
+  Copy,
   Download,
   FolderPlus,
 
