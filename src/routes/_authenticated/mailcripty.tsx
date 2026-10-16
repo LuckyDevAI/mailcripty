@@ -2199,15 +2199,15 @@ function MailPage() {
                 <article key={m.id} className="rounded-xl border border-border bg-surface p-4">
                   <MailTranslateProvider text={open?.body ?? ""}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-muted-foreground">
+                    <p className="flex flex-wrap items-center gap-x-2 font-mono text-lg text-muted-foreground">
                       <span>
-                        <span className="mr-1 font-sans text-[11px] font-bold uppercase tracking-tighter text-label-from [font-stretch:semi-condensed]">
+                        <span className="mr-1 font-sans text-[16.5px] font-bold uppercase tracking-tighter text-label-from [font-stretch:semi-condensed]">
                           DA
                         </span>
                         {m.sender_email}
                       </span>
                       <span>
-                        <span className="mr-1 font-sans text-[11px] font-bold uppercase tracking-tighter text-label-to [font-stretch:semi-condensed]">
+                        <span className="mr-1 font-sans text-[16.5px] font-bold uppercase tracking-tighter text-label-to [font-stretch:semi-condensed]">
                           A
                         </span>
                         {m.recipient_email}
@@ -2220,16 +2220,16 @@ function MailPage() {
                         <button
                           onClick={() => void handleSetRead(m, true)}
                           disabled={!!m.read_at}
-                          className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+                          className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
                         >
-                          <MailOpen className="size-3.5" /> Segna già letta
+                          <MailOpen className="size-[21px]" /> Segna già letta
                         </button>
                         <button
                           onClick={() => void handleSetRead(m, false)}
                           disabled={!m.read_at}
-                          className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+                          className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
                         >
-                          <Mail className="size-3.5" /> Segna da leggere
+                          <Mail className="size-[21px]" /> Segna da leggere
                         </button>
                         <div className="flex flex-nowrap items-center gap-1">
                           <MessageActionsMenu
@@ -2245,29 +2245,29 @@ function MailPage() {
                     )}
                     <div className="flex flex-wrap items-center gap-3">
                       {m.status === "scheduled" && m.scheduled_at && (
-                        <span className="flex items-center gap-1 rounded-md border border-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
-                          <Clock className="size-3" />
+                        <span className="flex items-center gap-1.5 rounded-md border border-primary px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-primary">
+                          <Clock className="size-[18px]" />
                           {new Date(m.scheduled_at).toLocaleString("it-IT")}
                         </span>
                       )}
                       {!m.is_encrypted && (
-                        <span className="flex items-center gap-1 rounded-md border border-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
-                          <AlertTriangle className="size-3" /> Non cifrata
+                        <span className="flex items-center gap-1.5 rounded-md border border-destructive px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-destructive">
+                          <AlertTriangle className="size-[18px]" /> Non cifrata
                         </span>
                       )}
                       {m.is_spam && (
-                        <span className="flex items-center gap-1 rounded-md border border-destructive bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
-                          <AlertTriangle className="size-3" /> Spam
+                        <span className="flex items-center gap-1.5 rounded-md border border-destructive bg-destructive/10 px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-destructive">
+                          <AlertTriangle className="size-[18px]" /> Spam
                           {m.spam_reason ? ` · ${m.spam_reason}` : ""}
                         </span>
                       )}
                       {!m.is_spam && (m.spam_score ?? 0) >= 45 && (
-                        <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
-                          <AlertTriangle className="size-3" /> Sospetta
+                        <span className="flex items-center gap-1.5 rounded-md border border-gold px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-gold">
+                          <AlertTriangle className="size-[18px]" /> Sospetta
                           {m.spam_reason ? ` · ${m.spam_reason}` : ""}
                         </span>
                       )}
-                      <time className="font-mono text-xs text-muted-foreground">
+                      <time className="font-mono text-lg text-muted-foreground">
                         {new Date(m.created_at).toLocaleString("it-IT")}
                       </time>
                       <button
@@ -2275,7 +2275,7 @@ function MailPage() {
                         aria-label={m.is_starred ? "Togli da speciali" : "Segna come speciale"}
                         className={m.is_starred ? "text-gold" : "text-muted-foreground"}
                       >
-                        <Star className={`size-4 ${m.is_starred ? "fill-current" : ""}`} />
+                        <Star className={`size-6 ${m.is_starred ? "fill-current" : ""}`} />
                       </button>
                       {m.recipient_id === userId && !m.deleted_at && (
                         <MessageActionsMenu
@@ -2290,8 +2290,8 @@ function MailPage() {
                       )}
                       {!(m.recipient_id === userId && !m.deleted_at) && <MailTranslateButton />}
                       {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (
-                        <span className="flex items-center gap-1 rounded-md border border-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
-                          <Clock className="size-3" />
+                        <span className="flex items-center gap-1.5 rounded-md border border-gold px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-gold">
+                          <Clock className="size-[18px]" />
                           {new Date(m.snoozed_until).toLocaleString("it-IT")}
                         </span>
                       )}
@@ -2300,7 +2300,7 @@ function MailPage() {
                           aria-label="Sposta in cartella"
                           value={m.folder_id ?? ""}
                           onChange={(e) => void handleMoveToFolder(m.id, e.target.value || null)}
-                          className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-muted-foreground"
+                          className="rounded-md border border-border bg-surface px-3 py-1.5 text-lg text-muted-foreground"
                         >
                           <option value="">Nessuna cartella</option>
                           {folders.folders.map((f) => (
@@ -2317,14 +2317,14 @@ function MailPage() {
                             aria-label="Ripristina messaggio"
                             className="text-muted-foreground transition-colors hover:text-primary"
                           >
-                            <Undo2 className="size-4" />
+                            <Undo2 className="size-6" />
                           </button>
                           <button
                             onClick={() => void handlePurge(m.id)}
                             aria-label="Elimina definitivamente"
                             className="text-destructive"
                           >
-                            <Trash2 className="size-4" />
+                            <Trash2 className="size-6" />
                           </button>
                         </>
                       ) : (
@@ -2333,17 +2333,17 @@ function MailPage() {
                             onClick={() => void handleDelete(m.id)}
                             aria-label="Sposta nel cestino"
                             title="Sposta nel cestino"
-                            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium tracking-tight text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
+                            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium tracking-tight text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
                           >
-                            <Trash2 className="size-3.5" />
+                            <Trash2 className="size-[21px]" />
                             Cestina
                           </button>
                           <button
                             onClick={() => void handleArchive(m, !m.archived_at)}
                             title={m.archived_at ? "Togli dall'archivio" : "Archivia e segna come letta"}
-                            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium tracking-tight text-muted-foreground transition-colors hover:text-primary"
+                            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium tracking-tight text-muted-foreground transition-colors hover:text-primary"
                           >
-                            <Archive className="size-3.5" />
+                            <Archive className="size-[21px]" />
                             {m.archived_at ? "Disarchivia" : "Archivia"}
                           </button>
                         </>

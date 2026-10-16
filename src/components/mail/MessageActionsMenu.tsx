@@ -80,16 +80,16 @@ export function MessageActionsMenu({
         {isSnooze ? (
           <button
             aria-label="Posticipa"
-            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
+            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium text-primary transition-colors hover:bg-primary/10"
           >
-            <AlarmClock className="size-3.5" /> Posticipa
+            <AlarmClock className="size-[21px]" /> Posticipa
           </button>
         ) : (
           <button
             aria-label="Altre azioni"
             className="text-muted-foreground transition-colors hover:text-primary"
           >
-            <MoreHorizontal className="size-4" />
+            <MoreHorizontal className="size-6" />
           </button>
         )}
       </DropdownMenuTrigger>
