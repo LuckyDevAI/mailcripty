@@ -720,6 +720,7 @@ export type Database = {
           id: string
           mailcripty_address: string | null
           public_key_jwk: string | null
+          recovery_encrypted_private_key: Json | null
           updated_at: string
         }
         Insert: {
@@ -730,6 +731,7 @@ export type Database = {
           id: string
           mailcripty_address?: string | null
           public_key_jwk?: string | null
+          recovery_encrypted_private_key?: Json | null
           updated_at?: string
         }
         Update: {
@@ -740,6 +742,7 @@ export type Database = {
           id?: string
           mailcripty_address?: string | null
           public_key_jwk?: string | null
+          recovery_encrypted_private_key?: Json | null
           updated_at?: string
         }
         Relationships: []
