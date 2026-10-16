@@ -211,3 +211,18 @@ export function fingerprint(publicKeyJwk: string): string {
     ?.join(" ") ?? "—";
 }
 
+
+/* ---------- Recovery Kit ---------- */
+const RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 simboli, niente 0/O/1/I
+
+/** Codice di ripristino ad alta entropia: 32 simboli base32 = 160 bit, a blocchi di 4. */
+export function generateRecoveryCode(): string {
+  const bytes = window.crypto.getRandomValues(new Uint8Array(32));
+  const chars = Array.from(bytes, (b) => RECOVERY_ALPHABET[b & 31]!).join("");
+  return chars.match(/.{4}/g)!.join("-");
+}
+
+/** Normalizza il codice digitato (maiuscole, senza spazi/trattini). */
+export function normalizeRecoveryCode(code: string): string {
+  return code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}

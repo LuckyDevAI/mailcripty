@@ -1,3 +1,4 @@
+import { RecoveryKitDialog } from "@/components/security/RecoveryKitDialog";
 import { useSpamFilter } from "@/spam-filter/useSpamFilter";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,6 +17,8 @@ import {
   exportKey,
   fingerprint,
   generateKeyPair,
+  generateRecoveryCode,
+  normalizeRecoveryCode,
   type EncryptedBlob,
   type EncryptedMessage,
 } from "@/lib/crypto";
@@ -149,6 +152,7 @@ type Profile = {
   email: string;
   public_key_jwk: string | null;
   encrypted_private_key: EncryptedBlob | null;
+  recovery_encrypted_private_key?: EncryptedBlob | null;
 };
 
 type MessageRow = {
@@ -193,6 +197,9 @@ function MailPage() {
   const [master, setMaster] = useState("");
   const [masterConfirm, setMasterConfirm] = useState("");
   const [working, setWorking] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
+  const [recoverMode, setRecoverMode] = useState(false);
+  const [recoverInput, setRecoverInput] = useState("");
   const privateKeyRef = useRef<CryptoKey | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
   const [unlocked, setUnlocked] = useState(false);
@@ -285,7 +292,7 @@ function MailPage() {
     void refreshSenders();
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, email, public_key_jwk, encrypted_private_key")
+      .select("id, email, public_key_jwk, encrypted_private_key, recovery_encrypted_private_key")
       .eq("id", uid)
       .maybeSingle();
     if (error) toast.error("Profilo non caricato", { description: error.message });
@@ -574,6 +581,63 @@ function MailPage() {
       setUnlocked(true);
     } catch {
       toast.error("Master Password errata");
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  // Recovery Kit obbligatorio: se manca la copia di ripristino, la genera e la mostra.
+  useEffect(() => {
+    if (!unlocked || !userId || !profile?.encrypted_private_key) return;
+    if (profile.recovery_encrypted_private_key || recoveryCode || !privateKeyRef.current) return;
+    void (async () => {
+      try {
+        const code = generateRecoveryCode();
+        const blob = await encryptPrivateKey(privateKeyRef.current!, normalizeRecoveryCode(code));
+        const { error } = await supabase
+          .from("profiles")
+          .update({ recovery_encrypted_private_key: blob } as never)
+          .eq("id", userId);
+        if (error) throw new Error(error.message);
+        setProfile((p) => (p ? { ...p, recovery_encrypted_private_key: blob } : p));
+        setRecoveryCode(code);
+      } catch (e) {
+        console.error("Recovery kit non creato", e);
+      }
+    })();
+  }, [unlocked, userId, profile, recoveryCode]);
+
+  const handleRecover = async () => {
+    const blob = profile?.recovery_encrypted_private_key;
+    if (!blob || !userId) {
+      toast.error("Nessun kit di ripristino per questo account");
+      return;
+    }
+    if (master.length < 8 || master !== masterConfirm) {
+      toast.error("Nuova Master Password: almeno 8 caratteri e uguale nei due campi");
+      return;
+    }
+    setWorking(true);
+    try {
+      const key = await decryptPrivateKey(blob, normalizeRecoveryCode(recoverInput));
+      const encrypted = await encryptPrivateKey(key, master);
+      const { error } = await supabase
+        .from("profiles")
+        .update({ encrypted_private_key: encrypted as unknown as never })
+        .eq("id", userId);
+      if (error) throw new Error(error.message);
+      if (hasPasskey(userId)) removePasskey(userId);
+      privateKeyRef.current = key;
+      saveVaultSession(userId, master);
+      setProfile((p) => (p ? { ...p, encrypted_private_key: encrypted } : p));
+      setMaster("");
+      setMasterConfirm("");
+      setRecoverInput("");
+      setRecoverMode(false);
+      setUnlocked(true);
+      toast.success("Master Password reimpostata", { description: "Le tue email sono intatte." });
+    } catch {
+      toast.error("Codice di ripristino errato");
     } finally {
       setWorking(false);
     }
@@ -1436,6 +1500,57 @@ function MailPage() {
     );
   }
 
+  if (recoveryCode) {
+    return (
+      <RecoveryKitDialog
+        code={recoveryCode}
+        email={profile?.email ?? ""}
+        onDone={() => setRecoveryCode(null)}
+      />
+    );
+  }
+
+  if (unlocked === false && recoverMode) {
+    return (
+      <main className="grid-lines flex min-h-screen items-center justify-center px-6 py-12">
+        <div className="panel w-full max-w-md space-y-4 p-8">
+          <Logo className="mb-2" size={44} withWordmark />
+          <h1 className="text-lg font-semibold">Reimposta la Master Password</h1>
+          <p className="text-sm text-muted-foreground">
+            Inserisci il codice del Kit di ripristino e scegli una nuova Master Password. Le email
+            restano leggibili.
+          </p>
+          <div className="space-y-2">
+            <Label htmlFor="rec-code">Codice di ripristino</Label>
+            <Input
+              id="rec-code"
+              autoComplete="off"
+              className="font-mono"
+              placeholder="XXXX-XXXX-XXXX-..."
+              value={recoverInput}
+              onChange={(e) => setRecoverInput(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="rec-new">Nuova Master Password</Label>
+            <Input id="rec-new" type="password" autoComplete="new-password" value={master} onChange={(e) => setMaster(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="rec-new2">Conferma nuova Master Password</Label>
+            <Input id="rec-new2" type="password" autoComplete="new-password" value={masterConfirm} onChange={(e) => setMasterConfirm(e.target.value)} />
+          </div>
+          <Button className="w-full" disabled={working || !recoverInput || !master} onClick={() => void handleRecover()}>
+            {working ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
+            Reimposta e sblocca
+          </Button>
+          <Button variant="ghost" className="w-full" onClick={() => setRecoverMode(false)}>
+            Annulla
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
   if (!unlocked) {
     return (
       <div className="flex min-h-screen flex-col">
@@ -1526,6 +1641,19 @@ function MailPage() {
               >
                 <Fingerprint className="size-4" /> Attiva passkey (Windows Hello)
               </Button>
+            )}
+            {hasVault && profile?.recovery_encrypted_private_key && (
+              <button
+                type="button"
+                className="w-full text-xs text-gold underline-offset-4 hover:underline"
+                onClick={() => {
+                  setMaster("");
+                  setMasterConfirm("");
+                  setRecoverMode(true);
+                }}
+              >
+                Ho dimenticato la Master Password (usa il Kit di ripristino)
+              </button>
             )}
             {hasVault && passkeySaved && (
               <button
