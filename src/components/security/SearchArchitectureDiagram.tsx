@@ -32,8 +32,9 @@ const NODES = [
 export function SearchArchitectureDiagram() {
   const [state, setState] = useState(0);
   const [node, setNode] = useState(0);
-  const active = STATES[state].active;
-  const n = NODES[node];
+  const current = STATES[state] ?? STATES[0]!;
+  const active = current.active;
+  const n = NODES[node] ?? NODES[0]!;
 
   return (
     <div className="space-y-4 not-prose">
@@ -54,7 +55,7 @@ export function SearchArchitectureDiagram() {
             </button>
           ))}
         </div>
-        <p className="mt-3 font-mono text-xs text-muted-foreground">{STATES[state].note}</p>
+        <p className="mt-3 font-mono text-xs text-muted-foreground">{current.note}</p>
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-4">
