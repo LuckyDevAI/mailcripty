@@ -1041,6 +1041,11 @@ function MailPage() {
     };
   }, [indexReady, messages, decryptRow, rememberPlain]);
 
+  const indexProgress = useMemo(() => {
+    const enc = messages.filter((m) => m.is_encrypted);
+    return { total: enc.length, done: enc.filter((m) => decrypted[m.id]).length };
+  }, [messages, decrypted]);
+
   const handleDecrypt = async (row: MessageRow) => {
     if (!row.is_encrypted) return;
     if (decrypted[row.id] || !privateKeyRef.current) return;
@@ -2238,6 +2243,7 @@ function MailPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
+              <SearchIndexIndicator active={indexReady} done={indexProgress.done} total={indexProgress.total} />
             </div>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <input
