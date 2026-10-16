@@ -203,6 +203,20 @@ function HomeLanding() {
                 </Button>
               </div>
             </div>
+            <div
+              role="note"
+              className="mt-6 flex gap-4 rounded-xl border border-destructive/50 bg-destructive/10 px-6 py-5"
+            >
+              <AlertTriangle className="mt-0.5 size-6 shrink-0 text-destructive" aria-hidden />
+              <div>
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-destructive">
+                  {t("home.problem.gdprT")}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-foreground">
+                  {t("home.problem.gdprD")}
+                </p>
+              </div>
+            </div>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {problems.map((p) => (
                 <article key={p.k} className="panel p-6">
