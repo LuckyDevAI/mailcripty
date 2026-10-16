@@ -126,21 +126,21 @@ export function MailTranslateButton({ className }: { className?: string }) {
       disabled={busy || !visible}
       aria-label={`Traduci in ${targetName} (locale)`}
       title={`Traduci in ${targetName} (locale)`}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-primary bg-surface px-1.5 py-0.5 text-[10px] font-medium leading-tight text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-wait disabled:opacity-80 [&_svg]:text-primary${className ? ` ${className}` : ""}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-primary bg-surface px-2.5 py-1 text-[15px] font-medium leading-tight text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-wait disabled:opacity-80 [&_svg]:text-primary${className ? ` ${className}` : ""}`}
     >
       {busy ? (
         <>
-          <Loader2 className="size-3! animate-spin" />
+          <Loader2 className="size-[18px]! animate-spin" />
           {progress > 0 ? `Modello ${progress}%` : "Traduco"}
         </>
       ) : translated ? (
         <>
-          <RotateCcw className="size-3!" />
+          <RotateCcw className="size-[18px]!" />
           {showOriginal ? "Traduzione" : "Originale"}
         </>
       ) : (
         <>
-          <Languages className="size-3!" />
+          <Languages className="size-[18px]!" />
           Traduci ({targetName})
         </>
       )}
