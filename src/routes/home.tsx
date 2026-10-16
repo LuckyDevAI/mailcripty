@@ -215,6 +215,21 @@ function HomeLanding() {
                 <p className="mt-2 text-sm leading-relaxed text-foreground">
                   {t("home.problem.gdprD")}
                 </p>
+                <p className="mt-3 text-sm text-foreground">
+                  <Link
+                    to="/privacy"
+                    className="underline underline-offset-2 hover:opacity-80"
+                  >
+                    {t("home.problem.gdprPrivacy")}
+                  </Link>
+                  {" · "}
+                  <Link
+                    to="/condizioni"
+                    className="underline underline-offset-2 hover:opacity-80"
+                  >
+                    {t("home.problem.gdprTerms")}
+                  </Link>
+                </p>
               </div>
             </div>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
