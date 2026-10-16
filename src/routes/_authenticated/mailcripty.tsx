@@ -1,3 +1,4 @@
+import { openSearchIndex, type SearchIndex } from "@/lib/searchIndex";
 import { RecoveryKitDialog } from "@/components/security/RecoveryKitDialog";
 import { useSpamFilter } from "@/spam-filter/useSpamFilter";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -229,6 +230,8 @@ function MailPage() {
   const { settings, save: saveSettings } = useMailSettings(userId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
+  const decryptedRef = useRef(decrypted);
+  decryptedRef.current = decrypted;
   const [attachments, setAttachments] = useState<Record<string, AttachmentRow[]>>({});
   const [query, setQuery] = useState("");
   const [onlyUnread, setOnlyUnread] = useState(false);
@@ -987,6 +990,57 @@ function MailPage() {
     [userId],
   );
 
+  // Indice di ricerca locale cifrato: si apre allo sblocco e ricarica i testi già decifrati.
+  const searchIndexRef = useRef<SearchIndex | null>(null);
+  const [indexReady, setIndexReady] = useState(false);
+  useEffect(() => {
+    if (!unlocked || !userId || !profile?.public_key_jwk || !privateKeyRef.current) {
+      searchIndexRef.current = null;
+      setIndexReady(false);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const idx = await openSearchIndex(userId, profile.public_key_jwk!, privateKeyRef.current!);
+        const saved = await idx.load();
+        if (cancelled) return;
+        searchIndexRef.current = idx;
+        setDecrypted((prev) => ({ ...saved, ...prev }));
+        setIndexReady(true);
+      } catch (e) {
+        console.warn("Indice di ricerca locale non disponibile", e);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [unlocked, userId, profile?.public_key_jwk]);
+
+  const rememberPlain = useCallback((id: string, plain: { subject: string; body: string }) => {
+    setDecrypted((prev) => ({ ...prev, [id]: plain }));
+    void searchIndexRef.current?.put(id, plain).catch(() => undefined);
+  }, []);
+
+  // Indicizzazione in background dei messaggi cifrati non ancora presenti nell'indice.
+  useEffect(() => {
+    if (!indexReady) return;
+    let cancelled = false;
+    void (async () => {
+      for (const row of messages) {
+        if (cancelled) return;
+        if (!row.is_encrypted || decryptedRef.current[row.id]) continue;
+        const plain = await decryptRow(row);
+        if (cancelled) return;
+        if (plain) rememberPlain(row.id, plain);
+        await new Promise((r) => setTimeout(r, 30));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [indexReady, messages, decryptRow, rememberPlain]);
+
   const handleDecrypt = async (row: MessageRow) => {
     if (!row.is_encrypted) return;
     if (decrypted[row.id] || !privateKeyRef.current) return;
@@ -995,7 +1049,7 @@ function MailPage() {
       toast.error("Impossibile decifrare questo messaggio con la tua chiave");
       return;
     }
-    setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+    rememberPlain(row.id, plain);
     if (row.recipient_id === userId && !row.read_at) {
       await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("id", row.id);
     }
@@ -1010,7 +1064,7 @@ function MailPage() {
       for (const row of pending) {
         const plain = await decryptRow(row);
         if (cancelled) return;
-        if (plain) setDecrypted((prev) => ({ ...prev, [row.id]: plain }));
+        if (plain) rememberPlain(row.id, plain);
       }
     })();
     return () => {
