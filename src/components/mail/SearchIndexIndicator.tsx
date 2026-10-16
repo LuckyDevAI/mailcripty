@@ -15,6 +15,7 @@ export function SearchIndexIndicator({ active, done, total }: { active: boolean;
       return () => window.clearTimeout(t);
     }
     wasSyncing.current = syncing;
+    return undefined;
   }, [syncing, active]);
 
   const tip = syncing ? `Preparazione ricerca in corso (${done}/${total} email)` : "Ricerca pronta";
