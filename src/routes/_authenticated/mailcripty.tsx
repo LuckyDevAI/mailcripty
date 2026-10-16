@@ -1,4 +1,5 @@
 import { openSearchIndex, type SearchIndex } from "@/lib/searchIndex";
+import { SearchIndexIndicator } from "@/components/mail/SearchIndexIndicator";
 import { RecoveryKitDialog } from "@/components/security/RecoveryKitDialog";
 import { useSpamFilter } from "@/spam-filter/useSpamFilter";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -1040,6 +1041,11 @@ function MailPage() {
       cancelled = true;
     };
   }, [indexReady, messages, decryptRow, rememberPlain]);
+
+  const indexProgress = useMemo(() => {
+    const enc = messages.filter((m) => m.is_encrypted);
+    return { total: enc.length, done: enc.filter((m) => decrypted[m.id]).length };
+  }, [messages, decrypted]);
 
   const handleDecrypt = async (row: MessageRow) => {
     if (!row.is_encrypted) return;
@@ -2233,11 +2239,12 @@ function MailPage() {
             <div className="relative flex-1 min-w-[220px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                className="h-9 pl-9 text-sm"
+                className="h-9 pl-9 pr-9 text-sm"
                 placeholder="Cerca in mittente, oggetto e testo (anche cifrato)"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
+              <SearchIndexIndicator active={indexReady} done={indexProgress.done} total={indexProgress.total} />
             </div>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <input
