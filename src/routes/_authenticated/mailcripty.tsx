@@ -2201,17 +2201,39 @@ function MailPage() {
                   <MailTranslateProvider text={open?.body ?? ""}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="flex flex-wrap items-center gap-x-2 font-mono text-lg text-muted-foreground">
-                      <span>
+                      <span className="flex items-center gap-1">
                         <span className="mr-1 font-sans text-[16.5px] font-bold uppercase tracking-tighter text-label-from [font-stretch:semi-condensed]">
                           DA
                         </span>
                         {m.sender_email}
+                        <button
+                          onClick={() => {
+                            void navigator.clipboard.writeText(m.sender_email);
+                            toast("Indirizzo mittente copiato");
+                          }}
+                          aria-label="Copia indirizzo mittente"
+                          title="Copia indirizzo mittente"
+                          className="text-muted-foreground transition-colors hover:text-primary"
+                        >
+                          <Copy className="size-6" />
+                        </button>
                       </span>
-                      <span>
+                      <span className="flex items-center gap-1">
                         <span className="mr-1 font-sans text-[16.5px] font-bold uppercase tracking-tighter text-label-to [font-stretch:semi-condensed]">
                           A
                         </span>
                         {m.recipient_email}
+                        <button
+                          onClick={() => {
+                            void navigator.clipboard.writeText(m.recipient_email);
+                            toast("Indirizzo destinatario copiato");
+                          }}
+                          aria-label="Copia indirizzo destinatario"
+                          title="Copia indirizzo destinatario"
+                          className="text-muted-foreground transition-colors hover:text-primary"
+                        >
+                          <Copy className="size-6" />
+                        </button>
                       </span>
                     </p>
 
