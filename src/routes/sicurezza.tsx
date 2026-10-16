@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage, LegalSection } from "@/components/layout/LegalPage";
+import { SearchArchitectureDiagram } from "@/components/security/SearchArchitectureDiagram";
 
 const TITLE = "Sicurezza e audit — MAILCRIPTY";
 const DESC =
@@ -56,6 +57,13 @@ function SecurityPage() {
           <li>Aggiornamenti dell'app desktop firmati Ed25519 e pacchetti con hash SHA-256 pubblicato.</li>
           <li>Scansioni di sicurezza automatiche periodiche su database, permessi e dipendenze.</li>
         </ul>
+      </LegalSection>
+
+      <LegalSection title="Architettura della ricerca cifrata locale">
+        <p className="mb-4">
+          Come cerchiamo nelle tue email senza che il server veda mai il contenuto o le parole cercate.
+        </p>
+        <SearchArchitectureDiagram />
       </LegalSection>
 
       <LegalSection title="2. Verifiche svolte">
