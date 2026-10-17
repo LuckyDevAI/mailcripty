@@ -3,7 +3,7 @@ import { Languages, Loader2, Lock, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { MailBodyText } from "@/components/mail/MailBodyText";
 import { useI18n } from "@/lib/i18n";
-import { detectLang, modelFor, translateText } from "@/lib/localTranslate";
+import { detectLang, modelFor, onModelDownload, translateText } from "@/lib/localTranslate";
 
 const NAMES: Record<string, string> = {
   it: "italiano",
@@ -66,12 +66,17 @@ export function MailTranslateProvider({
     setProgress(0);
     // Chiede al browser di non eliminare mai la cache del modello.
     void navigator.storage?.persist?.();
-    const toastId = toast.loading("Traduzione in corso sul tuo dispositivo…", {
-      description: "Il modello si scarica una sola volta, poi resta salvato sul dispositivo.",
-    });
+    const toastId = toast.loading("Traduzione in corso sul tuo dispositivo…");
+    onModelDownload(() =>
+      toast.loading("Primo download del modello di traduzione…", {
+        id: toastId,
+        description: "Avviene una sola volta, poi resta salvato sul dispositivo.",
+      }),
+    );
     void (async () => {
       try {
         const result = await translateText(text, source, target, setProgress);
+        onModelDownload(null);
         setTranslatedText(result);
         setShowOriginal(false);
         toast.success("Email tradotta", { id: toastId, description: undefined });

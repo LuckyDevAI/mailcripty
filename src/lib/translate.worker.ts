@@ -11,70 +11,106 @@ env.useBrowserCache = false;
 const DB_NAME = "mailcripty-translate";
 const STORE = "models";
 
+// Una sola connessione condivisa: aprire/chiudere a ogni file in parallelo
+// faceva fallire letture e scritture, e il modello veniva riscaricato.
+let dbPromise: Promise<IDBDatabase> | null = null;
 function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error("indexeddb-unavailable"));
-  });
+  if (!dbPromise) {
+    dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onclose = () => (dbPromise = null);
+        db.onversionchange = () => {
+          db.close();
+          dbPromise = null;
+        };
+        resolve(db);
+      };
+      req.onerror = () => reject(req.error ?? new Error("indexeddb-unavailable"));
+    });
+    dbPromise.catch(() => (dbPromise = null));
+  }
+  return dbPromise;
 }
 
 type CachedFile = { data: ArrayBuffer; type: string; length: string };
 
 async function idbGet(key: string): Promise<CachedFile | undefined> {
   const db = await openDb();
-  try {
-    return await new Promise((resolve, reject) => {
-      const req = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
-      req.onsuccess = () => resolve(req.result as CachedFile | undefined);
-      req.onerror = () => reject(req.error);
-    });
-  } finally {
-    db.close();
-  }
+  return await new Promise((resolve, reject) => {
+    const req = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
+    req.onsuccess = () => resolve(req.result as CachedFile | undefined);
+    req.onerror = () => reject(req.error);
+  });
 }
 
 async function idbPut(key: string, value: CachedFile): Promise<void> {
   const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+// Secondo livello: Cache API del browser, usata se IndexedDB non risponde.
+async function webCache(): Promise<Cache | null> {
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE, "readwrite");
-      tx.objectStore(STORE).put(value, key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-    });
-  } finally {
-    db.close();
+    return typeof caches !== "undefined" ? await caches.open("mailcripty-translate") : null;
+  } catch {
+    return null;
   }
 }
+
+let currentId = 0;
+const baseFetch = fetch.bind(self);
+env.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+  // Arriva qui solo se il file NON è sul dispositivo: è un vero download.
+  self.postMessage({ id: currentId, type: "downloading" });
+  return baseFetch(input, init);
+}) as typeof fetch;
 
 /** Cache compatibile con l'API Cache della libreria, ma salvata su IndexedDB. */
 const persistentCache = {
   async match(request: string): Promise<Response | undefined> {
     try {
       const file = await idbGet(request);
-      if (!file) return undefined;
-      const headers = new Headers({ "content-type": file.type || "application/octet-stream" });
-      if (file.length) headers.set("content-length", file.length);
-      return new Response(file.data, { headers });
+      if (file) {
+        const headers = new Headers({ "content-type": file.type || "application/octet-stream" });
+        if (file.length) headers.set("content-length", file.length);
+        return new Response(file.data, { headers });
+      }
+    } catch {
+      /* passa alla Cache API */
+    }
+    try {
+      return (await (await webCache())?.match(request)) ?? undefined;
     } catch {
       return undefined;
     }
   },
   async put(request: string, response: Response): Promise<void> {
+    const data = await response.arrayBuffer();
+    const type = response.headers.get("content-type") ?? "";
+    const length = response.headers.get("content-length") ?? String(data.byteLength);
     try {
-      const data = await response.arrayBuffer();
-      await idbPut(request, {
-        data,
-        type: response.headers.get("content-type") ?? "",
-        length: response.headers.get("content-length") ?? "",
-      });
+      await idbPut(request, { data, type, length });
     } catch (err) {
-      console.warn("[traduttore] salvataggio modello in cache non riuscito:", err);
+      console.warn("[traduttore] salvataggio IndexedDB non riuscito:", err);
+    }
+    try {
+      await (await webCache())?.put(
+        request,
+        new Response(data.slice(0), { headers: { "content-type": type, "content-length": length } }),
+      );
+    } catch {
+      /* ignora */
     }
   },
 };
@@ -105,6 +141,7 @@ function load(model: string, id: number): Promise<Pipe> {
 
 self.onmessage = async (e: MessageEvent<{ id: number; model: string; batch: string[] }>) => {
   const { id, model, batch } = e.data;
+  currentId = id;
   try {
     const pipe = await load(model, id);
     const longest = Math.max(...batch.map((text) => text.length));
