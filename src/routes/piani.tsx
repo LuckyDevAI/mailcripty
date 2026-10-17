@@ -189,6 +189,11 @@ function PricingPage() {
                 <p className="mt-1 font-mono text-sm text-primary">
                   {t("pricing.quotaLine").replace("{q}", plan.quotaLabel)}
                 </p>
+                {plan.tier !== "free" && (
+                  <p className="mt-3 rounded-md border border-gold/40 bg-gold/10 px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-gold">
+                    {t("pricing.promoLine").split("{p}").join(`${plan.priceEurYear} €`)}
+                  </p>
+                )}
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
                   {(plan.tier === "free" ? [1, 2, 3, 4] : [2, 3, 4]).map((n) => (
