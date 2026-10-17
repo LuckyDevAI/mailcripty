@@ -78,14 +78,26 @@ function getWorker(): Worker {
   return worker;
 }
 
+let downloadListener: (() => void) | null = null;
+/** Chiamata solo quando il modello va davvero scaricato da internet. */
+export function onModelDownload(fn: (() => void) | null) {
+  downloadListener = fn;
+}
+
 function runBatch(model: string, batch: string[], onProgress?: (p: number) => void): Promise<string[]> {
   const w = getWorker();
   const id = ++seq;
+  let downloading = false;
   return new Promise((resolve, reject) => {
     const handler = (e: MessageEvent) => {
       const d = e.data;
       if (d?.id !== id) return;
-      if (d.type === "progress") return onProgress?.(d.progress);
+      if (d.type === "downloading") {
+        if (!downloading) downloadListener?.();
+        downloading = true;
+        return;
+      }
+      if (d.type === "progress") return downloading ? onProgress?.(d.progress) : undefined;
       w.removeEventListener("message", handler);
       if (d.type === "done") {
         ready.add(model);
