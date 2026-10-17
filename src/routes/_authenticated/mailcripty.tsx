@@ -2571,6 +2571,16 @@ function MailPage() {
                             <Archive className="size-[21px]" />
                             {m.archived_at ? "Disarchivia" : "Archivia"}
                           </button>
+                          {m.is_spam && m.recipient_id === userId && (
+                            <button
+                              onClick={() => void handleReportSpam(m, false)}
+                              title="Riporta il messaggio nella posta normale"
+                              className="flex items-center gap-1.5 rounded-md border border-primary px-3 py-1 text-[16.5px] font-medium tracking-tight text-primary transition-colors hover:bg-primary/10"
+                            >
+                              <ShieldCheck className="size-[21px]" />
+                              Non è spam
+                            </button>
+                          )}
                         </>
                       )}
                     </div>
