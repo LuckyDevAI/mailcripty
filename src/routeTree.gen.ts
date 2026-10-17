@@ -23,6 +23,7 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PianiRouteImport } from './routes/piani'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RimborsiRouteImport } from './routes/rimborsi'
 import { Route as SicurezzaRouteImport } from './routes/sicurezza'
@@ -124,6 +125,11 @@ const McpRoute = McpRouteImport.update({
 const PianiRoute = PianiRouteImport.update({
   id: '/piani',
   path: '/piani',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
@@ -410,6 +418,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/piani'
+    | '/pricing'
     | '/privacy'
     | '/rimborsi'
     | '/sicurezza'
@@ -508,6 +518,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/piani'
+    | '/pricing'
     | '/privacy'
     | '/rimborsi'
     | '/sicurezza'
@@ -557,6 +568,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/piani'
+    | '/pricing'
     | '/privacy'
     | '/rimborsi'
     | '/sicurezza'
@@ -607,6 +619,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   PianiRoute: typeof PianiRoute
+  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   RimborsiRoute: typeof RimborsiRoute
   SicurezzaRoute: typeof SicurezzaRoute
@@ -729,6 +742,13 @@ declare module '@tanstack/react-router' {
       path: '/piani'
       fullPath: '/piani'
       preLoaderRoute: typeof PianiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1011,6 +1031,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   PianiRoute: PianiRoute,
+  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   RimborsiRoute: RimborsiRoute,
   SicurezzaRoute: SicurezzaRoute,
