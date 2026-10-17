@@ -170,6 +170,24 @@ function HomeLanding() {
               />
             </a>
           </div>
+          <p className="mt-4 flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+            <svg viewBox="0 0 30 20" className="h-3.5 w-5 rounded-sm" aria-hidden="true">
+              <rect width="30" height="20" fill="#003399" />
+              {Array.from({ length: 12 }, (_, i) => {
+                const a = (i / 12) * Math.PI * 2;
+                return (
+                  <circle
+                    key={i}
+                    cx={15 + Math.cos(a) * 6}
+                    cy={10 + Math.sin(a) * 6}
+                    r="0.9"
+                    fill="#FFCC00"
+                  />
+                );
+              })}
+            </svg>
+            {t("home.hero.madeInUE")}
+          </p>
           <p className="mt-5 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
             {t("home.hero.proof")}
           </p>
