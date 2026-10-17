@@ -1575,7 +1575,10 @@ function MailPage() {
       <RecoveryKitDialog
         code={recoveryCode}
         email={profile?.email ?? ""}
-        onDone={() => setRecoveryCode(null)}
+        onDone={() => {
+          if (userId) window.localStorage.removeItem(`mc-recovery-pending-${userId}`);
+          setRecoveryCode(null);
+        }}
       />
     );
   }
