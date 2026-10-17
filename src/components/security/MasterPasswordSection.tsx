@@ -4,10 +4,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { decryptPrivateKey, encryptPrivateKey, type EncryptedBlob } from "@/lib/crypto";
+import {
+  decryptPrivateKey,
+  encryptPrivateKey,
+  generateRecoveryCode,
+  normalizeRecoveryCode,
+  type EncryptedBlob,
+} from "@/lib/crypto";
 import { generatePassword, passwordStrong } from "@/components/auth/PasswordField";
 import { hasPasskey, removePasskey } from "@/lib/passkey";
-import { Copy, Eye, EyeOff, Loader2, ShieldAlert, Wand2 } from "lucide-react";
+import { RecoveryKitDialog } from "@/components/security/RecoveryKitDialog";
+import { Copy, Eye, EyeOff, LifeBuoy, Loader2, ShieldAlert, Wand2 } from "lucide-react";
 
 export function MasterPasswordSection({ userId, bare }: { userId: string | null; bare?: boolean }) {
   const [blob, setBlob] = useState<EncryptedBlob | null>(null);
