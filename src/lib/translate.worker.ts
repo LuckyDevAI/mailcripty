@@ -81,24 +81,36 @@ const persistentCache = {
   async match(request: string): Promise<Response | undefined> {
     try {
       const file = await idbGet(request);
-      if (!file) return undefined;
-      const headers = new Headers({ "content-type": file.type || "application/octet-stream" });
-      if (file.length) headers.set("content-length", file.length);
-      return new Response(file.data, { headers });
+      if (file) {
+        const headers = new Headers({ "content-type": file.type || "application/octet-stream" });
+        if (file.length) headers.set("content-length", file.length);
+        return new Response(file.data, { headers });
+      }
+    } catch {
+      /* passa alla Cache API */
+    }
+    try {
+      return (await (await webCache())?.match(request)) ?? undefined;
     } catch {
       return undefined;
     }
   },
   async put(request: string, response: Response): Promise<void> {
+    const data = await response.arrayBuffer();
+    const type = response.headers.get("content-type") ?? "";
+    const length = response.headers.get("content-length") ?? String(data.byteLength);
     try {
-      const data = await response.arrayBuffer();
-      await idbPut(request, {
-        data,
-        type: response.headers.get("content-type") ?? "",
-        length: response.headers.get("content-length") ?? "",
-      });
+      await idbPut(request, { data, type, length });
     } catch (err) {
-      console.warn("[traduttore] salvataggio modello in cache non riuscito:", err);
+      console.warn("[traduttore] salvataggio IndexedDB non riuscito:", err);
+    }
+    try {
+      await (await webCache())?.put(
+        request,
+        new Response(data.slice(0), { headers: { "content-type": type, "content-length": length } }),
+      );
+    } catch {
+      /* ignora */
     }
   },
 };
@@ -129,6 +141,7 @@ function load(model: string, id: number): Promise<Pipe> {
 
 self.onmessage = async (e: MessageEvent<{ id: number; model: string; batch: string[] }>) => {
   const { id, model, batch } = e.data;
+  currentId = id;
   try {
     const pipe = await load(model, id);
     const longest = Math.max(...batch.map((text) => text.length));
