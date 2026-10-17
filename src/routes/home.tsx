@@ -171,19 +171,18 @@ function HomeLanding() {
             </a>
           </div>
           <p className="mt-4 flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-            <svg viewBox="0 0 30 20" className="h-3.5 w-5 rounded-sm" aria-hidden="true">
+            <svg viewBox="0 0 30 20" className="h-5 w-7 shrink-0 rounded-sm" aria-hidden="true">
               <rect width="30" height="20" fill="#003399" />
               {Array.from({ length: 12 }, (_, i) => {
-                const a = (i / 12) * Math.PI * 2;
-                return (
-                  <circle
-                    key={i}
-                    cx={15 + Math.cos(a) * 6}
-                    cy={10 + Math.sin(a) * 6}
-                    r="0.9"
-                    fill="#FFCC00"
-                  />
-                );
+                const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                const cx = 15 + Math.cos(a) * 6.2;
+                const cy = 10 + Math.sin(a) * 6.2;
+                const points = Array.from({ length: 10 }, (_, k) => {
+                  const r = k % 2 === 0 ? 1.9 : 0.8;
+                  const sa = (k / 10) * Math.PI * 2 - Math.PI / 2;
+                  return `${(cx + Math.cos(sa) * r).toFixed(2)},${(cy + Math.sin(sa) * r).toFixed(2)}`;
+                }).join(" ");
+                return <polygon key={i} points={points} fill="#FFCC00" />;
               })}
             </svg>
             {t("home.hero.madeInUE")}
