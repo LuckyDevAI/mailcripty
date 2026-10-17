@@ -24,6 +24,41 @@ export function MasterPasswordSection({ userId, bare }: { userId: string | null;
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
+  const [newRecoveryCode, setNewRecoveryCode] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
+  }, []);
+
+  /** Rigenera il Kit di ripristino: serve la Master Password attuale. */
+  const regenerateKit = async () => {
+    if (!userId || !blob) return;
+    if (!current) {
+      toast.error("Inserisci la Master Password attuale per rigenerare il kit");
+      return;
+    }
+    setRegenerating(true);
+    try {
+      const privateKey = await decryptPrivateKey(blob, current);
+      const code = generateRecoveryCode();
+      const recoveryBlob = await encryptPrivateKey(privateKey, normalizeRecoveryCode(code));
+      const { error } = await supabase
+        .from("profiles")
+        .update({ recovery_encrypted_private_key: recoveryBlob as unknown as never })
+        .eq("id", userId);
+      if (error) throw new Error(error.message);
+      window.localStorage.setItem(`mc-recovery-pending-${userId}`, code);
+      setNewRecoveryCode(code);
+    } catch {
+      toast.error("Rigenerazione non riuscita", {
+        description: "Master Password errata o chiave non leggibile.",
+      });
+    } finally {
+      setRegenerating(false);
+    }
+  };
 
   const load = useCallback(async () => {
     if (!userId) return;
@@ -190,7 +225,35 @@ export function MasterPasswordSection({ userId, bare }: { userId: string | null;
             Attenzione: se dimentichi la Master Password nessuno può recuperare le email cifrate.
             Dopo il cambio, la passkey su questo dispositivo viene rimossa e va riattivata.
           </p>
+
+          <div className="md:col-span-3 rounded-lg border border-dashed border-border p-4">
+            <p className="text-sm font-medium">Kit di ripristino</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Hai perso il codice del Kit di ripristino? Puoi generarne uno nuovo: il vecchio codice
+              smetterà di funzionare. Serve la Master Password attuale (campo qui sopra).
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3"
+              disabled={regenerating || !current}
+              onClick={() => void regenerateKit()}
+            >
+              {regenerating ? <Loader2 className="size-4 animate-spin" /> : <LifeBuoy className="size-4" />}
+              Rigenera Kit di ripristino
+            </Button>
+          </div>
         </div>
+      )}
+      {newRecoveryCode && (
+        <RecoveryKitDialog
+          code={newRecoveryCode}
+          email={email}
+          onDone={() => {
+            if (userId) window.localStorage.removeItem(`mc-recovery-pending-${userId}`);
+            setNewRecoveryCode(null);
+          }}
+        />
       )}
     </>
   );
