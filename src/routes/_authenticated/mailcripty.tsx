@@ -593,11 +593,21 @@ function MailPage() {
   // Recovery Kit obbligatorio: se manca la copia di ripristino, la genera e la mostra.
   useEffect(() => {
     if (!unlocked || !userId || !profile?.encrypted_private_key) return;
-    if (profile.recovery_encrypted_private_key || recoveryCode || !privateKeyRef.current) return;
+    if (recoveryCode || !privateKeyRef.current) return;
+    const pendingKey = `mc-recovery-pending-${userId}`;
+    // Se un kit era stato generato ma mai confermato (pagina chiusa/ricaricata), riproponilo.
+    const pending = window.localStorage.getItem(pendingKey);
+    if (pending) {
+      setRecoveryCode(pending);
+      return;
+    }
+    if (profile.recovery_encrypted_private_key) return;
     void (async () => {
       try {
         const code = generateRecoveryCode();
         const blob = await encryptPrivateKey(privateKeyRef.current!, normalizeRecoveryCode(code));
+        // Salva prima il codice in locale: se la pagina si chiude, al rientro viene riproposto.
+        window.localStorage.setItem(pendingKey, code);
         const { error } = await supabase
           .from("profiles")
           .update({ recovery_encrypted_private_key: blob } as never)
@@ -1565,7 +1575,10 @@ function MailPage() {
       <RecoveryKitDialog
         code={recoveryCode}
         email={profile?.email ?? ""}
-        onDone={() => setRecoveryCode(null)}
+        onDone={() => {
+          if (userId) window.localStorage.removeItem(`mc-recovery-pending-${userId}`);
+          setRecoveryCode(null);
+        }}
       />
     );
   }
