@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, Se
 import { Logo } from "@/components/brand/Logo";
 import { SupportChat, SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { useI18n } from "@/lib/i18n";
+import { proText } from "@/lib/i18n-professionals";
 import winAsset from "@/assets/desktop-win.zip.asset.json";
 import macAsset from "@/assets/desktop-mac.zip.asset.json";
 import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
@@ -11,7 +12,7 @@ import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
 const START_YEAR = 2025;
 
 export function SiteFooter() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const currentYear = new Date().getFullYear();
   const endYear = Math.max(currentYear + 4, 2030);
@@ -45,6 +46,7 @@ export function SiteFooter() {
     { to: "/eula", label: "EULA" },
     { to: "/gdpr", label: t("footer.gdpr") },
     { to: "/cookie", label: t("footer.cookie") },
+    { to: "/professionisti", label: proText(lang).footer },
     { to: "/trasparenza", label: t("footer.transparency") },
     { to: "/sicurezza", label: t("footer.securityAudit") },
     { to: "/codice", label: t("footer.cryptoCode") },

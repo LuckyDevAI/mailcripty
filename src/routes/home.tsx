@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
+import { proText } from "@/lib/i18n-professionals";
 import { useI18n } from "@/lib/i18n";
 import billboardFront from "@/assets/mailcripty-billboard-rooftop.jpg.asset.json";
 
@@ -101,7 +102,7 @@ const steps = [
 ];
 
 function HomeLanding() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="relative z-50 border-b border-border bg-surface/60 backdrop-blur">
@@ -245,6 +246,11 @@ function HomeLanding() {
                     className="underline underline-offset-2 hover:opacity-80"
                   >
                     {t("home.problem.gdprTerms")}
+                  </Link>
+                </p>
+                <p className="mt-2 text-sm font-semibold text-foreground">
+                  <Link to="/professionisti" className="underline underline-offset-2 hover:opacity-80">
+                    {proText(lang).homeLink} →
                   </Link>
                 </p>
               </div>
