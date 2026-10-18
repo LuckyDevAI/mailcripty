@@ -25,8 +25,10 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProfessionistiRouteImport } from './routes/professionisti'
 import { Route as RimborsiRouteImport } from './routes/rimborsi'
 import { Route as SicurezzaRouteImport } from './routes/sicurezza'
+import { Route as StudiLegaliRouteImport } from './routes/studi-legali'
 import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
 import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
 import { Route as WarrantCanaryRouteImport } from './routes/warrant-canary'
@@ -137,6 +139,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfessionistiRoute = ProfessionistiRouteImport.update({
+  id: '/professionisti',
+  path: '/professionisti',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RimborsiRoute = RimborsiRouteImport.update({
   id: '/rimborsi',
   path: '/rimborsi',
@@ -145,6 +152,11 @@ const RimborsiRoute = RimborsiRouteImport.update({
 const SicurezzaRoute = SicurezzaRouteImport.update({
   id: '/sicurezza',
   path: '/sicurezza',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudiLegaliRoute = StudiLegaliRouteImport.update({
+  id: '/studi-legali',
+  path: '/studi-legali',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrasparenzaRoute = TrasparenzaRouteImport.update({
@@ -320,8 +332,10 @@ export interface FileRoutesByFullPath {
   '/piani': typeof PianiRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/professionisti': typeof ProfessionistiRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
+  '/studi-legali': typeof StudiLegaliRoute
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
@@ -369,8 +383,10 @@ export interface FileRoutesByTo {
   '/piani': typeof PianiRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/professionisti': typeof ProfessionistiRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
+  '/studi-legali': typeof StudiLegaliRoute
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
@@ -420,8 +436,10 @@ export interface FileRoutesById {
   '/piani': typeof PianiRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/professionisti': typeof ProfessionistiRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
+  '/studi-legali': typeof StudiLegaliRoute
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
@@ -471,8 +489,10 @@ export interface FileRouteTypes {
     | '/piani'
     | '/pricing'
     | '/privacy'
+    | '/professionisti'
     | '/rimborsi'
     | '/sicurezza'
+    | '/studi-legali'
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
@@ -520,8 +540,10 @@ export interface FileRouteTypes {
     | '/piani'
     | '/pricing'
     | '/privacy'
+    | '/professionisti'
     | '/rimborsi'
     | '/sicurezza'
+    | '/studi-legali'
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
@@ -570,8 +592,10 @@ export interface FileRouteTypes {
     | '/piani'
     | '/pricing'
     | '/privacy'
+    | '/professionisti'
     | '/rimborsi'
     | '/sicurezza'
+    | '/studi-legali'
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
@@ -621,8 +645,10 @@ export interface RootRouteChildren {
   PianiRoute: typeof PianiRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  ProfessionistiRoute: typeof ProfessionistiRoute
   RimborsiRoute: typeof RimborsiRoute
   SicurezzaRoute: typeof SicurezzaRoute
+  StudiLegaliRoute: typeof StudiLegaliRoute
   TrasparenzaRoute: typeof TrasparenzaRoute
   Verifica2faRoute: typeof Verifica2faRoute
   WarrantCanaryRoute: typeof WarrantCanaryRoute
@@ -758,6 +784,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/professionisti': {
+      id: '/professionisti'
+      path: '/professionisti'
+      fullPath: '/professionisti'
+      preLoaderRoute: typeof ProfessionistiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rimborsi': {
       id: '/rimborsi'
       path: '/rimborsi'
@@ -770,6 +803,13 @@ declare module '@tanstack/react-router' {
       path: '/sicurezza'
       fullPath: '/sicurezza'
       preLoaderRoute: typeof SicurezzaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studi-legali': {
+      id: '/studi-legali'
+      path: '/studi-legali'
+      fullPath: '/studi-legali'
+      preLoaderRoute: typeof StudiLegaliRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trasparenza': {
@@ -1033,8 +1073,10 @@ const rootRouteChildren: RootRouteChildren = {
   PianiRoute: PianiRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  ProfessionistiRoute: ProfessionistiRoute,
   RimborsiRoute: RimborsiRoute,
   SicurezzaRoute: SicurezzaRoute,
+  StudiLegaliRoute: StudiLegaliRoute,
   TrasparenzaRoute: TrasparenzaRoute,
   Verifica2faRoute: Verifica2faRoute,
   WarrantCanaryRoute: WarrantCanaryRoute,
