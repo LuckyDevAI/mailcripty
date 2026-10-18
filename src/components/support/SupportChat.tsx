@@ -12,7 +12,7 @@ type Msg = { role: "user" | "assistant"; content: string; sig?: string };
 const FAQ_KEYS = ["support.faq1", "support.faq2", "support.faq3", "support.faq4"];
 
 export function SupportChat() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -53,7 +53,7 @@ export function SupportChat() {
       let res = await fetch("/api/support-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, token: tokenRef.current || token, session: sessionRef.current }),
+        body: JSON.stringify({ messages: next, token: tokenRef.current || token, session: sessionRef.current, lang }),
       });
       // Sessione anti-robot scaduta (30 min): ripropone il controllo e riprova una volta.
       if (res.status === 403 && TURNSTILE_ENABLED) {
@@ -65,7 +65,7 @@ export function SupportChat() {
           res = await fetch("/api/support-chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages: next, token: tokenRef.current, session: "" }),
+            body: JSON.stringify({ messages: next, token: tokenRef.current, session: "", lang }),
           });
         }
       }
