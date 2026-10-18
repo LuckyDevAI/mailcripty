@@ -102,7 +102,7 @@ const steps = [
 ];
 
 function HomeLanding() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="relative z-50 border-b border-border bg-surface/60 backdrop-blur">
