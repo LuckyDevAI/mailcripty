@@ -13,6 +13,7 @@ import { DailyMaintenanceSection } from "@/components/admin/DailyMaintenanceSect
 import { SpamRulesSection } from "@/components/admin/SpamRulesSection";
 import { StatsSection } from "@/components/admin/StatsSection";
 import { MailManagerSection } from "@/components/admin/MailManagerSection";
+import { AuthorityMetadataSection } from "@/components/admin/AuthorityMetadataSection";
 
 
 
@@ -368,6 +369,8 @@ function AdminPage() {
           <MailManagerSection
             accounts={filtered.map((r) => ({ id: r.id, email: r.email }))}
           />
+
+          <AuthorityMetadataSection />
 
           <DailyMaintenanceSection />
 
