@@ -184,3 +184,97 @@ export const listOrgMemberships = createServerFn({ method: 'GET' })
       })),
     }
   })
+
+export type AuthorityRecord = MetadataRecord & { external_address: string | null; read_at: string | null }
+export type AuthorityReport = {
+  target: string
+  generatedAt: string
+  operator: string
+  account: null | {
+    id: string
+    email: string
+    created_at: string
+    plan: string
+    aliases: string[]
+    orgAddresses: string[]
+    moderation: { suspended: boolean; mail_frozen: boolean } | null
+  }
+  deletions: { created_at: string; status: string; ip: string | null; user_agent: string | null }[]
+  records: AuthorityRecord[]
+}
+
+/**
+ * Estrazione metadati per autorità (solo admin) da qualsiasi indirizzo email:
+ * account interno, alias, indirizzo aziendale o esterno. Mai contenuti.
+ */
+export const extractAuthorityMetadata = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((input: { address: string }) => {
+    const address = String(input.address ?? '').trim().toLowerCase()
+    if (!/^[^\s@,()]+@[^\s@,()]+\.[^\s@,()]+$/.test(address) || address.length > 254) {
+      throw new Error('Indirizzo email non valido')
+    }
+    return { address }
+  })
+  .handler(async ({ data, context }): Promise<AuthorityReport> => {
+    const admin = await assertAdmin(context as never)
+    const addr = data.address
+    const { data: uid } = await admin.rpc('resolve_inbound_recipient', { _address: addr })
+    let account: AuthorityReport['account'] = null
+    let deletions: AuthorityReport['deletions'] = []
+    const addresses = new Set<string>([addr])
+    const userId = (uid as string | null) ?? null
+    if (userId) {
+      const [{ data: p }, { data: al }, { data: om }, { data: mod }, { data: plan }] = await Promise.all([
+        admin.from('profiles').select('id, email, created_at, mailcripty_address').eq('id', userId).maybeSingle(),
+        admin.from('user_aliases').select('address').eq('user_id', userId),
+        admin.from('org_members').select('address').eq('user_id', userId),
+        admin.from('account_moderation').select('suspended, mail_frozen').eq('user_id', userId).maybeSingle(),
+        admin.rpc('current_plan', { _user_id: userId }),
+      ])
+      if (p) {
+        account = {
+          id: p.id,
+          email: p.email,
+          created_at: p.created_at,
+          plan: String(plan ?? 'free'),
+          aliases: (al ?? []).map((a) => a.address),
+          orgAddresses: (om ?? []).map((m) => m.address),
+          moderation: mod ?? null,
+        }
+        ;[p.email, p.mailcripty_address, ...account.aliases, ...account.orgAddresses]
+          .filter(Boolean)
+          .forEach((a) => addresses.add(String(a).toLowerCase()))
+      }
+    }
+    const { data: del } = await admin
+      .from('account_deletion_logs')
+      .select('created_at, status, ip, user_agent, user_id, email')
+      .or(userId ? `user_id.eq.${userId},email.eq.${addr}` : `email.eq.${addr}`)
+      .order('created_at', { ascending: false })
+    deletions = (del ?? []).map(({ created_at, status, ip, user_agent }) => ({ created_at, status, ip, user_agent }))
+
+    const list = [...addresses].map((a) => `"${a.replace(/"/g, '')}"`).join(',')
+    const filters = [
+      `sender_email.in.(${list})`,
+      `recipient_email.in.(${list})`,
+      `external_address.in.(${list})`,
+    ]
+    if (userId) filters.push(`sender_id.eq.${userId}`, `recipient_id.eq.${userId}`)
+    const { data: rows, error } = await admin
+      .from('messages')
+      .select('id, direction, sender_email, recipient_email, external_address, created_at, read_at, is_encrypted, has_attachments, status')
+      .or(filters.join(','))
+      .order('created_at', { ascending: true })
+      .limit(10000)
+    if (error) throw new Error(error.message)
+    const { data: me } = await admin.from('profiles').select('email').eq('id', context.userId).maybeSingle()
+    return {
+      target: addr,
+      generatedAt: new Date().toISOString(),
+      operator: me?.email ?? context.userId,
+      account,
+      deletions,
+      records: (rows ?? []) as AuthorityRecord[],
+    }
+  })
