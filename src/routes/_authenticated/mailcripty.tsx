@@ -1494,7 +1494,11 @@ function MailPage() {
         return haystack.includes(q);
       });
     }
-    return list;
+    // Email ricevute non lette sempre in cima (ordine originale mantenuto nei due gruppi)
+    const isUnread = (m: MessageRow) => !m.read_at && m.recipient_id === userId;
+    const unread = list.filter(isUnread);
+    if (unread.length === 0) return list;
+    return [...unread, ...list.filter((m) => !isUnread(m))];
   }, [
     messages,
     openTab,
