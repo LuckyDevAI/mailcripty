@@ -2,8 +2,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActiveAccount } from "@/lib/active-account-middleware";
 import type { PaddleEnv } from "@/lib/paddle.server";
 
+const ALLOWED_PRICE_IDS = new Set(["mailcripty_pro_yearly", "mailcripty_top_yearly"]);
+
 export const resolvePaddlePrice = createServerFn({ method: "GET" })
-  .inputValidator((data: { priceId: string; environment: PaddleEnv }) => data)
+  .inputValidator((data: { priceId: string; environment: PaddleEnv }) => {
+    if (!data || !ALLOWED_PRICE_IDS.has(data.priceId)) throw new Error("Prezzo non valido");
+    if (data.environment !== "sandbox" && data.environment !== "live") {
+      throw new Error("Ambiente non valido");
+    }
+    return { priceId: data.priceId, environment: data.environment };
+  })
   .handler(async ({ data }) => {
     const { gatewayFetch } = await import("@/lib/paddle.server");
     const response = await gatewayFetch(
