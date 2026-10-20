@@ -172,6 +172,21 @@ function encodeHeader(value: string): string {
   return /^[\x00-\x7F]*$/.test(value) ? value : `=?UTF-8?B?${base64Utf8(value)}?=`;
 }
 
+// Limite anti-abuso: massimo 30 invii Gmail ogni 10 minuti per utente.
+const GMAIL_SEND_MAX = 30;
+const GMAIL_SEND_WINDOW_MS = 10 * 60 * 1000;
+const gmailSends = new Map<string, number[]>();
+export function gmailSendLimited(userId: string, now = Date.now()): boolean {
+  const recent = (gmailSends.get(userId) ?? []).filter((t) => now - t < GMAIL_SEND_WINDOW_MS);
+  if (recent.length >= GMAIL_SEND_MAX) {
+    gmailSends.set(userId, recent);
+    return true;
+  }
+  recent.push(now);
+  gmailSends.set(userId, recent);
+  return false;
+}
+
 export const sendGmailMessage = createServerFn({ method: "POST" })
   .middleware([requireGmailAccess])
   .inputValidator((input: { to: string; subject: string; body: string }) => {
@@ -179,6 +194,9 @@ export const sendGmailMessage = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
+    if (gmailSendLimited(context.userId)) {
+      throw new Error("Troppi invii: massimo 30 email ogni 10 minuti. Riprova tra poco.");
+    }
     const raw = base64Utf8(
       [
         `To: ${data.to}`,
