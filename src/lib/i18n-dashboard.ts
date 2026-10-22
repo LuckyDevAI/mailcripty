@@ -59,7 +59,7 @@ const it: Dict = {
   "dash.invoices": "Fatture",
   "dash.export": "Esporta Email",
   "dash.spam": "Filtro antispam",
-  "dash.antispam": "FILTRO ANTISPAM AI",
+  "dash.antispam": "Filtro antispam A.I.",
   "dash.dsign": "Firma digitale",
   "dash.signature": "Firma personale",
   "dash.address": "Indirizzo principale",
