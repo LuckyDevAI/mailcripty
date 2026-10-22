@@ -1969,6 +1969,7 @@ function MailPage() {
               <Input
                 id="schedule"
                 type="datetime-local"
+                step={600}
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
               />

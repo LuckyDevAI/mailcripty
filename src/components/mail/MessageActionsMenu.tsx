@@ -190,7 +190,8 @@ export function MessageActionsMenu({
             Data e ora
             <input
               type="datetime-local"
-              min={toLocalInput(new Date())}
+              min={toLocalInput(new Date(Math.ceil(Date.now() / 600000) * 600000))}
+              step={600}
               value={custom}
               onChange={(e) => setCustom(e.target.value)}
               className="w-full rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
