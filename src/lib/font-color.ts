@@ -10,7 +10,19 @@ export const FONT_COLORS = [
 ] as const;
 
 const KEY = "mailcripty:font-color";
-const VARS = ["--foreground", "--card-foreground", "--popover-foreground", "--sidebar-foreground"];
+// Tutte le variabili di testo "neutre": il colore scelto vale in tutta l'app.
+// Restano escluse le scritte sopra bottoni colorati (primary/destructive/success/gold…),
+// che devono mantenere il contrasto con il proprio sfondo.
+const VARS = [
+  "--foreground",
+  "--card-foreground",
+  "--popover-foreground",
+  "--secondary-foreground",
+  "--muted-foreground",
+  "--accent-foreground",
+  "--sidebar-foreground",
+  "--sidebar-accent-foreground",
+];
 const EVT = "mailcripty:font-color";
 
 export function applyFontColor(id: string | null) {
