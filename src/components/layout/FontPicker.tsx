@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Type } from "lucide-react";
 import { FONTS, useFont } from "@/lib/font";
+import { FontColorPalette } from "./FontColorPalette";
 
 const SAMPLE = "Aa Bb Cc 0123 — Posta cifrata";
 
@@ -51,6 +52,7 @@ export function FontPicker({
               Chiudi
             </button>
           </div>
+          <FontColorPalette className="border-b border-border px-4 py-2.5" />
           <div className="max-h-96 overflow-y-auto py-1">
             {FONTS.map((f) => (
               <button
@@ -107,6 +109,7 @@ export function FontSettingsSection() {
           Scegli tra 10 caratteri: la scelta vale subito in tutta l'app.
         </p>
       </div>
+      <FontColorPalette />
       <ul className="grid gap-2 sm:grid-cols-2">
         {FONTS.map((f) => (
           <li key={f.id}>

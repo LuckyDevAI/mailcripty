@@ -1,4 +1,5 @@
 import {
+import { applyFontColor, readFontColor } from "@/lib/font-color";
   createContext,
   useCallback,
   useContext,
