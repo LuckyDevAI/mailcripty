@@ -1,6 +1,7 @@
 ## Filtro antispam unificato
-- [ ] Unire le due sezioni mantenendo liste, apprendimento e prova email, con switch Normale/Forte al posto dei tre livelli e della soglia numerica.
-- [ ] Verificare salvataggio delle modalità e visualizzazione nella pagina Impostazioni.
+- [x] Unire le due sezioni mantenendo liste, apprendimento e prova email, con switch Normale/Forte al posto dei tre livelli e della soglia numerica.
+- [x] Verificare le due modalità con test e controllare switch, liste, prova email e disposizione su schermi ampi e stretti in una pagina di test isolata.
+- [ ] Verificare il salvataggio e la rilettura nella pagina Impostazioni con l’account reale: in attesa dell’accesso dell’utente nell’anteprima.
 
 ## Impostazioni unificate
 - [ ] Unire le preferenze di interfaccia e account nella pagina Impostazioni, mantenendo il vecchio indirizzo /dashboard funzionante.
