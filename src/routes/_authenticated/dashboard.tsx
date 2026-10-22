@@ -1,4 +1,3 @@
-import { SpamFilterPanel } from "@/spam-filter/SpamFilterPanel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -601,15 +600,9 @@ function DashboardPage() {
     {
       id: "antispam",
       icon: ShieldAlert,
-      labelKey: "dash.spam",
-      body: <SpamFilterSection userId={userId} bare />,
-    },
-    ...(isAdmin ? [{
-      id: "antispam-ai",
-      icon: ShieldAlert,
       labelKey: "dash.antispam",
-      body: <SpamFilterPanel userId={userId} />,
-    }] : []),
+      body: <SpamFilterSection userId={userId} bare showLearningTools={isAdmin} />,
+    },
     {
       id: "firmadigitale",
       icon: KeyRound,

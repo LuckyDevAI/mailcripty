@@ -5,16 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { useMailSettings } from "@/hooks/useMailSettings";
 import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
 import { MailBodyText } from "@/components/mail/MailBodyText";
-
-
-const SEVERITIES = [
-  { value: "permissive", label: "Permissivo" },
-  { value: "normal", label: "Normale" },
-  { value: "strict", label: "Severo" },
-] as const;
+import { SpamFilterPanel } from "@/spam-filter/SpamFilterPanel";
+import { useSpamFilter } from "@/spam-filter/useSpamFilter";
+import { localSpamThreshold, normalizeSpamMode, spamModeFromSwitch, type SpamMode } from "@/spam-filter/mode";
 
 function toList(text: string) {
   return Array.from(
@@ -249,12 +246,12 @@ export function AutoreplySection({ userId, bare }: SectionProps) {
   );
 }
 
-/** Filtro antispam A.I. con severità, blocklist e lista sicura. */
-export function SpamFilterSection({ userId, bare }: SectionProps) {
+/** Impostazioni e strumenti antispam riuniti, con due sole modalità. */
+export function SpamFilterSection({ userId, bare, showLearningTools = false }: SectionProps & { showLearningTools?: boolean }) {
   const { settings, loading, save } = useMailSettings(userId);
+  const filter = useSpamFilter(userId);
   const [spamEnabled, setSpamEnabled] = useState(true);
-  const [spamSeverity, setSpamSeverity] =
-    useState<(typeof SEVERITIES)[number]["value"]>("normal");
+  const [spamSeverity, setSpamSeverity] = useState<SpamMode>("normal");
   const [blocklist, setBlocklist] = useState("");
   const [safelist, setSafelist] = useState("");
   const [saving, setSaving] = useState(false);
@@ -262,60 +259,57 @@ export function SpamFilterSection({ userId, bare }: SectionProps) {
   useEffect(() => {
     if (loading) return;
     setSpamEnabled(settings.spam_filter_enabled);
-    setSpamSeverity(settings.spam_severity);
+    setSpamSeverity(normalizeSpamMode(settings.spam_severity));
     setBlocklist((settings.spam_blocklist ?? []).join("\n"));
     setSafelist((settings.spam_safelist ?? []).join("\n"));
   }, [loading, settings]);
 
   const handleSave = async () => {
     setSaving(true);
-    const { error } = await save({
-      spam_filter_enabled: spamEnabled,
-      spam_severity: spamSeverity,
-      spam_blocklist: toList(blocklist),
-      spam_safelist: toList(safelist),
-    });
-    setSaving(false);
-    if (error) toast.error("Impostazioni non salvate", { description: error });
-    else toast.success("Filtro antispam salvato");
+    try {
+      const { error } = await save({
+        spam_filter_enabled: spamEnabled,
+        spam_severity: spamSeverity,
+        spam_blocklist: toList(blocklist),
+        spam_safelist: toList(safelist),
+      });
+      if (error) {
+        toast.error("Impostazioni non salvate", { description: error });
+        return;
+      }
+      filter.setConfig((config) => ({ ...config, threshold: localSpamThreshold(spamSeverity) }));
+      toast.success("Filtro antispam salvato");
+    } catch {
+      toast.error("Impostazioni non salvate. Riprova.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <Shell
       bare={bare}
       icon={<ShieldAlert className="size-4 text-primary" />}
-      title="Filtro antispam A.I. autoaggiornante"
-      description="Analizza solo la posta esterna in chiaro: i messaggi tra account MailCripty restano cifrati e vengono valutati unicamente in base alla reputazione del mittente. Ogni segnalazione migliora il filtro automaticamente."
+      title="Filtro antispam A.I."
+      description="I messaggi tra account MailCripty restano cifrati."
     >
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="space-y-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={spamEnabled}
-              onChange={(e) => setSpamEnabled(e.target.checked)}
-              className="size-4 accent-[hsl(var(--primary))]"
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+          <div className="flex items-center gap-3">
+            <Switch id="spam-enabled" checked={spamEnabled} disabled={loading || saving} onCheckedChange={setSpamEnabled} />
+            <Label htmlFor="spam-enabled">Attiva il filtro antispam</Label>
+          </div>
+          <div className="flex items-center gap-3" role="group" aria-label="Modalità A.I.">
+            <span className="text-sm font-medium">Modalità A.I.</span>
+            <span className={`text-sm ${spamSeverity === "normal" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>Normale</span>
+            <Switch
+              id="spam-strong"
+              aria-label="Modalità Forte"
+              checked={spamSeverity === "strict"}
+              disabled={loading || saving || !spamEnabled}
+              onCheckedChange={(strong) => setSpamSeverity(spamModeFromSwitch(strong))}
             />
-            Attiva il filtro antispam
-          </label>
-          <div className="space-y-1">
-            <Label className="text-xs">Severità</Label>
-            <div className="flex gap-1 rounded-lg border border-border bg-surface-raised p-1">
-              {SEVERITIES.map((s) => (
-                <button
-                  key={s.value}
-                  type="button"
-                  onClick={() => setSpamSeverity(s.value)}
-                  className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                    spamSeverity === s.value
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
+            <Label htmlFor="spam-strong" className={spamSeverity === "strict" ? "font-semibold text-foreground" : "text-muted-foreground"}>Forte</Label>
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -327,6 +321,7 @@ export function SpamFilterSection({ userId, bare }: SectionProps) {
               id="spam-block"
               rows={4}
               value={blocklist}
+              disabled={loading || saving}
               placeholder={"spam@esempio.com\npromo.xyz"}
               onChange={(e) => setBlocklist(e.target.value)}
             />
@@ -339,6 +334,7 @@ export function SpamFilterSection({ userId, bare }: SectionProps) {
               id="spam-safe"
               rows={4}
               value={safelist}
+              disabled={loading || saving}
               placeholder={"banca.it\namico@esempio.com"}
               onChange={(e) => setSafelist(e.target.value)}
             />
@@ -353,6 +349,9 @@ export function SpamFilterSection({ userId, bare }: SectionProps) {
         {saving ? <Loader2 className="size-4 animate-spin" /> : <PenLine className="size-4" />}
         Salva impostazioni
       </Button>
+      {showLearningTools && (
+        <SpamFilterPanel filter={filter} mode={spamSeverity} disabled={loading || saving || !spamEnabled} />
+      )}
     </Shell>
   );
 }
