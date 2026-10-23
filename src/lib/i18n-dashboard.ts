@@ -239,7 +239,7 @@ const zh: Dict = {
 const hi: Dict = {
   "dash.trash": "ट्रैश",
   "dash.alias": "एलिय़स @mailcripty.com",
-  "dash.master": "मاس্টर पासवर्ड बदलें",
+  "dash.master": "मास्टर पासवर्ड बदलें",
   "dash.invoices": "बिल",
   "dash.export": "ईमेल निर्यात करें",
   "dash.spam": "स्पैम फ़िल्टर",
