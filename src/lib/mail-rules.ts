@@ -85,11 +85,11 @@ export function applyRules(rules: MailRule[], mail: RuleMail): RuleEffect | null
 /** Campi da scrivere sul messaggio. */
 export function effectToUpdate(effect: RuleEffect, nowIso: string) {
   const u: Record<string, unknown> = {};
-  if (effect.trashed) u.deleted_at = nowIso;
-  if (effect.archived) u.archived_at = nowIso;
-  if (effect.folderId) u.folder_id = effect.folderId;
-  if (effect.markRead) u.read_at = nowIso;
-  if (effect.star) u.is_starred = true;
-  if (effect.neverSpam) u.is_spam = false;
+  if (effect.trashed) u["deleted_at"] = nowIso;
+  if (effect.archived) u["archived_at"] = nowIso;
+  if (effect.folderId) u["folder_id"] = effect.folderId;
+  if (effect.markRead) u["read_at"] = nowIso;
+  if (effect.star) u["is_starred"] = true;
+  if (effect.neverSpam) u["is_spam"] = false;
   return u;
 }

@@ -65,8 +65,8 @@ export function MailRulesSection({ userId }: { userId: string | null }) {
 
   const save = async () => {
     if (!editing || !userId) return;
-    if (!ruleHasCondition(editing)) return toast.error("Inserisci almeno una condizione.");
-    if (editing.action === "folder" && !editing.folder_id) return toast.error("Scegli la cartella di destinazione.");
+    if (!ruleHasCondition(editing)) { toast.error("Inserisci almeno una condizione."); return; }
+    if (editing.action === "folder" && !editing.folder_id) { toast.error("Scegli la cartella di destinazione."); return; }
     setSaving(true);
     const { id, ...fields } = editing;
     const payload = { ...fields, folder_id: fields.action === "folder" ? fields.folder_id : null, user_id: userId };
@@ -75,7 +75,8 @@ export function MailRulesSection({ userId }: { userId: string | null }) {
       : await supabase.from("mail_rules").insert(payload).select("*").single();
     if (res.error) {
       setSaving(false);
-      return toast.error(res.error.message);
+      toast.error(res.error.message);
+      return;
     }
     let msg = "Filtro salvato.";
     if (applyExisting) {
