@@ -2215,9 +2215,9 @@ function MailPage() {
             {senderAddresses.length > 0 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" aria-label="Scegli account" className="h-9 w-[190px] max-w-[190px] shrink-0 justify-start">
+                  <Button variant="outline" size="sm" aria-label="Scegli account" className="h-9 w-[210px] max-w-[210px] shrink-0 justify-start">
                     <Mail className="size-4 shrink-0 text-primary" />
-                    <span className="min-w-0 flex-1 truncate">{activeAccount || "Tutte Email"}</span>
+                    <span className="min-w-0 flex-1 truncate">{activeAccount || "Selezione Email"}</span>
                     <ChevronDown className="size-4 text-muted-foreground" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -2226,7 +2226,7 @@ function MailPage() {
                     className={!activeAccount ? "bg-accent text-accent-foreground" : undefined}
                     onSelect={() => setActiveAccount("")}
                   >
-                    Tutte Email
+                    Selezione Email
                   </DropdownMenuItem>
                   {accountGroups.map((group) => (
                     <div key={group.domain}>
