@@ -74,7 +74,6 @@ import { useFolders } from "@/hooks/useFolders";
 import { useContacts } from "@/hooks/useContacts";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useMailSettings } from "@/hooks/useMailSettings";
-import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
 import {
   downloadAttachment,
   formatBytes,
@@ -236,7 +235,7 @@ function MailPage() {
   const folders = useFolders(userId);
   const { contacts } = useContacts(userId);
   const draftStore = useDrafts(userId);
-  const { settings, save: saveSettings } = useMailSettings(userId);
+  const { settings } = useMailSettings(userId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
   const decryptedRef = useRef(decrypted);
