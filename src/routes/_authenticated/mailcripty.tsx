@@ -2213,26 +2213,15 @@ function MailPage() {
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {senderAddresses.length > 0 ? (
-              <div className="basis-full">
-                <DropdownMenu>
+              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label="Scegli account"
-                    className="h-9 w-full justify-between"
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <Mail className="size-4 shrink-0 text-primary" />
-                      <span className="truncate">{activeAccount || "Tutte Email"}</span>
-                    </span>
-                    <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                  <Button variant="outline" size="sm" aria-label="Scegli account" className="h-9 max-w-[18rem] shrink-0">
+                    <Mail className="size-4 text-primary" />
+                    <span className="max-w-[12rem] truncate">{activeAccount || "Tutte Email"}</span>
+                    <ChevronDown className="size-4 text-muted-foreground" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  className="max-h-[28rem] w-[var(--radix-dropdown-menu-trigger-width)] min-w-[20rem]"
-                >
+                <DropdownMenuContent align="start" className="max-h-[28rem] min-w-[20rem]">
                   <DropdownMenuItem
                     className={!activeAccount ? "bg-accent text-accent-foreground" : undefined}
                     onSelect={() => setActiveAccount("")}
@@ -2258,8 +2247,7 @@ function MailPage() {
                     </div>
                   ))}
                 </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+              </DropdownMenu>
             ) : null}
             <div className="relative mx-auto min-w-[220px] max-w-xl flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
