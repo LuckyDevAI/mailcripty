@@ -462,6 +462,71 @@ export type Database = {
         }
         Relationships: []
       }
+      mail_rules: {
+        Row: {
+          action: string
+          body_contains: string
+          created_at: string
+          enabled: boolean
+          folder_id: string | null
+          from_contains: string
+          has_attachments: boolean
+          id: string
+          mark_read: boolean
+          name: string
+          never_spam: boolean
+          star: boolean
+          subject_contains: string
+          to_contains: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          action?: string
+          body_contains?: string
+          created_at?: string
+          enabled?: boolean
+          folder_id?: string | null
+          from_contains?: string
+          has_attachments?: boolean
+          id?: string
+          mark_read?: boolean
+          name?: string
+          never_spam?: boolean
+          star?: boolean
+          subject_contains?: string
+          to_contains?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          body_contains?: string
+          created_at?: string
+          enabled?: boolean
+          folder_id?: string | null
+          from_contains?: string
+          has_attachments?: boolean
+          id?: string
+          mark_read?: boolean
+          name?: string
+          never_spam?: boolean
+          star?: boolean
+          subject_contains?: string
+          to_contains?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_rules_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "mail_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_signatures: {
         Row: {
           content: string
