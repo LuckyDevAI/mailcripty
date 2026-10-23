@@ -27,6 +27,7 @@ import {
   SignatureSection,
   SpamFilterSection,
 } from "@/components/mail/MailSettingsSection";
+import { MailRulesSection } from "@/components/mail/MailRulesSection";
 import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
 import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 import { useI18n } from "@/lib/i18n";
@@ -64,6 +65,7 @@ import {
   Type,
   Upload,
   XCircle,
+  ListFilter,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -602,6 +604,12 @@ function DashboardPage() {
       icon: ShieldAlert,
       labelKey: "dash.antispam",
       body: <SpamFilterSection userId={userId} bare showLearningTools={isAdmin} />,
+    },
+    {
+      id: "filtri",
+      icon: ListFilter,
+      labelKey: "dash.rules",
+      body: <MailRulesSection userId={userId} />,
     },
     {
       id: "firmadigitale",
