@@ -20,13 +20,27 @@ const ACTION_KEY = { archive: "aArchive", trash: "aTrash", folder: "aFolder", no
 const ACTIONS: MailRuleAction[] = ["archive", "trash", "folder", "none"];
 
 /** Filtri e regole automatiche: applicati all'arrivo e, a richiesta, alle email esistenti. */
-export function MailRulesSection({ userId }: { userId: string | null }) {
+export function MailRulesSection({
+  userId,
+  initial,
+  onClose,
+}: {
+  userId: string | null;
+  /** Campi già compilati quando la sezione si apre da un messaggio. */
+  initial?: Partial<Omit<MailRule, "id">>;
+  /** Chiude la finestra che la ospita. */
+  onClose?: () => void;
+}) {
+
   const { folders } = useFolders(userId);
   const tr = useRulesText();
   const ACTION_LABEL = (a: MailRuleAction) => tr(ACTION_KEY[a]);
   const [rules, setRules] = useState<MailRule[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState<(Omit<MailRule, "id"> & { id?: string }) | null>(null);
+  const [editing, setEditing] = useState<(Omit<MailRule, "id"> & { id?: string }) | null>(
+    initial ? { ...EMPTY, ...initial } : null,
+  );
+
   const [applyExisting, setApplyExisting] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -181,7 +195,7 @@ export function MailRulesSection({ userId }: { userId: string | null }) {
             <Button onClick={() => void save()} disabled={saving}>
               {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />} {tr("save")}
             </Button>
-            <Button variant="outline" onClick={() => setEditing(null)} disabled={saving}>{tr("cancel")}</Button>
+            <Button variant="outline" onClick={() => (onClose ? onClose() : setEditing(null))} disabled={saving}>{tr("cancel")}</Button>
           </div>
         </div>
       )}

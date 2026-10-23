@@ -46,6 +46,8 @@ import {
   Search,
   Send,
   ShieldCheck,
+  SlidersHorizontal,
+
   Star,
   Trash2,
   Undo2,
@@ -83,6 +85,9 @@ import {
 } from "@/lib/attachments";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
+import { MailRulesSection } from "@/components/mail/MailRulesSection";
+import { useRulesText } from "@/lib/i18n-rules";
+
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AccountMenu } from "@/components/account/AccountMenu";
@@ -225,6 +230,9 @@ function MailPage() {
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [newFolder, setNewFolder] = useState("");
   const [folderDialogOpen, setFolderDialogOpen] = useState(false);
+  const [rulesFor, setRulesFor] = useState<MessageRow | null>(null);
+  const rulesTr = useRulesText();
+
   const folders = useFolders(userId);
   const { contacts } = useContacts(userId);
   const draftStore = useDrafts(userId);
@@ -2640,7 +2648,11 @@ function MailPage() {
                         <Button size="sm" variant="ghost" onClick={() => openReply(m, true, false)}>
                           <ReplyAll className="size-4" /> Rispondi a tutti
                         </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setRulesFor(m)}>
+                          <SlidersHorizontal className="size-4" /> {rulesTr("title")}
+                        </Button>
                         <Button size="sm" variant="ghost" onClick={() => openReply(m, false, true)}>
+
                           <Forward className="size-4" /> Inoltra
                         </Button>
                       </div>
@@ -2671,7 +2683,27 @@ function MailPage() {
 
         </section>
       </div>
+
+      <Dialog open={rulesFor !== null} onOpenChange={(o) => { if (!o) setRulesFor(null); }}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{rulesTr("title")}</DialogTitle>
+          </DialogHeader>
+          {rulesFor && (
+            <MailRulesSection
+              userId={userId}
+              initial={
+                rulesFor.recipient_id === userId
+                  ? { from_contains: rulesFor.sender_email }
+                  : { to_contains: rulesFor.recipient_email }
+              }
+              onClose={() => setRulesFor(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
       <SiteFooter />
+
     </div>
   );
 }
