@@ -2226,7 +2226,7 @@ function MailPage() {
                     className={!activeAccount ? "bg-accent text-accent-foreground" : undefined}
                     onSelect={() => setActiveAccount("")}
                   >
-                    Seleziona Email
+                    Tutte Email
                   </DropdownMenuItem>
                   {accountGroups.map((group) => (
                     <div key={group.domain}>
