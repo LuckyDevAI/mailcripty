@@ -2215,9 +2215,9 @@ function MailPage() {
             {senderAddresses.length > 0 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" aria-label="Scegli account" className="h-9 w-[32.4rem] max-w-[32.4rem] shrink-0 justify-start">
+                  <Button variant="outline" size="sm" aria-label="Scegli account" className="h-9 w-[32.4rem] max-w-full shrink-0 justify-start">
                     <Mail className="size-4 text-primary" />
-                    <span className="max-w-[21.6rem] truncate">{activeAccount || "Tutte Email"}</span>
+                    <span className="min-w-0 flex-1 truncate">{activeAccount || "Tutte Email"}</span>
                     <ChevronDown className="size-4 text-muted-foreground" />
                   </Button>
                 </DropdownMenuTrigger>
