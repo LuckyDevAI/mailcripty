@@ -2333,14 +2333,32 @@ function MailPage() {
                     Nessun messaggio. Prova a scriverti da solo per testare la cifratura.
                   </p>
                 )}
-                {visible.map((m) => {
+                {visible.map((m, idx) => {
                   const head = m.is_encrypted
                     ? decrypted[m.id]
                     : readableMailContent(m.plain_subject, m.plain_body);
                   const unread = m.recipient_id === userId && !m.read_at;
+                  const unreadCount = visible.filter(
+                    (x) => x.recipient_id === userId && !x.read_at,
+                  ).length;
+                  const showUnreadHeader = unread && idx === 0;
+                  const showReadHeader = !unread && unreadCount > 0 && idx === unreadCount;
                   return (
+                    <div key={m.id}>
+                    {showUnreadHeader && (
+                      <div className="flex items-center gap-2 px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-primary">
+                        <span className="size-2 rounded-full bg-primary" />
+                        Non lette ({unreadCount})
+                      </div>
+                    )}
+                    {showReadHeader && (
+                      <div className="mt-2 flex items-center gap-2 px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <span className="h-px flex-1 bg-border" />
+                        Già lette
+                        <span className="h-px flex-1 bg-border" />
+                      </div>
+                    )}
                     <button
-                      key={m.id}
                       onClick={() => selectMessage(m)}
                       className={`flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left transition-colors ${
                         selected?.id === m.id ? "bg-primary/10" : "hover:bg-surface-2"
