@@ -1781,68 +1781,6 @@ function MailPage() {
             </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {senderAddresses.length > 0 ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" aria-label="Scegli account" className="max-w-[24rem]">
-                    <Mail className="size-4 text-primary" />
-                    <span className="text-muted-foreground">Accounts</span>
-                    <span className="max-w-[14rem] truncate">
-                      {activeAccount || "Tutti gli indirizzi"}
-                    </span>
-                    <ChevronDown className="size-4 text-muted-foreground" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="max-h-[28rem] min-w-[20rem]">
-                  <DropdownMenuItem
-                    className={!activeAccount ? "bg-accent text-accent-foreground" : undefined}
-                    onSelect={() => setActiveAccount("")}
-                  >
-                    Tutti gli indirizzi
-                  </DropdownMenuItem>
-                  {accountGroups.map((group) => (
-                    <div key={group.domain}>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuLabel className="text-xs text-muted-foreground">
-                        @{group.domain}
-                      </DropdownMenuLabel>
-                      {group.addresses.map((address) => (
-                        <DropdownMenuItem
-                          key={address}
-                          className={activeAccount === address ? "bg-accent text-accent-foreground" : undefined}
-                          onSelect={() => {
-                            setActiveAccount(address);
-                            setFromAddress(address);
-                          }}
-                        >
-                          {address}
-                        </DropdownMenuItem>
-                      ))}
-                    </div>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/rubrica">
-                <Users className="size-4" /> Rubrica
-              </Link>
-            </Button>
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/calendario">
-                <CalendarDays className="size-4" /> Calendario
-              </Link>
-            </Button>
-            <div className="flex flex-nowrap items-center gap-2">
-              <AccountMenu onSignOut={() => void handleSignOut()} onLock={handleLock} />
-            </div>
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/dashboard">
-                <Settings className="size-4" /> Impostazioni
-              </Link>
-            </Button>
-          </div>
         </div>
       </header>
 
@@ -2138,6 +2076,25 @@ function MailPage() {
               value={settings.reading_pane}
               onChange={(next) => void saveSettings({ reading_pane: next })}
             />
+            <div className="ml-auto flex flex-nowrap items-center gap-2">
+              <Button asChild variant="secondary" size="sm">
+                <Link to="/rubrica">
+                  <Users className="size-4" /> Rubrica
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" size="sm">
+                <Link to="/calendario">
+                  <CalendarDays className="size-4" /> Calendario
+                </Link>
+              </Button>
+              <AccountMenu onSignOut={() => void handleSignOut()} onLock={handleLock} />
+              <Button asChild variant="secondary" size="sm">
+                <Link to="/dashboard">
+                  <Settings className="size-4" /> Impostazioni
+                </Link>
+              </Button>
+            </div>
+            <div className="basis-full" aria-hidden />
             <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
               {([
                 "inbox",
@@ -2262,7 +2219,44 @@ function MailPage() {
 
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[220px]">
+            {senderAddresses.length > 0 ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" aria-label="Scegli account" className="h-9 max-w-[18rem] shrink-0">
+                    <Mail className="size-4 text-primary" />
+                    <span className="max-w-[12rem] truncate">{activeAccount || "Tutte Email"}</span>
+                    <ChevronDown className="size-4 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="max-h-[28rem] min-w-[20rem]">
+                  <DropdownMenuItem
+                    className={!activeAccount ? "bg-accent text-accent-foreground" : undefined}
+                    onSelect={() => setActiveAccount("")}
+                  >
+                    Tutte Email
+                  </DropdownMenuItem>
+                  {accountGroups.map((group) => (
+                    <div key={group.domain}>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLabel className="text-xs text-muted-foreground">@{group.domain}</DropdownMenuLabel>
+                      {group.addresses.map((address) => (
+                        <DropdownMenuItem
+                          key={address}
+                          className={activeAccount === address ? "bg-accent text-accent-foreground" : undefined}
+                          onSelect={() => {
+                            setActiveAccount(address);
+                            setFromAddress(address);
+                          }}
+                        >
+                          {address}
+                        </DropdownMenuItem>
+                      ))}
+                    </div>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+            <div className="relative mx-auto min-w-[220px] max-w-xl flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="h-9 pl-9 pr-9 text-sm"
