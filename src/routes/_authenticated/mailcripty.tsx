@@ -2386,6 +2386,7 @@ function MailPage() {
                         {new Date(m.created_at).toLocaleString("it-IT")}
                       </span>
                     </button>
+                    </div>
                   );
                 })}
               </div>
