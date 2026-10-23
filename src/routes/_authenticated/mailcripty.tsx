@@ -74,7 +74,6 @@ import { useFolders } from "@/hooks/useFolders";
 import { useContacts } from "@/hooks/useContacts";
 import { useDrafts } from "@/hooks/useDrafts";
 import { useMailSettings } from "@/hooks/useMailSettings";
-import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
 import {
   downloadAttachment,
   formatBytes,
@@ -236,7 +235,7 @@ function MailPage() {
   const folders = useFolders(userId);
   const { contacts } = useContacts(userId);
   const draftStore = useDrafts(userId);
-  const { settings, save: saveSettings } = useMailSettings(userId);
+  const { settings } = useMailSettings(userId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
   const decryptedRef = useRef(decrypted);
@@ -2070,12 +2069,6 @@ function MailPage() {
             >
               <Send className="size-3" /> Nuova mail
             </Button>
-
-            <ReadingPaneChooser
-              compact
-              value={settings.reading_pane}
-              onChange={(next) => void saveSettings({ reading_pane: next })}
-            />
             <div className="ml-auto flex flex-nowrap items-center gap-2">
               <Button asChild variant="secondary" size="sm">
                 <Link to="/rubrica">
