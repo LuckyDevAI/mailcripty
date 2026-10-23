@@ -71,6 +71,13 @@
       "when": 1791072304383,
       "tag": "0009_spam_filter_state",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792752047104,
+      "tag": "0010_create_mail_rules",
+      "breakpoints": true
     }
   ]
 }
