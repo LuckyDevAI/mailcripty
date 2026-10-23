@@ -2,7 +2,7 @@ import { useI18n } from "@/lib/i18n";
 
 /** Testi della sezione "Filtri e regole" in 10 lingue. */
 type K =
-  | "intro" | "new" | "name" | "from" | "to" | "subject" | "body" | "attach" | "action" | "folder"
+  | "title" | "intro" | "new" | "name" | "from" | "to" | "subject" | "body" | "attach" | "action" | "folder"
   | "choose" | "noFolders" | "markRead" | "star" | "neverSpam" | "applyExisting" | "save" | "cancel"
   | "empty" | "needCond" | "needFolder" | "saved" | "appliedN" | "confirmDel" | "toggle" | "edit" | "del"
   | "aArchive" | "aTrash" | "aFolder" | "aNone" | "dFrom" | "dTo" | "dSubject" | "dBody" | "dAttach" | "dFolder";
@@ -10,6 +10,7 @@ type K =
 type D = Record<K, string>;
 
 const it: D = {
+  title: "Filtri e regole",
   intro: 'Le email in arrivo che corrispondono a tutte le condizioni vengono spostate subito, in automatico. Più parole separate da virgola valgono come "una qualsiasi".',
   new: "Nuovo filtro", name: "Nome (facoltativo)", from: "Da (mittente contiene)", to: "A (destinatario contiene)",
   subject: "Oggetto contiene", body: "Testo contiene", attach: "Ha allegati", action: "Azione", folder: "Cartella",
@@ -22,6 +23,7 @@ const it: D = {
   dFrom: "Da", dTo: "A", dSubject: "Oggetto", dBody: "Testo", dAttach: "con allegati", dFolder: "Cartella",
 };
 const en: D = {
+  title: "Filters and rules",
   intro: 'Incoming emails matching all conditions are moved instantly and automatically. Several words separated by commas mean "any of them".',
   new: "New filter", name: "Name (optional)", from: "From (sender contains)", to: "To (recipient contains)",
   subject: "Subject contains", body: "Text contains", attach: "Has attachments", action: "Action", folder: "Folder",
@@ -34,6 +36,7 @@ const en: D = {
   dFrom: "From", dTo: "To", dSubject: "Subject", dBody: "Text", dAttach: "with attachments", dFolder: "Folder",
 };
 const es: D = {
+  title: "Filtros y reglas",
   intro: 'Los emails entrantes que cumplen todas las condiciones se mueven al instante, automáticamente. Varias palabras separadas por comas significan "cualquiera".',
   new: "Nuevo filtro", name: "Nombre (opcional)", from: "De (remitente contiene)", to: "Para (destinatario contiene)",
   subject: "Asunto contiene", body: "Texto contiene", attach: "Tiene adjuntos", action: "Acción", folder: "Carpeta",
@@ -46,6 +49,7 @@ const es: D = {
   dFrom: "De", dTo: "Para", dSubject: "Asunto", dBody: "Texto", dAttach: "con adjuntos", dFolder: "Carpeta",
 };
 const fr: D = {
+  title: "Filtres et règles",
   intro: 'Les emails entrants qui remplissent toutes les conditions sont déplacés immédiatement et automatiquement. Plusieurs mots séparés par des virgules signifient « l’un d’eux ».',
   new: "Nouveau filtre", name: "Nom (facultatif)", from: "De (l’expéditeur contient)", to: "À (le destinataire contient)",
   subject: "L’objet contient", body: "Le texte contient", attach: "Contient des pièces jointes", action: "Action", folder: "Dossier",
@@ -58,6 +62,7 @@ const fr: D = {
   dFrom: "De", dTo: "À", dSubject: "Objet", dBody: "Texte", dAttach: "avec pièces jointes", dFolder: "Dossier",
 };
 const de: D = {
+  title: "Filter und Regeln",
   intro: 'Eingehende Emails, die alle Bedingungen erfüllen, werden sofort automatisch verschoben. Mehrere durch Kommas getrennte Wörter bedeuten „eines davon“.',
   new: "Neuer Filter", name: "Name (optional)", from: "Von (Absender enthält)", to: "An (Empfänger enthält)",
   subject: "Betreff enthält", body: "Text enthält", attach: "Hat Anhänge", action: "Aktion", folder: "Ordner",
@@ -70,6 +75,7 @@ const de: D = {
   dFrom: "Von", dTo: "An", dSubject: "Betreff", dBody: "Text", dAttach: "mit Anhängen", dFolder: "Ordner",
 };
 const pt: D = {
+  title: "Filtros e regras",
   intro: 'Os emails recebidos que cumprem todas as condições são movidos de imediato, automaticamente. Várias palavras separadas por vírgulas significam "qualquer uma".',
   new: "Novo filtro", name: "Nome (opcional)", from: "De (remetente contém)", to: "Para (destinatário contém)",
   subject: "Assunto contém", body: "Texto contém", attach: "Tem anexos", action: "Ação", folder: "Pasta",
@@ -82,6 +88,7 @@ const pt: D = {
   dFrom: "De", dTo: "Para", dSubject: "Assunto", dBody: "Texto", dAttach: "com anexos", dFolder: "Pasta",
 };
 const ru: D = {
+  title: "Фильтры и правила",
   intro: "Входящие письма, соответствующие всем условиям, сразу перемещаются автоматически. Несколько слов через запятую означают «любое из них».",
   new: "Новый фильтр", name: "Название (необязательно)", from: "От (отправитель содержит)", to: "Кому (получатель содержит)",
   subject: "Тема содержит", body: "Текст содержит", attach: "Есть вложения", action: "Действие", folder: "Папка",
@@ -94,6 +101,7 @@ const ru: D = {
   dFrom: "От", dTo: "Кому", dSubject: "Тема", dBody: "Текст", dAttach: "с вложениями", dFolder: "Папка",
 };
 const zh: D = {
+  title: "过滤器和规则",
   intro: "符合所有条件的来信会被立即自动移动。用逗号分隔的多个词表示“其中任意一个”。",
   new: "新建过滤器", name: "名称（可选）", from: "发件人包含", to: "收件人包含",
   subject: "主题包含", body: "正文包含", attach: "有附件", action: "操作", folder: "文件夹",
@@ -106,6 +114,7 @@ const zh: D = {
   dFrom: "发件人", dTo: "收件人", dSubject: "主题", dBody: "正文", dAttach: "含附件", dFolder: "文件夹",
 };
 const hi: D = {
+  title: "फ़िल्टर और नियम",
   intro: "सभी शर्तों से मेल खाने वाले आने वाले ईमेल तुरंत अपने आप हटा दिए जाते हैं। अल्पविराम से अलग किए गए कई शब्दों का अर्थ है “इनमें से कोई भी”।",
   new: "नया फ़िल्टर", name: "नाम (वैकल्पिक)", from: "प्रेषक में शामिल है", to: "प्राप्तकर्ता में शामिल है",
   subject: "विषय में शामिल है", body: "पाठ में शामिल है", attach: "अटैचमेंट हैं", action: "कार्रवाई", folder: "फ़ोल्डर",
@@ -118,6 +127,7 @@ const hi: D = {
   dFrom: "प्रेषक", dTo: "प्राप्तकर्ता", dSubject: "विषय", dBody: "पाठ", dAttach: "अटैचमेंट सहित", dFolder: "फ़ोल्डर",
 };
 const bn: D = {
+  title: "ফিল্টার ও নিয়ম",
   intro: "সব শর্ত মেলে এমন আগত ইমেল সঙ্গে সঙ্গে স্বয়ংক্রিয়ভাবে সরানো হয়। কমা দিয়ে আলাদা করা একাধিক শব্দের অর্থ “যেকোনো একটি”।",
   new: "নতুন ফিল্টার", name: "নাম (ঐচ্ছিক)", from: "প্রেরকে আছে", to: "প্রাপকে আছে",
   subject: "বিষয়ে আছে", body: "লেখায় আছে", attach: "সংযুক্তি আছে", action: "কাজ", folder: "ফোল্ডার",
