@@ -260,6 +260,30 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           console.error('spam classification failed', e)
         }
 
+        // Filtri e regole automatiche dell'utente (non devono mai bloccare la consegna).
+        let ruleUpdate: Record<string, unknown> = {}
+        try {
+          const { data: rules } = await supabaseAdmin
+            .from('mail_rules')
+            .select('*')
+            .eq('user_id', profile.id)
+            .eq('enabled', true)
+            .order('created_at', { ascending: true })
+          if (rules && rules.length > 0) {
+            const { applyRules, effectToUpdate } = await import('@/lib/mail-rules')
+            const effect = applyRules(rules as never, {
+              from: visibleFrom,
+              to: parsed.to,
+              subject,
+              body: bodyText,
+              hasAttachments: incomingAttachments.length > 0,
+            })
+            if (effect) ruleUpdate = effectToUpdate(effect, new Date().toISOString())
+          }
+        } catch (e) {
+          console.error('mail rules failed', e)
+        }
+
         const { data: inserted, error } = await supabaseAdmin
           .from('messages')
           .insert({
@@ -278,6 +302,7 @@ export const Route = createFileRoute('/api/public/inbound-email')({
             spam_reason: verdict?.reason || null,
             is_spam: verdict?.isSpam ?? false,
             has_attachments: incomingAttachments.length > 0,
+            ...ruleUpdate,
           } as never)
           .select('id')
           .maybeSingle()
