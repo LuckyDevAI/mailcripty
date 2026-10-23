@@ -45,3 +45,6 @@
 - [x] Selezione del testo nel riquadro di lettura ripristinata
 
 - [ ] App Android su Google Play: caricare i secret firma su GitHub, eseguire workflow Android, caricare AAB in Play Console
+
+## Filtri e regole automatiche
+- [x] Filtri stile Gmail (Da, A, Oggetto, Testo contiene, allegati) con archivio/cestino/cartella automatici all'arrivo e sulle email esistenti.
