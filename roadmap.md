@@ -48,3 +48,4 @@
 
 ## Filtri e regole automatiche
 - [x] Filtri stile Gmail (Da, A, Oggetto, Testo contiene, allegati) con archivio/cestino/cartella automatici all'arrivo e sulle email esistenti.
+- [x] Bottone "Filtri e regole" sotto ogni email aperta, tra "Rispondi a tutti" e "Inoltra": apre i filtri già compilati con il mittente del messaggio.
