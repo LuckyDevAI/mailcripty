@@ -2215,7 +2215,7 @@ function MailPage() {
             {senderAddresses.length > 0 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" aria-label="Scegli account" className="h-9 w-[220px] max-w-[220px] shrink-0 justify-start">
+                  <Button variant="outline" size="sm" aria-label="Scegli account" className="h-9 w-[280px] max-w-[280px] shrink-0 justify-start">
                     <Mail className="size-4 shrink-0 text-primary" />
                     <span className="min-w-0 flex-1 truncate">{activeAccount || "Seleziona Email"}</span>
                     <ChevronDown className="size-4 text-muted-foreground" />
@@ -2318,7 +2318,7 @@ function MailPage() {
           <div
             className={
               readingPane === "right"
-                ? "grid gap-4 @[420px]:grid-cols-[minmax(150px,230px)_minmax(0,1fr)]"
+                ? "grid gap-4 @[420px]:grid-cols-[280px_minmax(0,1fr)]"
                 : "flex flex-col gap-4"
             }
           >
