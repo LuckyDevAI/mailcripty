@@ -2070,12 +2070,6 @@ function MailPage() {
             >
               <Send className="size-3" /> Nuova mail
             </Button>
-
-            <ReadingPaneChooser
-              compact
-              value={settings.reading_pane}
-              onChange={(next) => void saveSettings({ reading_pane: next })}
-            />
             <div className="ml-auto flex flex-nowrap items-center gap-2">
               <Button asChild variant="secondary" size="sm">
                 <Link to="/rubrica">
