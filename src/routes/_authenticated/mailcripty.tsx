@@ -85,6 +85,8 @@ import {
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { MailRulesSection } from "@/components/mail/MailRulesSection";
+import { MailHtmlBody } from "@/components/mail/MailHtmlBody";
+import { useMailImageSenders } from "@/hooks/useMailImageSenders";
 import { useRulesText } from "@/lib/i18n-rules";
 
 import { Logo } from "@/components/brand/Logo";
@@ -236,6 +238,7 @@ function MailPage() {
   const { contacts } = useContacts(userId);
   const draftStore = useDrafts(userId);
   const { settings } = useMailSettings(userId);
+  const imagePreferences = useMailImageSenders(userId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [decrypted, setDecrypted] = useState<Record<string, { subject: string; body: string }>>({});
   const decryptedRef = useRef(decrypted);
@@ -357,7 +360,7 @@ function MailPage() {
   const loadMessages = useCallback(async () => {
     const { data, error } = await supabase
       .from("messages")
-      .select("*")
+      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason")
       .order("created_at", { ascending: false });
     if (error) {
       toast.error("Messaggi non caricati", { description: error.message });
@@ -2618,7 +2621,21 @@ function MailPage() {
                           Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
                         </p>
                       )}
-                      <MailTranslatedBody className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground" />
+                      <MailTranslatedBody
+                        className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
+                        original={!m.is_encrypted ? (
+                          <MailHtmlBody
+                            key={m.id}
+                            messageId={m.id}
+                            userId={userId}
+                            sender={m.sender_email}
+                            text={open.body}
+                            privateKey={privateKeyRef.current}
+                            preferences={imagePreferences}
+                            className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
+                          />
+                        ) : undefined}
+                      />
 
                       {(attachments[m.id]?.length ?? 0) > 0 && (
                         <ul className="mt-3 space-y-1 border-t border-border pt-3">

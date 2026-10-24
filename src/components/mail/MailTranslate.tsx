@@ -154,8 +154,9 @@ export function MailTranslateButton({ className }: { className?: string }) {
 }
 
 /** Corpo del messaggio, con la traduzione quando è attiva. */
-export function MailTranslatedBody({ className }: { className?: string }) {
+export function MailTranslatedBody({ className, original }: { className?: string; original?: ReactNode }) {
   const { bodyText, translated, showOriginal } = useMailTranslate();
+  if (original && (!translated || showOriginal)) return <>{original}</>;
   return (
     <>
       {translated && !showOriginal && (
