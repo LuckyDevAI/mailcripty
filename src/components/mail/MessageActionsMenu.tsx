@@ -23,9 +23,9 @@ type Props = {
   onReportNotSpam?: () => void;
 };
 
-function toLocalInput(date: Date) {
+function toLocalDate(date: Date) {
   const off = date.getTimezoneOffset();
-  return new Date(date.getTime() - off * 60000).toISOString().slice(0, 16);
+  return new Date(date.getTime() - off * 60000).toISOString().slice(0, 10);
 }
 
 /** Menu azioni per le email ricevute: stato di lettura e rinvio programmato. */
@@ -39,7 +39,8 @@ export function MessageActionsMenu({
   onReportSpam,
   onReportNotSpam,
 }: Props) {
-  const [custom, setCustom] = useState("");
+  const [customDate, setCustomDate] = useState("");
+  const [customHm, setCustomHm] = useState({ h: new Date().getHours(), m: 0 });
 
   // Ora/minuto predefiniti: prossimo slot da 10 minuti
   const [hm, setHm] = useState(() => {
