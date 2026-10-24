@@ -189,7 +189,13 @@ function HomeLanding() {
             {t("home.hero.madeInUE")}
           </p>
           <p className="mt-5 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            {t("home.hero.proof")}
+            {t("home.hero.proof")
+              .split("\n")
+              .map((line, i) => (
+                <span key={i} className="block">
+                  {line}
+                </span>
+              ))}
           </p>
         </section>
 

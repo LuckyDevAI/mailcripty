@@ -19,7 +19,7 @@ const it: Dict = {
   "home.hero.cta1": "Crea il tuo account sicuro",
   "home.hero.cta2": "Scopri i piani per aziende",
   "home.hero.proof":
-    "Nessuna carta di credito richiesta per la prova · Conforme a GDPR, HIPAA e standard zero-knowledge",
+    "Nessuna carta di credito richiesta per la prova ·\nConforme a GDPR, HIPAA e standard zero-knowledge",
   "home.problem.title": "Il Problema: l'illusione della sicurezza via email",
   "home.problem.desc":
     "Inviare un'email tradizionale equivale a spedire una cartolina postale: chiunque si trovi lungo il tragitto (provider di rete, server terzi, attaccanti man-in-the-middle) può leggerne il contenuto.",
@@ -166,7 +166,7 @@ const en: Dict = {
   "home.hero.cta1": "Create your secure account",
   "home.hero.cta2": "Discover business plans",
   "home.hero.proof":
-    "No credit card required for the trial · Compliant with GDPR, HIPAA and zero-knowledge standards",
+    "No credit card required for the trial ·\nCompliant with GDPR, HIPAA and zero-knowledge standards",
   "home.problem.title": "The problem: the illusion of email security",
   "home.problem.desc":
     "Sending a traditional email is like mailing a postcard: anyone along the way (network providers, third-party servers, man-in-the-middle attackers) can read its contents.",
@@ -311,7 +311,7 @@ const es: Dict = {
   "home.hero.cta1": "Crea tu cuenta segura",
   "home.hero.cta2": "Descubre los planes para empresas",
   "home.hero.proof":
-    "No se requiere tarjeta de crédito para la prueba · Conforme al RGPD, HIPAA y estándares zero-knowledge",
+    "No se requiere tarjeta de crédito para la prueba ·\nConforme al RGPD, HIPAA y estándares zero-knowledge",
   "home.problem.title": "El problema: la ilusión de la seguridad por correo",
   "home.problem.desc":
     "Enviar un correo tradicional equivale a mandar una postal: cualquiera en el trayecto (proveedores de red, servidores de terceros, atacantes man-in-the-middle) puede leer su contenido.",
@@ -459,7 +459,7 @@ const fr: Dict = {
   "home.hero.cta1": "Créez votre compte sécurisé",
   "home.hero.cta2": "Découvrir les offres entreprises",
   "home.hero.proof":
-    "Aucune carte bancaire requise pour l'essai · Conforme au RGPD, à HIPAA et aux standards zero-knowledge",
+    "Aucune carte bancaire requise pour l'essai ·\nConforme au RGPD, à HIPAA et aux standards zero-knowledge",
   "home.problem.title": "Le problème : l'illusion de la sécurité par e-mail",
   "home.problem.desc":
     "Envoyer un e-mail traditionnel revient à envoyer une carte postale : toute personne sur le trajet (fournisseurs réseau, serveurs tiers, attaquants man-in-the-middle) peut en lire le contenu.",
@@ -607,7 +607,7 @@ const de: Dict = {
   "home.hero.cta1": "Sicheres Konto erstellen",
   "home.hero.cta2": "Tarife für Unternehmen entdecken",
   "home.hero.proof":
-    "Keine Kreditkarte für den Test nötig · Konform mit DSGVO, HIPAA und Zero-Knowledge-Standards",
+    "Keine Kreditkarte für den Test nötig ·\nKonform mit DSGVO, HIPAA und Zero-Knowledge-Standards",
   "home.problem.title": "Das Problem: die Illusion von E-Mail-Sicherheit",
   "home.problem.desc":
     "Eine klassische E-Mail zu senden ist wie eine Postkarte zu verschicken: Jeder auf dem Weg (Netzanbieter, Drittserver, Man-in-the-Middle-Angreifer) kann den Inhalt lesen.",
@@ -755,7 +755,7 @@ const pt: Dict = {
   "home.hero.cta1": "Crie a sua conta segura",
   "home.hero.cta2": "Conheça os planos para empresas",
   "home.hero.proof":
-    "Sem cartão de crédito para o teste · Conforme com RGPD, HIPAA e padrões zero-knowledge",
+    "Sem cartão de crédito para o teste ·\nConforme com RGPD, HIPAA e padrões zero-knowledge",
   "home.problem.title": "O problema: a ilusão da segurança por e-mail",
   "home.problem.desc":
     "Enviar um e-mail tradicional é como enviar um postal: qualquer pessoa no percurso (operadores de rede, servidores terceiros, atacantes man-in-the-middle) pode ler o conteúdo.",
@@ -903,7 +903,7 @@ const ru: Dict = {
   "home.hero.cta1": "Создать защищённый аккаунт",
   "home.hero.cta2": "Тарифы для компаний",
   "home.hero.proof":
-    "Для пробного периода карта не нужна · Соответствие GDPR, HIPAA и стандартам zero-knowledge",
+    "Для пробного периода карта не нужна ·\nСоответствие GDPR, HIPAA и стандартам zero-knowledge",
   "home.problem.title": "Проблема: иллюзия безопасности электронной почты",
   "home.problem.desc":
     "Отправить обычное письмо — всё равно что послать открытку: любой на пути (сетевые провайдеры, сторонние серверы, атакующие «человек посередине») может прочитать содержимое.",
@@ -1050,7 +1050,7 @@ const zh: Dict = {
     "合同、汇款凭证、税务数据和机密通信。标准电子邮件每天都以明文传输。MailCripty 以防截获的端到端加密保护企业与个人。零跟踪，零妥协。",
   "home.hero.cta1": "创建你的安全账户",
   "home.hero.cta2": "了解企业套餐",
-  "home.hero.proof": "试用无需信用卡 · 符合 GDPR、HIPAA 及零知识标准",
+  "home.hero.proof": "试用无需信用卡 ·\n符合 GDPR、HIPAA 及零知识标准",
   "home.problem.title": "问题：电子邮件安全的假象",
   "home.problem.desc":
     "发送传统邮件就像寄一张明信片：途中的任何一方（网络提供商、第三方服务器、中间人攻击者）都能读取内容。",
@@ -1181,7 +1181,7 @@ const hi: Dict = {
   "home.hero.cta1": "अपना सुरक्षित खाता बनाएँ",
   "home.hero.cta2": "व्यवसाय योजनाएँ देखें",
   "home.hero.proof":
-    "ट्रायल के लिए क्रेडिट कार्ड ज़रूरी नहीं · GDPR, HIPAA और ज़ीरो-नॉलेज मानकों के अनुरूप",
+    "ट्रायल के लिए क्रेडिट कार्ड ज़रूरी नहीं ·\nGDPR, HIPAA और ज़ीरो-नॉलेज मानकों के अनुरूप",
   "home.problem.title": "समस्या: ईमेल सुरक्षा का भ्रम",
   "home.problem.desc":
     "पारंपरिक ईमेल भेजना पोस्टकार्ड भेजने जैसा है: रास्ते में मौजूद कोई भी (नेटवर्क प्रदाता, थर्ड-पार्टी सर्वर, मैन-इन-द-मिडल हमलावर) उसकी सामग्री पढ़ सकता है।",
@@ -1320,7 +1320,7 @@ const bn: Dict = {
     "চুক্তি, লেনদেনের রসিদ, কর সংক্রান্ত তথ্য ও গোপনীয় যোগাযোগ। প্রতিদিন সাধারণ ইমেইল খোলা অবস্থায় চলাচল করে। MailCripty প্রতিষ্ঠান ও ব্যক্তিকে ইন্টারসেপশন-প্রুফ এন্ড-টু-এন্ড এনক্রিপশনে সুরক্ষা দেয়। শূন্য ট্র্যাকিং, কোনো আপস নয়।",
   "home.hero.cta1": "আপনার নিরাপদ অ্যাকাউন্ট তৈরি করুন",
   "home.hero.cta2": "ব্যবসার প্ল্যান দেখুন",
-  "home.hero.proof": "ট্রায়ালের জন্য ক্রেডিট কার্ড লাগে না · GDPR, HIPAA ও জিরো-নলেজ মান অনুসারী",
+  "home.hero.proof": "ট্রায়ালের জন্য ক্রেডিট কার্ড লাগে না ·\nGDPR, HIPAA ও জিরো-নলেজ মান অনুসারী",
   "home.problem.title": "সমস্যা: ইমেইল নিরাপত্তার বিভ্রম",
   "home.problem.desc":
     "প্রচলিত ইমেইল পাঠানো মানে পোস্টকার্ড পাঠানো: পথে থাকা যে কেউ (নেটওয়ার্ক সরবরাহকারী, তৃতীয় পক্ষের সার্ভার, ম্যান-ইন-দ্য-মিডল আক্রমণকারী) এর বিষয়বস্তু পড়তে পারে।",
