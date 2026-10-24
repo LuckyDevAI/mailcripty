@@ -1,0 +1,48 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { sanitizeMailHtml, mailHtmlDocument } from '../src/lib/mail-html';
+import { normalizeImageSender, senderImagesAllowed } from '../src/lib/mail-image-policy';
+
+const html = '<h1>Fattura</h1><table><tr><td style="color:red;padding:12px;background-image:url(https://tracker.example/css)">34,95 €</td></tr></table><img src="https://images.example/invoice.png" alt="Fattura"><a href="https://billing.example/invoice">Apri fattura</a>';
+
+describe('privacy delle immagini email', () => {
+  it('blocca tutte le immagini esterne inizialmente ma conserva il contenuto', () => {
+    const result = sanitizeMailHtml(html);
+    expect(result.imageCount).toBe(1);
+    expect(result.html).not.toContain('src=');
+    expect(result.html).toContain('34,95 €');
+    expect(result.html).not.toContain('tracker.example');
+  });
+  it('scarica immagini HTTP(S) solo quando autorizzate, senza referrer', () => {
+    const result = sanitizeMailHtml(html, true);
+    expect(result.html).toContain('src="https://images.example/invoice.png"');
+    expect(result.html).toContain('referrerpolicy="no-referrer"');
+  });
+  it('salva la fiducia sul mittente preciso, senza autorizzare gli altri del dominio', () => {
+    expect(normalizeImageSender('Apple <Billing@apple.example>')).toBe('billing@apple.example');
+    expect(senderImagesAllowed('Apple <Billing@apple.example>', ['billing@apple.example'])).toBe(true);
+    expect(senderImagesAllowed('other@apple.example', ['billing@apple.example'])).toBe(false);
+    expect(senderImagesAllowed('billing@apple.example', [])).toBe(false);
+  });
+});
+
+describe('HTML email isolato', () => {
+  it('rimuove script, eventi, moduli, CSS remoto e URL pericolosi', () => {
+    const result = sanitizeMailHtml('<script>alert(1)</script><style>@import "https://evil.example/a.css";</style><form action="https://evil.example"><input></form><iframe src="https://evil.example"></iframe><img src="javascript:alert(1)" onerror="alert(2)"><a href="javascript:alert(3)" ping="https://evil.example">link</a><div style="position:fixed;background:url(https://evil.example)">Testo</div>', true);
+    expect(result.html).not.toMatch(/script|onerror|iframe|form|input|javascript|evil\.example|position:fixed/i);
+    expect(result.html).toContain('Testo');
+  });
+  it('rimuove ogni risorsa alternativa anche con immagini consentite', () => {
+    const result = sanitizeMailHtml('<img srcset="https://evil.example/a.png 2x" src="data:image/svg+xml,evil" data-mail-image="https://evil.example/fake"><div background="https://evil.example/b.png" style="font-family:url(https://evil.example/font);color:var(--secret)"></div><svg><image href="https://evil.example/s.svg"/></svg>', true);
+    expect(result.html).not.toContain('evil.example');
+    expect(result.html).not.toContain('srcset');
+    expect(result.html).not.toContain('var(');
+  });
+  it('usa CSP senza risorse in modalità bloccata e conserva link sicuri', () => {
+    const result = mailHtmlDocument(html, false);
+    expect(result.document).toContain("img-src 'none'");
+    expect(result.document).toContain("script-src 'none'");
+    expect(result.document).toContain('href="https://billing.example/invoice"');
+    expect(result.document).toContain('rel="noopener noreferrer nofollow"');
+  });
+});
