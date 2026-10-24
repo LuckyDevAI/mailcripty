@@ -89,6 +89,7 @@ import { MailHtmlBody } from "@/components/mail/MailHtmlBody";
 import { useMailImageSenders } from "@/hooks/useMailImageSenders";
 import { useRulesText } from "@/lib/i18n-rules";
 
+import { RevealPasswordInput } from "@/components/auth/RevealPasswordInput";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AccountMenu } from "@/components/account/AccountMenu";
@@ -1620,11 +1621,11 @@ function MailPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="rec-new">Nuova Master Password</Label>
-            <Input id="rec-new" type="password" autoComplete="new-password" value={master} onChange={(e) => setMaster(e.target.value)} />
+            <RevealPasswordInput id="rec-new" autoComplete="new-password" value={master} onChange={(e) => setMaster(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="rec-new2">Conferma nuova Master Password</Label>
-            <Input id="rec-new2" type="password" autoComplete="new-password" value={masterConfirm} onChange={(e) => setMasterConfirm(e.target.value)} />
+            <RevealPasswordInput id="rec-new2" autoComplete="new-password" value={masterConfirm} onChange={(e) => setMasterConfirm(e.target.value)} />
           </div>
           <Button className="w-full" disabled={working || !recoverInput || !master} onClick={() => void handleRecover()}>
             {working ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
@@ -1665,9 +1666,8 @@ function MailPage() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="master">Master Password</Label>
-              <Input
+              <RevealPasswordInput
                 id="master"
-                type="password"
                 autoComplete="current-password"
                 name="master-password"
                 value={master}
@@ -1686,9 +1686,8 @@ function MailPage() {
             {!hasVault && (
               <div className="space-y-2">
                 <Label htmlFor="master2">Conferma Master Password</Label>
-                <Input
+                <RevealPasswordInput
                   id="master2"
-                  type="password"
                   autoComplete="off"
                   value={masterConfirm}
                   onChange={(e) => setMasterConfirm(e.target.value)}

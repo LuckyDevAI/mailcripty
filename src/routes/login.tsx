@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Fingerprint } from "lucide-react";
+import { RevealPasswordInput } from "@/components/auth/RevealPasswordInput";
 import { Logo } from "@/components/brand/Logo";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -125,10 +126,9 @@ function LoginPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="login-password">{t("auth.passLabel")}</Label>
-            <Input
+            <RevealPasswordInput
               id="login-password"
               name="password"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

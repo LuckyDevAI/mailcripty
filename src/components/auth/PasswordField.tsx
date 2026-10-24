@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useTimedReveal } from "@/components/auth/RevealPasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,7 +44,7 @@ export function PasswordField({
   mode: "signin" | "signup";
 }) {
   const { t } = useI18n();
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useTimedReveal();
   const strong = passwordStrong(value);
 
   return (
