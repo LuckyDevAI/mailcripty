@@ -9,7 +9,10 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-Mail in entrata: nelle alternative MIME preferire la parte HTML convertita in testo se conserva collegamenti, perché la parte plain può omettere gli URL dei pulsanti; mostrare solo link HTTPS/HTTP senza eseguire HTML remoto.
+Incoming MIME mail keeps link-preserving plain text for rules, search and replies; preserve original HTML separately in a recipient-key encrypted envelope without changing the external mail's non-E2EE status.
+Render original email HTML only through the shared DOMPurify allowlist and an opaque-origin sandboxed iframe with restrictive CSP; allow remote HTTP(S) images only after consent, never remote CSS, scripts or forms, to isolate mail from the app.
+Store exact MIME From image-consent preferences in an owner-RLS table, not by domain or device, so the choice follows the account and can be revoked.
+Load heavy HTML envelopes only when a message is opened, never in mailbox-list queries, to keep mail lists lightweight.
 
 Incoming mail stores the MIME From address in sender_email and keeps the SMTP envelope sender in external_address, because bounce addresses must not replace the visible sender or reply target.
 

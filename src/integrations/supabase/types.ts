@@ -462,6 +462,24 @@ export type Database = {
         }
         Relationships: []
       }
+      mail_image_senders: {
+        Row: {
+          created_at: string
+          sender_email: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          sender_email: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          sender_email?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mail_rules: {
         Row: {
           action: string
@@ -568,6 +586,7 @@ export type Database = {
           external_address: string | null
           folder_id: string | null
           has_attachments: boolean
+          html_envelope: Json | null
           id: string
           in_reply_to: string | null
           is_encrypted: boolean
@@ -601,6 +620,7 @@ export type Database = {
           external_address?: string | null
           folder_id?: string | null
           has_attachments?: boolean
+          html_envelope?: Json | null
           id?: string
           in_reply_to?: string | null
           is_encrypted?: boolean
@@ -634,6 +654,7 @@ export type Database = {
           external_address?: string | null
           folder_id?: string | null
           has_attachments?: boolean
+          html_envelope?: Json | null
           id?: string
           in_reply_to?: string | null
           is_encrypted?: boolean

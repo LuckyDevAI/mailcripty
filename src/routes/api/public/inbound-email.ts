@@ -55,9 +55,10 @@ async function parseRawMime(rawMime: string): Promise<{
   from: string
   subject: string
   text: string
+  html: string
   attachments: InboundAttachment[]
 }> {
-  if (!rawMime) return { from: '', subject: '', text: '', attachments: [] }
+  if (!rawMime) return { from: '', subject: '', text: '', html: '', attachments: [] }
   const email = await PostalMime.parse(b64ToBytes(rawMime))
   // Il mittente SMTP (Return-Path) può essere un indirizzo tecnico bounce+…:
   // il campo Da e le risposte devono usare il From visibile nel MIME.
@@ -77,7 +78,7 @@ async function parseRawMime(rawMime: string): Promise<{
     mime: (attachment.mimeType || 'application/octet-stream').slice(0, 255),
     data: bytesToB64(attachmentContentToBytes(attachment.content)),
   }))
-  return { from, subject: email.subject || '', text, attachments }
+  return { from, subject: email.subject || '', text, html: (email.html || '').slice(0, 2_000_000), attachments }
 }
 const bytesToB64 = (bytes: Uint8Array) => {
   let bin = ''
@@ -224,7 +225,7 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           return Response.json({ error: 'Recipient unknown' }, { status: 404 })
         }
 
-        let parsedMime = { from: '', subject: '', text: '', attachments: [] as InboundAttachment[] }
+        let parsedMime = { from: '', subject: '', text: '', html: '', attachments: [] as InboundAttachment[] }
         if (parsed.rawMime) {
           try {
             parsedMime = await parseRawMime(parsed.rawMime)
@@ -284,6 +285,22 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           console.error('mail rules failed', e)
         }
 
+        // External mail remains labelled non-E2EE. Only its original HTML is
+        // additionally protected at rest with the recipient's public key.
+        let htmlEnvelope: { iv: string; ciphertext: string; encryptedAesKey: string } | null = null
+        if (parsedMime.html) {
+          try {
+            const { data: htmlKey } = await supabaseAdmin.from('profiles').select('public_key_jwk').eq('id', profile.id).maybeSingle()
+            if (htmlKey?.public_key_jwk) {
+              const encrypted = await encryptForRecipient(new TextEncoder().encode(parsedMime.html), htmlKey.public_key_jwk)
+              htmlEnvelope = { iv: encrypted.iv, ciphertext: bytesToB64(encrypted.cipher), encryptedAesKey: encrypted.wrapped }
+            }
+          } catch {
+            // Never fall back to storing unencrypted HTML or block text delivery.
+            console.error('inbound HTML preservation unavailable')
+          }
+        }
+
         const { data: inserted, error } = await supabaseAdmin
           .from('messages')
           .insert({
@@ -297,6 +314,7 @@ export const Route = createFileRoute('/api/public/inbound-email')({
             is_encrypted: false,
             plain_subject: subject || '(nessun oggetto)',
             plain_body: bodyText || '',
+            html_envelope: htmlEnvelope,
 
             spam_score: verdict?.score ?? null,
             spam_reason: verdict?.reason || null,

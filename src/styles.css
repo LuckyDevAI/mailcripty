@@ -69,6 +69,9 @@
 
 :root {
   --radius: 0.75rem;
+  /* Original email documents stay independent of the app's theme/font palette. */
+  --mail-document-background: #ffffff;
+  --mail-document-foreground: #202124;
   --background: oklch(0.18 0.041 262);
   --foreground: oklch(0.95 0.017 250);
   --card: oklch(0.24 0.045 262);
@@ -114,6 +117,8 @@
   --sidebar-border: oklch(0.35 0.048 260);
   --sidebar-ring: oklch(0.62 0.19 258);
 }
+
+.mail-document-frame { background: var(--mail-document-background); color-scheme: light; }
 
 .dark {
   --background: oklch(0.18 0.041 262);
