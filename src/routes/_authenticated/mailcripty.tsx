@@ -1913,13 +1913,55 @@ function MailPage() {
               <Label htmlFor="schedule" className="flex items-center gap-2">
                 <Clock className="size-4 text-primary" /> Invio differito (opzionale)
               </Label>
-              <Input
-                id="schedule"
-                type="datetime-local"
-                step={600}
-                value={scheduledAt}
-                onChange={(e) => setScheduledAt(e.target.value)}
-              />
+              <div className="flex items-end gap-2">
+                <Input
+                  id="schedule"
+                  type="date"
+                  min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+                    .toISOString()
+                    .slice(0, 10)}
+                  value={scheduledAt.slice(0, 10)}
+                  onChange={(e) => {
+                    const time =
+                      scheduledAt.slice(11, 16) ||
+                      `${String(new Date().getHours()).padStart(2, "0")}:00`;
+                    setScheduledAt(e.target.value ? `${e.target.value}T${time}` : "");
+                  }}
+                  className="min-w-0 flex-1"
+                />
+                <select
+                  aria-label="Ora"
+                  value={Number(scheduledAt.slice(11, 13) || new Date().getHours())}
+                  onChange={(e) =>
+                    setScheduledAt(
+                      `${scheduledAt.slice(0, 10) || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}T${String(e.target.value).padStart(2, "0")}:${scheduledAt.slice(14, 16) || "00"}`,
+                    )
+                  }
+                  className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+                >
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <option key={i} value={i}>
+                      {String(i).padStart(2, "0")}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Minuti"
+                  value={Number(scheduledAt.slice(14, 16) || 0)}
+                  onChange={(e) =>
+                    setScheduledAt(
+                      `${scheduledAt.slice(0, 10) || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}T${String(scheduledAt.slice(11, 13) || new Date().getHours()).padStart(2, "0")}:${String(e.target.value).padStart(2, "0")}`,
+                    )
+                  }
+                  className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+                >
+                  {[0, 10, 20, 30, 40, 50].map((m) => (
+                    <option key={m} value={m}>
+                      {String(m).padStart(2, "0")}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="files" className="flex items-center gap-2">
