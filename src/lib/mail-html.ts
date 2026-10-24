@@ -3,7 +3,7 @@ import { safeMailWebUrl } from '@/lib/mail-image-policy';
 
 // Browser-only execution, safe to import during SSR; no DOM access at module scope.
 const TAGS = ['a', 'abbr', 'b', 'blockquote', 'br', 'caption', 'center', 'code', 'col', 'colgroup', 'dd', 'del', 'div', 'dl', 'dt', 'em', 'font', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'li', 'ol', 'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tfoot', 'tr', 'u', 'ul'];
-const ATTRS = ['alt', 'align', 'bgcolor', 'border', 'cellpadding', 'cellspacing', 'color', 'colspan', 'dir', 'height', 'href', 'lang', 'rowspan', 'style', 'title', 'valign', 'width', 'data-mail-image'];
+const ATTRS = ['alt', 'align', 'bgcolor', 'border', 'cellpadding', 'cellspacing', 'color', 'colspan', 'dir', 'height', 'href', 'lang', 'rowspan', 'style', 'title', 'valign', 'width'];
 const CSS_PROPERTIES = new Set([
   'color', 'background-color', 'font-family', 'font-size', 'font-style', 'font-weight', 'line-height',
   'text-align', 'text-decoration', 'vertical-align', 'white-space', 'word-break', 'overflow-wrap',
@@ -30,14 +30,13 @@ function safeInlineCss(value: string): string {
 /** Never returns active content, remote CSS, forms or automatic navigation. */
 export function sanitizeMailHtml(html: string, allowImages = false): { html: string; imageCount: number } {
   const purifier = createDOMPurify(window);
+  const imageUrls = new WeakMap<Node, string>();
   purifier.addHook('uponSanitizeAttribute', (node, attribute) => {
     if (attribute.attrName === 'src' && node.nodeName === 'IMG') {
       const url = safeMailWebUrl(attribute.attrValue);
-      if (url) node.setAttribute('data-mail-image', url);
+      if (url) imageUrls.set(node, url);
       attribute.keepAttr = false;
     }
-    // Never accept sender-supplied internal image markers.
-    if (attribute.attrName === 'data-mail-image') attribute.keepAttr = false;
     if (attribute.attrName === 'href') {
       const url = safeMailWebUrl(attribute.attrValue);
       if (url) attribute.attrValue = url;
@@ -50,9 +49,10 @@ export function sanitizeMailHtml(html: string, allowImages = false): { html: str
       if (!style.color || /[\\@<>]|url|var\s*\(/i.test(attribute.attrValue)) attribute.keepAttr = false;
     }
   });
-  // Strip pre-existing markers before our hook creates them. DOMPurify parses into
-  // an inert document; returning a fragment avoids mounting untrusted content.
-  const fragment = purifier.sanitize(html.replace(/\sdata-mail-image\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, ''), {
+  // Template parsing is inert: even input images/iframes cannot issue requests.
+  const input = document.createElement('template');
+  input.innerHTML = html;
+  const fragment = purifier.sanitize(input.content, {
     ALLOWED_TAGS: TAGS,
     ALLOWED_ATTR: ATTRS,
     ALLOW_DATA_ATTR: false,
@@ -62,8 +62,7 @@ export function sanitizeMailHtml(html: string, allowImages = false): { html: str
   });
   let imageCount = 0;
   for (const image of fragment.querySelectorAll('img')) {
-    const url = image.getAttribute('data-mail-image');
-    image.removeAttribute('data-mail-image');
+    const url = imageUrls.get(image);
     if (url && safeMailWebUrl(url)) {
       imageCount += 1;
       if (allowImages) {

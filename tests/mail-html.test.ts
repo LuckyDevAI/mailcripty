@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { sanitizeMailHtml, mailHtmlDocument } from '../src/lib/mail-html';
 import { normalizeImageSender, senderImagesAllowed } from '../src/lib/mail-image-policy';
