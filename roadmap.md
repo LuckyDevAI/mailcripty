@@ -1,8 +1,9 @@
 ## Email HTML sicure
-- [ ] Conservare HTML insieme al testo delle nuove email, senza indebolire la protezione della posta.
-- [ ] Aggiungere vista HTML e Solo testo in entrambe le viste di lettura.
-- [ ] Bloccare le immagini esterne inizialmente e salvare/revocare la scelta per mittente.
-- [ ] Verificare sicurezza, persistenza e lettura con test e prove nel browser.
+- [x] Conservare HTML insieme al testo delle nuove email, senza indebolire la protezione della posta.
+- [x] Aggiungere vista HTML e Solo testo in entrambe le viste di lettura.
+- [x] Bloccare le immagini esterne inizialmente e salvare/revocare la scelta per mittente.
+- [x] Verificare sicurezza, consenso, revoca e lettura con test e prove nel browser su email di esempio.
+- [ ] Verificare ricezione e rilettura HTML nella casella reale: manca una sessione dell’account identificato e lo sblocco della posta; le email già salvate solo come testo non conservano l’HTML originale.
 
 ## Filtro antispam unificato
 - [x] Unire le due sezioni mantenendo liste, apprendimento e prova email, con switch Normale/Forte al posto dei tre livelli e della soglia numerica.
