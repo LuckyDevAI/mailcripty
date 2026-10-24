@@ -39,6 +39,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
   const tr = useMailViewText();
   const [mode, setMode] = useState<'html' | 'text'>('html');
   const [showOnce, setShowOnce] = useState(false);
+  const [locallyBlocked, setLocallyBlocked] = useState(false);
   const [rendered, setRendered] = useState<{ document: string; imageCount: number } | null>(null);
   const htmlQuery = useQuery({
     queryKey: ['mail-original-html', userId, messageId],
@@ -56,7 +57,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
   });
   const html = originalHtml ?? htmlQuery.data ?? null;
   const alwaysAllowed = senderImagesAllowed(sender, preferences.allowedSenders);
-  const allowImages = !preferences.loading && (alwaysAllowed || showOnce);
+  const allowImages = !locallyBlocked && !preferences.loading && (alwaysAllowed || showOnce);
   const validSender = useMemo(() => normalizeImageSender(sender), [sender]);
 
   useEffect(() => {
@@ -76,6 +77,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
     try {
       // Revoking immediately replaces the iframe with its no-network version.
       setShowOnce(false);
+      setLocallyBlocked(!allow);
       await preferences.setAllowed(sender, allow);
       toast.success(tr.saved);
     } catch {
@@ -106,7 +108,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
                 {alwaysAllowed ? tr.allowed : allowImages ? tr.once : tr.blocked}
               </p>
               <div className="flex flex-wrap gap-2">
-                {!allowImages && <Button size="sm" variant="outline" disabled={preferences.loading} onClick={() => setShowOnce(true)}><Image className="size-4" /> {tr.once}</Button>}
+                {!allowImages && <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving} onClick={() => { setLocallyBlocked(false); setShowOnce(true); }}><Image className="size-4" /> {tr.once}</Button>}
                 <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving || !validSender} onClick={() => void changePreference(!alwaysAllowed)} className="h-auto min-h-8 max-w-full whitespace-normal text-left">
                   {preferences.saving ? <Loader2 className="size-4 shrink-0 animate-spin" /> : alwaysAllowed ? <ImageOff className="size-4 shrink-0" /> : <Image className="size-4 shrink-0" />}
                   {alwaysAllowed ? tr.block : tr.always}
