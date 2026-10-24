@@ -78,6 +78,13 @@
       "when": 1792752047104,
       "tag": "0010_create_mail_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1792830765304,
+      "tag": "0011_safe_mail_html_and_sender_image_preferences",
+      "breakpoints": true
     }
   ]
 }
