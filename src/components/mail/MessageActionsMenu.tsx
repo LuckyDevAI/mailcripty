@@ -183,33 +183,74 @@ export function MessageActionsMenu({
         </div>
 
         <div
-          className="flex items-end gap-2 px-2 py-2"
+          className="space-y-2 px-2 py-2"
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
         >
-          <label className="flex-1 space-y-1 text-[11px] text-muted-foreground">
-            Data e ora
+          <label className="block space-y-1 text-[11px] text-muted-foreground">
+            Data
             <input
-              type="datetime-local"
-              min={toLocalInput(new Date(Math.ceil(Date.now() / 600000) * 600000))}
-              step={600}
-              value={custom}
-              onChange={(e) => setCustom(e.target.value)}
+              type="date"
+              min={toLocalDate(new Date())}
+              value={customDate}
+              onChange={(e) => setCustomDate(e.target.value)}
               className="w-full rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
             />
           </label>
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={!custom}
-            onClick={() => {
-              if (!custom) return;
-              onSnooze(new Date(custom).toISOString());
-              setCustom("");
-            }}
+          <div
+            className="flex items-end gap-2"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
           >
-            <Check className="size-4" />
-          </Button>
+            <label className="min-w-0 flex-1 space-y-1 text-[11px] text-muted-foreground">
+              Ora
+              <select
+                aria-label="Ora"
+                value={customHm.h}
+                onChange={(e) => setCustomHm((s) => ({ ...s, h: Number(e.target.value) }))}
+                className="w-full rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
+              >
+                {Array.from({ length: 24 }, (_, i) => (
+                  <option key={i} value={i}>
+                    {String(i).padStart(2, "0")}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="min-w-0 flex-1 space-y-1 text-[11px] text-muted-foreground">
+              Minuti
+              <select
+                aria-label="Minuti"
+                value={customHm.m}
+                onChange={(e) => setCustomHm((s) => ({ ...s, m: Number(e.target.value) }))}
+                className="w-full rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground"
+              >
+                {[0, 10, 20, 30, 40, 50].map((m) => (
+                  <option key={m} value={m}>
+                    {String(m).padStart(2, "0")}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={!customDate}
+              onClick={() => {
+                if (!customDate) return;
+                const d = new Date(
+                  `${customDate}T${String(customHm.h).padStart(2, "0")}:${String(customHm.m).padStart(2, "0")}`,
+                );
+                if (Number.isNaN(d.getTime())) return;
+                if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+                onSnooze(d.toISOString());
+                setCustomDate("");
+              }}
+              aria-label="Conferma data e ora"
+            >
+              <Check className="size-4" />
+            </Button>
+          </div>
         </div>
 
         {snoozedUntil && (
