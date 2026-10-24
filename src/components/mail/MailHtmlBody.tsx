@@ -105,7 +105,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
             <div className="mb-3 space-y-2 border-y border-border py-2">
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
-                {alwaysAllowed ? tr.allowed : allowImages ? tr.once : tr.blocked}
+                {allowImages ? (alwaysAllowed ? tr.allowed : tr.once) : tr.blocked}
               </p>
               <div className="flex flex-wrap gap-2">
                 {!allowImages && <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving} onClick={() => { setLocallyBlocked(false); setShowOnce(true); }}><Image className="size-4" /> {tr.once}</Button>}

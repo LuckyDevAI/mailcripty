@@ -13,7 +13,7 @@ function BrowserHarness() {
   const sender = message === 3 ? 'other@invoice.example' : 'billing@invoice.example';
   return (
     <main className="mx-auto max-w-4xl p-6">
-      <div className="mb-6 flex gap-2">
+      <div className="mb-6 flex flex-wrap gap-2">
         <Button onClick={() => setMessage(1)}>Prima email</Button>
         <Button onClick={() => setMessage(2)}>Seconda email</Button>
         <Button onClick={() => setMessage(3)}>Altro mittente</Button>
