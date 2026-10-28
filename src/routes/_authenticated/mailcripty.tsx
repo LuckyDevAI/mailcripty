@@ -29,6 +29,7 @@ import {
   CalendarDays,
   ChevronDown,
   Clock,
+  CornerDownLeft,
   Copy,
   Download,
   FolderPlus,
@@ -2302,8 +2303,44 @@ function MailPage() {
                 placeholder="Cerca in mittente, oggetto e testo (anche cifrato)"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    setSubmittedQuery(query);
+                  }
+                }}
               />
-              <SearchIndexIndicator active={indexReady} done={indexProgress.done} total={indexProgress.total} />
+              {query.length > 0 ? (
+                <>
+                  <button
+                    type="button"
+                    title="Cancella ricerca"
+                    aria-label="Cancella ricerca"
+                    className="absolute right-9 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    onClick={() => {
+                      setQuery("");
+                      setSubmittedQuery("");
+                    }}
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    title="Cerca (Invio)"
+                    aria-label="Cerca (Invio)"
+                    className="absolute right-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    onClick={() => setSubmittedQuery(query)}
+                  >
+                    <CornerDownLeft className="size-3.5" />
+                  </button>
+                </>
+              ) : null}
+              <SearchIndexIndicator
+                active={indexReady}
+                done={indexProgress.done}
+                total={indexProgress.total}
+                className={query.length > 0 ? "right-16" : undefined}
+              />
             </div>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <input
