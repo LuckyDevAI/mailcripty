@@ -246,6 +246,8 @@ function MailPage() {
   decryptedRef.current = decrypted;
   const [attachments, setAttachments] = useState<Record<string, AttachmentRow[]>>({});
   const [query, setQuery] = useState("");
+  // Ricerca effettiva: si aggiorna solo con Invio o col pulsante, non mentre si digita.
+  const [submittedQuery, setSubmittedQuery] = useState("");
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [onlyAttachments, setOnlyAttachments] = useState(false);
   const [to, setTo] = useState("");
