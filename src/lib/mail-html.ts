@@ -1,5 +1,6 @@
 import createDOMPurify from 'dompurify';
 import { safeMailWebUrl } from '@/lib/mail-image-policy';
+import { splitLinks, unwrapRedirectLink } from '@/lib/mail-links';
 
 // Browser-only execution, safe to import during SSR; no DOM access at module scope.
 const TAGS = ['a', 'abbr', 'b', 'blockquote', 'br', 'caption', 'center', 'code', 'col', 'colgroup', 'dd', 'del', 'div', 'dl', 'dt', 'em', 'font', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'li', 'ol', 'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tfoot', 'tr', 'u', 'ul'];
@@ -38,7 +39,7 @@ export function sanitizeMailHtml(html: string, allowImages = false): { html: str
       attribute.keepAttr = false;
     }
     if (attribute.attrName === 'href') {
-      const url = safeMailWebUrl(attribute.attrValue);
+      const url = safeMailWebUrl(unwrapRedirectLink(attribute.attrValue));
       if (url) attribute.attrValue = url;
       else attribute.keepAttr = false;
     }
@@ -73,6 +74,30 @@ export function sanitizeMailHtml(html: string, allowImages = false): { html: str
         image.setAttribute('alt', image.getAttribute('alt') || '▧');
       }
     }
+  }
+  // Rende cliccabili gli indirizzi scritti come testo semplice.
+  const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (!node.parentElement?.closest('a') && /https?:\/\/|\w\.\w/.test(node.data)) textNodes.push(node);
+  }
+  for (const node of textNodes) {
+    const segments = splitLinks(node.data);
+    if (!segments.some((segment) => segment.href)) continue;
+    const replacement = document.createDocumentFragment();
+    for (const segment of segments) {
+      const url = segment.href ? safeMailWebUrl(segment.href) : null;
+      if (!url) {
+        replacement.append(segment.text);
+        continue;
+      }
+      const anchor = document.createElement('a');
+      anchor.setAttribute('href', url);
+      anchor.textContent = segment.text;
+      replacement.append(anchor);
+    }
+    node.replaceWith(replacement);
   }
   for (const anchor of fragment.querySelectorAll('a')) {
     if (!anchor.hasAttribute('href')) continue;
