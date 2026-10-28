@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { stripMailHtml, stripOutlookDpiResidue } from './mail-content'
-import { splitLinks, unwrapRedirectLink } from './mail-links'
+import { stripMailHtml, stripOutlookDpiResidue } from '../src/lib/mail-content'
+import { splitLinks, unwrapRedirectLink } from '../src/lib/mail-links'
 
 describe('pulizia email', () => {
   it('toglie il 96 dei commenti Outlook', () => {
