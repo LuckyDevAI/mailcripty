@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 
 /** Indicatore discreto dentro la barra di ricerca: anello durante l'indicizzazione, spunta per 1s al termine. */
-export function SearchIndexIndicator({ active, done, total }: { active: boolean; done: number; total: number }) {
+export function SearchIndexIndicator({ active, done, total, className }: { active: boolean; done: number; total: number; className?: string | undefined }) {
   const syncing = active && total > 0 && done < total;
   const [showCheck, setShowCheck] = useState(false);
   const wasSyncing = useRef(false);
@@ -22,7 +22,7 @@ export function SearchIndexIndicator({ active, done, total }: { active: boolean;
 
   return (
     <span
-      className="absolute right-2.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center"
+      className={`absolute top-1/2 flex size-5 -translate-y-1/2 items-center justify-center ${className ?? "right-2.5"}`}
       data-tip={syncing || showCheck ? tip : undefined}
       aria-live="polite"
     >
