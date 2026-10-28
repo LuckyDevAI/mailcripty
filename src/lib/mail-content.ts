@@ -31,6 +31,9 @@ function decodeHtmlEntities(value: string) {
 export function stripMailHtml(value: string) {
   return decodeHtmlEntities(
     value
+      // Commenti condizionali Outlook (<!--[if mso]><xml>...96...</xml><![endif]-->)
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<xml\b[\s\S]*?<\/xml>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       // Conserva i link: "testo <url>"
@@ -153,10 +156,15 @@ export function normalizeIncomingMailBody(value: string) {
   return /<\/?[a-z][\s\S]*>/i.test(text) ? stripMailHtml(text) : text
 }
 
+/** Rimuove il "96" residuo (PixelsPerInch di Outlook) dalle email già salvate. */
+export function stripOutlookDpiResidue(value: string) {
+  return value.replace(/^(?:\s*96(?![\w.,]))+\s*(?=\S)/, '')
+}
+
 export function readableMailContent(subject: string | null, body: string | null) {
   return {
     subject: decodeMailSubject(subject ?? ''),
-    body: decodeMailBody(body ?? ''),
+    body: stripOutlookDpiResidue(decodeMailBody(body ?? '')),
   }
 }
 /** Divide headers e corpo di una sezione MIME. */

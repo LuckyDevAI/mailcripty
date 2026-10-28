@@ -87,12 +87,26 @@ export function splitLinks(text: string): LinkSegment[] {
     const trailing = link.match(/[.,;:!?]+$/)?.[0] ?? "";
     if (trailing) link = link.slice(0, -trailing.length);
 
-    const href = /^https?:\/\//i.test(link) ? link : `https://${link}`;
-    segments.push({ text: link, href });
+    const href = unwrapRedirectLink(/^https?:\/\//i.test(link) ? link : `https://${link}`);
+    segments.push({ text: href === link || href === `https://${link}` ? link : href, href });
     if (trailing) segments.push({ text: trailing });
     cursor = start + match[0].length;
   }
 
   if (cursor < text.length) segments.push({ text: text.slice(cursor) });
   return segments;
+}
+
+/** Rimuove i redirect di tracciamento Google (google.com/url?q=...) restituendo la destinazione reale. */
+export function unwrapRedirectLink(link: string): string {
+  try {
+    const url = new URL(link);
+    if (/(^|\.)google\.[a-z.]+$/i.test(url.hostname) && url.pathname === "/url") {
+      const target = url.searchParams.get("q") || url.searchParams.get("url");
+      if (target && /^https?:\/\//i.test(target)) return target;
+    }
+  } catch {
+    /* link non valido: invariato */
+  }
+  return link;
 }
