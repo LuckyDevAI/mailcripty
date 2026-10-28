@@ -247,8 +247,13 @@ function MailPage() {
   decryptedRef.current = decrypted;
   const [attachments, setAttachments] = useState<Record<string, AttachmentRow[]>>({});
   const [query, setQuery] = useState("");
-  // Ricerca effettiva: si aggiorna solo con Invio o col pulsante, non mentre si digita.
+  // Ricerca effettiva: si aggiorna mentre si digita (con pausa) o subito con Invio/pulsante.
   const [submittedQuery, setSubmittedQuery] = useState("");
+  // Ricerca istantanea: applica la query dopo una breve pausa di digitazione (Invio la forza subito).
+  useEffect(() => {
+    const t = setTimeout(() => setSubmittedQuery(query), 250);
+    return () => clearTimeout(t);
+  }, [query]);
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [onlyAttachments, setOnlyAttachments] = useState(false);
   const [to, setTo] = useState("");
