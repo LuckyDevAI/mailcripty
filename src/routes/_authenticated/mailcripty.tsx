@@ -1489,7 +1489,7 @@ function MailPage() {
         ),
       );
     }
-    const q = query.trim().toLowerCase();
+    const q = submittedQuery.trim().toLowerCase();
     if (q.length > 0) {
       list = list.filter((m) => {
         const plain = m.is_encrypted
@@ -1517,7 +1517,7 @@ function MailPage() {
     openTab,
     userId,
     activeFolder,
-    query,
+    submittedQuery,
     decrypted,
     onlyUnread,
     onlyAttachments,
