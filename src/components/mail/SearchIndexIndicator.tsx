@@ -22,7 +22,7 @@ export function SearchIndexIndicator({ active, done, total, className }: { activ
 
   return (
     <span
-      className="absolute right-2.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center"
+      className={`absolute top-1/2 flex size-5 -translate-y-1/2 items-center justify-center ${className ?? "right-2.5"}`}
       data-tip={syncing || showCheck ? tip : undefined}
       aria-live="polite"
     >

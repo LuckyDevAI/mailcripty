@@ -1086,7 +1086,7 @@ function MailPage() {
 
   // Ricerca locale completa: decifra in memoria tutti i messaggi quando si cerca.
   useEffect(() => {
-    if (!unlocked || query.trim().length < 2) return;
+    if (!unlocked || submittedQuery.trim().length < 2) return;
     let cancelled = false;
     void (async () => {
       const pending = messages.filter((m) => m.is_encrypted && !decrypted[m.id]);
@@ -1100,7 +1100,7 @@ function MailPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, unlocked, messages, decryptRow]);
+  }, [submittedQuery, unlocked, messages, decryptRow]);
 
   const openReply = (row: MessageRow, all: boolean, forward: boolean) => {
     const content = row.is_encrypted
