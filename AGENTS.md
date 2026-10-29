@@ -35,6 +35,8 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Account settings
 
+- Enforce conditional MFA with a maintained wrapper around generated auth middleware and a caller-only database predicate; restrictive RLS and exposed definer RPC checks must also require completion, so an AAL1 token cannot bypass the login screen while non-MFA accounts remain usable.
+
 - Keep account and interface preferences on the existing authenticated /dashboard route rather than a separate dialog, so old account links and checkout returns remain valid.
 - Keep incoming spam preferences and local learning tools in one SpamFilterSection with one shared filter hook; retain the existing administrator-only visibility of learning tools and map UI modes to existing server severity values without changing server cutoffs.
 

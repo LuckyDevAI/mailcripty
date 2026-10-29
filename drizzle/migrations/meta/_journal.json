@@ -92,6 +92,13 @@
       "when": 1792831217019,
       "tag": "0012_count_preserved_html_mail_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793278920458,
+      "tag": "0013_enforce_verified_mfa_sessions",
+      "breakpoints": true
     }
   ]
 }
