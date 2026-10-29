@@ -5,7 +5,9 @@ const url = process.env.MFA_TEST_URL
 const key = process.env.MFA_TEST_KEY
 const aal1 = process.env.MFA_TEST_AAL1
 const aal2 = process.env.MFA_TEST_AAL2
-const enabled = Boolean(url && key && aal1 && aal2)
+const nonMfa = process.env.MFA_TEST_NON_MFA
+const userId = process.env.MFA_TEST_USER_ID
+const enabled = Boolean(url && key && aal1 && aal2 && userId)
 
 async function request(path: string, token: string | undefined, body?: object) {
   if (!url || !key || !token) throw new Error('Missing isolated MFA test session')
@@ -28,7 +30,7 @@ describe.skipIf(!enabled)('MFA obbligatorio sul database reale', () => {
     expect(await response.json()).toEqual([])
   })
   it('una sessione AAL1 non può creare contatti', async () => {
-    const response = await request('contacts', aal1, { user_id: process.env.MFA_TEST_USER_ID, display_name: 'MFA blocked probe', address: 'mfa-probe@example.invalid' })
+    const response = await request('contacts', aal1, { user_id: userId, display_name: 'MFA blocked probe', address: 'mfa-probe@example.invalid' })
     expect(response.status).toBe(403)
   })
   it('il codice verificato concede il controllo AAL2', async () => {
@@ -39,6 +41,17 @@ describe.skipIf(!enabled)('MFA obbligatorio sul database reale', () => {
   it('dopo il codice il proprietario può rileggere il proprio profilo', async () => {
     const response = await request('profiles?select=id', aal2)
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual([{ id: process.env.MFA_TEST_USER_ID }])
+    expect(await response.json()).toEqual([{ id: userId }])
+  })
+})
+
+describe.skipIf(!url || !key || !nonMfa || !userId)('Account senza secondo fattore', () => {
+  it('la sessione AAL1 resta autorizzata senza fattori verificati', async () => {
+    const check = await request('rpc/is_mfa_session_verified', nonMfa, {})
+    expect(check.status).toBe(200)
+    expect(await check.json()).toBe(true)
+    const profile = await request('profiles?select=id', nonMfa)
+    expect(profile.status).toBe(200)
+    expect(await profile.json()).toEqual([{ id: userId }])
   })
 })
