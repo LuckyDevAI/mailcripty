@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/desktop")({
   head: () => ({
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/desktop")({
 });
 
 function DesktopPage() {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/60 backdrop-blur">
@@ -34,7 +36,7 @@ function DesktopPage() {
       </header>
       <main className="grid-lines flex-1 py-10">
         <h1 className="mx-auto w-full max-w-6xl px-6 pb-6 font-mono text-3xl font-bold tracking-tight">
-          App desktop
+          {t("desktop.kicker")}
         </h1>
         <DesktopDownloads />
       </main>
