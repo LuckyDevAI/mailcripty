@@ -1,7 +1,7 @@
 ## Verifica a due fattori obbligatoria
-- [ ] Impedire l'accesso ai dati con la sola password quando il secondo fattore è attivo, includendo funzioni riservate e accessi diretti.
-- [ ] Mantenere funzionanti login, verifica del codice e account senza secondo fattore.
-- [ ] Verificare rifiuto prima del codice e accesso dopo il codice con test e prova reale.
+- [x] Impedire l'accesso ai dati con la sola password quando il secondo fattore è attivo, includendo funzioni riservate e accessi diretti.
+- [x] Mantenere funzionanti login, verifica del codice e account senza secondo fattore.
+- [x] Verificare rifiuto prima del codice e accesso dopo il codice con test e prova reale sull'account test; il fattore temporaneo è stato rimosso dopo la verifica.
 
 ## Email HTML sicure
 - [x] Conservare HTML insieme al testo delle nuove email, senza indebolire la protezione della posta.
