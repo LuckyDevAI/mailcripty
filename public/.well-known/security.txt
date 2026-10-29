@@ -1,0 +1,5 @@
+Contact: mailto:security@mailcripty.com
+Expires: 2027-10-29T00:00:00.000Z
+Preferred-Languages: en, it
+Canonical: https://mailcripty.com/.well-known/security.txt
+Policy: https://mailcripty.com/sicurezza
