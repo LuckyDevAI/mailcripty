@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,41 +34,54 @@ export const Route = createFileRoute("/verifica-2fa")({
 
 function TwoFactorPage() {
   const navigate = useNavigate();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    let active = true;
     void (async () => {
-      if (!(await mfaPending()) && !goToPendingNext()) navigate({ to: "/mailcripty", replace: true });
+      const { data, error } = await supabase.auth.getUser();
+      if (!active) return;
+      if (error || !data.user) {
+        navigate({ to: "/login", replace: true });
+        return;
+      }
+      const pending = await mfaPending();
+      if (active && !pending && !goToPendingNext()) navigate({ to: "/mailcripty", replace: true });
     })();
+    return () => { active = false; };
   }, [navigate]);
 
   const verify = async (e: React.FormEvent) => {
     e.preventDefault();
     if (code.length < 6) return;
     setLoading(true);
-    const { data } = await supabase.auth.mfa.listFactors();
-    const factor = (data?.totp ?? []).find((f) => f.status === "verified");
-    if (!factor) {
-      setLoading(false);
-      toast.error("Nessun secondo fattore configurato");
-      return;
-    }
-    const { error } = await supabase.auth.mfa.challengeAndVerify({
-      factorId: factor.id,
-      code,
-    });
-    setLoading(false);
-    if (error) {
-      toast.error("Codice non valido", { description: error.message });
+    try {
+      const { data, error: factorError } = await supabase.auth.mfa.listFactors();
+      if (factorError) throw new Error("Impossibile verificare il secondo fattore. Riprova.");
+      const factor = (data?.totp ?? []).find((f) => f.status === "verified");
+      if (!factor) throw new Error("Nessun secondo fattore configurato");
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+      if (error) throw new Error("Codice non valido o scaduto");
+      // Do not consume return URLs or fetch private data until the new token is accepted.
+      if (await mfaPending()) throw new Error("Verifica non completata. Riprova.");
+      await router.invalidate();
+      await queryClient.invalidateQueries();
+      if (goToPendingNext()) return;
+      navigate({ to: "/mailcripty", replace: true });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Verifica non riuscita");
       setCode("");
-      return;
+    } finally {
+      setLoading(false);
     }
-    if (goToPendingNext()) return;
-    navigate({ to: "/mailcripty", replace: true });
   };
 
   const cancel = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     await supabase.auth.signOut();
     navigate({ to: "/login", replace: true });
   };
@@ -100,13 +114,15 @@ function TwoFactorPage() {
             {loading ? "Verifica…" : "Conferma"}
           </Button>
         </form>
-        <button
+        <Button
           type="button"
+          variant="link"
+          disabled={loading}
           onClick={cancel}
           className="mt-6 w-full text-center text-sm text-muted-foreground underline underline-offset-4"
         >
           Annulla e torna all'accesso
-        </button>
+        </Button>
       </div>
     </main>
   );
