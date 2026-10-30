@@ -15,8 +15,8 @@ export function Logo({ className, size = 36, withWordmark = false }: LogoProps) 
       <img
         src={withWordmark ? fullLogo.url : iconLogo.url}
         alt={withWordmark ? "MailCripty — Secure & Encrypted Mail. Everyone should have it!" : "MailCripty"}
-        width={withWordmark ? 1951 : size}
-        height={withWordmark ? 490 : size}
+        width={withWordmark ? 1946 : size}
+        height={withWordmark ? 464 : size}
         style={
           withWordmark
             ? { height: Math.round(size * 1.4), width: "auto" }
