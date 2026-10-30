@@ -6,14 +6,20 @@ import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { KeyRound, Lock, MailCheck, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
+import { Fingerprint, KeyRound, Lock, MailCheck, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
-import { offerCredentialSave } from "@/lib/passkey";
+import {
+  offerCredentialSave,
+  hasLoginPasskey,
+  isEmbedded,
+  isPlatformAuthenticatorAvailable,
+  loginWithPasskey,
+} from "@/lib/passkey";
 import { mfaPending } from "@/lib/mfa";
 import { HandleField, MAIL_DOMAIN, type HandleStatus } from "@/components/auth/HandleField";
 import { PasswordField } from "@/components/auth/PasswordField";
@@ -62,6 +68,12 @@ function Landing() {
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [humanToken, setHumanToken] = useState("");
+  const [savedPasskey, setSavedPasskey] = useState(false);
+  useEffect(() => {
+    void isPlatformAuthenticatorAvailable().then((ok) =>
+      setSavedPasskey(ok && !isEmbedded() && hasLoginPasskey()),
+    );
+  }, []);
 
   // All'apertura (anche su desktop) mostriamo sempre la schermata di accesso.
 
@@ -153,7 +165,24 @@ function Landing() {
       await offerCredentialSave(signupEmail, password);
       navigate({ to: "/mailcripty", replace: true });
     } else {
-      const typed = email.trim().toLowerCase();
+      await signInWith(email, password, true);
+    }
+  };
+
+  const onPasskey = async () => {
+    try {
+      const p = await loginWithPasskey();
+      setLoading(true);
+      await signInWith(p.email, p.password, false);
+    } catch (e) {
+      setLoading(false);
+      toast.error("Accesso con passkey non riuscito", { description: (e as Error).message });
+    }
+  };
+
+  const signInWith = async (rawEmail: string, password: string, offerSave: boolean) => {
+    {
+      const typed = rawEmail.trim().toLowerCase();
       const res = await signInWithAddress({
         data: { address: typed.includes("@") ? typed : typed + MAIL_DOMAIN, password },
       }).catch(() => null);
@@ -166,7 +195,7 @@ function Landing() {
         toast.error(t("err.signin"), { description: error.message });
         return;
       }
-      await offerCredentialSave(signinEmail, password);
+      if (offerSave) await offerCredentialSave(signinEmail, password);
       if (await mfaPending()) {
         navigate({ to: "/verifica-2fa", replace: true });
         return;
@@ -260,6 +289,17 @@ function Landing() {
                 >
                   {loading ? t("auth.wait") : mode === "signup" ? t("auth.signup") : t("auth.signin")}
                 </Button>
+                {mode === "signin" && savedPasskey && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    disabled={loading}
+                    onClick={() => void onPasskey()}
+                  >
+                    <Fingerprint className="size-4" /> Accedi con passkey
+                  </Button>
+                )}
               </form>
 
               <Button

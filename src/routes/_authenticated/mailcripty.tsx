@@ -1724,26 +1724,6 @@ function MailPage() {
               )}
               {hasVault ? "Sblocca" : "Genera e cifra le chiavi"}
             </Button>
-            {hasVault && passkeyReady && passkeySaved && (
-              <Button
-                variant="gold"
-                className="w-full"
-                disabled={working}
-                onClick={() => void handlePasskeyUnlock()}
-              >
-                <Fingerprint className="size-4" /> Sblocca con passkey
-              </Button>
-            )}
-            {hasVault && passkeyReady && !passkeySaved && (
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={working || master.length < 8}
-                onClick={() => void handlePasskeyEnroll()}
-              >
-                <Fingerprint className="size-4" /> Attiva passkey (Windows Hello)
-              </Button>
-            )}
             {hasVault && profile?.recovery_encrypted_private_key && (
               <button
                 type="button"
@@ -1755,15 +1735,6 @@ function MailPage() {
                 }}
               >
                 Ho dimenticato la Master Password (usa il Kit di ripristino)
-              </button>
-            )}
-            {hasVault && passkeySaved && (
-              <button
-                type="button"
-                className="w-full text-xs text-muted-foreground underline-offset-4 hover:underline"
-                onClick={handlePasskeyRemove}
-              >
-                Rimuovi la passkey da questo dispositivo
               </button>
             )}
             <Button variant="ghost" className="w-full" onClick={() => void handleSignOut()}>
