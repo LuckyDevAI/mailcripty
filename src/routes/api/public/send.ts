@@ -89,6 +89,8 @@ export const Route = createFileRoute('/api/public/send')({
         if (to.endsWith('@mailcripty.com')) {
           return json({ error: 'Indirizzo MailCripty: usa la Cassetta Postale' }, 400);
         }
+        // Freno globale: al massimo 150 invii all'ora su tutto il sistema, indipendentemente dal destinatario.
+        if (!withinLimit('global')) return json({ error: 'Limite orario di invio raggiunto, riprova più tardi' }, 429);
         if (!withinLimit(to)) return json({ error: 'Troppe email a questo indirizzo' }, 429);
 
         const { sendTemplateEmail } = await import('@/lib/email-templates/send-email');
