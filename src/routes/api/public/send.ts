@@ -15,6 +15,7 @@ import { EmailAPIError } from '@lovable.dev/email-js';
 //     "from": "campagne@mailcripty.com", "fromName": "Campagne" }
 
 const MAX_PER_HOUR = 60;
+const MAX_GLOBAL_PER_HOUR = 150;
 const WINDOW_MS = 60 * 60 * 1000;
 
 /** Mittenti autorizzati per le applicazioni esterne. */
@@ -25,7 +26,7 @@ const buckets = new Map<string, number[]>();
 function withinLimit(key: string) {
   const now = Date.now();
   const list = (buckets.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (list.length >= MAX_PER_HOUR) return false;
+  if (list.length >= (key === 'global' ? MAX_GLOBAL_PER_HOUR : MAX_PER_HOUR)) return false;
   list.push(now);
   buckets.set(key, list);
   if (buckets.size > 500) {
@@ -88,6 +89,8 @@ export const Route = createFileRoute('/api/public/send')({
         if (to.endsWith('@mailcripty.com')) {
           return json({ error: 'Indirizzo MailCripty: usa la Cassetta Postale' }, 400);
         }
+        // Freno globale: al massimo 150 invii all'ora su tutto il sistema, indipendentemente dal destinatario.
+        if (!withinLimit('global')) return json({ error: 'Limite orario di invio raggiunto, riprova più tardi' }, 429);
         if (!withinLimit(to)) return json({ error: 'Troppe email a questo indirizzo' }, 429);
 
         const { sendTemplateEmail } = await import('@/lib/email-templates/send-email');
