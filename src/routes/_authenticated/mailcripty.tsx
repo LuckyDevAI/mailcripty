@@ -1737,15 +1737,6 @@ function MailPage() {
                 Ho dimenticato la Master Password (usa il Kit di ripristino)
               </button>
             )}
-            {hasVault && passkeySaved && (
-              <button
-                type="button"
-                className="w-full text-xs text-muted-foreground underline-offset-4 hover:underline"
-                onClick={handlePasskeyRemove}
-              >
-                Rimuovi la passkey da questo dispositivo
-              </button>
-            )}
             <Button variant="ghost" className="w-full" onClick={() => void handleSignOut()}>
               <LogOut className="size-4" /> Esci
             </Button>
