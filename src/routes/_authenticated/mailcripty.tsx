@@ -1724,26 +1724,6 @@ function MailPage() {
               )}
               {hasVault ? "Sblocca" : "Genera e cifra le chiavi"}
             </Button>
-            {hasVault && passkeyReady && passkeySaved && (
-              <Button
-                variant="gold"
-                className="w-full"
-                disabled={working}
-                onClick={() => void handlePasskeyUnlock()}
-              >
-                <Fingerprint className="size-4" /> Sblocca con passkey
-              </Button>
-            )}
-            {hasVault && passkeyReady && !passkeySaved && (
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={working || master.length < 8}
-                onClick={() => void handlePasskeyEnroll()}
-              >
-                <Fingerprint className="size-4" /> Attiva passkey (Windows Hello)
-              </Button>
-            )}
             {hasVault && profile?.recovery_encrypted_private_key && (
               <button
                 type="button"
