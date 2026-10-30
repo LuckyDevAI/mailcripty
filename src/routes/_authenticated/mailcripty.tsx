@@ -448,7 +448,7 @@ function MailPage() {
         setDecrypted({});
         setUnlocked(false);
         toast.info("Cassetta Postale bloccata", {
-          description: `Per sicurezza la Master Password va reinserita ogni ${VAULT_SESSION_HOURS} ore.`,
+          description: "Per sicurezza la Master Password va reinserita.",
         });
       }
     };
@@ -456,13 +456,21 @@ function MailPage() {
       lockExpired();
       return;
     }
-    const timer = window.setTimeout(lockExpired, Math.max(0, saved.expiresAt - Date.now()));
+    let timer = window.setTimeout(lockExpired, Math.max(0, saved.expiresAt - Date.now()));
     const onResume = () => lockExpired();
+    const onChange = () => {
+      window.clearTimeout(timer);
+      const s = readVaultSession(userId);
+      if (!s) return lockExpired();
+      timer = window.setTimeout(lockExpired, Math.max(0, s.expiresAt - Date.now()));
+    };
     window.addEventListener("focus", onResume);
+    window.addEventListener("mailcripty-vault-lock-changed", onChange);
     document.addEventListener("visibilitychange", onResume);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("focus", onResume);
+      window.removeEventListener("mailcripty-vault-lock-changed", onChange);
       document.removeEventListener("visibilitychange", onResume);
     };
   }, [unlocked, userId]);
@@ -1688,7 +1696,7 @@ function MailPage() {
                 Da 5 a 20 caratteri, quello che vuoi tu, MA NON DIMENTICARLA
               </p>
               <p className="text-xs text-muted-foreground">
-                Per sicurezza ogni {VAULT_SESSION_HOURS} ore l'account si blocca: reinserisci la "MASTERPASSWORD"
+                Per sicurezza l'account si blocca automaticamente: reinserisci la "MASTERPASSWORD"
               </p>
             </div>
             {!hasVault && (

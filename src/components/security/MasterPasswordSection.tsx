@@ -1,3 +1,4 @@
+import { VaultLockSelector } from "./VaultLockSelector";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -219,6 +220,10 @@ export function MasterPasswordSection({ userId, bare }: { userId: string | null;
             >
               {saving && <Loader2 className="size-4 animate-spin" />} Aggiorna Master Password
             </Button>
+          </div>
+
+          <div className="md:col-span-3">
+            <VaultLockSelector />
           </div>
 
           <p className="md:col-span-3 text-xs text-muted-foreground">
