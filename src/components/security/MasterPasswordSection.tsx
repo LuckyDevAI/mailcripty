@@ -221,6 +221,10 @@ export function MasterPasswordSection({ userId, bare }: { userId: string | null;
             </Button>
           </div>
 
+          <div className="md:col-span-3">
+            <VaultLockSelector />
+          </div>
+
           <p className="md:col-span-3 text-xs text-muted-foreground">
             Attenzione: se dimentichi la Master Password nessuno può recuperare le email cifrate.
             Dopo il cambio, la passkey su questo dispositivo viene rimossa e va riattivata.

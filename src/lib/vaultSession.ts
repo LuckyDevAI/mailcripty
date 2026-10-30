@@ -2,11 +2,37 @@
 // Il segreto resta solo sul dispositivo, offuscato, e scade automaticamente.
 
 export const VAULT_SESSION_HOURS = 3;
+export const VAULT_LOCK_OPTIONS = [1, 2, 3, 4] as const;
 const TTL_MS = VAULT_SESSION_HOURS * 60 * 60 * 1000;
 const PREVIOUS_TTL_MS = 5 * 60 * 60 * 1000;
 const KEY = "mailcripty.vault.session";
+const HOURS_KEY = "mailcripty.vault.lockHours";
 
-type Stored = { u: string; s: string; exp: number; v?: 2 };
+export function getVaultLockHours(): number {
+  if (typeof window === "undefined") return VAULT_SESSION_HOURS;
+  const n = Number(window.localStorage.getItem(HOURS_KEY));
+  return (VAULT_LOCK_OPTIONS as readonly number[]).includes(n) ? n : VAULT_SESSION_HOURS;
+}
+
+export function setVaultLockHours(hours: number) {
+  if (typeof window === "undefined") return;
+  if (!(VAULT_LOCK_OPTIONS as readonly number[]).includes(hours)) return;
+  window.localStorage.setItem(HOURS_KEY, String(hours));
+  // Aggiorna la scadenza della sessione attiva in base alla nuova scelta.
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Stored & { t?: number };
+    const start = parsed.t ?? parsed.exp - TTL_MS;
+    parsed.exp = start + hours * 3600_000;
+    window.localStorage.setItem(KEY, JSON.stringify(parsed));
+    window.dispatchEvent(new Event("mailcripty-vault-lock-changed"));
+  } catch {
+    /* noop */
+  }
+}
+
+type Stored = { u: string; s: string; exp: number; v?: 2; t?: number };
 
 const encode = (value: string) =>
   typeof btoa === "function"
@@ -24,7 +50,8 @@ const decode = (value: string) => {
 
 export function saveVaultSession(userId: string, secret: string) {
   if (typeof window === "undefined" || !userId || !secret) return;
-  const payload: Stored = { u: userId, s: encode(secret), exp: Date.now() + TTL_MS, v: 2 };
+  const now = Date.now();
+  const payload: Stored = { u: userId, s: encode(secret), exp: now + getVaultLockHours() * 3600_000, v: 2, t: now };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(payload));
   } catch {
