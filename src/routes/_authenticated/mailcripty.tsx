@@ -1696,7 +1696,7 @@ function MailPage() {
                 Da 5 a 20 caratteri, quello che vuoi tu, MA NON DIMENTICARLA
               </p>
               <p className="text-xs text-muted-foreground">
-                Per sicurezza ogni {VAULT_SESSION_HOURS} ore l'account si blocca: reinserisci la "MASTERPASSWORD"
+                Per sicurezza l'account si blocca automaticamente: reinserisci la "MASTERPASSWORD"
               </p>
             </div>
             {!hasVault && (
