@@ -15,11 +15,11 @@ export function Logo({ className, size = 36, withWordmark = false }: LogoProps) 
       <img
         src={withWordmark ? fullLogo.url : iconLogo.url}
         alt={withWordmark ? "MailCripty — Secure & Encrypted Mail. Everyone should have it!" : "MailCripty"}
-        width={withWordmark ? 1809 : size}
+        width={withWordmark ? 1951 : size}
         height={withWordmark ? 490 : size}
         style={
           withWordmark
-            ? { width: Math.round(Math.max(220, size * 6.1) * 0.84), height: "auto" }
+            ? { height: Math.round(size * 1.4), width: "auto" }
             : { width: size, height: size }
         }
         className="block max-w-full shrink-0 object-contain"
