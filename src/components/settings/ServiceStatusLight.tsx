@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { RefreshCw, ChevronDown } from "lucide-react";
 
 type Level = "ok" | "warn" | "down";
-type Check = { name: string; level: Level; ms: number; note?: string; critical: boolean };
+type Check = { name: string; level: Level; ms: number; note?: string | undefined; critical: boolean };
 
 const SLOW_MS = 1500;
 
