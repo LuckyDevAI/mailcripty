@@ -16,6 +16,7 @@ import { openCustomerPortal } from "@/utils/payments.functions";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
 import { MouseTipsSettingsSection, ThemeSettingsSection } from "@/components/settings/SettingsDialog";
 import { DataRegionSettingsSection } from "@/components/settings/DataRegionSection";
+import { ServiceStatusLight } from "@/components/settings/ServiceStatusLight";
 import { FontSettingsSection } from "@/components/layout/FontPicker";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { ExportMailboxButton, type ExportableMessage } from "@/components/mail/ExportMailboxButton";
@@ -830,6 +831,8 @@ function DashboardPage() {
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-base font-semibold">Impostazioni</h1>
         </div>
+
+        <ServiceStatusLight />
 
         {/* Le sezioni sono ordinate alfabeticamente con la lingua scelta. */}
         <div className="space-y-1.5">
