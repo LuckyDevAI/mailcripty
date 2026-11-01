@@ -99,17 +99,17 @@ export function ServiceStatusLight() {
   return (
     <div className="rounded-md border border-border bg-card p-3">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-col gap-1 rounded-md bg-muted p-1.5" aria-hidden>
-          {(["down", "warn", "ok"] as Level[]).map((l) => (
+        <div className="flex gap-1 rounded-md bg-muted p-1.5" aria-hidden>
+          {(["ok", "warn", "down"] as Level[]).map((l) => (
             <span key={l} className={`size-3 rounded-full ${level === l ? DOT[l] : "bg-muted-foreground/20"}`} />
           ))}
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">{level ? LABEL[level] : "Verifica in corso…"}</p>
-          <p className="text-xs text-muted-foreground">
+        <p className="min-w-0 flex-1 truncate text-sm font-semibold">
+          {level ? LABEL[level] : "Verifica in corso…"}
+          <span className="ml-2 text-xs font-normal text-muted-foreground">
             {at ? `Ultima verifica: ${at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "—"}
-          </p>
-        </div>
+          </span>
+        </p>
         <Button size="sm" variant="outline" onClick={() => void run()} disabled={busy}>
           <RefreshCw className={`size-4 ${busy ? "animate-spin" : ""}`} /> Verifica ora
         </Button>
