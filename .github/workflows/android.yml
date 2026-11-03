@@ -7,6 +7,10 @@ on:
         description: "Versione visibile (es. 1.0.0)"
         required: true
         default: "1.0.0"
+      version_code:
+        description: "Codice interno (numero progressivo). Lascia vuoto per usare il numero automatico di GitHub."
+        required: false
+        default: ""
 
 jobs:
   build-aab:
@@ -35,7 +39,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_CODE: ${{ inputs.version_code || github.run_number }}
           ANDROID_VERSION_NAME: ${{ inputs.version_name }}
         run: chmod +x gradlew && ./gradlew bundleRelease
       - uses: actions/upload-artifact@v4
