@@ -655,24 +655,77 @@
 }
 
 /*
- * Frecce dell'app: tutte rivolte verso l'alto, colore rgb(255, 5, 2).
+ * Frecce dell'app.
+ * A riposo: gialle rgb(255, 245, 10) e rivolte verso il basso.
+ * Sezione/menù aperto: rosse rgb(255, 5, 2) e rivolte verso l'alto.
+ * Lo stato "aperto" arriva dal contenitore: aria-expanded="true" o data-state="open".
  * Regola fuori dai layer di Tailwind: vince sulle utility rotate-*, text-* e opacity-*.
  */
-:root { --arrow-color: rgb(255, 5, 2); }
+:root {
+  --arrow-idle: rgb(255, 245, 10);
+  --arrow-open: rgb(255, 5, 2);
+}
 
 .lucide-chevron-down,
 .lucide-chevron-up,
 .lucide-chevron-left,
 .lucide-chevron-right {
-  color: var(--arrow-color);
+  color: var(--arrow-idle);
   opacity: 1;
-  rotate: 0deg;
+  transition: rotate 200ms ease, color 200ms ease;
 }
-.lucide-chevron-down { rotate: 180deg; }
-.lucide-chevron-left { rotate: 90deg; }
-.lucide-chevron-right { rotate: -90deg; }
+
+/* A riposo: tutte puntano verso il basso */
+.lucide-chevron-down { rotate: 0deg; }
+.lucide-chevron-up { rotate: 180deg; }
+.lucide-chevron-left { rotate: -90deg; }
+.lucide-chevron-right { rotate: 90deg; }
+
+/* Aperto: tutte puntano verso l'alto, colore rosso */
+[aria-expanded="true"] .lucide-chevron-down,
+[data-state="open"] .lucide-chevron-down {
+  rotate: 180deg;
+  color: var(--arrow-open);
+}
+[aria-expanded="true"] .lucide-chevron-up,
+[data-state="open"] .lucide-chevron-up {
+  rotate: 0deg;
+  color: var(--arrow-open);
+}
+[aria-expanded="true"] .lucide-chevron-left,
+[data-state="open"] .lucide-chevron-left {
+  rotate: 90deg;
+  color: var(--arrow-open);
+}
+[aria-expanded="true"] .lucide-chevron-right,
+[data-state="open"] .lucide-chevron-right {
+  rotate: -90deg;
+  color: var(--arrow-open);
+}
+
+/* Un pannello chiuso dentro uno aperto riporta la sua freccia a riposo */
+[aria-expanded="false"] .lucide-chevron-down,
+[data-state="closed"] .lucide-chevron-down {
+  rotate: 0deg;
+  color: var(--arrow-idle);
+}
+[aria-expanded="false"] .lucide-chevron-up,
+[data-state="closed"] .lucide-chevron-up {
+  rotate: 180deg;
+  color: var(--arrow-idle);
+}
+[aria-expanded="false"] .lucide-chevron-left,
+[data-state="closed"] .lucide-chevron-left {
+  rotate: -90deg;
+  color: var(--arrow-idle);
+}
+[aria-expanded="false"] .lucide-chevron-right,
+[data-state="closed"] .lucide-chevron-right {
+  rotate: 90deg;
+  color: var(--arrow-idle);
+}
 
 /* Frecce dei pulsanti di navigazione (Indietro / Continua): colore rosso, direzione laterale conservata */
 .lucide-arrow-left,
-.lucide-arrow-right { color: var(--arrow-color); }
+.lucide-arrow-right { color: var(--arrow-open); }
 
