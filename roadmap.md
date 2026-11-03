@@ -2,11 +2,12 @@
 
 - [x] Leggere per intero https://proton.me/mail/pricing e allineare i confronti della campagna (fatto 2026-10-30, prezzi in euro e limiti del Free)
 - [x] Verificare con le immagini caricate se il piano gratuito Proton è davvero senza scadenza e correggere il rapporto (fatto 2026-10-30)
-- [ ] Collegare l'account Facebook/Instagram — rimandato dall'utente (scheda rifiutata il 2026-10-30); senza questo la campagna non si crea
-- [ ] Collegare l'account Facebook/Instagram per gli annunci
-- [x] Scelta del materiale visivo e delle scritte da aggiungere negli annunci (fatto 2026-10-30: immagini del sito, professionisti con l'interfaccia, mix con scritta e pulite)
-- [ ] Avere uno screenshot reale della cassetta postale (il sito non mostra nessuna posta in arrivo reale)
-- [ ] Scelta della direzione visiva e set di immagini
-- [ ] Testi degli annunci
+- [x] Avere uno screenshot reale della cassetta postale (fatto 2026-10-30: inbox reale dello studio legale)
+- [x] Scelta della direzione visiva e set di immagini (fatto 2026-10-30: 3 grafiche in marketing/ads/)
+- [x] Testi degli annunci (fatto 2026-10-30: 3 angoli copy in italiano)
+- [x] Comporre la bozza completa della campagna (fatto 2026-10-30, raccolta «Prima campagna professionisti»)
+- [ ] Collegare l'account Facebook/Instagram — rimandato dall'utente a gennaio (scheda rifiutata il 2026-10-30); senza questo la campagna non si crea
 - [ ] Conteggio delle iscrizioni portate dagli annunci
-- [ ] Creazione della campagna
+- [ ] Pubblicazione della campagna (rinviata a gennaio dall'utente)
+- [x] Correggere la compilazione dell'AAB Android (fatto 2026-11-03: parentesi in `android/app/build.gradle` + campo opzionale «Codice interno» nel workflow)
+- [ ] Lanciare il workflow «Android AAB» e caricare il nuovo pacchetto nella release di Google Play — in attesa dell'utente su GitHub/Play Console
