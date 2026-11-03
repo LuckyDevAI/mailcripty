@@ -7,6 +7,10 @@ on:
         description: "Versione visibile (es. 1.0.0)"
         required: true
         default: "1.0.0"
+      version_code:
+        description: "Codice interno (numero progressivo). Lascia vuoto per usare il numero automatico di GitHub."
+        required: false
+        default: ""
 
 jobs:
   build-aab:
