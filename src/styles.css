@@ -653,3 +653,26 @@
   .billboard-text { --billboard-x: 20%; --billboard-w: 38%; font-size: 3.35cqi; }
   .billboard-text > span + span { margin-top: 0; }
 }
+
+/*
+ * Frecce dell'app: tutte rivolte verso l'alto, colore rgb(255, 5, 2).
+ * Regola fuori dai layer di Tailwind: vince sulle utility rotate-*, text-* e opacity-*.
+ */
+:root { --arrow-color: rgb(255, 5, 2); }
+
+.lucide-chevron-down,
+.lucide-chevron-up,
+.lucide-chevron-left,
+.lucide-chevron-right {
+  color: var(--arrow-color);
+  opacity: 1;
+  rotate: 0deg;
+}
+.lucide-chevron-down { rotate: 180deg; }
+.lucide-chevron-left { rotate: 90deg; }
+.lucide-chevron-right { rotate: -90deg; }
+
+/* Frecce dei pulsanti di navigazione (Indietro / Continua): colore rosso, direzione laterale conservata */
+.lucide-arrow-left,
+.lucide-arrow-right { color: var(--arrow-color); }
+
