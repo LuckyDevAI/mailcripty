@@ -675,13 +675,12 @@
   transition: rotate 200ms ease, color 200ms ease;
 }
 
-/* A riposo: tutte puntano verso il basso */
+/* A riposo: i chevron verticali puntano verso il basso.
+   Quelli laterali (mese, pagina, sottomenu) restano rivolti a sinistra/destra. */
 .lucide-chevron-down { rotate: 0deg; }
 .lucide-chevron-up { rotate: 180deg; }
-.lucide-chevron-left { rotate: -90deg; }
-.lucide-chevron-right { rotate: 90deg; }
 
-/* Aperto: tutte puntano verso l'alto, colore rosso */
+/* Aperto: i chevron verticali puntano verso l'alto, colore rosso */
 [aria-expanded="true"] .lucide-chevron-down,
 [data-state="open"] .lucide-chevron-down {
   rotate: 180deg;
@@ -690,16 +689,6 @@
 [aria-expanded="true"] .lucide-chevron-up,
 [data-state="open"] .lucide-chevron-up {
   rotate: 0deg;
-  color: var(--arrow-open);
-}
-[aria-expanded="true"] .lucide-chevron-left,
-[data-state="open"] .lucide-chevron-left {
-  rotate: 90deg;
-  color: var(--arrow-open);
-}
-[aria-expanded="true"] .lucide-chevron-right,
-[data-state="open"] .lucide-chevron-right {
-  rotate: -90deg;
   color: var(--arrow-open);
 }
 
@@ -714,16 +703,10 @@
   rotate: 180deg;
   color: var(--arrow-idle);
 }
-[aria-expanded="false"] .lucide-chevron-left,
-[data-state="closed"] .lucide-chevron-left {
-  rotate: -90deg;
-  color: var(--arrow-idle);
-}
-[aria-expanded="false"] .lucide-chevron-right,
-[data-state="closed"] .lucide-chevron-right {
-  rotate: 90deg;
-  color: var(--arrow-idle);
-}
+
+/* I chevron laterali indicano una direzione (mese precedente/successivo, pagina,
+   sottomenu): restano rivolti a sinistra/destra e non entrano nel gioco
+   "giù da chiuso / su da aperto", che riguarda i pannelli che si espandono. */
 
 /* Frecce dei pulsanti di navigazione (Indietro / Continua): colore rosso, direzione laterale conservata */
 .lucide-arrow-left,
