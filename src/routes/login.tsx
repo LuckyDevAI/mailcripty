@@ -112,6 +112,7 @@ function LoginPage() {
         <div className="mb-6 flex justify-center">
           <Logo size={48} withWordmark />
         </div>
+        <h1 className="mb-6 text-center text-2xl font-semibold">{t("auth.signinTitle")}</h1>
         <form className="space-y-4" onSubmit={onSubmit}>
           <div className="space-y-2">
             <Label htmlFor="login-username">{t("auth.emailLabel")}</Label>

@@ -207,6 +207,7 @@ function Landing() {
   if (checking) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <h1 className="sr-only">MailCripty — Email cifrata end-to-end, Made in UE</h1>
         <Logo size={64} />
         <p className="font-mono text-sm text-muted-foreground">{t("auth.checking")}</p>
       </main>
@@ -239,9 +240,9 @@ function Landing() {
             </div>
           ) : (
             <>
-              <h2 className="text-2xl font-semibold">
+              <h1 className="text-2xl font-semibold">
                 {mode === "signup" ? t("auth.signupTitle") : t("auth.signinTitle")}
-              </h2>
+              </h1>
               <p className="mt-1 text-sm text-muted-foreground">{t("auth.sub")}</p>
               {mode === "signup" && (
                 <p className="mt-2 whitespace-pre-line text-sm font-medium text-gold">{t("auth.signupPitch")}</p>
