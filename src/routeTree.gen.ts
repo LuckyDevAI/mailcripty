@@ -43,6 +43,8 @@ import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authentic
 import { Route as AuthenticatedOrgRouteImport } from './routes/_authenticated/org'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
 import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as SicuroTokenRouteImport } from './routes/sicuro.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
@@ -231,6 +233,16 @@ const ApiSupportChatRoute = ApiSupportChatRouteImport.update({
   path: '/api/support-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SicuroTokenRoute = SicuroTokenRouteImport.update({
   id: '/sicuro/$token',
   path: '/sicuro/$token',
@@ -350,7 +362,9 @@ export interface FileRoutesByFullPath {
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/sicuro/$token': typeof SicuroTokenRoute
+  '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
@@ -401,7 +415,9 @@ export interface FileRoutesByTo {
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/sicuro/$token': typeof SicuroTokenRoute
+  '/blog': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
@@ -454,7 +470,9 @@ export interface FileRoutesById {
   '/_authenticated/org': typeof AuthenticatedOrgRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/sicuro/$token': typeof SicuroTokenRoute
+  '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
@@ -507,7 +525,9 @@ export interface FileRouteTypes {
     | '/org'
     | '/rubrica'
     | '/api/support-chat'
+    | '/blog/$slug'
     | '/sicuro/$token'
+    | '/blog/'
     | '/.lovable/oauth/consent'
     | '/admin/versioni'
     | '/api/public/crypto-source'
@@ -558,7 +578,9 @@ export interface FileRouteTypes {
     | '/org'
     | '/rubrica'
     | '/api/support-chat'
+    | '/blog/$slug'
     | '/sicuro/$token'
+    | '/blog'
     | '/.lovable/oauth/consent'
     | '/admin/versioni'
     | '/api/public/crypto-source'
@@ -610,7 +632,9 @@ export interface FileRouteTypes {
     | '/_authenticated/org'
     | '/_authenticated/rubrica'
     | '/api/support-chat'
+    | '/blog/$slug'
     | '/sicuro/$token'
+    | '/blog/'
     | '/.lovable/oauth/consent'
     | '/_authenticated/admin/versioni'
     | '/api/public/crypto-source'
@@ -654,7 +678,9 @@ export interface RootRouteChildren {
   WarrantCanaryRoute: typeof WarrantCanaryRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
@@ -910,6 +936,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSupportChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sicuro/$token': {
       id: '/sicuro/$token'
       path: '/sicuro/$token'
@@ -1083,7 +1123,9 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
+  BlogSlugRoute: BlogSlugRoute,
   SicuroTokenRoute: SicuroTokenRoute,
+  BlogIndexRoute: BlogIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,

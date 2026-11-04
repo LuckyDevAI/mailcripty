@@ -47,6 +47,7 @@ export function SiteFooter() {
     { to: "/gdpr", label: t("footer.gdpr") },
     { to: "/cookie", label: t("footer.cookie") },
     { to: "/professionisti", label: proText(lang).footer },
+    { to: "/blog", label: "Blog" },
     { to: "/trasparenza", label: t("footer.transparency") },
     { to: "/sicurezza", label: t("footer.securityAudit") },
     { to: "/codice", label: t("footer.cryptoCode") },
