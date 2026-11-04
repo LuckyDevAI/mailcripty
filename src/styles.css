@@ -704,19 +704,9 @@
   color: var(--arrow-idle);
 }
 
-/* I chevron laterali indicano una direzione: diventano rossi a comando,
-   ma non girano mai (mese precedente/successivo, pagina, sottomenu). */
-[aria-expanded="true"] .lucide-chevron-left,
-[data-state="open"] .lucide-chevron-left,
-[aria-expanded="true"] .lucide-chevron-right,
-[data-state="open"] .lucide-chevron-right,
-[aria-expanded="false"] .lucide-chevron-left,
-[data-state="closed"] .lucide-chevron-left,
-[aria-expanded="false"] .lucide-chevron-right,
-[data-state="closed"] .lucide-chevron-right {
-  rotate: 0deg;
-  color: var(--arrow-open);
-}
+/* I chevron laterali indicano una direzione (mese precedente/successivo, pagina,
+   sottomenu): restano rivolti a sinistra/destra e non entrano nel gioco
+   "giù da chiuso / su da aperto", che riguarda i pannelli che si espandono. */
 
 /* Frecce dei pulsanti di navigazione (Indietro / Continua): colore rosso, direzione laterale conservata */
 .lucide-arrow-left,
