@@ -1,3 +1,4 @@
+import { SeoFaq, PLANS_FAQ } from "@/components/seo/SeoFaq";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, Loader2, ShieldCheck, Sparkles } from "lucide-react";
@@ -268,6 +269,7 @@ function PricingPage() {
             <ShieldCheck className="size-4 text-primary" /> {t("pricing.zk")}
           </p>
         </div>
+        <SeoFaq items={PLANS_FAQ} />
       </main>
 
       <SiteFooter />

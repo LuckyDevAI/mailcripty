@@ -1,3 +1,4 @@
+import { SeoFaq, CONTACT_FAQ } from "@/components/seo/SeoFaq";
 import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,11 +15,11 @@ import { useI18n } from "@/lib/i18n";
 export const Route = createFileRoute("/contatti")({
   head: () => ({
     meta: [
-      { title: "Contatti MAILCRIPTY — assistenza, piani e richieste Enterprise" },
+      { title: "Contatti MailCripty — assistenza e piani" },
       {
         name: "description",
         content:
-          "Scrivi al team MAILCRIPTY: informazioni sui piani, richieste Enterprise oltre 100 utenti, supporto tecnico e privacy. Modulo protetto, risposta a info@mailcripty.com.",
+          "Scrivi al team MailCripty: piani, Enterprise, supporto tecnico e privacy. Modulo protetto, risposta da info@mailcripty.com.",
       },
       { property: "og:title", content: "Contatti MAILCRIPTY" },
       {
@@ -217,6 +218,7 @@ function ContactPage() {
 
           <p className="mt-6 text-xs text-muted-foreground">{t("contact.direct")}</p>
         </div>
+        <SeoFaq items={CONTACT_FAQ} />
       </main>
 
       <SiteFooter />

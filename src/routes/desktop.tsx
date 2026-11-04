@@ -1,3 +1,4 @@
+import { SeoFaq, DESKTOP_FAQ } from "@/components/seo/SeoFaq";
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -39,6 +40,7 @@ function DesktopPage() {
           {t("desktop.kicker")}
         </h1>
         <DesktopDownloads />
+        <SeoFaq items={DESKTOP_FAQ} />
       </main>
       <SiteFooter />
     </div>
