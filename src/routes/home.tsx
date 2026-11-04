@@ -24,7 +24,7 @@ import billboardFront from "@/assets/mailcripty-billboard-rooftop.jpg.asset.json
 export const Route = createFileRoute("/home")({
   head: () => ({
     meta: [
-      { title: "MailCripty — Email cifrata end-to-end per aziende e privati" },
+      { title: "Email illeggibile a tutti tranne te — MailCripty, cifrata end-to-end" },
       {
         name: "description",
         content:
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/home")({
       },
       {
         property: "og:title",
-        content: "MailCripty — Email cifrata end-to-end per aziende e privati",
+        content: "Email illeggibile a tutti tranne te — MailCripty, cifrata end-to-end",
       },
       {
         property: "og:description",

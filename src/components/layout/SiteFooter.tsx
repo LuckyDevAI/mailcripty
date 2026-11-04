@@ -41,6 +41,9 @@ export function SiteFooter() {
   ];
 
   const legalLinks = [
+    { to: "/login", label: t("auth.signinTitle") },
+    { to: "/piani", label: t("footer.plans") },
+    { to: "/desktop", label: "Desktop" },
     { to: "/condizioni", label: t("footer.conditions") },
     { to: "/privacy", label: t("footer.privacy") },
     { to: "/eula", label: "EULA" },
