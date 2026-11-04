@@ -17,7 +17,7 @@ export const PLANS_FAQ: FaqItem[] = [
 ];
 
 export const CONTACT_FAQ: FaqItem[] = [
-  { q: "In quanto tempo risponde il team MailCripty?", a: "Di solito entro 1–2 giorni lavorativi, dall'indirizzo info@mailcripty.com." },
+  { q: "In quanto tempo risponde il team MailCripty?", a: "Di solito entro 24 ore, dall'indirizzo info@mailcripty.com." },
   { q: "Posso chiedere un piano Enterprise per la mia azienda?", a: "Sì. Indica nel modulo il numero di utenti e il dominio aziendale: prepariamo un preventivo con domini personalizzati e gestione dei membri." },
   { q: "Come segnalo una vulnerabilità di sicurezza?", a: "Usa il programma Bug bounty o il file security.txt del sito: ogni segnalazione viene valutata e, se confermata, corretta." },
 ];
