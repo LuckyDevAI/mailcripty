@@ -1,4 +1,5 @@
 import { PROVIDER_POST_EN, PROVIDER_POST_IT } from "./blog-posts-provider";
+import { SECURITY_POST_EN } from "./blog-posts-security-en";
 
 export type BlogBlock =
   | { type: "p"; text: string }
@@ -24,8 +25,11 @@ export type BlogPost = {
 export const BLOG_POSTS: BlogPost[] = [
   PROVIDER_POST_IT,
   PROVIDER_POST_EN,
+  SECURITY_POST_EN,
   {
     slug: "sicurezza-informazioni-aziendali",
+    lang: "it",
+    alternate: "corporate-information-security-protecting-assets-2026",
     title: "Sicurezza delle informazioni aziendali: come proteggere i dati nel 2026",
     description:
       "Dalla difesa del perimetro alla cifratura zero-knowledge: come proteggere contratti, fatture e dati fiscali con crittografia lato client, codice verificabile e prova crittografica per il GDPR.",
