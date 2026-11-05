@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
-export function BlogShell({ children }: { children: ReactNode }) {
+export function BlogShell({ children, lang = "it" }: { children: ReactNode; lang?: "it" | "en" }) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/60 backdrop-blur">
@@ -17,7 +17,7 @@ export function BlogShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main lang="it" className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
+      <main lang={lang} className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
         {children}
       </main>
       <SiteFooter />
