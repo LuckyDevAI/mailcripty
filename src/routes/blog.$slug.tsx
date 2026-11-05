@@ -13,6 +13,8 @@ export const Route = createFileRoute("/blog/$slug")({
     if (!p) return { meta: [{ title: "Articolo non trovato — MailCripty" }, { name: "robots", content: "noindex" }] };
     const url = `https://mailcripty.com/blog/${params.slug}`;
     const title = `${p.title} — MailCripty`;
+    const en = p.lang === "en";
+    const alt = p.alternate ? `https://mailcripty.com/blog/${p.alternate}` : null;
     return {
       meta: [
         { title },
@@ -20,11 +22,20 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: p.description },
         { property: "og:type", content: "article" },
+        { property: "og:locale", content: en ? "en_US" : "it_IT" },
         { property: "og:url", content: url },
         { property: "article:published_time", content: p.date },
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [{ rel: "canonical", href: url }],
+      links: [
+        { rel: "canonical", href: url },
+        ...(alt
+          ? [
+              { rel: "alternate", hrefLang: en ? "en" : "it", href: url },
+              { rel: "alternate", hrefLang: en ? "it" : "en", href: alt },
+            ]
+          : []),
+      ],
       scripts: [
         {
           type: "application/ld+json",
@@ -34,7 +45,7 @@ export const Route = createFileRoute("/blog/$slug")({
             headline: p.title,
             description: p.description,
             datePublished: p.date,
-            inLanguage: "it-IT",
+            inLanguage: en ? "en-US" : "it-IT",
             mainEntityOfPage: url,
             author: { "@type": "Organization", name: "MailCripty", url: "https://mailcripty.com" },
             publisher: { "@type": "Organization", name: "MailCripty", url: "https://mailcripty.com" },
@@ -102,30 +113,37 @@ function Block({ b }: { b: BlogBlock }) {
 
 function BlogPostPage() {
   const p = Route.useLoaderData();
+  const en = p.lang === "en";
+  const t = en
+    ? { guide: "Guide", read: "min read", summary: "Key takeaways", toc: "Table of contents", faq: "Frequently asked questions", more: "Learn more", code: "cryptographic code", gdpr: "GDPR compliance", pros: "MailCripty for professionals", ctaT: "Protect your company email", ctaD: "End-to-end encryption on your device, made in the EU. 500 MB free for 3 months, no credit card.", signup: "Create your account", plans: "See plans", other: "Leggi in italiano" }
+    : { guide: "Guida", read: "min di lettura", summary: "In sintesi", toc: "Indice", faq: "Domande frequenti", more: "Approfondisci", code: "codice crittografico", gdpr: "conformità GDPR", pros: "MailCripty per professionisti", ctaT: "Proteggi le email della tua azienda", ctaD: "Cifratura end-to-end sul dispositivo, Made in UE. 500 MB gratis per 3 mesi, senza carta di credito.", signup: "Crea l'account", plans: "Vedi i piani", other: "Read in English" };
   return (
-    <BlogShell>
+    <BlogShell lang={en ? "en" : "it"}>
       <nav className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-        <Link to="/blog" className="hover:text-foreground">Blog</Link> / Guida
+        <Link to="/blog" className="hover:text-foreground">Blog</Link> / {t.guide}
       </nav>
       <article>
         <h1 className="mt-3 text-3xl font-semibold leading-tight">{p.title}</h1>
         <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-          <time dateTime={p.date}>{p.dateLabel}</time> · {p.readMinutes} min di lettura
+          <time dateTime={p.date}>{p.dateLabel}</time> · {p.readMinutes} {t.read}
         </p>
+        {p.alternate && (
+          <Link to="/blog/$slug" params={{ slug: p.alternate }} hrefLang={en ? "it" : "en"} className="mt-2 inline-block text-sm text-primary underline">{t.other}</Link>
+        )}
         <p className="mt-4 text-base leading-relaxed text-muted-foreground">{p.description}</p>
 
         <section className="panel mt-8 p-6">
-          <h2 className="text-lg font-semibold">In sintesi</h2>
+          <h2 className="text-lg font-semibold">{t.summary}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
             {p.takeaways.map((t) => <li key={t}>{t}</li>)}
           </ul>
         </section>
 
-        <nav className="mt-8 text-sm" aria-label="Indice">
-          <h2 className="font-semibold">Indice</h2>
+        <nav className="mt-8 text-sm" aria-label={t.toc}>
+          <h2 className="font-semibold">{t.toc}</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-primary">
             {p.sections.map((s) => <li key={s.id}><a href={`#${s.id}`} className="hover:underline">{s.title}</a></li>)}
-            <li><a href="#faq" className="hover:underline">Domande frequenti</a></li>
+            <li><a href="#faq" className="hover:underline">{t.faq}</a></li>
           </ol>
         </nav>
 
@@ -139,7 +157,7 @@ function BlogPostPage() {
         ))}
 
         <section id="faq" className="mt-12 scroll-mt-6">
-          <h2 className="text-2xl font-semibold">Domande frequenti</h2>
+          <h2 className="text-2xl font-semibold">{t.faq}</h2>
           <div className="mt-4 space-y-5">
             {p.faq.map((f) => (
               <div key={f.q}>
@@ -156,20 +174,20 @@ function BlogPostPage() {
             {p.checklist.items.map((i) => <li key={i}>{i}</li>)}
           </ul>
           <p className="mt-4 text-sm text-muted-foreground">
-            Approfondisci: <Link to="/codice" className="text-primary underline">codice crittografico</Link>,{" "}
-            <Link to="/gdpr" className="text-primary underline">conformità GDPR</Link>,{" "}
-            <Link to="/professionisti" className="text-primary underline">MailCripty per professionisti</Link>.
+            {t.more}: <Link to="/codice" className="text-primary underline">{t.code}</Link>,{" "}
+            <Link to="/gdpr" className="text-primary underline">{t.gdpr}</Link>,{" "}
+            <Link to="/professionisti" className="text-primary underline">{t.pros}</Link>.
           </p>
         </section>
 
         <section className="mt-10 rounded-xl border border-primary/40 bg-primary/10 p-6 text-center">
-          <h2 className="text-xl font-semibold">Proteggi le email della tua azienda</h2>
+          <h2 className="text-xl font-semibold">{t.ctaT}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Cifratura end-to-end sul dispositivo, Made in UE. 500 MB gratis per 3 mesi, senza carta di credito.
+            {t.ctaD}
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <Button asChild><Link to="/">Crea l'account</Link></Button>
-            <Button asChild variant="outline"><Link to="/piani">Vedi i piani</Link></Button>
+            <Button asChild><Link to="/">{t.signup}</Link></Button>
+            <Button asChild variant="outline"><Link to="/piani">{t.plans}</Link></Button>
           </div>
         </section>
       </article>
