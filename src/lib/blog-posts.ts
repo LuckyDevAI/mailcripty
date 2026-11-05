@@ -1,3 +1,5 @@
+import { PROVIDER_POST_EN, PROVIDER_POST_IT } from "./blog-posts-provider";
+
 export type BlogBlock =
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
@@ -5,6 +7,9 @@ export type BlogBlock =
 
 export type BlogPost = {
   slug: string;
+  lang?: "it" | "en";
+  /** slug of the same article in the other language */
+  alternate?: string;
   title: string;
   description: string;
   date: string; // ISO
@@ -17,6 +22,8 @@ export type BlogPost = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  PROVIDER_POST_IT,
+  PROVIDER_POST_EN,
   {
     slug: "sicurezza-informazioni-aziendali",
     title: "Sicurezza delle informazioni aziendali: come proteggere i dati nel 2026",

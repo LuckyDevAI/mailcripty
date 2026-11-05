@@ -55,11 +55,11 @@ function BlogIndex() {
             className="panel block p-6 transition-colors hover:border-primary"
           >
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {p.dateLabel} · {p.readMinutes} min di lettura
+              {p.lang === "en" ? "English · " : ""}{p.dateLabel} · {p.readMinutes} {p.lang === "en" ? "min read" : "min di lettura"}
             </p>
             <h2 className="mt-2 text-xl font-semibold">{p.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
-            <span className="mt-3 inline-block text-sm font-medium text-primary">Leggi l'articolo →</span>
+            <span className="mt-3 inline-block text-sm font-medium text-primary">{p.lang === "en" ? "Read the article →" : "Leggi l'articolo →"}</span>
           </Link>
         ))}
       </div>
