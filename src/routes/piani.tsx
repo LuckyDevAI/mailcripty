@@ -24,12 +24,12 @@ export const Route = createFileRoute("/piani")({
       {
         name: "description",
         content:
-          "Free 500 MB gratis, Pro 10 GB a 10 €/anno, Top 50 GB a 40 €/anno ed Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
+          "Prova gratuita di 30 giorni (500 MB), poi Pro 10 GB a 10 €/anno salvo disdetta; Pro 10 GB a 10 €/anno, Top 50 GB a 40 €/anno ed Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
       },
       { property: "og:title", content: "Piani e prezzi — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Scegli lo spazio cifrato: 500 MB gratis, 10 GB a 10 €/anno, 50 GB a 40 €/anno, Enterprise su richiesta.",
+        content: "Prova gratuita di 30 giorni con 500 MB, 10 GB a 10 €/anno, 50 GB a 40 €/anno, Enterprise su richiesta.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://mailcripty.com/piani" },
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/piani")({
           brand: { "@type": "Brand", name: "MAILCRIPTY" },
           url: "https://mailcripty.com/piani",
           offers: [
-            { name: "Free — 500 MB", price: "0" },
+            { name: "Prova gratuita 30 giorni — 500 MB", price: "0" },
             { name: "Pro — 10 GB", price: "10" },
             { name: "Top — 50 GB", price: "40" },
           ].map((o) => ({
@@ -216,9 +216,21 @@ function PricingPage() {
 
 
                 {plan.tier === "free" ? (
-                  <Button asChild className="mt-7 w-full" variant="secondary">
-                    <Link to="/">{t("pricing.startFree")}</Link>
-                  </Button>
+                  user ? (
+                    <Button
+                      className="mt-7 w-full"
+                      variant="secondary"
+                      disabled={busy === plan.tier}
+                      onClick={() => void buy(plan)}
+                    >
+                      {busy === plan.tier && <Loader2 className="size-4 animate-spin" />}
+                      {t("pricing.startFree")}
+                    </Button>
+                  ) : (
+                    <Button asChild className="mt-7 w-full" variant="secondary">
+                      <Link to="/">{t("pricing.startFree")}</Link>
+                    </Button>
+                  )
                 ) : (
                   <Button
                     className="mt-7 w-full"

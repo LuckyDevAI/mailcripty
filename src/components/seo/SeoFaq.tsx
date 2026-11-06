@@ -3,14 +3,14 @@ import { Link } from "@tanstack/react-router";
 export type FaqItem = { q: string; a: string };
 
 export const DESKTOP_FAQ: FaqItem[] = [
-  { q: "L'app desktop di MailCripty è gratuita?", a: "Sì, il client desktop si scarica gratis per Windows, macOS e Linux. Usa lo stesso account del sito: piano Free con 500 MB per 3 mesi, oppure Pro e Top." },
+  { q: "L'app desktop di MailCripty è gratuita?", a: "Sì, il client desktop si scarica gratis per Windows, macOS e Linux. Usa lo stesso account del sito: prova gratuita di 30 giorni con 500 MB, poi Pro (salvo disdetta), oppure Top." },
   { q: "Le email restano cifrate anche sul computer?", a: "Sì. La cifratura end-to-end (AES-256-GCM e RSA-OAEP) avviene sul tuo dispositivo e le chiavi private restano protette dalla Master Password: il server non può leggere i messaggi." },
   { q: "Che differenza c'è tra app desktop e versione web?", a: "Le funzioni sono le stesse. L'app desktop si apre come un programma dedicato, senza schede del browser, ed è comoda per chi lavora tutto il giorno con la posta." },
   { q: "Perché il sistema avvisa che il pacchetto non è firmato?", a: "Alcuni pacchetti non hanno ancora un certificato del produttore. Controlla il codice SHA-256 indicato nella pagina prima di installare." },
 ];
 
 export const PLANS_FAQ: FaqItem[] = [
-  { q: "MailCripty è gratis per sempre?", a: "No. Il piano Free offre 500 MB gratis per 3 mesi, senza carta di credito. Dopo puoi passare a Pro o Top." },
+  { q: "MailCripty è gratis per sempre?", a: "No. Puoi iniziare con una prova gratuita di 30 giorni (500 MB). Al 20° giorno ti mandiamo un'email: dopo 10 giorni parte il piano Pro a 10 € il primo anno, salvo disdetta." },
   { q: "Quanto costano Pro e Top?", a: "Pro costa 10 € e Top 40 € per il primo anno in promozione, poi il rinnovo è ogni 6 mesi. Enterprise per aziende e studi è su preventivo." },
   { q: "Posso disdire quando voglio?", a: "Sì. Gestisci l'abbonamento dal tuo account e i pagamenti passano da Paddle, il rivenditore autorizzato. Le condizioni di rimborso sono nella pagina dedicata." },
   { q: "Tutti i piani hanno la cifratura end-to-end?", a: "Sì, anche il piano Free. Cambia lo spazio disponibile e le funzioni avanzate, non il livello di protezione." },

@@ -18,12 +18,14 @@ const GB = 1024 ** 3;
 export const PLANS: Record<PlanTier, PlanDef> = {
   free: {
     tier: "free",
-    name: "Free",
+    name: "Prova gratuita 30 giorni",
     quotaBytes: 512 * 1024 * 1024,
     quotaLabel: "500 MB",
     priceLabel: "0 €",
     priceEurYear: 0,
-    tagline: "Per iniziare con la posta cifrata",
+    // Prova di 30 giorni con carta: poi parte Pro salvo disdetta.
+    priceId: "mailcripty_pro_trial",
+    tagline: "Prova di 30 giorni, poi Pro (salvo disdetta)",
     features: [
       "500 MB di spazio cifrato",
       "Cifratura E2EE AES-256-GCM",

@@ -1,3 +1,4 @@
+import { TrialGateBanner } from "@/components/mail/TrialGateBanner";
 import { openSearchIndex, type SearchIndex } from "@/lib/searchIndex";
 import { SearchIndexIndicator } from "@/components/mail/SearchIndexIndicator";
 import { RecoveryKitDialog } from "@/components/security/RecoveryKitDialog";
@@ -1750,6 +1751,7 @@ function MailPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <TrialGateBanner />
       <header className="border-b border-border bg-surface/70 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-1.5">

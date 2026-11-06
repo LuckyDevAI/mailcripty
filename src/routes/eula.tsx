@@ -56,7 +56,9 @@ function EulaPage() {
 
       <LegalSection title="4. Piani e pagamenti">
         <p>
-          Il piano Free include 500 MB di spazio cifrato. I piani Pro (10 GB, 10 €/anno) e Top (50 GB,
+          I nuovi account iniziano con una prova gratuita di 30 giorni con 500 MB di spazio
+          cifrato; è richiesto un metodo di pagamento. Al 20° giorno inviamo un promemoria via
+          email; al 30° giorno, salvo disdetta, parte automaticamente il piano Pro. I piani Pro (10 GB, 10 €/anno) e Top (50 GB,
           40 €/anno) hanno durata annuale. Al superamento della quota l'invio di nuovi messaggi
           viene bloccato fino a liberazione di spazio o passaggio a un piano superiore.
         </p>
