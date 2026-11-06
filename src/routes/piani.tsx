@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
+import { isDesktopApp, isMobileApp, openPlansInBrowser } from "@/lib/platform";
 import promoBadge from "@/assets/promo-award-new.png.asset.json";
 import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { BillingDetailsDialog, type BillingData } from "@/components/billing/BillingDetailsDialog";
@@ -69,6 +70,11 @@ function PricingPage() {
   const { openCheckout } = usePaddleCheckout();
   const [user, setUser] = useState<{ id: string; email: string | null } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // Nelle app i pagamenti sono disattivati: si paga solo nel browser.
+  const [appMode, setAppMode] = useState<"web" | "desktop" | "mobile">("web");
+  useEffect(() => {
+    setAppMode(isMobileApp() ? "mobile" : isDesktopApp() ? "desktop" : "web");
+  }, []);
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => {
@@ -215,7 +221,16 @@ function PricingPage() {
                 </ul>
 
 
-                {plan.tier === "free" ? (
+                {appMode === "mobile" ? (
+                  <p className="mt-7 text-center text-xs text-muted-foreground">{t("pricing.mobileNote")}</p>
+                ) : appMode === "desktop" ? (
+                  <div className="mt-7 space-y-2">
+                    <Button className="w-full" variant={plan.highlight ? "default" : "gold"} onClick={openPlansInBrowser}>
+                      {t("pricing.openBrowser")}
+                    </Button>
+                    <p className="text-center text-xs text-muted-foreground">{t("pricing.desktopNote")}</p>
+                  </div>
+                ) : plan.tier === "free" ? (
                   user ? (
                     <Button
                       className="mt-7 w-full"
