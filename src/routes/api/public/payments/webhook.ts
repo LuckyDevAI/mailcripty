@@ -142,7 +142,7 @@ async function handleTransactionCompleted(data: any, env: PaddleEnv) {
   }
 
   const priceExternalId: string | undefined = data.items?.[0]?.price?.importMeta?.externalId;
-  const plan = PLAN_LIST.find((p) => p.priceId && p.priceId === priceExternalId);
+  const plan = PLAN_LIST.find((p) => p.tier !== "free" && p.priceId === (priceExternalId === "mailcripty_pro_trial" ? "mailcripty_pro_yearly" : priceExternalId));
 
   await sendTemplateEmail("invoice", email, {
     idempotencyKey: `invoice-${transactionId}`,
