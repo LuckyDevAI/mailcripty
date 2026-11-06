@@ -25,11 +25,36 @@ const VARS = [
 ];
 const EVT = "mailcripty:font-color";
 
+/** Con i temi chiari le scritte sono nere, sempre: la scelta della palette vale solo nei temi scuri. */
+export const LIGHT_TEXT_COLOR = "#0A0A0A";
+
+/**
+ * Valori effettivi delle variabili di testo.
+ * `light` = tema chiaro attivo; `null` significa "lascia il colore del tema".
+ */
+export function textVarValues(id: string | null, light: boolean): Record<string, string | null> {
+  if (light) {
+    return Object.fromEntries(VARS.map((v) => [v, LIGHT_TEXT_COLOR]));
+  }
+  const c = FONT_COLORS.find((x) => x.id === id);
+  return Object.fromEntries(VARS.map((v) => [v, c ? c.hex : null]));
+}
+
+/** Il tema attivo è chiaro? Lo dice la classe `dark` applicata da `applyTheme`. */
+export function isLightTheme(): boolean {
+  if (typeof document === "undefined") return false;
+  return !document.documentElement.classList.contains("dark");
+}
+
 export function applyFontColor(id: string | null) {
   if (typeof document === "undefined") return;
-  const c = FONT_COLORS.find((x) => x.id === id);
   const s = document.documentElement.style;
-  for (const v of VARS) c ? s.setProperty(v, c.hex) : s.removeProperty(v);
+  const values = textVarValues(id, isLightTheme());
+  for (const v of VARS) {
+    const value = values[v];
+    if (value) s.setProperty(v, value);
+    else s.removeProperty(v);
+  }
 }
 
 export function readFontColor(): string | null {
