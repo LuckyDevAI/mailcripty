@@ -1,3 +1,4 @@
+import { TrialGateBanner } from "@/components/mail/TrialGateBanner";
 import { openSearchIndex, type SearchIndex } from "@/lib/searchIndex";
 import { SearchIndexIndicator } from "@/components/mail/SearchIndexIndicator";
 import { RecoveryKitDialog } from "@/components/security/RecoveryKitDialog";
