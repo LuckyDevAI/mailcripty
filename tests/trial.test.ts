@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRIAL_DAYS, TRIAL_REMINDER_DAY, TRIAL_QUOTA_LABEL, shouldSendTrialReminder } from "./trial";
+import { TRIAL_DAYS, TRIAL_REMINDER_DAY, TRIAL_QUOTA_LABEL, shouldSendTrialReminder } from "../src/lib/trial";
 
 const DAY = 86400000;
 const start = new Date("2026-11-06T12:00:00Z");
