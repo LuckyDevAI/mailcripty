@@ -114,6 +114,43 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           }
         }
 
+        // 2b. Promemoria fine prova gratuita (20° giorno, una sola volta)
+        try {
+          const { shouldSendTrialReminder, TRIAL_DAYS, TRIAL_REMINDER_DAY } = await import("@/lib/trial");
+          const reminderHorizon = new Date(
+            Date.now() + (TRIAL_DAYS - TRIAL_REMINDER_DAY) * 86400000,
+          ).toISOString();
+          const { data: trials } = await supabaseAdmin
+            .from("subscriptions")
+            .select("id, user_id, current_period_end")
+            .eq("status", "trialing")
+            .is("trial_reminder_sent_at", null)
+            .gt("current_period_end", nowIso)
+            .lte("current_period_end", reminderHorizon)
+            .limit(100);
+          for (const t of trials ?? []) {
+            if (!t.current_period_end) continue;
+            const end = new Date(t.current_period_end);
+            if (!shouldSendTrialReminder(end, new Date())) continue;
+            const { data: profile } = await supabaseAdmin
+              .from("profiles").select("email").eq("id", t.user_id).maybeSingle();
+            if (profile?.email) {
+              await sendTemplateEmail("trial-reminder", profile.email, {
+                templateData: {
+                  endDate: end.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }),
+                },
+                idempotencyKey: `trial-reminder-${t.id}`,
+              });
+            }
+            await supabaseAdmin
+              .from("subscriptions")
+              .update({ trial_reminder_sent_at: new Date().toISOString() })
+              .eq("id", t.id);
+          }
+        } catch (e) {
+          console.error("trial reminder failed", e);
+        }
+
         // 3. Risposte automatiche (fuori sede)
         let autoreplies = 0;
         const { data: activeSettings } = await supabaseAdmin
