@@ -75,8 +75,9 @@ function ConditionsPage() {
         </p>
         <p>
           Il rinnovo è automatico alla scadenza. Puoi disattivarlo in qualsiasi momento dalla
-          pagina delle fatture del tuo account; in questo caso il piano scende al piano Free
-          alla fine del periodo già pagato.
+          pagina delle fatture del tuo account; in questo caso l&apos;accesso resta attivo
+          fino alla fine del periodo già pagato. Durante la prova gratuita di 30 giorni puoi
+          disdire senza alcun addebito: ti avvisiamo via email al 20° giorno.
         </p>
         <p>
           Prima dell&apos;acquisto dei piani Pro e Top ti chiediamo i dati fiscali e
