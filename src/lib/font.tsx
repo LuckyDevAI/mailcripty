@@ -1,4 +1,3 @@
-import { applyFontColor, readFontColor } from "@/lib/font-color";
 import {
   createContext,
   useCallback,
@@ -115,7 +114,6 @@ export function FontProvider({ children }: { children: ReactNode }) {
   const [font, setFontState] = useState<FontId>(DEFAULT_FONT);
 
   useEffect(() => {
-    applyFontColor(readFontColor());
     let saved: FontId | null = null;
     try {
       saved = window.localStorage.getItem(STORAGE_KEY) as FontId | null;

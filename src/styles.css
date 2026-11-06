@@ -391,7 +391,8 @@
   --popover: oklch(0.950 0.02 350);
   --popover-foreground: oklch(0.22 0.02 350);
   --primary: oklch(0.68 0.170 350);
-  --primary-foreground: oklch(0.98 0.008 250);
+  /* Etichette scure sopra il rosa: il bianco su questo accento resta sotto il contrasto leggibile. */
+  --primary-foreground: oklch(0.18 0.02 350);
   --secondary: oklch(0.910 0.02 350);
   --secondary-foreground: oklch(0.25 0.02 350);
   --muted: oklch(0.910 0.02 350);
@@ -601,6 +602,29 @@
 .theme-mono {
   --gold: oklch(0.85 0 0);
   --gold-foreground: oklch(0.15 0 0);
+}
+
+/*
+ * Temi chiari: le scritte colorate (accento del tema e oro) diventano nere,
+ * così restano leggibili sui fondi chiari. I colori restano su sfondi, bordi
+ * e pulsanti: solo il testo si scurisce.
+ */
+html:not(.dark) :is(.text-primary, .text-primary\/40, .text-gold) {
+  color: var(--foreground);
+}
+
+/* Titolo con degradato: la parte chiara del degradato si scurisce nei temi chiari. */
+html:not(.dark) .text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--color-foreground),
+    color-mix(in oklab, var(--color-primary) 55%, black)
+  );
+}
+
+/* Il verde di stato (semaforo, spunte) resta verde, ma si scurisce per restare leggibile. */
+html:not(.dark) .text-success {
+  color: color-mix(in oklab, var(--color-success) 65%, black);
 }
 
 /* Campo Messaggio del compositore: stesso colore di surface-raised ma 20% più chiaro, cursore rosso */
