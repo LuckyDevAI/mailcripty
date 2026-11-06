@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { isDesktopApp, isMobileApp, openPlansInBrowser } from "@/lib/platform";
 
 /** Avviso per i nuovi account senza prova attiva: il blocco vero è nel database. */
 export function TrialGateBanner() {
@@ -16,6 +17,16 @@ export function TrialGateBanner() {
   }, []);
 
   if (!noAccess) return null;
+  if (isMobileApp()) {
+    return <div className="border-b border-gold/40 bg-gold/10 px-6 py-3 text-center text-sm text-muted-foreground">{t("pricing.mobileNote")}</div>;
+  }
+  if (isDesktopApp()) {
+    return (
+      <div className="border-b border-gold/40 bg-gold/10 px-6 py-3 text-center text-sm">
+        <button type="button" onClick={openPlansInBrowser} className="font-semibold text-primary underline">{t("pricing.openBrowser")}</button>
+      </div>
+    );
+  }
   return (
     <div className="border-b border-gold/40 bg-gold/10 px-6 py-3 text-center text-sm">
       <span className="font-semibold text-gold">{t("pricing.startFree")}</span>{" "}
