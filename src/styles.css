@@ -603,6 +603,15 @@
   --gold-foreground: oklch(0.15 0 0);
 }
 
+/*
+ * Temi chiari: le scritte colorate (accento del tema e oro) diventano nere,
+ * così restano leggibili sui fondi chiari. I colori restano su sfondi, bordi
+ * e pulsanti: solo il testo si scurisce.
+ */
+html:not(.dark) :is(.text-primary, .text-primary\/40, .text-gold) {
+  color: var(--foreground);
+}
+
 /* Campo Messaggio del compositore: stesso colore di surface-raised ma 20% più chiaro, cursore rosso */
 @utility bg-surface-raised-lighter {
   background-color: color-mix(in oklab, var(--surface-raised) 80%, white);
