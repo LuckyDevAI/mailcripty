@@ -612,6 +612,20 @@ html:not(.dark) :is(.text-primary, .text-primary\/40, .text-gold) {
   color: var(--foreground);
 }
 
+/* Titolo con degradato: la parte chiara del degradato si scurisce nei temi chiari. */
+html:not(.dark) .text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--color-foreground),
+    color-mix(in oklab, var(--color-primary) 55%, black)
+  );
+}
+
+/* Il verde di stato (semaforo, spunte) resta verde, ma si scurisce per restare leggibile. */
+html:not(.dark) .text-success {
+  color: color-mix(in oklab, var(--color-success) 65%, black);
+}
+
 /* Campo Messaggio del compositore: stesso colore di surface-raised ma 20% più chiaro, cursore rosso */
 @utility bg-surface-raised-lighter {
   background-color: color-mix(in oklab, var(--surface-raised) 80%, white);
