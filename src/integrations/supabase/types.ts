@@ -1162,6 +1162,7 @@ export type Database = {
           price_id: string
           product_id: string
           status: string
+          trial_reminder_sent_at: string | null
           updated_at: string
           user_id: string
         }
@@ -1177,6 +1178,7 @@ export type Database = {
           price_id: string
           product_id: string
           status?: string
+          trial_reminder_sent_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -1192,6 +1194,7 @@ export type Database = {
           price_id?: string
           product_id?: string
           status?: string
+          trial_reminder_sent_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1384,6 +1387,7 @@ export type Database = {
         Args: { check_env?: string; user_uuid: string }
         Returns: boolean
       }
+      has_mail_access: { Args: { _user_id: string }; Returns: boolean }
       has_org_role: {
         Args: {
           _org_id: string
@@ -1423,6 +1427,7 @@ export type Database = {
         }[]
       }
       mc_canon_address: { Args: { _addr: string }; Returns: string }
+      my_mail_access: { Args: never; Returns: boolean }
       plan_quota_bytes: {
         Args: { _plan: Database["public"]["Enums"]["plan_tier"] }
         Returns: number
