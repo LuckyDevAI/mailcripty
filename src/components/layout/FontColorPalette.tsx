@@ -1,9 +1,11 @@
 import { Check, RotateCcw } from "lucide-react";
 import { FONT_COLORS, useFontColor } from "@/lib/font-color";
+import { useTheme } from "@/lib/theme";
 
 /** Palette del colore dei caratteri, indipendente dal tema. */
 export function FontColorPalette({ className = "" }: { className?: string }) {
   const { color, setColor } = useFontColor();
+  const { mode } = useTheme();
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <span className="text-xs text-muted-foreground">Colore:</span>
@@ -34,6 +36,11 @@ export function FontColorPalette({ className = "" }: { className?: string }) {
       >
         <RotateCcw className="size-3" /> Tema
       </button>
+      {mode === "light" ? (
+        <span className="w-full text-[11px] leading-tight text-muted-foreground">
+          Nei temi chiari il testo è nero: la scelta qui vale nei temi scuri.
+        </span>
+      ) : null}
     </div>
   );
 }

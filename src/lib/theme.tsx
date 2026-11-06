@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { applyFontColor, readFontColor } from "@/lib/font-color";
 
 export type ThemeId =
   | "default"
@@ -69,6 +70,8 @@ function applyTheme(id: ThemeId) {
   if (id !== "default") root.classList.add(`theme-${id}`);
   const def = THEMES.find((t) => t.id === id);
   root.classList.toggle("dark", (def?.mode ?? "dark") === "dark");
+  // Il colore effettivo delle scritte segue il tema: nero fisso nei temi chiari.
+  applyFontColor(readFontColor());
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
