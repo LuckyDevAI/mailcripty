@@ -48,3 +48,6 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 - In Gradle build scripts, wrap DSL numeric expressions in full parentheses (`versionCode((expr).toInteger())`, never `versionCode (expr).toInteger()`): Groovy parses the spaced form as a chained call on the DSL method's null return and the AAB build dies with a NullPointerException.
 
 - Payments run only in the web browser on mailcripty.com: Android (Capacitor) hides checkout and Electron opens /piani externally via a fixed-URL IPC, to stay compliant with store policies.
+
+## Themes
+- Light themes always show text in a dark color: the font-color palette applies only while the `dark` class is present, and accent/gold/gradient text is darkened by unlayered `html:not(.dark)` rules in `src/styles.css` — keep those overrides outside `@layer`, because unlayered CSS beats Tailwind's layered utilities.
