@@ -1,4 +1,9 @@
-const { app, BrowserWindow, Menu, shell, session, dialog, net, Notification } = require("electron");
+const { app, BrowserWindow, Menu, shell, session, dialog, net, Notification, ipcMain } = require("electron");
+
+// URL fisso: il contenuto web non può far aprire indirizzi arbitrari.
+ipcMain.on("open-plans-in-browser", () => {
+  shell.openExternal("https://mailcripty.com/piani");
+});
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
