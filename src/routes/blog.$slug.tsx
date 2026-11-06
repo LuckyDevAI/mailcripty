@@ -115,8 +115,8 @@ function BlogPostPage() {
   const p = Route.useLoaderData();
   const en = p.lang === "en";
   const t = en
-    ? { guide: "Guide", read: "min read", summary: "Key takeaways", toc: "Table of contents", faq: "Frequently asked questions", more: "Learn more", code: "cryptographic code", gdpr: "GDPR compliance", pros: "MailCripty for professionals", ctaT: "Protect your company email", ctaD: "End-to-end encryption on your device, made in the EU. 500 MB free for 3 months, no credit card.", signup: "Create your account", plans: "See plans", other: "Leggi in italiano" }
-    : { guide: "Guida", read: "min di lettura", summary: "In sintesi", toc: "Indice", faq: "Domande frequenti", more: "Approfondisci", code: "codice crittografico", gdpr: "conformità GDPR", pros: "MailCripty per professionisti", ctaT: "Proteggi le email della tua azienda", ctaD: "Cifratura end-to-end sul dispositivo, Made in UE. 500 MB gratis per 3 mesi, senza carta di credito.", signup: "Crea l'account", plans: "Vedi i piani", other: "Read in English" };
+    ? { guide: "Guide", read: "min read", summary: "Key takeaways", toc: "Table of contents", faq: "Frequently asked questions", more: "Learn more", code: "cryptographic code", gdpr: "GDPR compliance", pros: "MailCripty for professionals", ctaT: "Protect your company email", ctaD: "End-to-end encryption on your device, made in the EU. Start your 30-day free trial (500 MB); Pro follows unless you cancel.", signup: "Create your account", plans: "See plans", other: "Leggi in italiano" }
+    : { guide: "Guida", read: "min di lettura", summary: "In sintesi", toc: "Indice", faq: "Domande frequenti", more: "Approfondisci", code: "codice crittografico", gdpr: "conformità GDPR", pros: "MailCripty per professionisti", ctaT: "Proteggi le email della tua azienda", ctaD: "Cifratura end-to-end sul dispositivo, Made in UE. Inizia la tua prova gratuita di 30 giorni (500 MB); poi parte Pro, salvo disdetta.", signup: "Crea l'account", plans: "Vedi i piani", other: "Read in English" };
   return (
     <BlogShell lang={en ? "en" : "it"}>
       <nav className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
