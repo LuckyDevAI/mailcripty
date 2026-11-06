@@ -391,7 +391,8 @@
   --popover: oklch(0.950 0.02 350);
   --popover-foreground: oklch(0.22 0.02 350);
   --primary: oklch(0.68 0.170 350);
-  --primary-foreground: oklch(0.98 0.008 250);
+  /* Etichette scure sopra il rosa: il bianco su questo accento resta sotto il contrasto leggibile. */
+  --primary-foreground: oklch(0.18 0.02 350);
   --secondary: oklch(0.910 0.02 350);
   --secondary-foreground: oklch(0.25 0.02 350);
   --muted: oklch(0.910 0.02 350);
