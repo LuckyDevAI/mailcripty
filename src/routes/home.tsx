@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteNav } from "@/components/layout/SiteNav";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { proText } from "@/lib/i18n-professionals";
 import { useI18n } from "@/lib/i18n";
@@ -109,9 +110,7 @@ function HomeLanding() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Logo size={36} withWordmark tagline />
           <nav className="flex items-center gap-2">
-            <Link to="/piani" className="hidden font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground sm:inline">
-              {t("home.nav.plans")}
-            </Link>
+            <SiteNav className="hidden md:flex" />
             <LanguagePicker />
             <Button asChild variant="gold" size="sm">
               <Link to="/">{t("home.nav.create")}</Link>

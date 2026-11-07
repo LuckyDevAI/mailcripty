@@ -2,6 +2,7 @@ import { SeoFaq, DESKTOP_FAQ } from "@/components/seo/SeoFaq";
 import { createFileRoute } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteNav } from "@/components/layout/SiteNav";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
 
@@ -33,6 +34,7 @@ function DesktopPage() {
       <header className="border-b border-border bg-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Logo size={36} withWordmark tagline />
+          <SiteNav className="hidden sm:flex" />
         </div>
       </header>
       <main className="grid-lines flex-1 py-10">

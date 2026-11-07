@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Download } from "lucide-react";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -13,7 +14,12 @@ export function BlogShell({ children, lang = "it" }: { children: ReactNode; lang
           </Link>
           <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
             <Link to="/blog" className="hover:text-foreground">Blog</Link>
-            <Link to="/" className="hover:text-foreground">Torna al sito</Link>
+            <Link to="/piani" className="hover:text-foreground">{lang === "en" ? "Pricing" : "Prezzi"}</Link>
+            <Link to="/desktop" className="inline-flex items-center gap-1.5 hover:text-foreground">
+              <Download className="size-3.5" />
+              Download
+            </Link>
+            <Link to="/" className="hidden hover:text-foreground sm:inline">{lang === "en" ? "Back to site" : "Torna al sito"}</Link>
           </div>
         </div>
       </header>
