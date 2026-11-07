@@ -5,6 +5,7 @@ import { Check, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteNav } from "@/components/layout/SiteNav";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { PLAN_LIST, type PlanDef } from "@/lib/plans";
 import { toast } from "sonner";
