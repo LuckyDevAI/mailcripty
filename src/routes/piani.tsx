@@ -138,12 +138,12 @@ function PricingPage() {
       )}
       <PaymentTestModeBanner />
       <header className="border-b border-border bg-surface/60 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Link to="/">
             <Logo size={36} withWordmark tagline />
           </Link>
           <div className="flex items-center gap-4">
-            <SiteNav className="hidden sm:flex" />
+            <SiteNav />
             <Link
               to="/"
               className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground"

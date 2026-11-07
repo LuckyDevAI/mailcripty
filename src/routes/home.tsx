@@ -107,10 +107,10 @@ function HomeLanding() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="relative z-50 border-b border-border bg-surface/60 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Logo size={36} withWordmark tagline />
           <nav className="flex items-center gap-2">
-            <SiteNav className="hidden md:flex" />
+            <SiteNav />
             <LanguagePicker />
             <Button asChild variant="gold" size="sm">
               <Link to="/">{t("home.nav.create")}</Link>
