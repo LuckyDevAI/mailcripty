@@ -9,10 +9,6 @@ export function SiteNav({ className = "" }: { className?: string }) {
   const { t } = useI18n();
   return (
     <nav className={`flex flex-wrap items-center gap-3 sm:gap-4 ${className}`}>
-      <Link to="/blog" className={linkClass}>
-        <Newspaper className="size-3.5" />
-        {t("nav.blog")}
-      </Link>
       <Link to="/piani" className={linkClass}>
         <Tag className="size-3.5" />
         {t("nav.pricing")}
@@ -20,6 +16,10 @@ export function SiteNav({ className = "" }: { className?: string }) {
       <Link to="/desktop" className={linkClass}>
         <Download className="size-3.5" />
         {t("nav.download")}
+      </Link>
+      <Link to="/blog" className={linkClass}>
+        <Newspaper className="size-3.5" />
+        {t("nav.blog")}
       </Link>
     </nav>
   );
