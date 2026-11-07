@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Loader2, Mail, Send, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteNav } from "@/components/layout/SiteNav";
 import { Button } from "@/components/ui/button";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { resetTurnstile } from "@/lib/turnstile";
@@ -97,12 +98,15 @@ function ContactPage() {
           <Link to="/">
             <Logo size={36} withWordmark tagline />
           </Link>
-          <a
-            href="mailto:info@mailcripty.com"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <Mail className="size-4" /> info@mailcripty.com
-          </a>
+          <div className="flex items-center gap-4">
+            <SiteNav className="hidden sm:flex" />
+            <a
+              href="mailto:info@mailcripty.com"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Mail className="size-4" /> info@mailcripty.com
+            </a>
+          </div>
         </div>
       </header>
 

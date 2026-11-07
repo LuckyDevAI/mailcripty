@@ -109,9 +109,7 @@ function HomeLanding() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Logo size={36} withWordmark tagline />
           <nav className="flex items-center gap-2">
-            <Link to="/piani" className="hidden font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground sm:inline">
-              {t("home.nav.plans")}
-            </Link>
+            <SiteNav className="hidden md:flex" />
             <LanguagePicker />
             <Button asChild variant="gold" size="sm">
               <Link to="/">{t("home.nav.create")}</Link>

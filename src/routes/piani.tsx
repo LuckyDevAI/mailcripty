@@ -141,12 +141,15 @@ function PricingPage() {
           <Link to="/">
             <Logo size={36} withWordmark tagline />
           </Link>
-          <Link
-            to="/"
-            className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground"
-          >
-            {t("nav.signin")}
-          </Link>
+          <div className="flex items-center gap-4">
+            <SiteNav className="hidden sm:flex" />
+            <Link
+              to="/"
+              className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground"
+            >
+              {t("nav.signin")}
+            </Link>
+          </div>
         </div>
       </header>
 

@@ -10,6 +10,7 @@ import { Fingerprint, KeyRound, Lock, MailCheck, ServerOff, ShieldCheck, Sparkle
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteNav } from "@/components/layout/SiteNav";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
@@ -219,9 +220,12 @@ function Landing() {
       <header className="border-b border-border bg-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Logo size={36} withWordmark tagline />
-          <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground sm:inline">
-            {t("nav.zk")}
-          </span>
+          <div className="flex items-center gap-4">
+            <SiteNav className="hidden md:flex" />
+            <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground lg:inline">
+              {t("nav.zk")}
+            </span>
+          </div>
         </div>
       </header>
       <main className="grid-lines flex-1">
