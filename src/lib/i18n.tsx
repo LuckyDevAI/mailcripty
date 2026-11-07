@@ -45,6 +45,9 @@ const en: Dict = {
   "contact.topic.privacy": "Privacy / GDPR",
   "nav.zk": "zero-knowledge",
   "nav.signin": "Sign in",
+  "nav.blog": "Blog",
+  "nav.pricing": "Pricing",
+  "nav.download": "Download",
   "hero.badge": "end-to-end encrypted",
   "hero.desc":
     "Real end-to-end encrypted email. Keys are generated in your browser: the server only stores encrypted blobs that nobody — not even us — can read.",
@@ -210,6 +213,9 @@ const it: Dict = {
   "contact.topic.privacy": "Privacy / GDPR",
   "nav.zk": "zero-knowledge",
   "nav.signin": "Accedi",
+  "nav.blog": "Blog",
+  "nav.pricing": "Prezzi",
+  "nav.download": "Download",
   "hero.badge": "end-to-end encrypted",
   "hero.desc":
     "Posta elettronica con cifratura end-to-end reale.\nLe chiavi si generano nel tuo browser: il server custodisce soltanto blob cifrati che nessuno può leggere.\nNemmeno noi.",
@@ -375,6 +381,9 @@ const es: Dict = {
   "contact.topic.tecnico": "Problema técnico",
   "contact.topic.privacy": "Privacidad / RGPD",
   "nav.signin": "Entrar",
+  "nav.blog": "Blog",
+  "nav.pricing": "Precios",
+  "nav.download": "Descargar",
   "hero.desc":
     "Correo con cifrado de extremo a extremo real. Las claves se generan en tu navegador: el servidor solo guarda bloques cifrados que nadie —ni nosotros— puede leer.",
   "feat.hybrid.t": "Cifrado híbrido",
@@ -540,6 +549,9 @@ const fr: Dict = {
   "contact.topic.tecnico": "Problème technique",
   "contact.topic.privacy": "Confidentialité / RGPD",
   "nav.signin": "Se connecter",
+  "nav.blog": "Blog",
+  "nav.pricing": "Tarifs",
+  "nav.download": "Télécharger",
   "hero.desc":
     "Une messagerie réellement chiffrée de bout en bout. Les clés sont générées dans votre navigateur : le serveur ne conserve que des blocs chiffrés illisibles, même pour nous.",
   "feat.hybrid.t": "Chiffrement hybride",
@@ -705,6 +717,9 @@ const de: Dict = {
   "contact.topic.tecnico": "Technisches Problem",
   "contact.topic.privacy": "Datenschutz / DSGVO",
   "nav.signin": "Anmelden",
+  "nav.blog": "Blog",
+  "nav.pricing": "Preise",
+  "nav.download": "Download",
   "hero.desc":
     "Echte Ende-zu-Ende-verschlüsselte E-Mail. Die Schlüssel entstehen in deinem Browser: der Server speichert nur verschlüsselte Blobs, die niemand – auch wir nicht – lesen kann.",
   "feat.hybrid.t": "Hybride Verschlüsselung",
@@ -870,6 +885,9 @@ const pt: Dict = {
   "contact.topic.tecnico": "Problema técnico",
   "contact.topic.privacy": "Privacidade / RGPD",
   "nav.signin": "Entrar",
+  "nav.blog": "Blog",
+  "nav.pricing": "Preços",
+  "nav.download": "Baixar",
   "hero.desc":
     "E-mail com cifragem ponta a ponta real. As chaves são geradas no teu navegador: o servidor guarda apenas blobs cifrados que ninguém — nem nós — consegue ler.",
   "feat.hybrid.t": "Cifragem híbrida",
@@ -1035,6 +1053,9 @@ const ru: Dict = {
   "contact.topic.tecnico": "Техническая проблема",
   "contact.topic.privacy": "Конфиденциальность / GDPR",
   "nav.signin": "Войти",
+  "nav.blog": "Блог",
+  "nav.pricing": "Цены",
+  "nav.download": "Скачать",
   "hero.desc":
     "Настоящая сквозная шифрованная почта. Ключи создаются в вашем браузере: сервер хранит только зашифрованные блоки, которые никто — даже мы — не может прочитать.",
   "feat.hybrid.t": "Гибридное шифрование",
@@ -1200,6 +1221,9 @@ const zh: Dict = {
   "contact.topic.tecnico": "技术问题",
   "contact.topic.privacy": "隐私 / GDPR",
   "nav.signin": "登录",
+  "nav.blog": "博客",
+  "nav.pricing": "价格",
+  "nav.download": "下载",
   "hero.desc":
     "真正的端到端加密邮件。密钥在你的浏览器中生成：服务器只保存加密数据块，任何人——包括我们——都无法读取。",
   "feat.hybrid.t": "混合加密",
@@ -1361,6 +1385,9 @@ const hi: Dict = {
   "contact.topic.tecnico": "तकनीकी समस्या",
   "contact.topic.privacy": "गोपनीयता / GDPR",
   "nav.signin": "साइन इन",
+  "nav.blog": "ब्लॉग",
+  "nav.pricing": "कीमतें",
+  "nav.download": "डाउनलोड",
   "hero.desc":
     "असली एंड-टू-एंड एन्क्रिप्टेड ईमेल। कुंजियाँ आपके ब्राउज़र में बनती हैं: सर्वर पर सिर्फ़ एन्क्रिप्टेड डेटा रहता है, जिसे कोई भी — हम भी नहीं — पढ़ नहीं सकता।",
   "feat.hybrid.t": "हाइब्रिड एन्क्रिप्शन",
@@ -1526,6 +1553,9 @@ const bn: Dict = {
   "contact.topic.tecnico": "কারিগরি সমস্যা",
   "contact.topic.privacy": "গোপনীয়তা / GDPR",
   "nav.signin": "সাইন ইন",
+  "nav.blog": "ব্লগ",
+  "nav.pricing": "মূল্য",
+  "nav.download": "ডাউনলোড",
   "hero.desc":
     "সত্যিকারের এন্ড-টু-এন্ড এনক্রিপ্টেড ইমেইল। কী তৈরি হয় আপনার ব্রাউজারে: সার্ভারে শুধু এনক্রিপ্ট করা ব্লব থাকে, যা কেউ — এমনকি আমরাও — পড়তে পারি না।",
   "feat.hybrid.t": "হাইব্রিড এনক্রিপশন",
