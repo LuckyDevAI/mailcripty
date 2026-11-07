@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteNav } from "@/components/layout/SiteNav";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { proText } from "@/lib/i18n-professionals";
 import { useI18n } from "@/lib/i18n";
