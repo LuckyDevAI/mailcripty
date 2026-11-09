@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Creare l’azienda Apprentice separata da Fastiseasy e collegare apprentice.technology in attesa di verifica.
+- [x] Creare l’azienda Apprentice separata da Fastiseasy e collegare apprentice.technology in attesa di verifica.
 - [ ] Verificare la posta di apprentice.technology e confermare l’azienda nel pannello autenticato.
 
 - [x] Leggere per intero https://proton.me/mail/pricing e allineare i confronti della campagna (fatto 2026-10-30, prezzi in euro e limiti del Free)
