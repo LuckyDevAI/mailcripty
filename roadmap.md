@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Creare l’azienda Apprentice separata da Fastiseasy e collegare apprentice.technology in attesa di verifica.
+- [ ] Verificare la posta di apprentice.technology e confermare l’azienda nel pannello autenticato.
+
 - [x] Leggere per intero https://proton.me/mail/pricing e allineare i confronti della campagna (fatto 2026-10-30, prezzi in euro e limiti del Free)
 - [x] Verificare con le immagini caricate se il piano gratuito Proton è davvero senza scadenza e correggere il rapporto (fatto 2026-10-30)
 - [x] Avere uno screenshot reale della cassetta postale (fatto 2026-10-30: inbox reale dello studio legale)
