@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Creare l’azienda Apprentice separata da Fastiseasy e collegare apprentice.technology in attesa di verifica.
+- [x] Confermare Apprentice nel pannello autenticato con il dominio pending e l’amministratore luca@apprentice.technology.
+- [ ] Attivare la posta di apprentice.technology — mancano i permessi Cloudflare Email Routing e Zone Settings; richiedere conferma dei record/regola prima di modificarli.
+
 - [x] Leggere per intero https://proton.me/mail/pricing e allineare i confronti della campagna (fatto 2026-10-30, prezzi in euro e limiti del Free)
 - [x] Verificare con le immagini caricate se il piano gratuito Proton è davvero senza scadenza e correggere il rapporto (fatto 2026-10-30)
 - [x] Avere uno screenshot reale della cassetta postale (fatto 2026-10-30: inbox reale dello studio legale)
