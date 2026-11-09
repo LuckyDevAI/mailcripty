@@ -1,8 +1,10 @@
 # Roadmap
 
 - [x] Creare l’azienda Apprentice separata da Fastiseasy e collegare apprentice.technology in attesa di verifica.
-- [x] Confermare Apprentice nel pannello autenticato con il dominio pending e l’amministratore luca@apprentice.technology.
-- [ ] Attivare la posta di apprentice.technology — permessi Cloudflare aggiornati; serve conferma dell’aggiunta dei record email e dell’inoltro a MailCripty.
+- [x] Confermare Apprentice nel pannello autenticato; amministratore aggiornato ad admin.dev.ai@apprentice.technology.
+- [x] Attivare la posta di apprentice.technology — MX/SPF/DKIM/DMARC e dieci regole Cloudflare attivi.
+- [x] Collegare alla cassetta admin.dev.ai i prefissi algeri1010, amministra, manager010, manager030, admin.dev.ai, info, support, social, user102030 e algeri5050 su apprentice.technology, sostituendo luca.
+- [x] Verificare i dieci indirizzi con 12 test autenticati e la consegna interna con messaggio di prova (200 OK); invio SMTP esterno non verificabile dal sandbox, rifiutato per reverse DNS.
 
 - [x] Leggere per intero https://proton.me/mail/pricing e allineare i confronti della campagna (fatto 2026-10-30, prezzi in euro e limiti del Free)
 - [x] Verificare con le immagini caricate se il piano gratuito Proton è davvero senza scadenza e correggere il rapporto (fatto 2026-10-30)
