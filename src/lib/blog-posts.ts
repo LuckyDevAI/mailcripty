@@ -1,9 +1,11 @@
 import { PROVIDER_POST_EN, PROVIDER_POST_IT } from "./blog-posts-provider";
 import { SECURITY_POST_EN } from "./blog-posts-security-en";
+import { PRIVACY_POST_EN, PRIVACY_POST_IT } from "./blog-posts-privacy";
 
 export type BlogBlock =
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
+  | { type: "image"; src: string; alt: string }
   | { type: "table"; head: string[]; rows: string[][] };
 
 export type BlogPost = {
@@ -11,6 +13,7 @@ export type BlogPost = {
   lang?: "it" | "en";
   /** slug of the same article in the other language */
   alternate?: string;
+  author?: string;
   title: string;
   description: string;
   date: string; // ISO
@@ -23,6 +26,8 @@ export type BlogPost = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  PRIVACY_POST_IT,
+  PRIVACY_POST_EN,
   PROVIDER_POST_IT,
   PROVIDER_POST_EN,
   SECURITY_POST_EN,
