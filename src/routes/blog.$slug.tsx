@@ -47,7 +47,9 @@ export const Route = createFileRoute("/blog/$slug")({
             datePublished: p.date,
             inLanguage: en ? "en-US" : "it-IT",
             mainEntityOfPage: url,
-            author: { "@type": "Organization", name: "MailCripty", url: "https://mailcripty.com" },
+            author: p.author
+              ? { "@type": "Person", name: p.author }
+              : { "@type": "Organization", name: "MailCripty", url: "https://mailcripty.com" },
             publisher: { "@type": "Organization", name: "MailCripty", url: "https://mailcripty.com" },
           }),
         },
@@ -89,6 +91,12 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function Block({ b }: { b: BlogBlock }) {
   if (b.type === "p") return <p>{b.text}</p>;
+  if (b.type === "image")
+    return (
+      <figure>
+        <img src={b.src} alt={b.alt} loading="lazy" decoding="async" width={1536} height={1024} className="h-auto w-full rounded-lg" />
+      </figure>
+    );
   if (b.type === "ul")
     return (
       <ul className="list-disc space-y-1 pl-5">
@@ -125,7 +133,7 @@ function BlogPostPage() {
       <article>
         <h1 className="mt-3 text-3xl font-semibold leading-tight">{p.title}</h1>
         <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-          <time dateTime={p.date}>{p.dateLabel}</time> · {p.readMinutes} {t.read}
+          <time dateTime={p.date}>{p.dateLabel}</time> · {p.readMinutes} {t.read}{p.author ? ` · ${p.author}` : ""}
         </p>
         {p.alternate && (
           <Link to="/blog/$slug" params={{ slug: p.alternate }} hrefLang={en ? "it" : "en"} className="mt-2 inline-block text-sm text-primary underline">{t.other}</Link>
