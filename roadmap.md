@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Aggiungere al blog la guida sulla privacy delle email per grandi patrimoni in inglese e italiano, con verifica dei contenuti, immagini e collegamento tra le lingue.
+- [ ] Verificare l’apertura dei due articoli dal blog, il cambio lingua e i dati per i motori di ricerca.
+
 - [x] Creare l’azienda Apprentice separata da Fastiseasy e collegare apprentice.technology in attesa di verifica.
 - [x] Confermare Apprentice nel pannello autenticato; amministratore aggiornato ad admin.dev.ai@apprentice.technology.
 - [x] Attivare la posta di apprentice.technology — MX/SPF/DKIM/DMARC e dieci regole Cloudflare attivi.
