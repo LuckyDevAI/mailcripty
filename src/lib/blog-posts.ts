@@ -1,6 +1,7 @@
 import { PROVIDER_POST_EN, PROVIDER_POST_IT } from "./blog-posts-provider";
 import { SECURITY_POST_EN } from "./blog-posts-security-en";
 import { PRIVACY_POST_EN, PRIVACY_POST_IT } from "./blog-posts-privacy";
+import { WINDOWS_POST_EN, WINDOWS_POST_IT } from "./blog-posts-windows";
 
 export type BlogBlock =
   | { type: "p"; text: string }
@@ -26,6 +27,8 @@ export type BlogPost = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  WINDOWS_POST_IT,
+  WINDOWS_POST_EN,
   PRIVACY_POST_IT,
   PRIVACY_POST_EN,
   PROVIDER_POST_IT,
