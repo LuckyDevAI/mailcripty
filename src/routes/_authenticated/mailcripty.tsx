@@ -1237,6 +1237,15 @@ function MailPage() {
       if (current !== id) return current;
       const idx = visible.findIndex((m) => m.id === id);
       if (idx < 0) return null;
+      const cur = visible[idx];
+      const t = (m: { created_at?: string | null }) => new Date(m.created_at ?? 0).getTime();
+      const unread = visible
+        .filter((m) => m.id !== id && !m.read_at)
+        .sort((a, b) => t(a) - t(b));
+      if (unread.length) {
+        const after = unread.find((m) => t(m) >= t(cur));
+        return (after ?? unread[0]).id;
+      }
       const next = visible[idx + 1] ?? visible[idx - 1] ?? null;
       return next ? next.id : null;
     });
