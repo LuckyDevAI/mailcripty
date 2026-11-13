@@ -109,7 +109,7 @@ import {
   readVaultSession,
   saveVaultSession,
 } from "@/lib/vaultSession";
-import { Fingerprint, AlertTriangle, Mail, MailOpen } from "lucide-react";
+import { Fingerprint, AlertTriangle, Mail, MailOpen, Maximize2, Minimize2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
 import { listMySenderAddresses } from "@/lib/org.functions";
@@ -278,6 +278,7 @@ function MailPage() {
   const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [composeOpen, setComposeOpen] = useState(false);
+  const [composeFull, setComposeFull] = useState(false);
   const [useSignature, setUseSignature] = useState(true);
   const [sending, setSending] = useState(false);
   const spamGuard = useSpamGuard({ maxSends: 5, windowMs: 60_000 });
@@ -1785,16 +1786,27 @@ function MailPage() {
 
       <div
         className={`mx-auto grid w-full max-w-[100rem] flex-1 gap-6 px-6 py-8 ${
-          composeOpen ? "lg:grid-cols-[340px_minmax(0,1fr)]" : "lg:grid-cols-1"
+          composeOpen && !composeFull ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : "lg:grid-cols-1"
         }`}
       >
         {composeOpen ? (
-        <section className="panel order-2 min-w-0 h-fit p-6 lg:order-1">
+        <section className="panel order-1 min-w-0 h-fit p-6 lg:order-2">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Send className="size-4 text-primary" />{" "}
               {replyTo ? "Risposta" : draftId ? "Bozza in corso" : "Nuovo messaggio"}
             </h2>
+            <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden h-7 gap-1 px-2 text-xs lg:inline-flex"
+              onClick={() => setComposeFull((v) => !v)}
+              title={composeFull ? "Riduci a 2/3" : "Pagina intera"}
+            >
+              {composeFull ? <Minimize2 className="size-3" /> : <Maximize2 className="size-3" />}
+              {composeFull ? "Riduci" : "Pagina intera"}
+            </Button>
             <Button
               variant="ghost"
               size="sm"
@@ -1803,6 +1815,7 @@ function MailPage() {
             >
               <X className="size-3" /> Chiudi
             </Button>
+            </div>
           </div>
 
 
@@ -2092,7 +2105,7 @@ function MailPage() {
         </section>
         ) : null}
 
-        <section className="panel order-1 min-w-0 p-6 lg:order-2">
+        <section className={`panel order-2 min-w-0 p-6 lg:order-1 ${composeOpen && composeFull ? "lg:hidden" : ""}`}>
           <div className="flex flex-wrap items-center gap-4">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Inbox className="size-4 text-primary" /> Messaggi
