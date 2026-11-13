@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { TURNSTILE_ENABLED } from "@/lib/turnstile";
+import { supabase } from "@/integrations/supabase/client";
 
 export const SUPPORT_CHAT_EVENT = "mailcripty:open-support";
 
@@ -50,9 +51,12 @@ export function SupportChat() {
       for (let i = 0; i < 60 && !tokenRef.current; i++) await new Promise((r) => setTimeout(r, 250));
     }
     try {
+      const { data: sess } = await supabase.auth.getSession();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (sess.session?.access_token) headers['Authorization'] = `Bearer ${sess.session.access_token}`;
       let res = await fetch("/api/support-chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ messages: next, token: tokenRef.current || token, session: sessionRef.current, lang }),
       });
       // Sessione anti-robot scaduta (30 min): ripropone il controllo e riprova una volta.
@@ -64,7 +68,7 @@ export function SupportChat() {
         if (tokenRef.current) {
           res = await fetch("/api/support-chat", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers,
             body: JSON.stringify({ messages: next, token: tokenRef.current, session: "", lang }),
           });
         }

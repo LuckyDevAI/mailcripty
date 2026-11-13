@@ -220,12 +220,18 @@ export const setOrgDomainStatus = createServerFn({ method: 'POST' })
     const supabase = (context as never as Ctx).supabase
     const { data: domainRow, error: domainError } = await supabase
       .from('org_domains')
-      .select('org_id')
+      .select('org_id, domain')
       .eq('id', data.domainId)
       .maybeSingle()
     if (domainError) throw new Error(domainError.message)
     if (!domainRow) throw new Error('Dominio non trovato')
     await assertOrgAdmin(context as never as Ctx, domainRow.org_id)
+
+    // L'attivazione richiede sempre la verifica DNS lato server.
+    if (data.status === 'active') {
+      const check = await runDnsCheck(domainSchema.parse(domainRow.domain))
+      if (!check.allOk) throw new Error('Verifica DNS non superata: configura MX, SPF e DMARC prima di attivare il dominio')
+    }
 
     const { error } = await supabase
       .from('org_domains')
@@ -412,7 +418,11 @@ async function dohQuery(name: string, type: 'MX' | 'TXT'): Promise<string[]> {
 export const checkDomainDns = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
   .inputValidator((input: { domain: string }) => ({ domain: domainSchema.parse(input.domain) }))
-  .handler(async ({ data }): Promise<DnsCheck> => {
+  .handler(async ({ data }): Promise<DnsCheck> => runDnsCheck(data.domain))
+
+async function runDnsCheck(domain: string): Promise<DnsCheck> {
+  const data = { domain }
+  {
     const [mx, txt, dmarc, dkim] = await Promise.all([
       dohQuery(data.domain, 'MX'),
       dohQuery(data.domain, 'TXT'),
@@ -428,7 +438,8 @@ export const checkDomainDns = createServerFn({ method: 'POST' })
       dkim: { ok: dkim.length > 0, found: dkim },
     }
     return { ...check, allOk: check.mx.ok && check.spf.ok && check.dmarc.ok }
-  })
+  }
+}
 
 export type MyMailbox = {
   id: string | null

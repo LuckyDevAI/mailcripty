@@ -91,6 +91,20 @@ export const Route = createFileRoute('/api/support-chat')({
         const key = process.env['LOVABLE_API_KEY']
         if (!key) return Response.json({ error: 'AI non configurata' }, { status: 500 })
 
+        // La chat usa un servizio AI a consumo: solo utenti autenticati.
+        const auth = request.headers.get('authorization') ?? ''
+        const jwt = auth.startsWith('Bearer ') ? auth.slice(7) : ''
+        if (!jwt)
+          return Response.json({ error: 'Accedi al tuo account per usare la chat, oppure scrivi a info@mailcripty.com.' }, { status: 401 })
+        {
+          const u = await fetch(`${process.env['SUPABASE_URL']}/auth/v1/user`, {
+            headers: { apikey: process.env['SUPABASE_PUBLISHABLE_KEY'] ?? '', Authorization: `Bearer ${jwt}` },
+          })
+          const user = u.ok ? ((await u.json()) as { id?: string }) : null
+          if (!user?.id)
+            return Response.json({ error: 'Accedi al tuo account per usare la chat, oppure scrivi a info@mailcripty.com.' }, { status: 401 })
+        }
+
         let body: { messages?: Msg[]; token?: string; session?: string; lang?: string }
         try {
           body = (await request.json()) as { messages?: Msg[]; token?: string; session?: string; lang?: string }
