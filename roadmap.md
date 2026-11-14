@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Creare edizioni internazionale .com ed europea .eu sulla stessa piattaforma, con account condivisi e lingua iniziale dedicata.
+- [ ] Collegare mailcripty.eu acquistato su IONOS e mantenere entrambe le edizioni senza redirect verso il dominio principale.
+- [ ] Predisporre indirizzi e alias @mailcripty.eu e verificarne i controlli senza alterare gli account esistenti.
+- [ ] Verificare le due edizioni, le traduzioni e l'accesso con test automatici e browser.
+
 - [x] Aggiungere al blog la guida sulla privacy delle email per grandi patrimoni in inglese e italiano, con verifica dei contenuti, immagini e collegamento tra le lingue.
 - [x] Verificare l’apertura dei due articoli dal blog, il cambio lingua e i dati per i motori di ricerca.
 
