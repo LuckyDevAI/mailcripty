@@ -69,13 +69,24 @@ export function useContacts(userId: string | null) {
   );
 
   const update = useCallback(
-    async (id: string, patch: Partial<Omit<Contact, "id">>) => {
+    async (id: string, patch: Partial<Omit<Contact, "id">> & ContactExtra) => {
       const { error } = await supabase.from("contacts").update(patch).eq("id", id);
       await refresh();
       return { error: error?.message ?? null };
     },
     [refresh],
   );
+
+  const loadDetails = useCallback(async (id: string) => {
+    if (!userId) return { data: null, error: "Utente non autenticato" };
+    const { data, error } = await supabase
+      .from("contacts")
+      .select("id, display_name, address, notes, is_favorite, first_name, last_name, company, job_title, phone_prefix, phone, street, city, postal_code, country, birthday_day, birthday_month, birthday_year, labels")
+      .eq("id", id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    return { data, error: error?.message ?? null };
+  }, [userId]);
 
   const remove = useCallback(
     async (id: string) => {
@@ -86,5 +97,5 @@ export function useContacts(userId: string | null) {
     [refresh],
   );
 
-  return { contacts, loading, refresh, add, update, remove };
+  return { contacts, loading, refresh, add, update, remove, loadDetails };
 }

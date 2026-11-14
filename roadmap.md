@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Aggiungere il pulsante Modifica con icona matita accanto a Scrivi nella rubrica, riutilizzando i campi del contatto.
+- [x] Verificare apertura, modifica, salvataggio e annullamento nella rubrica autenticata; dati conservati dopo ricarica, preferiti invariati, prova rimossa e visualizzazione verificata a 1280/681/390 px.
+
 - [x] Rendere gemelli indirizzi e alias .com/.eu esistenti e futuri, senza duplicare quota o account e senza conflitti di proprietà.
 - [x] Allineare risoluzione, ricezione applicativa, ricerca destinatari, accesso e selezione mittente delle due estensioni; alias creato e riletto in entrambe le varianti nel conto reale, consegna applicativa .eu verificata e prova rimossa.
 - [x] Aggiornare la scheda europea in tutte le lingue con riferimento GDPR e informativa privacy, senza dichiarare conformità non verificata; verificato primo avvio IT/EN e impostazioni a 390/593 px.
