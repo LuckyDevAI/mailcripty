@@ -18,7 +18,9 @@ declare global {
 
 export function AdSlot({ client, slot, className, label = "Spazio pubblicitario" }: AdSlotProps) {
   const pushed = useRef(false);
-  const { visible, resolved } = useAdsVisible();
+  const { resolved } = useAdsVisible();
+  // Advertising has no consent purpose yet, so no ad unit may load.
+  const visible = false;
 
   useEffect(() => {
     if (!visible || !client || !slot || pushed.current) return;

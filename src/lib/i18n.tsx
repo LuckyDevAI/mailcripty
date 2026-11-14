@@ -1,7 +1,7 @@
 import { HOME_DICTS } from "@/lib/i18n-home";
 import { DASH_DICTS } from "@/lib/i18n-dashboard";
 import { useSiteEdition } from "@/lib/site-edition-context";
-import { initialEditionLanguage } from "@/lib/site-edition";
+import { preferredLanguage } from "@/lib/startup-preferences";
 import { EDITION_DICTS } from "@/lib/i18n-edition";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
@@ -1796,11 +1796,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [overridesVersion, setOverridesVersion] = useState(0);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const chosen = saved && LANGUAGES.some((l) => l.code === saved) ? saved : null;
-    const initial = initialEditionLanguage(edition, chosen);
-    if (LANGUAGES.some((l) => l.code === initial)) setLangState(initial as LangCode);
-  }, [edition]);
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* Browser language still works without storage. */ }
+    setLangState(preferredLanguage(saved, [...(navigator.languages ?? []), navigator.language].filter(Boolean)));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -1820,7 +1819,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, [lang]);
 
   const setLang = useCallback((l: LangCode) => {
-    localStorage.setItem(STORAGE_KEY, l);
+    try { localStorage.setItem(STORAGE_KEY, l); } catch { /* Keep the preference in this tab. */ }
     setLangState(l);
   }, []);
   const t = useCallback(

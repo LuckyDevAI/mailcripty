@@ -19,6 +19,8 @@ import { DataRegionSettingsSection } from "@/components/settings/DataRegionSecti
 import { ServiceStatusLight } from "@/components/settings/ServiceStatusLight";
 import { FontSettingsSection } from "@/components/layout/FontPicker";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
+import { EditionSettingsSection } from "@/components/settings/EditionChooser";
+import { CookieSettingsButton } from "@/components/privacy/CookieConsent";
 import { ExportMailboxButton, type ExportableMessage } from "@/components/mail/ExportMailboxButton";
 import { ImportMailboxButton } from "@/components/mail/ImportMailboxButton";
 import {
@@ -393,6 +395,12 @@ function DashboardPage() {
       icon: Globe,
       labelKey: "dash.language",
       body: <LanguagePicker />,
+    },
+    {
+      id: "edizione",
+      icon: Globe,
+      labelKey: "dash.edition",
+      body: <div className="space-y-3"><EditionSettingsSection /><CookieSettingsButton /></div>,
     },
     {
       id: "mouseTips",

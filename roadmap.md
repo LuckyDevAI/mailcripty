@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Rilevare la lingua del browser al primo avvio, offrire scelta .eu/.com e conservarla nelle Impostazioni.
+- [x] Aggiungere avviso privacy iniziale e scelte statistiche collegate, con preferenze sempre riapribili.
+- [x] Verificare primo avvio, scelte salvate, cambio edizione e privacy su desktop/mobile e account autenticato.
+
 - [x] Creare edizioni internazionale .com ed europea .eu sulla stessa piattaforma, con account condivisi e lingua iniziale dedicata.
 - [x] Collegare mailcripty.eu e www.mailcripty.eu al sito; protezione antirobot aggiornata.
 - [ ] Disattivare il redirect al dominio principale — richiede «Unset as primary» dal menu del dominio principale nelle impostazioni Lovable.

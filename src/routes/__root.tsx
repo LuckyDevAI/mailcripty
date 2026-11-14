@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { MouseTips } from "@/components/layout/MouseTips";
@@ -19,7 +19,10 @@ import { FontProvider } from "@/lib/font";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { getSiteEdition } from "@/lib/site-edition.functions";
-import { SiteEditionProvider } from "@/lib/site-edition-context";
+import { SiteEditionProvider, useSiteEdition } from "@/lib/site-edition-context";
+import consentDefaults from "@/lib/consent-defaults.js?raw";
+import { StartupWelcome } from "@/components/layout/StartupWelcome";
+import { CookieConsent } from "@/components/privacy/CookieConsent";
 
 function NotFoundComponent() {
   return (
@@ -85,6 +88,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: () => getSiteEdition(),
   head: () => ({
+    scripts: [{ children: consentDefaults }],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -136,6 +140,7 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <MouseTips />
+        <FirstRunPanels />
         <Toaster position="top-right" />
       </I18nProvider>
       </SiteEditionProvider>
@@ -143,4 +148,10 @@ function RootComponent() {
       </ThemeProvider>
     </QueryClientProvider>
   );
+}
+
+function FirstRunPanels() {
+  const { ready, needsChoice } = useSiteEdition();
+  const [dismissed, setDismissed] = useState(false);
+  return <><StartupWelcome onDismiss={() => setDismissed(true)} /><CookieConsent paused={!ready || (needsChoice && !dismissed)} /></>;
 }

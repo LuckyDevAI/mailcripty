@@ -1,3 +1,5 @@
+import { startupText } from "@/lib/i18n-startup";
+
 export const EDITION_DICTS: Record<string, Record<string, string>> = {
   it: { "edition.european": "Edizione europea", "edition.international": "Edizione internazionale", "edition.madeInEU": "Made in UE" },
   en: { "edition.european": "European edition", "edition.international": "International edition", "edition.madeInEU": "Made in EU" },
@@ -11,3 +13,4 @@ export const EDITION_DICTS: Record<string, Record<string, string>> = {
   hi: { "edition.european": "यूरोपीय संस्करण", "edition.international": "अंतरराष्ट्रीय संस्करण", "edition.madeInEU": "Made in EU" },
   bn: { "edition.european": "ইউরোপীয় সংস্করণ", "edition.international": "আন্তর্জাতিক সংস্করণ", "edition.madeInEU": "Made in EU" },
 };
+for (const [lang, dict] of Object.entries(EDITION_DICTS)) dict["dash.edition"] = startupText(lang, "edition");
