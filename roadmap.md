@@ -1,3 +1,6 @@
+- [x] Mettere le tre schede del problema (Fatture, Accordi e NDA, Dati personali) su una sola riga, quasi quadrate.
+- [x] Verificare in italiano ed inglese a 663/1280/375 px: riga unica, testo integro senza tagli, build OK.
+
 - [x] Aggiungere nel titolo dell'avviso GDPR la riga «Professionista o società, sei conforme?» con stesso carattere e colore, in tutte le lingue.
 - [x] Verificare nell'anteprima le due righe rosse in italiano e inglese a 1280 px, con build OK.
 

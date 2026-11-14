@@ -264,14 +264,21 @@ function HomeLanding() {
                 </p>
               </div>
             </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
+            <div className="mt-10 grid grid-cols-3 gap-2 sm:gap-5">
               {problems.map((p) => (
-                <article key={p.k} className="panel p-6">
-                  <span className="inline-flex rounded-lg border border-border bg-surface-raised p-2 text-destructive">
-                    <p.icon className="size-5" />
+                <article
+                  key={p.k}
+                  className="panel flex min-w-0 flex-col overflow-hidden p-2 sm:aspect-square sm:p-4 lg:p-6"
+                >
+                  <span className="inline-flex shrink-0 self-start rounded-lg border border-border bg-surface-raised p-1.5 text-destructive sm:p-2">
+                    <p.icon className="size-3.5 sm:size-4 lg:size-5" />
                   </span>
-                  <h3 className="mt-4 font-semibold">{t(`home.problem.${p.k}t`)}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{t(`home.problem.${p.k}d`)}</p>
+                  <h3 className="mt-2 text-[11px] font-semibold leading-snug sm:mt-3 sm:text-xs lg:mt-4 lg:text-base">
+                    {t(`home.problem.${p.k}t`)}
+                  </h3>
+                  <p className="mt-1 text-[10px] leading-snug text-muted-foreground sm:mt-2 sm:text-xs lg:text-sm">
+                    {t(`home.problem.${p.k}d`)}
+                  </p>
                 </article>
               ))}
             </div>
