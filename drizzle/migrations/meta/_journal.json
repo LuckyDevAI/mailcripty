@@ -127,6 +127,13 @@
       "when": 1794646543984,
       "tag": "0017_twin_public_mail_identities",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794659003730,
+      "tag": "0018_contacts_extra_fields",
+      "breakpoints": true
     }
   ]
 }

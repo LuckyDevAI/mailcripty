@@ -10,6 +10,23 @@ export type Contact = {
   is_favorite: boolean;
 };
 
+export type ContactExtra = {
+  first_name?: string | null;
+  last_name?: string | null;
+  company?: string | null;
+  job_title?: string | null;
+  phone_prefix?: string | null;
+  phone?: string | null;
+  street?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
+  birthday_day?: number | null;
+  birthday_month?: number | null;
+  birthday_year?: number | null;
+  labels?: string[];
+};
+
 export function useContacts(userId: string | null) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
@@ -31,13 +48,19 @@ export function useContacts(userId: string | null) {
   }, [refresh]);
 
   const add = useCallback(
-    async (input: { display_name: string; address: string; notes?: string | null }) => {
+    async (input: {
+      display_name: string;
+      address: string;
+      notes?: string | null;
+      extra?: ContactExtra;
+    }) => {
       if (!userId) return { error: "Utente non autenticato" };
       const { error } = await supabase.from("contacts").insert({
         user_id: userId,
         display_name: input.display_name.trim(),
         address: input.address.trim().toLowerCase(),
         notes: input.notes?.trim() || null,
+        ...(input.extra ?? {}),
       });
       await refresh();
       return { error: error?.message ?? null };

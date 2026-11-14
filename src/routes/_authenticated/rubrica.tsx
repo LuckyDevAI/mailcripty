@@ -14,7 +14,14 @@ import { MAIL_DOMAINS, isMailCriptyAddress } from "@/lib/site-edition";
 import { useSiteEdition } from "@/lib/site-edition-context";
 import {
   AtSign,
+  Building2,
+  Cake,
   CheckCircle2,
+  MapPin,
+  Phone,
+  StickyNote,
+  Tag,
+  User,
   Inbox,
   Loader2,
   Mail,
@@ -31,6 +38,15 @@ import {
 const DEFAULT_MAX_ALIASES = 4;
 const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
 const ADMIN_MAX_ALIASES = 50;
+
+const PREFIXES = [
+  { c: "+39", flag: "🇮🇹" }, { c: "+41", flag: "🇨🇭" }, { c: "+33", flag: "🇫🇷" },
+  { c: "+49", flag: "🇩🇪" }, { c: "+34", flag: "🇪🇸" }, { c: "+44", flag: "🇬🇧" },
+  { c: "+1", flag: "🇺🇸" }, { c: "+351", flag: "🇵🇹" }, { c: "+31", flag: "🇳🇱" },
+  { c: "+43", flag: "🇦🇹" }, { c: "+32", flag: "🇧🇪" }, { c: "+48", flag: "🇵🇱" },
+];
+const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+const EMPTY_FORM = { last_name: "", company: "", job_title: "", phone_prefix: "+39", phone: "", street: "", city: "", postal_code: "", country: "", bd: "", bm: "", by: "", labels: "" };
 
 type AliasStatus = "idle" | "invalid" | "checking" | "free" | "taken";
 
@@ -62,6 +78,8 @@ function ContactsPage() {
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const [f, setF] = useState(EMPTY_FORM);
+  const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [aliasOpen, setAliasOpen] = useState(false);
@@ -119,7 +137,26 @@ function ContactsPage() {
       return;
     }
     setSaving(true);
-    const { error } = await add({ display_name: name, address, notes });
+    const t = (v: string) => v.trim() || null;
+    const n = (v: string) => (v ? Number(v) : null);
+    const day = n(f.bd);
+    if (day !== null && (day < 1 || day > 31)) {
+      toast.error("Giorno del compleanno non valido");
+      setSaving(false);
+      return;
+    }
+    const displayName = [name.trim(), f.last_name.trim()].filter(Boolean).join(" ");
+    const { error } = await add({
+      display_name: displayName,
+      address,
+      notes,
+      extra: {
+        first_name: t(name), last_name: t(f.last_name), company: t(f.company), job_title: t(f.job_title),
+        phone_prefix: f.phone ? f.phone_prefix : null, phone: t(f.phone), street: t(f.street), city: t(f.city),
+        postal_code: t(f.postal_code), country: t(f.country), birthday_day: day, birthday_month: n(f.bm),
+        birthday_year: n(f.by), labels: f.labels.split(",").map((x) => x.trim()).filter(Boolean),
+      },
+    });
     setSaving(false);
     if (error) {
       toast.error("Contatto non salvato", { description: error });
@@ -128,6 +165,7 @@ function ContactsPage() {
     setName("");
     setAddress("");
     setNotes("");
+    setF(EMPTY_FORM);
     toast.success("Contatto aggiunto");
   };
 
@@ -194,31 +232,66 @@ function ContactsPage() {
             </Button>
           </div>
           <div className="mt-1.5 space-y-1.5">
-            <Label htmlFor="c-name" className="sr-only">Nome</Label>
-            <Input
-              id="c-name"
-              className="h-7 text-xs"
-              placeholder="Nome"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <Label htmlFor="c-address" className="sr-only">Indirizzo</Label>
-            <Input
-              id="c-address"
-              type="email"
-              className="h-7 text-xs"
-              placeholder="nome@mailcripty.com"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-            />
-            <Label htmlFor="c-notes" className="sr-only">Note</Label>
-            <Input
-              id="c-notes"
-              className="h-7 text-xs"
-              placeholder="Note"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
+            <div className="flex items-center gap-1.5">
+              <User className="size-3.5 shrink-0 text-muted-foreground" />
+              <Input aria-label="Nome" className="h-7 text-xs" placeholder="Nome" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="flex items-center gap-1.5 pl-5">
+              <Input aria-label="Cognome" className="h-7 text-xs" placeholder="Cognome" value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Mail className="size-3.5 shrink-0 text-muted-foreground" />
+              <Input aria-label="Email" type="email" className="h-7 text-xs" placeholder="nome@mailcripty.com" value={address} onChange={(e) => setAddress(e.target.value)} />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Phone className="size-3.5 shrink-0 text-muted-foreground" />
+              <select aria-label="Prefisso" className="h-7 rounded-md border border-input bg-surface px-1 text-xs" value={f.phone_prefix} onChange={(e) => setF({ ...f, phone_prefix: e.target.value })}>
+                {PREFIXES.map((p) => <option key={p.c} value={p.c}>{p.flag} {p.c}</option>)}
+              </select>
+              <Input aria-label="Telefono" type="tel" className="h-7 text-xs" placeholder="Telefono" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+            </div>
+            {expanded && (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <Building2 className="size-3.5 shrink-0 text-muted-foreground" />
+                  <Input aria-label="Società" className="h-7 text-xs" placeholder="Società" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} />
+                </div>
+                <div className="pl-5">
+                  <Input aria-label="Qualifica" className="h-7 text-xs" placeholder="Qualifica" value={f.job_title} onChange={(e) => setF({ ...f, job_title: e.target.value })} />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
+                  <Input aria-label="Indirizzo" className="h-7 text-xs" placeholder="Via e numero" value={f.street} onChange={(e) => setF({ ...f, street: e.target.value })} />
+                </div>
+                <div className="grid grid-cols-[1fr_70px] gap-1.5 pl-5">
+                  <Input aria-label="Città" className="h-7 text-xs" placeholder="Città" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} />
+                  <Input aria-label="CAP" className="h-7 text-xs" placeholder="CAP" value={f.postal_code} onChange={(e) => setF({ ...f, postal_code: e.target.value })} />
+                </div>
+                <div className="pl-5">
+                  <Input aria-label="Nazione" className="h-7 text-xs" placeholder="Nazione" value={f.country} onChange={(e) => setF({ ...f, country: e.target.value })} />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Cake className="size-3.5 shrink-0 text-muted-foreground" />
+                  <Input aria-label="Giorno" inputMode="numeric" className="h-7 w-14 text-xs" placeholder="Giorno" value={f.bd} onChange={(e) => setF({ ...f, bd: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
+                  <select aria-label="Mese" className="h-7 flex-1 rounded-md border border-input bg-surface px-1 text-xs" value={f.bm} onChange={(e) => setF({ ...f, bm: e.target.value })}>
+                    <option value="">Mese</option>
+                    {MONTHS.map((m, i) => <option key={m} value={String(i + 1)}>{m}</option>)}
+                  </select>
+                  <Input aria-label="Anno (facoltativo)" inputMode="numeric" className="h-7 w-16 text-xs" placeholder="Anno" value={f.by} onChange={(e) => setF({ ...f, by: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Tag className="size-3.5 shrink-0 text-muted-foreground" />
+                  <Input aria-label="Etichette" className="h-7 text-xs" placeholder="Etichette (es. Lavoro, Clienti)" value={f.labels} onChange={(e) => setF({ ...f, labels: e.target.value })} />
+                </div>
+              </>
+            )}
+            <div className="flex items-start gap-1.5">
+              <StickyNote className="mt-1.5 size-3.5 shrink-0 text-muted-foreground" />
+              <textarea aria-label="Note" rows={2} className="w-full rounded-md border border-input bg-surface px-2 py-1 text-xs" placeholder="Note" value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </div>
+            <button type="button" className="text-[11px] font-semibold text-primary hover:underline" onClick={() => setExpanded((v) => !v)}>
+              {expanded ? "Riduci" : "Espandi (società, indirizzo, compleanno, etichette)"}
+            </button>
             <Button size="sm" className="h-7 w-full text-xs" disabled={saving} onClick={() => void handleAdd()}>
               {saving ? <Loader2 className="size-3.5 animate-spin" /> : <UserPlus className="size-3.5" />}
               Aggiungi

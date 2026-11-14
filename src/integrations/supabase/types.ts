@@ -286,31 +286,73 @@ export type Database = {
       contacts: {
         Row: {
           address: string
+          birthday_day: number | null
+          birthday_month: number | null
+          birthday_year: number | null
+          city: string | null
+          company: string | null
+          country: string | null
           created_at: string
           display_name: string
+          first_name: string | null
           id: string
           is_favorite: boolean
+          job_title: string | null
+          labels: string[]
+          last_name: string | null
           notes: string | null
+          phone: string | null
+          phone_prefix: string | null
+          postal_code: string | null
+          street: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           address: string
+          birthday_day?: number | null
+          birthday_month?: number | null
+          birthday_year?: number | null
+          city?: string | null
+          company?: string | null
+          country?: string | null
           created_at?: string
           display_name: string
+          first_name?: string | null
           id?: string
           is_favorite?: boolean
+          job_title?: string | null
+          labels?: string[]
+          last_name?: string | null
           notes?: string | null
+          phone?: string | null
+          phone_prefix?: string | null
+          postal_code?: string | null
+          street?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           address?: string
+          birthday_day?: number | null
+          birthday_month?: number | null
+          birthday_year?: number | null
+          city?: string | null
+          company?: string | null
+          country?: string | null
           created_at?: string
           display_name?: string
+          first_name?: string | null
           id?: string
           is_favorite?: boolean
+          job_title?: string | null
+          labels?: string[]
+          last_name?: string | null
           notes?: string | null
+          phone?: string | null
+          phone_prefix?: string | null
+          postal_code?: string | null
+          street?: string | null
           updated_at?: string
           user_id?: string
         }

@@ -1,0 +1,15 @@
+ALTER TABLE public.contacts
+  ADD COLUMN IF NOT EXISTS first_name text,
+  ADD COLUMN IF NOT EXISTS last_name text,
+  ADD COLUMN IF NOT EXISTS company text,
+  ADD COLUMN IF NOT EXISTS job_title text,
+  ADD COLUMN IF NOT EXISTS phone_prefix text,
+  ADD COLUMN IF NOT EXISTS phone text,
+  ADD COLUMN IF NOT EXISTS street text,
+  ADD COLUMN IF NOT EXISTS city text,
+  ADD COLUMN IF NOT EXISTS postal_code text,
+  ADD COLUMN IF NOT EXISTS country text,
+  ADD COLUMN IF NOT EXISTS birthday_day smallint,
+  ADD COLUMN IF NOT EXISTS birthday_month smallint,
+  ADD COLUMN IF NOT EXISTS birthday_year smallint,
+  ADD COLUMN IF NOT EXISTS labels text[] NOT NULL DEFAULT '{}';
