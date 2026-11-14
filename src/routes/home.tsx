@@ -236,6 +236,9 @@ function HomeLanding() {
                 <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-destructive">
                   {t("home.problem.gdprT")}
                 </p>
+                <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.16em] text-destructive">
+                  {t("home.problem.gdprT2")}
+                </p>
                 <p className="mt-2 text-sm leading-relaxed text-foreground">
                   {t("home.problem.gdprD")}
                 </p>

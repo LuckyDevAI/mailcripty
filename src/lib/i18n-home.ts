@@ -4,6 +4,7 @@ type Dict = Record<string, string>;
 const it: Dict = {
   "home.hero.madeInUE": "Made in UE",
   "home.problem.gdprT": "Avviso GDPR · Art. 9, 10, 25 e 32",
+  "home.problem.gdprT2": "Professionista o società, sei conforme?",
   "home.problem.gdprD": "L'esportazione e l'invio di dati sensibili (categorie particolari ex Art. 9 GDPR: salute, orientamento sessuale, opinioni politiche, dati biometrici e genetici; oltre a dati bancari, fiscali e giudiziari e tutti gli altri dati sensibili, come da ex Art. 10) tramite email standard non crittografata costituisce una violazione dell'Art. 32 del GDPR (Sicurezza del trattamento) e del principio di Privacy by Design e by Default (Art. 25).",
   "home.problem.gdprPrivacy": "Informativa sulla privacy",
   "home.problem.gdprTerms": "Condizioni sul trattamento dei dati",
@@ -151,6 +152,7 @@ const it: Dict = {
 const en: Dict = {
   "home.hero.madeInUE": "Made in EU",
   "home.problem.gdprT": "GDPR notice · Art. 9, 10, 25 & 32",
+  "home.problem.gdprT2": "Professional or company, are you compliant?",
   "home.problem.gdprD": "Exporting and sending sensitive data (special categories under GDPR Art. 9: health, sexual orientation, political opinions, biometric and genetic data; plus banking, tax and judicial data and all other sensitive data, as per Art. 10) via standard unencrypted email constitutes a breach of GDPR Art. 32 (Security of processing) and of the Privacy by Design and by Default principle (Art. 25).",
   "home.problem.gdprPrivacy": "Privacy Policy",
   "home.problem.gdprTerms": "Data processing terms",
@@ -296,6 +298,7 @@ const en: Dict = {
 const es: Dict = {
   "home.hero.madeInUE": "Hecho en la UE",
   "home.problem.gdprT": "Aviso RGPD · Art. 9, 10, 25 y 32",
+  "home.problem.gdprT2": "Profesional o empresa, ¿está conforme?",
   "home.problem.gdprD": "Exportar y enviar datos sensibles (categorías especiales del Art. 9 RGPD: salud, orientación sexual, opiniones políticas, datos biométricos y genéticos; además de datos bancarios, fiscales y judiciales y todos los demás datos sensibles, según el Art. 10) por email estándar sin cifrar constituye una infracción del Art. 32 RGPD (Seguridad del tratamiento) y del principio de Privacidad desde el diseño y por defecto (Art. 25).",
   "home.problem.gdprPrivacy": "Política de privacidad",
   "home.problem.gdprTerms": "Condiciones del tratamiento de datos",
@@ -444,6 +447,7 @@ const es: Dict = {
 const fr: Dict = {
   "home.hero.madeInUE": "Fabriqué dans l'UE",
   "home.problem.gdprT": "Avis RGPD · Art. 9, 10, 25 et 32",
+  "home.problem.gdprT2": "Professionnel ou société, êtes-vous conforme ?",
   "home.problem.gdprD": "L'exportation et l'envoi de données sensibles (catégories particulières de l'Art. 9 RGPD : santé, orientation sexuelle, opinions politiques, données biométriques et génétiques ; ainsi que données bancaires, fiscales et judiciaires et toutes les autres données sensibles, conformément à l'Art. 10) par email standard non chiffré constituent une violation de l'Art. 32 du RGPD (Sécurité du traitement) et du principe de protection des données dès la conception et par défaut (Art. 25).",
   "home.problem.gdprPrivacy": "Politique de confidentialité",
   "home.problem.gdprTerms": "Conditions de traitement des données",
@@ -592,6 +596,7 @@ const fr: Dict = {
 const de: Dict = {
   "home.hero.madeInUE": "Hergestellt in der EU",
   "home.problem.gdprT": "DSGVO-Hinweis · Art. 9, 10, 25 und 32",
+  "home.problem.gdprT2": "Profi oder Firma, sind Sie konform?",
   "home.problem.gdprD": "Der Export und Versand sensibler Daten (besondere Kategorien nach Art. 9 DSGVO: Gesundheit, sexuelle Orientierung, politische Meinungen, biometrische und genetische Daten; sowie Bank-, Steuer- und Justizdaten und alle anderen sensiblen Daten gemäß Art. 10) per unverschlüsselter Standard-Email stellt einen Verstoß gegen Art. 32 DSGVO (Sicherheit der Verarbeitung) und gegen den Grundsatz Privacy by Design und by Default (Art. 25) dar.",
   "home.problem.gdprPrivacy": "Datenschutzerklärung",
   "home.problem.gdprTerms": "Bedingungen zur Datenverarbeitung",
@@ -740,6 +745,7 @@ const de: Dict = {
 const pt: Dict = {
   "home.hero.madeInUE": "Feito na UE",
   "home.problem.gdprT": "Aviso RGPD · Art. 9, 10, 25 e 32",
+  "home.problem.gdprT2": "Profissional ou empresa, está conforme?",
   "home.problem.gdprD": "A exportação e o envio de dados sensíveis (categorias especiais do Art. 9 RGPD: saúde, orientação sexual, opiniões políticas, dados biométricos e genéticos; além de dados bancários, fiscais e judiciais e todos os outros dados sensíveis, conforme o Art. 10) por email padrão não cifrado constitui uma violação do Art. 32 do RGPD (Segurança do tratamento) e do princípio de Privacidade desde a conceção e por defeito (Art. 25).",
   "home.problem.gdprPrivacy": "Política de privacidade",
   "home.problem.gdprTerms": "Condições do tratamento de dados",
@@ -888,6 +894,7 @@ const pt: Dict = {
 const ru: Dict = {
   "home.hero.madeInUE": "Сделано в ЕС",
   "home.problem.gdprT": "Уведомление GDPR · ст. 9, 10, 25 и 32",
+  "home.problem.gdprT2": "Специалист или компания, вы соответствуете требованиям?",
   "home.problem.gdprD": "Экспорт и отправка чувствительных данных (особые категории по ст. 9 GDPR: здоровье, сексуальная ориентация, политические взгляды, биометрические и генетические данные; а также банковские, налоговые и судебные данные и все прочие чувствительные данные согласно ст. 10) обычной незашифрованной почтой нарушает ст. 32 GDPR (Безопасность обработки) и принцип Privacy by Design и by Default (ст. 25).",
   "home.problem.gdprPrivacy": "Политика конфиденциальности",
   "home.problem.gdprTerms": "Условия обработки данных",
@@ -1036,6 +1043,7 @@ const ru: Dict = {
 const zh: Dict = {
   "home.hero.madeInUE": "欧盟制造",
   "home.problem.gdprT": "GDPR 提示 · 第 9、10、25 和 32 条",
+  "home.problem.gdprT2": "专业人士或企业，你合规吗？",
   "home.problem.gdprD": "通过未加密的普通电子邮件导出和发送敏感数据（GDPR 第 9 条规定的特殊类别：健康、性取向、政治观点、生物识别和基因数据；以及第 10 条规定的银行、税务和司法数据及所有其他敏感数据）违反 GDPR 第 32 条（处理安全）以及第 25 条的“设计与默认隐私保护”原则。",
   "home.problem.gdprPrivacy": "隐私政策",
   "home.problem.gdprTerms": "数据处理条款",
@@ -1166,6 +1174,7 @@ const zh: Dict = {
 const hi: Dict = {
   "home.hero.madeInUE": "EU में निर्मित",
   "home.problem.gdprT": "GDPR सूचना · अनुच्छेद 9, 10, 25 और 32",
+  "home.problem.gdprT2": "पेशेवर या कम्पनी, आप अनुरूप हैं?",
   "home.problem.gdprD": "संवेदनशील डेटा (GDPR अनुच्छेद 9 की विशेष श्रेणियाँ: स्वास्थ्य, यौन अभिविन्यास, राजनीतिक राय, बायोमेट्रिक और आनुवंशिक डेटा; तथा अनुच्छेद 10 के अंतर्गत बैंकिंग, कर और न्यायिक डेटा तथा अन्य सभी संवेदनशील डेटा) को सामान्य अनएन्क्रिप्टेड ईमेल से निर्यात या भेजना GDPR अनुच्छेद 32 (प्रसंस्करण की सुरक्षा) और Privacy by Design व by Default सिद्धांत (अनुच्छेद 25) का उल्लंघन है।",
   "home.problem.gdprPrivacy": "गोपनीयता नीति",
   "home.problem.gdprTerms": "डेटा प्रसंस्करण की शर्तें",
@@ -1306,6 +1315,7 @@ const hi: Dict = {
 const bn: Dict = {
   "home.hero.madeInUE": "EU-তে তৈরি",
   "home.problem.gdprT": "GDPR বিজ্ঞপ্তি · অনুচ্ছেদ 9, 10, 25 ও 32",
+  "home.problem.gdprT2": "পেশাদার বা প্ৰতিষ্ঠান, আপুনি কি অনুৰূপ?",
   "home.problem.gdprD": "সংবেদনশীল ডেটা (GDPR অনুচ্ছেদ 9-এর বিশেষ শ্রেণি: স্বাস্থ্য, যৌন অভিমুখিতা, রাজনৈতিক মতামত, বায়োমেট্রিক ও জেনেটিক ডেটা; এবং অনুচ্ছেদ 10-এর অধীনে ব্যাংকিং, কর ও বিচারিক ডেটা এবং অন্যান্য সকল সংবেদনশীল ডেটা) সাধারণ এনক্রিপ্টবিহীন ইমেলে রপ্তানি বা পাঠানো GDPR অনুচ্ছেদ 32 (প্রক্রিয়াকরণের নিরাপত্তা) এবং Privacy by Design ও by Default নীতি (অনুচ্ছেদ 25) লঙ্ঘন করে।",
   "home.problem.gdprPrivacy": "প্রাইভেসি নীতি",
   "home.problem.gdprTerms": "ডেটা প্রসেসিংয়ের শর্তাবলি",

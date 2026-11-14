@@ -1,3 +1,6 @@
+- [x] Aggiungere nel titolo dell'avviso GDPR la riga «Professionista o società, sei conforme?» con stesso carattere e colore, in tutte le lingue.
+- [x] Verificare nell'anteprima le due righe rosse in italiano e inglese a 1280 px, con build OK.
+
 # Roadmap
 
 - [x] Aggiungere il pulsante Modifica con icona matita accanto a Scrivi nella rubrica, riutilizzando i campi del contatto.
