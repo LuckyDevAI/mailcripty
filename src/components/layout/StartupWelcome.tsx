@@ -29,7 +29,7 @@ export function StartupWelcome({ onDismiss }: { onDismiss: () => void }) {
     <EditionChooser value={choice} onChange={setChoice} />
     <div className="mt-5 border-t border-border pt-4">
       <h3 className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="size-4 text-primary" />{startupText(lang, "noticeTitle")}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{startupText(lang, "notice")}</p>
+      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{startupText(lang, "notice")}</p>
       <p className="mt-2 text-xs text-muted-foreground">{startupText(lang, "counts")} {startupText(lang, "clicks")}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Link to="/privacy" className="text-xs underline" onClick={() => { setDismissed(true); onDismiss(); }}>{startupText(lang, "privacy")}</Link>
