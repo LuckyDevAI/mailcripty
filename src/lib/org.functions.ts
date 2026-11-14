@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
+import { canonicalMailAddress, twinMailAddresses } from '@/lib/site-edition'
 
 export type OrgDomain = {
   id: string
@@ -246,13 +247,7 @@ export const setOrgDomainStatus = createServerFn({ method: 'POST' })
 
 /** Normalizza un indirizzo per confronti di utilizzo (stile Gmail su @mailcripty.com). */
 function normalizeUsageKey(address: string): string {
-  const lower = address.toLowerCase()
-  const at = lower.indexOf('@')
-  if (at < 1) return lower
-  const local = lower.slice(0, at)
-  const domain = lower.slice(at + 1)
-  if (domain === 'mailcripty.com' || domain === 'mailcripty.eu') return `${local.replace(/\./g, '')}@${domain}`
-  return lower
+  return canonicalMailAddress(address)
 }
 
 type UsageStat = { last: string | null; count: number }
@@ -328,7 +323,7 @@ export const listMySenderAddresses = createServerFn({ method: 'GET' })
     }
 
     const usage = await addressUsage(supabase, userId)
-    const addresses = [...out]
+    const addresses = [...new Set([...out].flatMap(twinMailAddresses))]
     addresses.sort((x, y) => {
       const sx = usageScore(usage, x)
       const sy = usageScore(usage, y)
@@ -461,9 +456,11 @@ export const listMyMailboxes = createServerFn({ method: 'GET' })
       .from('user_aliases').select('id, address, is_active').eq('user_id', userId).order('address')
     const list: MyMailbox[] = []
     const primary = (profile?.mailcripty_address ?? profile?.email ?? '') as string
-    if (primary) list.push({ id: null, address: primary.toLowerCase(), isActive: true, primary: true, lastActivity: null, useCount: 0 })
+    for (const address of primary ? twinMailAddresses(primary) : [])
+      list.push({ id: null, address, isActive: true, primary: true, lastActivity: null, useCount: 0 })
     for (const a of aliases ?? [])
-      list.push({ id: a.id, address: a.address, isActive: a.is_active !== false, primary: false, lastActivity: null, useCount: 0 })
+      for (const address of twinMailAddresses(a.address))
+        list.push({ id: a.id, address, isActive: a.is_active !== false, primary: false, lastActivity: null, useCount: 0 })
     const usage = await addressUsage(supabase, userId)
     for (const b of list) {
       const stat = usage.get(normalizeUsageKey(b.address))

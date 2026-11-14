@@ -120,6 +120,13 @@
       "when": 1794643398026,
       "tag": "0016_european_mail_namespace",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794646543984,
+      "tag": "0017_twin_public_mail_identities",
+      "breakpoints": true
     }
   ]
 }

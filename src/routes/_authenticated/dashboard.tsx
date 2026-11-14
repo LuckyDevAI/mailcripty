@@ -34,7 +34,7 @@ import { MailRulesSection } from "@/components/mail/MailRulesSection";
 import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
 import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 import { useI18n } from "@/lib/i18n";
-import { MAIL_DOMAINS } from "@/lib/site-edition";
+import { MAIL_DOMAINS, twinMailAddresses } from "@/lib/site-edition";
 import { useSiteEdition } from "@/lib/site-edition-context";
 
 import { decryptMessage, decryptPrivateKey, fingerprint, type EncryptedBlob } from "@/lib/crypto";
@@ -448,16 +448,12 @@ function DashboardPage() {
                   key={a.id}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-1"
                 >
-                  <span className="font-mono text-sm">{a.address}</span>
+                  <span className="flex min-w-0 flex-col gap-1 font-mono text-sm">
+                    {twinMailAddresses(a.address).map((address) => <span key={address} className="flex items-center gap-2 break-all">
+                      {address}<Button variant="ghost" size="icon" className="size-6 shrink-0" onClick={() => void copy(address)} aria-label={`Copia ${address}`}><Copy className="size-3.5" /></Button>
+                    </span>)}
+                  </span>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void copy(a.address)}
-                      className="text-muted-foreground transition-colors hover:text-primary"
-                      aria-label={`Copia ${a.address}`}
-                    >
-                      <Copy className="size-4" />
-                    </button>
                     <button
                       type="button"
                       onClick={() => void removeAlias(a.id)}
@@ -654,16 +650,11 @@ function DashboardPage() {
       labelKey: "dash.address",
       body: (
         <>
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-raised px-3 py-1">
-              <span className="font-mono text-sm">{primary}</span>
-              <button
-                type="button"
-                onClick={() => void copy(primary)}
-                className="text-muted-foreground transition-colors hover:text-primary"
-                aria-label="Copia indirizzo principale"
-              >
-                <Copy className="size-4" />
-              </button>
+            <div className="space-y-1">
+              {twinMailAddresses(primary).map((address) => <div key={address} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-raised px-3 py-1">
+                <span className="min-w-0 break-all font-mono text-sm">{address}</span>
+                <Button variant="ghost" size="icon" className="size-7 shrink-0" onClick={() => void copy(address)} aria-label={`Copia ${address}`}><Copy className="size-4" /></Button>
+              </div>)}
             </div>
             <dl className="mt-2 grid gap-2 sm:grid-cols-2">
               <div className="rounded-lg border border-border p-2">

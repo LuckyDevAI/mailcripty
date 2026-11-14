@@ -28,47 +28,8 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
       throw new Error('Account sospeso o posta congelata: invio non consentito.')
     }
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('email, mailcripty_address')
-      .eq('id', userId)
-      .maybeSingle()
-
-    let senderAddress: string =
-      (profile?.mailcripty_address as string | null) ?? (profile?.email as string | null) ?? ''
-
-    // Mittente alternativo richiesto: deve appartenere all'account
-    // (alias personale o indirizzo aziendale su dominio attivo).
-    if (data.from && data.from !== senderAddress) {
-      const { data: alias } = await supabase
-        .from('user_aliases')
-        .select('id')
-        .eq('user_id', userId)
-        .eq('address', data.from)
-        .eq('is_active', true)
-        .maybeSingle()
-      if (!alias) {
-        const domain = data.from.split('@')[1] ?? ''
-        const { data: member } = await supabase
-          .from('org_members')
-          .select('org_id')
-          .eq('user_id', userId)
-          .eq('address', data.from)
-          .eq('status', 'active')
-          .maybeSingle()
-        const { data: dom } = member
-          ? await supabase
-              .from('org_domains')
-              .select('id')
-              .eq('org_id', member.org_id)
-              .eq('domain', domain)
-              .eq('status', 'active')
-              .maybeSingle()
-          : { data: null }
-        if (!dom) throw new Error('Mittente non autorizzato per questo account.')
-      }
-      senderAddress = data.from
-    }
+    const { resolveOwnedSender } = await import('@/lib/sender-addresses.server')
+    const senderAddress = await resolveOwnedSender(supabase, userId, data.from)
 
     if (isMailCriptyAddress(data.to)) {
       throw new Error('Indirizzo MailCripty: usa l’invio cifrato.')

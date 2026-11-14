@@ -1,4 +1,5 @@
 import { Globe2, Flag } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useI18n } from "@/lib/i18n";
@@ -22,6 +23,7 @@ export function EditionChooser({ value, onChange }: { value: SiteEdition | null;
         </Label>;
       })}
     </RadioGroup>
+    <Link to="/privacy" className="inline-block text-xs text-primary underline">{startupText(lang, "privacy")}</Link>
     <p className="text-xs leading-relaxed text-muted-foreground">{startupText(lang, "shared")}</p>
   </div>;
 }

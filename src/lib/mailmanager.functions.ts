@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
+import { twinMailAddresses } from '@/lib/site-edition'
 
 export type ModerationState = {
   user_id: string
@@ -150,7 +151,7 @@ export const listAccountAliases = createServerFn({ method: 'GET' })
       .select('user_id, address')
       .order('address', { ascending: true })
     if (error) throw new Error(error.message)
-    return { aliases: (data ?? []) as AccountAlias[] }
+    return { aliases: (data ?? []).flatMap((a) => twinMailAddresses(a.address).map((address) => ({ user_id: a.user_id, address }))) }
   })
 
 export type OrgMembership = {

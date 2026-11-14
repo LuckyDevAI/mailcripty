@@ -58,6 +58,7 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Site editions
 - Resolve the edition through an allowlisted request-host server function in the root route and share it through context; this keeps SSR, language defaults and account forms consistent without duplicating applications.
-- Keep public email namespaces distinct across editions and reuse the existing directory, alias validation and MFA boundaries; shared accounts must not imply automatic ownership of the same local part on another domain.
+- Canonicalize twin public domains to one identity and expand display/sender variants without duplicating alias rows; database guards serialize public identity claims across profiles, aliases and organization members to prevent cross-domain squatting while preserving existing explicit alias routing.
+- Authorize external and secure-link sender selections through one owner-scoped server helper; sharing validation prevents either send mode accepting a forged twin identity.
 - Enforce the approved web checkout origin in the shared payment hook and link other editions to it while preserving native-app restrictions, because adding an edition does not authorize another payment origin.
 - Keep the visitor-selected edition, language and analytics consent as device-local preferences behind shared first-run/settings components; analytics permission is read only through the consent module, and advertising stays off until it has its own purpose.

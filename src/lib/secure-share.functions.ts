@@ -9,6 +9,7 @@ const blob = z.object({
 
 const createSchema = z.object({
   to: z.string().trim().toLowerCase().email().max(255),
+  from: z.string().trim().toLowerCase().email().max(320).optional(),
   tokenHash: z.string().length(64),
   otpHash: z.string().length(64),
   salt: z.string().min(8).max(64),
@@ -48,14 +49,8 @@ export const createSecureThread = createServerFn({ method: 'POST' })
       throw new Error('Account sospeso o posta congelata: invio non consentito.')
     }
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('email, mailcripty_address')
-      .eq('id', userId)
-      .maybeSingle()
-
-    const senderAddress: string =
-      (profile?.mailcripty_address as string | null) ?? (profile?.email as string | null) ?? ''
+    const { resolveOwnedSender } = await import('@/lib/sender-addresses.server')
+    const senderAddress = await resolveOwnedSender(supabase, userId, data.from)
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
 
@@ -304,10 +299,8 @@ export const importSecureThreadToInbox = createServerFn({ method: 'POST' })
 
     // Solo il destinatario del link può importare la conversazione, e una sola volta.
     const recipient = String(thread.recipient_email ?? '').toLowerCase()
-    const mine = [profile?.email, profile?.mailcripty_address]
-      .filter(Boolean)
-      .map((v) => String(v).toLowerCase())
-    if (!mine.includes(recipient) || (thread.guest_user_id && thread.guest_user_id !== userId)) {
+    const { data: recipientOwner, error: ownerError } = await supabaseAdmin.rpc('resolve_inbound_recipient', { _address: recipient })
+    if (ownerError || recipientOwner !== userId || (thread.guest_user_id && thread.guest_user_id !== userId)) {
       return { ok: false as const, imported: 0 }
     }
 

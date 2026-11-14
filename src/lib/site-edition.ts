@@ -29,11 +29,20 @@ export function isMailCriptyAddress(address: string): boolean {
 
 export function canonicalMailAddress(address: string | null | undefined): string {
   const lower = (address ?? "").trim().toLowerCase();
-  const [local, domain] = lower.split("@");
-  return isMailCriptyAddress(lower) ? `${(local ?? "").replace(/\./g, "")}@${domain}` : lower;
+  const [local] = lower.split("@");
+  return isMailCriptyAddress(lower) ? `${(local ?? "").replace(/\./g, "")}@mailcripty.com` : lower;
 }
 
-/** Both editions share infrastructure; their email namespaces remain distinct. */
+/** One stored identity exposes both public domains without using another alias slot. */
+export function twinMailAddresses(address: string): string[] {
+  const lower = address.trim().toLowerCase();
+  const local = lower.split("@")[0];
+  return isMailCriptyAddress(lower) && local
+    ? [`${local}@mailcripty.com`, `${local}@mailcripty.eu`]
+    : [lower];
+}
+
+/** Both editions share infrastructure and public email identities. */
 export function initialEditionLanguage(edition: SiteEdition, saved: string | null): string {
   return saved || SITE_EDITIONS[edition].defaultLanguage;
 }

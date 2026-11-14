@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { twinMailAddresses } from "@/lib/site-edition";
 
 /**
  * Assicura che tutti gli indirizzi dell'utente (indirizzo principale + alias)
@@ -23,6 +24,7 @@ export async function syncAliasContacts(userId: string | null): Promise<number> 
   for (const a of ((aliases as { address: string }[] | null) ?? [])) own.push(a.address);
 
   const rows = own
+    .flatMap(twinMailAddresses)
     .map((a) => a.trim().toLowerCase())
     .filter((a) => a.includes("@"))
     .filter((a, i, arr) => arr.indexOf(a) === i)

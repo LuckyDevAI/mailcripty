@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Rendere gemelli indirizzi e alias .com/.eu esistenti e futuri, senza duplicare quota o account e senza conflitti di proprietà.
+- [x] Allineare risoluzione, ricezione applicativa, ricerca destinatari, accesso e selezione mittente delle due estensioni; alias creato e riletto in entrambe le varianti nel conto reale, consegna applicativa .eu verificata e prova rimossa.
+- [x] Aggiornare la scheda europea in tutte le lingue con riferimento GDPR e informativa privacy, senza dichiarare conformità non verificata; verificato primo avvio IT/EN e impostazioni a 390/593 px.
+- [ ] Attivare il vero mittente SMTP @mailcripty.eu — dominio europeo non verificato dal servizio di invio; per ora la scelta europea è conservata nel messaggio e nel Reply-To, le notifiche esterne mantengono il mittente tecnico esistente.
+
 - [x] Rilevare la lingua del browser al primo avvio, offrire scelta .eu/.com e conservarla nelle Impostazioni.
 - [x] Aggiungere avviso privacy iniziale e scelte statistiche collegate, con preferenze sempre riapribili.
 - [x] Verificare primo avvio, scelte salvate, cambio edizione e privacy su desktop/mobile e account autenticato.

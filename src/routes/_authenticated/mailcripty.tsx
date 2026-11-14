@@ -846,6 +846,7 @@ function MailPage() {
           data: {
             to: recipientAddress,
             tokenHash,
+            ...(fromAddress ? { from: fromAddress } : {}),
             otpHash,
             salt,
             link,
