@@ -32,6 +32,7 @@ import { MailRulesSection } from "@/components/mail/MailRulesSection";
 import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
 import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 import { useI18n } from "@/lib/i18n";
+import { MAIL_DOMAINS } from "@/lib/site-edition";
 
 import { decryptMessage, decryptPrivateKey, fingerprint, type EncryptedBlob } from "@/lib/crypto";
 import { readVaultSession } from "@/lib/vaultSession";
@@ -298,7 +299,7 @@ function DashboardPage() {
       setStatus("idle");
       return;
     }
-    const isMailDomain = (aliasDomain || MAIL_DOMAIN) === MAIL_DOMAIN;
+    const isMailDomain = MAIL_DOMAINS.some((d) => d === (aliasDomain || MAIL_DOMAIN));
     if (isMailDomain ? !isValidMailHandle(handle) : !HANDLE_RE.test(handle)) {
       setStatus("invalid");
       return;
@@ -486,16 +487,14 @@ function DashboardPage() {
                       className="border-0 bg-transparent focus-visible:ring-0"
                     />
                     <span className="flex select-none items-center gap-2 border-l border-border px-3 font-mono text-sm text-muted-foreground">
-                      {orgDomains.length > 0 ? (
+                      {MAIL_DOMAINS.length + orgDomains.length > 1 ? (
                         <select
                           aria-label="Dominio dell'alias"
                           className="bg-transparent font-mono text-sm"
                           value={aliasDomain || MAIL_DOMAIN}
                           onChange={(e) => setAliasDomain(e.target.value)}
                         >
-                          <option value={MAIL_DOMAIN} className="bg-popover text-popover-foreground">
-                            {MAIL_DOMAIN}
-                          </option>
+                          {MAIL_DOMAINS.map((d) => <option key={d} value={d} className="bg-popover text-popover-foreground">{d}</option>)}
                           {orgDomains.map((d) => (
                             <option key={d} value={`@${d}`} className="bg-popover text-popover-foreground">
                               @{d}

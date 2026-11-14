@@ -7,6 +7,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lookupRecipientAddress } from "@/lib/directory.functions";
+import { canonicalMailAddress, isMailCriptyAddress } from "@/lib/site-edition";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -294,7 +295,7 @@ function MailPage() {
   const spamLearner = useSpamFilter(userId);
   const listSenders = useServerFn(listMySenderAddresses);
   const isExternalRecipient = Boolean(
-    to.trim() && to.includes("@") && !to.trim().toLowerCase().endsWith("@mailcripty.com"),
+    to.trim() && to.includes("@") && !isMailCriptyAddress(to),
   );
   const attachedBytes = files.reduce((s, f) => s + f.size, 0);
 
@@ -770,7 +771,7 @@ function MailPage() {
       });
       return;
     }
-    if (mode === "encrypted" && scheduledAt && recipients.some((r) => !r.endsWith("@mailcripty.com"))) {
+    if (mode === "encrypted" && scheduledAt && recipients.some((r) => !isMailCriptyAddress(r))) {
       toast.error("L'invio cifrato verso indirizzi esterni non può essere programmato", {
         description: "Rimuovi la data di invio oppure scegli Invia senza cifratura.",
       });
@@ -1501,12 +1502,7 @@ function MailPage() {
     if (onlyUnread) list = list.filter((m) => !m.read_at && m.recipient_id === userId);
     if (onlyAttachments) list = list.filter((m) => (attachments[m.id]?.length ?? 0) > 0);
     if (activeAccount) {
-      const canon = (v: string | null | undefined) => {
-        const s = (v ?? "").trim().toLowerCase();
-        const [local, domain] = s.split("@");
-        if (!domain) return s;
-        return domain === "mailcripty.com" ? `${(local ?? "").replace(/\./g, "")}@${domain}` : s;
-      };
+      const canon = canonicalMailAddress;
       const target = canon(activeAccount);
       list = list.filter((m) =>
         [m.recipient_email, m.sender_email, m.external_address].some(
@@ -1552,12 +1548,7 @@ function MailPage() {
 
 
   const unread = useMemo(() => {
-    const canon = (v: string | null | undefined) => {
-      const s = (v ?? "").trim().toLowerCase();
-      const [local, domain] = s.split("@");
-      if (!domain) return s;
-      return domain === "mailcripty.com" ? `${(local ?? "").replace(/\./g, "")}@${domain}` : s;
-    };
+    const canon = canonicalMailAddress;
     const target = activeAccount ? canon(activeAccount) : null;
     const inAccount = (m: MessageRow) =>
       !target ||

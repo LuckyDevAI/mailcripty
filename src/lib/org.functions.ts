@@ -251,7 +251,7 @@ function normalizeUsageKey(address: string): string {
   if (at < 1) return lower
   const local = lower.slice(0, at)
   const domain = lower.slice(at + 1)
-  if (domain === 'mailcripty.com') return `${local.replace(/\./g, '')}@${domain}`
+  if (domain === 'mailcripty.com' || domain === 'mailcripty.eu') return `${local.replace(/\./g, '')}@${domain}`
   return lower
 }
 

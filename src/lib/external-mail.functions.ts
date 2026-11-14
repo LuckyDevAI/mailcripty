@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
+import { isMailCriptyAddress } from '@/lib/site-edition'
 
 const schema = z.object({
   to: z.string().trim().toLowerCase().email().max(255),
@@ -69,7 +70,7 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
       senderAddress = data.from
     }
 
-    if (data.to.endsWith('@mailcripty.com')) {
+    if (isMailCriptyAddress(data.to)) {
       throw new Error('Indirizzo MailCripty: usa l’invio cifrato.')
     }
 

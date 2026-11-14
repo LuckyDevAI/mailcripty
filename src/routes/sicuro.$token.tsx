@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MailBodyText } from "@/components/mail/MailBodyText";
-import { HandleField, MAIL_DOMAIN, type HandleStatus } from "@/components/auth/HandleField";
+import { HandleField, type HandleStatus } from "@/components/auth/HandleField";
+import { useSiteEdition } from "@/lib/site-edition-context";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
@@ -60,6 +61,7 @@ type PlainMessage = {
 };
 
 function SecureMailbox() {
+  const { mailDomain } = useSiteEdition();
   const { token } = Route.useParams();
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -224,7 +226,7 @@ function SecureMailbox() {
     }
     setBusy(true);
     try {
-      const email = handle + MAIL_DOMAIN;
+      const email = handle + mailDomain;
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
