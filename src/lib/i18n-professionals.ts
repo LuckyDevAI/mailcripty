@@ -28,7 +28,7 @@ const it: ProText = {
   intro:
     "Avvocati, notai, medici, psicologi, commercialisti e consulenti del lavoro trattano ogni giorno dati particolari e giudiziari. MailCripty cifra messaggi e allegati sul tuo dispositivo: nessun server, nemmeno il nostro, può leggerli.",
   badges: ["Made in UE", "Server UE", "Cifratura end-to-end"],
-  homeLink: "Sei uno studio legale o medico? Scopri come restare conforme",
+  homeLink: "Sei un professionista o una società? Scopri come restare conforme",
   footer: "Studi legali e medici",
   gdprT: "Avviso GDPR (Art. 9, 10, 25 e 32)",
   otpT: "Link protetti con codice OTP: anche verso Gmail, Outlook e Libero",
@@ -68,7 +68,7 @@ const en: ProText = {
   intro:
     "Lawyers, notaries, doctors, psychologists, accountants and HR consultants handle special-category and judicial data every day. MailCripty encrypts messages and attachments on your device: no server, not even ours, can read them.",
   badges: ["Made in EU", "EU servers", "End-to-end encryption"],
-  homeLink: "Are you a law firm or medical practice? See how to stay compliant",
+  homeLink: "Are you a professional or a company? See how to stay compliant",
   footer: "Law firms & doctors",
   gdprT: "GDPR notice (Art. 9, 10, 25 and 32)",
   otpT: "OTP-protected links: even to Gmail, Outlook and Yahoo",
@@ -108,7 +108,7 @@ const es: ProText = {
   intro:
     "Abogados, notarios, médicos, psicólogos, asesores fiscales y laborales tratan cada día datos de categorías especiales y judiciales. MailCripty cifra mensajes y adjuntos en tu dispositivo: ningún servidor, ni siquiera el nuestro, puede leerlos.",
   badges: ["Hecho en la UE", "Servidores UE", "Cifrado de extremo a extremo"],
-  homeLink: "¿Eres un despacho o una consulta médica? Descubre cómo cumplir",
+  homeLink: "¿Eres un profesional o una empresa? Descubre cómo cumplir",
   footer: "Despachos y médicos",
   gdprT: "Aviso RGPD (Art. 9, 10, 25 y 32)",
   otpT: "Enlaces protegidos con código OTP: también a Gmail y Outlook",
@@ -148,7 +148,7 @@ const fr: ProText = {
   intro:
     "Avocats, notaires, médecins, psychologues, experts-comptables et conseillers sociaux traitent chaque jour des données sensibles et judiciaires. MailCripty chiffre messages et pièces jointes sur votre appareil : aucun serveur, pas même le nôtre, ne peut les lire.",
   badges: ["Fabriqué dans l'UE", "Serveurs UE", "Chiffrement de bout en bout"],
-  homeLink: "Vous êtes un cabinet juridique ou médical ? Découvrez comment rester conforme",
+  homeLink: "Vous êtes un professionnel ou une entreprise ? Découvrez comment rester conforme",
   footer: "Cabinets et médecins",
   gdprT: "Avis RGPD (Art. 9, 10, 25 et 32)",
   otpT: "Liens protégés par code OTP : même vers Gmail et Outlook",
@@ -188,7 +188,7 @@ const de: ProText = {
   intro:
     "Anwälte, Notare, Ärzte, Psychologen, Steuer- und Personalberater verarbeiten täglich besondere und strafrechtliche Daten. MailCripty verschlüsselt Nachrichten und Anhänge auf Ihrem Gerät: kein Server, nicht einmal unserer, kann sie lesen.",
   badges: ["Hergestellt in der EU", "EU-Server", "Ende-zu-Ende-Verschlüsselung"],
-  homeLink: "Kanzlei oder Arztpraxis? So bleiben Sie konform",
+  homeLink: "Sie sind Freiberufler oder Unternehmen? So bleiben Sie konform",
   footer: "Kanzleien & Ärzte",
   gdprT: "DSGVO-Hinweis (Art. 9, 10, 25 und 32)",
   otpT: "OTP-geschützte Links: auch an Gmail und Outlook",
@@ -228,7 +228,7 @@ const pt: ProText = {
   intro:
     "Advogados, notários, médicos, psicólogos, contabilistas e consultores tratam todos os dias dados de categorias especiais e judiciais. O MailCripty cifra mensagens e anexos no seu dispositivo: nenhum servidor, nem mesmo o nosso, consegue lê-los.",
   badges: ["Feito na UE", "Servidores UE", "Cifragem ponta a ponta"],
-  homeLink: "É um escritório jurídico ou clínica? Saiba como manter a conformidade",
+  homeLink: "É um profissional ou uma empresa? Saiba como manter a conformidade",
   footer: "Advogados e médicos",
   gdprT: "Aviso RGPD (Art. 9, 10, 25 e 32)",
   otpT: "Links protegidos por código OTP: também para Gmail e Outlook",
@@ -268,7 +268,7 @@ const ru: ProText = {
   intro:
     "Юристы, нотариусы, врачи, психологи, бухгалтеры и кадровые консультанты ежедневно обрабатывают особые категории и судебные данные. MailCripty шифрует письма и вложения на вашем устройстве: ни один сервер, даже наш, не может их прочитать.",
   badges: ["Сделано в ЕС", "Серверы в ЕС", "Сквозное шифрование"],
-  homeLink: "Вы юридическая фирма или клиника? Узнайте, как соблюдать требования",
+  homeLink: "Вы специалист или компания? Узнайте, как соблюдать требования",
   footer: "Юристы и врачи",
   gdprT: "Уведомление GDPR (ст. 9, 10, 25 и 32)",
   otpT: "Ссылки, защищённые кодом OTP: даже для Gmail и Outlook",
@@ -308,7 +308,7 @@ const zh: ProText = {
   intro:
     "律师、公证人、医生、心理咨询师、会计师和人事顾问每天都在处理特殊类别和司法数据。MailCripty 在您的设备上加密邮件和附件：任何服务器，包括我们自己的，都无法读取。",
   badges: ["欧盟制造", "欧盟服务器", "端到端加密"],
-  homeLink: "您是律所或诊所？了解如何保持合规",
+  homeLink: "您是专业人士或企业吗？了解如何保持合规",
   footer: "律所与医生",
   gdprT: "GDPR 提示（第 9、10、25 和 32 条）",
   otpT: "OTP 验证码保护的链接：也可发送到 Gmail 和 Outlook",
@@ -347,7 +347,7 @@ const hi: ProText = {
   intro:
     "वकील, नोटरी, डॉक्टर, मनोवैज्ञानिक, लेखाकार और श्रम सलाहकार हर दिन विशेष श्रेणी और न्यायिक डेटा संभालते हैं। MailCripty आपके डिवाइस पर संदेश और अटैचमेंट एन्क्रिप्ट करता है: कोई सर्वर, हमारा भी नहीं, उन्हें पढ़ नहीं सकता।",
   badges: ["EU में निर्मित", "EU सर्वर", "एंड-टू-एंड एन्क्रिप्शन"],
-  homeLink: "क्या आप विधि फर्म या क्लिनिक हैं? अनुपालन बनाए रखने का तरीका जानें",
+  homeLink: "क्या आप पेशेवर या कंपनी हैं? अनुपालन बनाए रखने का तरीका जानें",
   footer: "वकील और डॉक्टर",
   gdprT: "GDPR सूचना (अनुच्छेद 9, 10, 25 और 32)",
   otpT: "OTP से सुरक्षित लिंक: Gmail और Outlook पर भी",
@@ -386,7 +386,7 @@ const bn: ProText = {
   intro:
     "আইনজীবী, নোটারি, চিকিৎসক, মনোবিদ, হিসাবরক্ষক ও শ্রম পরামর্শদাতারা প্রতিদিন বিশেষ শ্রেণির ও বিচারিক ডেটা পরিচালনা করেন। MailCripty আপনার ডিভাইসে বার্তা ও সংযুক্তি এনক্রিপ্ট করে: কোনো সার্ভার, আমাদেরটিও না, সেগুলো পড়তে পারে না।",
   badges: ["EU-তে তৈরি", "EU সার্ভার", "এন্ড-টু-এন্ড এনক্রিপশন"],
-  homeLink: "আপনি কি আইন সংস্থা বা ক্লিনিক? কীভাবে সম্মতি বজায় রাখবেন জানুন",
+  homeLink: "আপনি কি পেশাদার বা কোম্পানি? কীভাবে সম্মতি বজায় রাখবেন জানুন",
   footer: "আইনজীবী ও চিকিৎসক",
   gdprT: "GDPR বিজ্ঞপ্তি (অনুচ্ছেদ 9, 10, 25 ও 32)",
   otpT: "OTP দিয়ে সুরক্ষিত লিঙ্ক: Gmail ও Outlook-এও",

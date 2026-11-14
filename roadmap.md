@@ -1,3 +1,6 @@
+- [x] Cambiare il testo del link in home da «Sei uno studio legale o medico?» a «Sei un professionista o una società?», in tutte le 10 lingue.
+- [x] Verificare il nuovo testo nell'anteprima in italiano, inglese, francese e tedesco, con build OK.
+
 - [x] Mettere le tre schede del problema (Fatture, Accordi e NDA, Dati personali) su una sola riga, quasi quadrate.
 - [x] Verificare in italiano ed inglese a 663/1280/375 px: riga unica, testo integro senza tagli, build OK.
 
