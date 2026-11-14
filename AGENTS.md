@@ -65,3 +65,4 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Contacts
 - Reuse the address-book form for creation and editing; fetch extended contact details only when editing, so mail composition keeps its lightweight contact list and updates preserve fields and favorites.
+- Sync the edition and analytics-consent preferences to the signed-in account's settings row while keeping device storage authoritative for guests; the account's edition wins and the newest consent answer wins, so a later refusal always prevails.
