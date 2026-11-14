@@ -259,7 +259,9 @@ function HomeLanding() {
                 </p>
                 <p className="mt-2 text-sm font-semibold text-foreground">
                   <Link to="/professionisti" className="underline underline-offset-2 hover:opacity-80">
-                    {proText(lang).homeLink} →
+                    {proText(lang).homeLink[0]}
+                    <br />
+                    {proText(lang).homeLink[1]} →
                   </Link>
                 </p>
               </div>

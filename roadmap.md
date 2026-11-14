@@ -50,3 +50,4 @@
 - [x] Correggere la compilazione dell'AAB Android (fatto 2026-11-03: parentesi in `android/app/build.gradle` + campo opzionale «Codice interno» nel workflow)
 - [ ] Lanciare il workflow «Android AAB» e caricare il nuovo pacchetto nella release di Google Play — in attesa dell'utente su GitHub/Play Console
 - [x] Mettere «Professionista o società, sei conforme?» sopra «Avviso GDPR · Art. 9, 10, 25 e 32» (fatto 2026-11-14: ordine invertito in home.tsx, verificato in italiano e inglese)
+- [x] Spezzare il link sotto l'avviso GDPR su due righe: «Sei un Professionista o una Società?» + «Scopri come restare conforme →» (fatto 2026-11-14: homeLink diventa coppia di righe in 10 lingue, verificato in tutte)
