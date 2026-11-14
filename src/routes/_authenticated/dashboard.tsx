@@ -33,6 +33,7 @@ import { MasterPasswordSection } from "@/components/security/MasterPasswordSecti
 import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 import { useI18n } from "@/lib/i18n";
 import { MAIL_DOMAINS } from "@/lib/site-edition";
+import { useSiteEdition } from "@/lib/site-edition-context";
 
 import { decryptMessage, decryptPrivateKey, fingerprint, type EncryptedBlob } from "@/lib/crypto";
 import { readVaultSession } from "@/lib/vaultSession";
@@ -170,6 +171,7 @@ function Collapsible({
 
 function DashboardPage() {
   const { lang, t } = useI18n();
+  const { mailDomain } = useSiteEdition();
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -187,7 +189,7 @@ function DashboardPage() {
   const [counts, setCounts] = useState({ total: 0, unread: 0 });
   const [orgDomains, setOrgDomains] = useState<string[]>([]);
   const [hasOrg, setHasOrg] = useState(false);
-  const [aliasDomain, setAliasDomain] = useState("");
+  const [aliasDomain, setAliasDomain] = useState<string>(mailDomain);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   const toggleSection = (key: string) =>
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -428,7 +430,7 @@ function DashboardPage() {
         <>
             <p className="text-sm text-muted-foreground">
               Ogni account può avere fino a 4 alias (piano PRO) e 10 alias (piano TOP) sullo stesso
-              dominio: la posta indirizzata a un alias arriva nella stessa cassetta postale, cifrata con le
+              account: la posta indirizzata a un alias arriva nella stessa cassetta postale, cifrata con le
               tue chiavi.
             </p>
 

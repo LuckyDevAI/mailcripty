@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { timingSafeEqual } from 'crypto';
 import { EmailAPIError } from '@lovable.dev/email-js';
+import { isMailCriptyAddress } from '@/lib/site-edition';
 
 // Invio di email per un'applicazione esterna collegata (sito, script, campagne).
 // Chiamato SOLO dal server del cliente con un token segreto: la pagina del sito
@@ -86,7 +87,7 @@ export const Route = createFileRoute('/api/public/send')({
         const { to, subject, body, appName, replyTo, from, fromName } = parsed.data;
 
         // La posta verso gli account MailCripty passa dall'app: qui resta cifrata end-to-end.
-        if (to.endsWith('@mailcripty.com')) {
+        if (isMailCriptyAddress(to)) {
           return json({ error: 'Indirizzo MailCripty: usa la Cassetta Postale' }, 400);
         }
         // Freno globale: al massimo 150 invii all'ora su tutto il sistema, indipendentemente dal destinatario.

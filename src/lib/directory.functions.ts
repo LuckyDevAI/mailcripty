@@ -29,7 +29,7 @@ export const checkHandleAvailable = createServerFn({ method: 'POST' })
     const domain = data.domain ?? defaultDomain
 
     if (MAIL_DOMAINS.some((d) => d === domain)) {
-      const { data: available, error } = await supabaseAdmin.rpc('is_mail_handle_available' as never, {
+      const { data: available, error } = await supabaseAdmin.rpc('check_mail_handle_available' as never, {
         _handle: data.handle,
         _domain: domain.slice(1),
       } as never)

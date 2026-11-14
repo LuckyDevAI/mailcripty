@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { initializePaddle, getPaddlePriceId } from "@/lib/paddle";
+import { isCheckoutOrigin } from "@/lib/site-edition";
+import { PLANS_WEB_URL, isDesktopApp, isMobileApp } from "@/lib/platform";
 
 export function usePaddleCheckout() {
   const [loading, setLoading] = useState(false);
@@ -12,6 +14,11 @@ export function usePaddleCheckout() {
     successUrl?: string;
     address?: { countryCode: string; postalCode?: string };
   }) => {
+    if (isMobileApp() || isDesktopApp()) throw new Error("I pagamenti sono disponibili solo nel browser.");
+    if (!isCheckoutOrigin(window.location.origin)) {
+      window.location.assign(PLANS_WEB_URL);
+      return;
+    }
     setLoading(true);
     try {
       await initializePaddle();

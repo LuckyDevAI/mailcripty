@@ -12,6 +12,16 @@ export function editionFromHost(host: string): SiteEdition {
   return hostname === "mailcripty.eu" || hostname === "www.mailcripty.eu" ? "european" : "international";
 }
 
+/** Production must use the request origin, not a caller-controlled proxy header. */
+export function editionFromRequestHost(hostname: string, forwardedHost: string | null): SiteEdition {
+  return editionFromHost(hostname === "localhost" ? forwardedHost ?? hostname : hostname);
+}
+
+/** A new edition does not authorize a new checkout origin. */
+export function isCheckoutOrigin(origin: string): boolean {
+  return origin === SITE_EDITIONS.international.origin;
+}
+
 export function isMailCriptyAddress(address: string): boolean {
   const domain = address.trim().toLowerCase().split("@")[1];
   return domain === "mailcripty.com" || domain === "mailcripty.eu";

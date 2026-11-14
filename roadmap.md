@@ -1,9 +1,12 @@
 # Roadmap
 
-- [ ] Creare edizioni internazionale .com ed europea .eu sulla stessa piattaforma, con account condivisi e lingua iniziale dedicata.
-- [ ] Collegare mailcripty.eu acquistato su IONOS e mantenere entrambe le edizioni senza redirect verso il dominio principale.
-- [ ] Predisporre indirizzi e alias @mailcripty.eu e verificarne i controlli senza alterare gli account esistenti.
-- [ ] Verificare le due edizioni, le traduzioni e l'accesso con test automatici e browser.
+- [x] Creare edizioni internazionale .com ed europea .eu sulla stessa piattaforma, con account condivisi e lingua iniziale dedicata.
+- [x] Collegare mailcripty.eu e www.mailcripty.eu al sito; protezione antirobot aggiornata.
+- [ ] Disattivare il redirect al dominio principale — richiede «Unset as primary» dal menu del dominio principale nelle impostazioni Lovable.
+- [x] Predisporre indirizzi e alias @mailcripty.eu e verificarne i controlli senza alterare gli account esistenti; alias temporaneo creato, riletto e rimosso.
+- [ ] Attivare ricezione esterna @mailcripty.eu — Cloudflare richiede zona attiva: completare delega IONOS con conservazione record sito prima di configurare MX/SPF/DKIM e regola verso il Worker esistente. DNS IONOS non modificati.
+- [x] Verificare edizioni, lingua iniziale, accesso condiviso, alias, pagamenti centralizzati e layout mobile; 18 test superati e flusso account verificato nel browser.
+- [ ] Pubblicare le modifiche del sito — in attesa di pubblicazione, distinta dalle modifiche già applicate al database.
 
 - [x] Aggiungere al blog la guida sulla privacy delle email per grandi patrimoni in inglese e italiano, con verifica dei contenuti, immagini e collegamento tra le lingue.
 - [x] Verificare l’apertura dei due articoli dal blog, il cambio lingua e i dati per i motori di ricerca.

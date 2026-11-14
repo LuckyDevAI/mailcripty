@@ -59,4 +59,4 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 ## Site editions
 - Resolve the edition through an allowlisted request-host server function in the root route and share it through context; this keeps SSR, language defaults and account forms consistent without duplicating applications.
 - Keep public email namespaces distinct across editions and reuse the existing directory, alias validation and MFA boundaries; shared accounts must not imply automatic ownership of the same local part on another domain.
-- Keep checkout on the existing approved web origin and native-app payment behavior unchanged; adding an edition does not authorize a new payment origin.
+- Enforce the approved web checkout origin in the shared payment hook and link other editions to it while preserving native-app restrictions, because adding an edition does not authorize another payment origin.

@@ -2,6 +2,7 @@ import { HOME_DICTS } from "@/lib/i18n-home";
 import { DASH_DICTS } from "@/lib/i18n-dashboard";
 import { useSiteEdition } from "@/lib/site-edition-context";
 import { initialEditionLanguage } from "@/lib/site-edition";
+import { EDITION_DICTS } from "@/lib/i18n-edition";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export const LANGUAGES = [
@@ -1824,15 +1825,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const t = useCallback(
     (key: string, vars?: Record<string, string>) => {
-      const editionCopy: Record<string, readonly [string, string, string]> = {
-        "edition.european": ["Edizione europea", "European edition", "europäische Ausgabe"],
-        "edition.international": ["Edizione internazionale", "International edition", "internationale Ausgabe"],
-        "edition.madeInEU": ["Made in UE", "Made in EU", "Made in EU"],
-      };
-      const copy = editionCopy[key];
-      if (copy) return copy[lang === "it" ? 0 : lang === "de" ? 2 : 1] ?? copy[1];
+      const copy = EDITION_DICTS[lang]?.[key] ?? EDITION_DICTS['en']?.[key];
+      if (copy) return copy;
       const text = translate(lang, key, vars);
-      return ["auth.signupPitch", "auth.signin", "secure.activateDesc", "secure.activateTitle"].includes(key)
+      return ["auth.signupPitch", "auth.signin", "secure.activateDesc", "secure.activateTitle", "dash.alias"].includes(key)
         ? text.replaceAll("@mailcripty.com", mailDomain).replaceAll("MailCripty.com", edition === "european" ? "MailCripty.eu" : "MailCripty.com")
         : text;
     },

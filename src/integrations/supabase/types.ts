@@ -1378,6 +1378,10 @@ export type Database = {
         Args: { _tokens: string[]; _verdict: string }
         Returns: number
       }
+      check_mail_handle_available: {
+        Args: { _domain: string; _handle: string }
+        Returns: boolean
+      }
       current_plan: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["plan_tier"]

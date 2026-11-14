@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lookupRecipientAddress } from "@/lib/directory.functions";
 import { canonicalMailAddress, isMailCriptyAddress } from "@/lib/site-edition";
+import { useSiteEdition } from "@/lib/site-edition-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -203,6 +204,7 @@ type MessageRow = {
 
 function MailPage() {
   const navigate = useNavigate();
+  const { mailDomain } = useSiteEdition();
   const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -743,7 +745,7 @@ function MailPage() {
       .split(/[;,]/)
       .map((v) => v.trim().toLowerCase())
       .filter(Boolean)
-      .map((v) => (v.includes("@") ? v : `${v}@mailcripty.com`))
+      .map((v) => (v.includes("@") ? v : `${v}${mailDomain}`))
       .map(fixDomain);
 
 

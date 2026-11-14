@@ -113,6 +113,13 @@
       "when": 1793966946509,
       "tag": "0015_trial_30_days",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794643398026,
+      "tag": "0016_european_mail_namespace",
+      "breakpoints": true
     }
   ]
 }

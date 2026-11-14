@@ -6,6 +6,11 @@ export const Route = createFileRoute("/oauth/gmail/return")({
   head: () => ({
     meta: [
       { title: "Collegamento Gmail | MailCripty" },
+      { name: "description", content: "Completamento sicuro del collegamento Gmail al tuo account MailCripty." },
+      { property: "og:title", content: "Collegamento Gmail | MailCripty" },
+      { property: "og:description", content: "Conferma del collegamento Gmail a MailCripty." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

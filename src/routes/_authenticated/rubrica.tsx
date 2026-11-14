@@ -10,6 +10,8 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useContacts } from "@/hooks/useContacts";
 import { MAIL_DOMAIN, isValidMailHandle, normalizeHandle } from "@/components/auth/HandleField";
+import { MAIL_DOMAINS, isMailCriptyAddress } from "@/lib/site-edition";
+import { useSiteEdition } from "@/lib/site-edition-context";
 import {
   AtSign,
   CheckCircle2,
@@ -54,6 +56,7 @@ export const Route = createFileRoute("/_authenticated/rubrica")({
 });
 
 function ContactsPage() {
+  const { mailDomain } = useSiteEdition();
   const [userId, setUserId] = useState<string | null>(null);
   const { contacts, loading, refresh, add, update, remove } = useContacts(userId);
   const [name, setName] = useState("");
@@ -63,6 +66,7 @@ function ContactsPage() {
   const [saving, setSaving] = useState(false);
   const [aliasOpen, setAliasOpen] = useState(false);
   const [aliasHandle, setAliasHandle] = useState("");
+  const [aliasDomain, setAliasDomain] = useState<string>(mailDomain);
   const [aliasStatus, setAliasStatus] = useState<AliasStatus>("idle");
   const [addingAlias, setAddingAlias] = useState(false);
   const [aliasCount, setAliasCount] = useState(0);
@@ -91,7 +95,7 @@ function ContactsPage() {
     setAliasStatus("checking");
     let active = true;
     const timer = setTimeout(async () => {
-      const res = await checkHandleAvailable({ data: { handle: aliasHandle, domain: MAIL_DOMAIN } });
+      const res = await checkHandleAvailable({ data: { handle: aliasHandle, domain: aliasDomain } });
       if (!active) return;
       setAliasStatus(!res.ok ? "invalid" : res.available ? "free" : "taken");
     }, 400);
@@ -99,7 +103,7 @@ function ContactsPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [aliasOpen, aliasHandle]);
+  }, [aliasOpen, aliasHandle, aliasDomain]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -135,7 +139,7 @@ function ContactsPage() {
     setAddingAlias(true);
     const { error } = await supabase
       .from("user_aliases")
-      .insert({ user_id: userId, address: aliasHandle + MAIL_DOMAIN });
+      .insert({ user_id: userId, address: aliasHandle + aliasDomain });
     setAddingAlias(false);
     if (error) {
       toast.error("Alias non creato", { description: error.message });
@@ -146,7 +150,7 @@ function ContactsPage() {
     setAliasCount((c) => c + 1);
     await refresh();
     window.dispatchEvent(new Event("mailcripty:addresses-changed"));
-    toast.success("Alias creato", { description: `Ora ricevi anche su ${aliasHandle}${MAIL_DOMAIN}` });
+    toast.success("Alias creato", { description: `Ora ricevi anche su ${aliasHandle}${aliasDomain}` });
   };
 
   return (
@@ -238,7 +242,9 @@ function ContactsPage() {
                   className="h-7 border-0 bg-transparent text-xs focus-visible:ring-0"
                 />
                 <span className="flex select-none items-center gap-1.5 border-l border-border px-2 font-mono text-xs text-muted-foreground">
-                  {MAIL_DOMAIN}
+                  <select aria-label="Dominio dell'alias" className="bg-transparent" value={aliasDomain} onChange={(e) => setAliasDomain(e.target.value)}>
+                    {MAIL_DOMAINS.map((d) => <option key={d} value={d} className="bg-popover text-popover-foreground">{d}</option>)}
+                  </select>
                   {aliasStatus === "checking" && <Loader2 className="size-3 animate-spin" />}
                   {aliasStatus === "free" && <CheckCircle2 className="size-3 text-success" />}
                   {(aliasStatus === "taken" || aliasStatus === "invalid") && (
@@ -257,7 +263,7 @@ function ContactsPage() {
                 }
               >
                 {aliasStatus === "free"
-                  ? `${aliasHandle}${MAIL_DOMAIN} è disponibile`
+                  ? `${aliasHandle}${aliasDomain} è disponibile`
                   : aliasStatus === "taken"
                     ? "Indirizzo già in uso"
                     : "Lettere minuscole, numeri e punto (non all'inizio, alla fine o doppi)."}
@@ -296,7 +302,7 @@ function ContactsPage() {
               </p>
             )}
             {filtered.map((c) => {
-              const encrypted = c.address.toLowerCase().endsWith("@mailcripty.com");
+              const encrypted = isMailCriptyAddress(c.address);
               return (
                 <article
                   key={c.id}

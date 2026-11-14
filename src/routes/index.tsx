@@ -31,26 +31,36 @@ import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { TURNSTILE_ENABLED } from "@/lib/turnstile";
 import { verifySignupChallenge } from "@/lib/signup-guard.functions";
 import { signInWithAddress } from "@/lib/directory.functions";
+import { getSiteEdition } from "@/lib/site-edition.functions";
+import { SITE_EDITIONS } from "@/lib/site-edition";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  loader: () => getSiteEdition(),
+  head: ({ loaderData }) => {
+    const eu = loaderData === "european";
+    const title = eu ? "MailCripty Europa — Email cifrata, Made in UE" : "MailCripty International — End-to-end encrypted Email";
+    const description = eu
+      ? "Edizione europea MailCripty: account condiviso, Email cifrata end-to-end, prova di 30 giorni. Il dominio europeo non implica un'infrastruttura separata."
+      : "MailCripty international edition: end-to-end encrypted Email, shared accounts, a 30-day trial and keys protected by your Master Password.";
+    return ({
     meta: [
-      { title: "MAILCRIPTY — Posta cifrata end-to-end" },
+      { title },
       {
         name: "description",
-        content:
-          "MAILCRIPTY protegge i tuoi messaggi con cifratura end-to-end: le chiavi restano nel tuo browser, il server conserva solo blob illeggibili.",
+        content: description,
       },
-      { property: "og:title", content: "MAILCRIPTY — Posta cifrata end-to-end" },
+      { property: "og:title", content: title },
       {
         property: "og:description",
-        content:
-          "Accedi con email, Google o Apple e sblocca la tua cassetta postale con la Master Password. Architettura zero-knowledge.",
+        content: description,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-  }),
+    links: [{ rel: "canonical", href: SITE_EDITIONS[eu ? "european" : "international"].origin }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: eu ? "MailCripty Europa" : "MailCripty International", applicationCategory: "CommunicationApplication", operatingSystem: "Web, Windows, macOS, Linux", url: SITE_EDITIONS[eu ? "european" : "international"].origin, description }) }],
+  });
+  },
   component: Landing,
 });
 

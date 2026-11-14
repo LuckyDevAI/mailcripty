@@ -16,6 +16,7 @@ import { isDesktopApp, isMobileApp, openPlansInBrowser } from "@/lib/platform";
 import promoBadge from "@/assets/promo-award-new.png.asset.json";
 import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { BillingDetailsDialog, type BillingData } from "@/components/billing/BillingDetailsDialog";
+import { useSiteEdition } from "@/lib/site-edition-context";
 
 
 
@@ -68,6 +69,7 @@ export const Route = createFileRoute("/piani")({
 
 function PricingPage() {
   const { t } = useI18n();
+  const { edition } = useSiteEdition();
   const { openCheckout } = usePaddleCheckout();
   const [user, setUser] = useState<{ id: string; email: string | null } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -234,6 +236,10 @@ function PricingPage() {
                     </Button>
                     <p className="text-center text-xs text-muted-foreground">{t("pricing.desktopNote")}</p>
                   </div>
+                ) : edition === "european" ? (
+                  <Button asChild className="mt-7 h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center leading-snug" variant={plan.highlight ? "default" : "gold"}>
+                    <a href="https://mailcripty.com/piani">{t("pricing.openBrowser")}</a>
+                  </Button>
                 ) : plan.tier === "free" ? (
                   user ? (
                     <Button
