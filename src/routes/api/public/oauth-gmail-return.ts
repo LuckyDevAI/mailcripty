@@ -26,11 +26,11 @@ export const Route = createFileRoute("/api/public/oauth-gmail-return")({
 <html lang="it"><head><meta charset="utf-8"><title>Collegamento Gmail</title>
 <meta name="robots" content="noindex">
 <style>body{margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#0b1220;color:#cbd5e1;font-family:system-ui,sans-serif;font-size:14px;padding:24px;text-align:center}</style>
-</head><body><p>${message.replace(/[<>&]/g, "")}</p>
+</head><body><p>${message.slice(0, 200).replace(/[<>&"']/g, "")}</p>
 <script>
 (function(){
-  var payload = ${JSON.stringify(payload)};
-  try { if (window.opener) window.opener.postMessage(payload, "${url.origin}"); } catch (e) {}
+  var payload = ${JSON.stringify(payload).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029")};
+  try { if (window.opener) window.opener.postMessage(payload, ${JSON.stringify(url.origin).replace(/</g, "\\u003c")}); } catch (e) {}
   try { var c = new BroadcastChannel("mailcripty-app-user-oauth"); c.postMessage(payload); c.close(); } catch (e) {}
   setTimeout(function(){ try { window.close(); } catch (e) {} }, 300);
 })();

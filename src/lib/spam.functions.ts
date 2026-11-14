@@ -70,44 +70,32 @@ export const reportNotSpam = createServerFn({ method: 'POST' })
     const { supabase, userId } = context
     const { data: msg, error } = await supabase
       .from('messages')
-      .select('id, sender_email')
+      .select('id, sender_email, recipient_id')
       .eq('id', data.messageId)
       .maybeSingle()
-    if (error || !msg) throw new Error('Messaggio non trovato')
+    const row = msg as { sender_email: string; recipient_id: string | null } | null
+    // Solo il destinatario può dichiarare "non spam" un messaggio ricevuto.
+    if (error || !row || row.recipient_id !== userId) throw new Error('Messaggio non trovato')
 
     await supabase
       .from('messages')
       .update({ is_spam: false, spam_reason: null, spam_score: 0 } as never)
       .eq('id', data.messageId)
 
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: fb } = await supabaseAdmin
-      .from('spam_feedback')
-      .insert({
-        user_id: userId,
-        message_id: data.messageId,
-        sender_email: (msg as { sender_email: string }).sender_email,
-        verdict: 'ham',
-      } as never)
-      .select('id')
+    // "Non spam" resta una preferenza personale: il mittente entra nella safelist
+    // dell'utente, senza modificare la reputazione condivisa fra tutti gli account.
+    const sender = row.sender_email.toLowerCase()
+    const { data: settings } = await supabase
+      .from('user_settings')
+      .select('spam_safelist')
+      .eq('user_id', userId)
       .maybeSingle()
-
-    try {
-      const { applyFeedback } = await import('@/lib/spam-feedback.server')
-      await applyFeedback({
-        messageId: data.messageId,
-        senderEmail: (msg as { sender_email: string }).sender_email,
-        verdict: 'ham',
-      })
-      const fbId = (fb as { id: string } | null)?.id
-      if (fbId) {
-        await supabaseAdmin
-          .from('spam_feedback')
-          .update({ processed_at: new Date().toISOString() } as never)
-          .eq('id', fbId)
-      }
-    } catch (e) {
-      console.error('apprendimento immediato non riuscito', e)
+    const list = ((settings as { spam_safelist?: string[] } | null)?.spam_safelist ?? [])
+    if (settings && !list.includes(sender)) {
+      await supabase
+        .from('user_settings')
+        .update({ spam_safelist: [...list, sender].slice(-500) } as never)
+        .eq('user_id', userId)
     }
 
     return { ok: true }

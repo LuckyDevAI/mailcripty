@@ -42,6 +42,14 @@ function tokenMatches(authHeader: string, expected: string) {
   return timingSafeEqual(Buffer.from(given), Buffer.from(expected));
 }
 
+function recipientAllowed(to: string) {
+  const raw = process.env['PUBLIC_SEND_ALLOWED_RECIPIENTS'] ?? '';
+  const entries = raw.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (!entries.length) return false;
+  const domain = '@' + (to.split('@')[1] ?? '');
+  return entries.some((e) => (e.startsWith('@') ? e === domain : e === to));
+}
+
 const schema = z.object({
   to: z.string().trim().toLowerCase().email().max(255),
   subject: z.string().trim().min(1).max(200),
@@ -89,6 +97,12 @@ export const Route = createFileRoute('/api/public/send')({
         // La posta verso gli account MailCripty passa dall'app: qui resta cifrata end-to-end.
         if (isMailCriptyAddress(to)) {
           return json({ error: 'Indirizzo MailCripty: usa la Cassetta Postale' }, 400);
+        }
+        // Solo destinatari autorizzati dal proprietario: il token non permette di
+        // scrivere a chiunque. Elenco in PUBLIC_SEND_ALLOWED_RECIPIENTS
+        // (indirizzi completi o domini con @, separati da virgola).
+        if (!recipientAllowed(to)) {
+          return json({ error: 'Destinatario non autorizzato per questo token' }, 403);
         }
         // Freno globale: al massimo 150 invii all'ora su tutto il sistema, indipendentemente dal destinatario.
         if (!withinLimit('global')) return json({ error: 'Limite orario di invio raggiunto, riprova più tardi' }, 429);

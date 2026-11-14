@@ -190,8 +190,16 @@ export function gmailSendLimited(userId: string, now = Date.now()): boolean {
 export const sendGmailMessage = createServerFn({ method: "POST" })
   .middleware([requireGmailAccess])
   .inputValidator((input: { to: string; subject: string; body: string }) => {
-    if (!input.to.includes("@")) throw new Error("Destinatario non valido");
-    return input;
+    const to = String(input?.to ?? "").trim();
+    const subject = String(input?.subject ?? "").replace(/[\r\n]+/g, " ").trim();
+    const body = String(input?.body ?? "");
+    // Un solo destinatario valido, senza ritorni a capo (niente header aggiuntivi).
+    if (to.length > 254 || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[A-Za-z]{2,}$/.test(to)) {
+      throw new Error("Destinatario non valido");
+    }
+    if (subject.length > 300) throw new Error("Oggetto troppo lungo");
+    if (body.length > 50000) throw new Error("Messaggio troppo lungo");
+    return { to, subject, body };
   })
   .handler(async ({ data, context }) => {
     if (gmailSendLimited(context.userId)) {

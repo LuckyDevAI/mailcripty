@@ -92,14 +92,19 @@ export const signInWithAddress = createServerFn({ method: 'POST' })
 export const lookupRecipientAddress = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
   .inputValidator((data: unknown) =>
-    z.object({ address: z.string().trim().toLowerCase().min(3).max(255) }).parse(data),
+    z.object({ address: z.string().trim().toLowerCase().email().max(255) }).parse(data),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data: rows, error } = await supabaseAdmin.rpc('lookup_recipient' as never, {
       _address: data.address,
     } as never)
-    if (error) throw new Error(error.message)
+    if (error) throw new Error('Ricerca destinatario non riuscita')
     const found = (rows as { id: string; email: string; public_key_jwk: string }[] | null)?.[0] ?? null
-    return { recipient: found }
+    // Restituisce solo ciò che serve a cifrare per quell'indirizzo esatto:
+    // nessun dato di profilo, e l'indirizzo è quello già noto al chiamante.
+    if (!found || !found.public_key_jwk || found.id === context.userId) return { recipient: null }
+    return {
+      recipient: { id: found.id, email: data.address, public_key_jwk: found.public_key_jwk },
+    }
   })
