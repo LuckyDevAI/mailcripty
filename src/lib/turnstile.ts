@@ -9,7 +9,7 @@ export const TURNSTILE_SITE_KEY: string =
 
 // Domini autorizzati per la chiave reale; altrove (anteprime) si usa la chiave
 // di prova ufficiale di Cloudflare, altrimenti il widget mostra un errore.
-const PROD_HOSTS = ['mailcripty.com', 'www.mailcripty.com', 'mailcripty.app', 'www.mailcripty.app', 'mailcripty.lovable.app']
+const PROD_HOSTS = ['mailcripty.com', 'www.mailcripty.com', 'mailcripty.eu', 'www.mailcripty.eu', 'mailcripty.app', 'www.mailcripty.app', 'mailcripty.lovable.app']
 const TEST_SITE_KEY = '1x00000000000000000000AA'
 function siteKey(): string {
   if (typeof window === 'undefined') return TURNSTILE_SITE_KEY

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteNav } from "@/components/layout/SiteNav";
+import { EditionMark } from "@/components/layout/EditionMark";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { proText } from "@/lib/i18n-professionals";
 import { useI18n } from "@/lib/i18n";
@@ -108,7 +109,7 @@ function HomeLanding() {
     <div className="flex min-h-screen flex-col">
       <header className="relative z-50 border-b border-border bg-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <Logo size={36} withWordmark tagline />
+          <div className="flex flex-col gap-2"><Logo size={36} withWordmark tagline /><EditionMark /></div>
           <nav className="flex items-center gap-2">
             <SiteNav />
             <LanguagePicker />

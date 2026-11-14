@@ -2,7 +2,7 @@
 // Se il segreto non è configurato la verifica viene saltata (skipped: true),
 // così le pagine restano funzionanti prima della configurazione.
 
-const PROD_HOSTS = ['mailcripty.com', 'www.mailcripty.com', 'mailcripty.app', 'www.mailcripty.app', 'mailcripty.lovable.app']
+const PROD_HOSTS = ['mailcripty.com', 'www.mailcripty.com', 'mailcripty.eu', 'www.mailcripty.eu', 'mailcripty.app', 'www.mailcripty.app', 'mailcripty.lovable.app']
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 export type TurnstileVerdict = {
@@ -17,7 +17,7 @@ export async function verifyTurnstile(
   host?: string | null,
 ): Promise<TurnstileVerdict> {
   let secret = process.env['TURNSTILE_SECRET_KEY']
-  if (secret && host && !PROD_HOSTS.includes(host.split(':')[0]!.toLowerCase()))
+  if (secret && host && !PROD_HOSTS.includes((host.split(':')[0] ?? '').toLowerCase()))
     secret = '1x0000000000000000000000000000000AA' // segreto di prova per le anteprime
   if (!secret) return { ok: true, skipped: true }
   if (!token) return { ok: false, skipped: false, errors: ['missing-input-response'] }

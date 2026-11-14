@@ -8,6 +8,7 @@ import { proText } from "@/lib/i18n-professionals";
 import winAsset from "@/assets/desktop-win.zip.asset.json";
 import macAsset from "@/assets/desktop-mac.zip.asset.json";
 import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
+import { EditionMark } from "@/components/layout/EditionMark";
 
 const START_YEAR = 2025;
 
@@ -73,7 +74,7 @@ export function SiteFooter() {
             <br />
             {t("footer.rights")}
           </p>
-          <Logo size={36} withWordmark tagline />
+          <div className="flex flex-col gap-2"><Logo size={36} withWordmark tagline /><EditionMark /></div>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}

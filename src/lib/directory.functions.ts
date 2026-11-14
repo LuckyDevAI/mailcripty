@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
+import { MAIL_DOMAINS, isMailCriptyAddress } from '@/lib/site-edition'
 
 /**
  * Verifica disponibilità di un nome utente.
@@ -27,9 +28,10 @@ export const checkHandleAvailable = createServerFn({ method: 'POST' })
     const defaultDomain = '@mailcripty.com'
     const domain = data.domain ?? defaultDomain
 
-    if (domain === defaultDomain) {
-      const { data: available, error } = await supabaseAdmin.rpc('is_handle_available' as never, {
+    if (MAIL_DOMAINS.some((d) => d === domain)) {
+      const { data: available, error } = await supabaseAdmin.rpc('is_mail_handle_available' as never, {
         _handle: data.handle,
+        _domain: domain.slice(1),
       } as never)
       if (error) return { ok: false as const, available: false }
       return { ok: true as const, available: Boolean(available) }
@@ -66,7 +68,7 @@ export const signInWithAddress = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }) => {
     let email = data.address
-    if (email.endsWith('@mailcripty.com')) {
+    if (isMailCriptyAddress(email)) {
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
       const { data: resolved } = await supabaseAdmin.rpc('resolve_login_email' as never, {
         _address: email,

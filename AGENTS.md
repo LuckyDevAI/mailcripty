@@ -55,3 +55,8 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 ## Blog
 - Keep bilingual articles as typed data modules registered in the shared post catalog, with reciprocal alternate slugs and the existing dynamic article route; this reuses rendering, language navigation and SEO metadata without duplicating pages.
 - Render article illustrations through typed image blocks backed by asset pointers and carry optional author attribution into the page and structured data; this preserves original media and authorship without embedding arbitrary HTML.
+
+## Site editions
+- Resolve the edition through an allowlisted request-host server function in the root route and share it through context; this keeps SSR, language defaults and account forms consistent without duplicating applications.
+- Keep public email namespaces distinct across editions and reuse the existing directory, alias validation and MFA boundaries; shared accounts must not imply automatic ownership of the same local part on another domain.
+- Keep checkout on the existing approved web origin and native-app payment behavior unchanged; adding an edition does not authorize a new payment origin.

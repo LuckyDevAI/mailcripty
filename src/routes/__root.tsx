@@ -18,6 +18,8 @@ import { ThemeProvider } from "@/lib/theme";
 import { FontProvider } from "@/lib/font";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { getSiteEdition } from "@/lib/site-edition.functions";
+import { SiteEditionProvider } from "@/lib/site-edition-context";
 
 function NotFoundComponent() {
   return (
@@ -81,6 +83,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => getSiteEdition(),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -122,17 +125,20 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const edition = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
       <FontProvider>
+      <SiteEditionProvider edition={edition}>
       <I18nProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <MouseTips />
         <Toaster position="top-right" />
       </I18nProvider>
+      </SiteEditionProvider>
       </FontProvider>
       </ThemeProvider>
     </QueryClientProvider>

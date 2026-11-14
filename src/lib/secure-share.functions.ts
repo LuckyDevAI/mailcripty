@@ -20,7 +20,7 @@ const createSchema = z.object({
       try {
         const u = new URL(v)
         const okHost =
-          ['mailcripty.com', 'www.mailcripty.com', 'mailcripty.app', 'www.mailcripty.app'].includes(u.hostname) ||
+          ['mailcripty.com', 'www.mailcripty.com', 'mailcripty.eu', 'www.mailcripty.eu', 'mailcripty.app', 'www.mailcripty.app'].includes(u.hostname) ||
           /\.lovable\.app$/.test(u.hostname)
         return u.protocol === 'https:' && okHost && /^\/sicuro\/[A-Za-z0-9_-]+$/.test(u.pathname)
       } catch {

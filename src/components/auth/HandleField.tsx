@@ -5,6 +5,8 @@ import { checkHandleAvailable } from "@/lib/directory.functions";
 import { Button } from "@/components/ui/button";
 import { Check, CheckCircle2, Copy, Loader2, Shuffle, XCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { MAIL_DOMAINS } from "@/lib/site-edition";
+import { useSiteEdition } from "@/lib/site-edition-context";
 
 export const MAIL_DOMAIN = "@mailcripty.com";
 /** Regola permissiva usata per i domini aziendali (ammette anche - e _). */
@@ -41,7 +43,7 @@ export function normalizeOrgHandle(value: string): string {
 
 /** Normalizza in base al dominio scelto. */
 export function normalizeHandleForDomain(value: string, domain: string): string {
-  return domain === MAIL_DOMAIN ? normalizeHandle(value) : normalizeOrgHandle(value);
+  return MAIL_DOMAINS.some((d) => d === domain) ? normalizeHandle(value) : normalizeOrgHandle(value);
 }
 
 export function HandleField({
@@ -56,13 +58,14 @@ export function HandleField({
   onStatusChange: (s: HandleStatus) => void;
 }) {
   const { t } = useI18n();
+  const { mailDomain } = useSiteEdition();
   const [generating, setGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const copyEmail = async () => {
     if (!value) return;
     try {
-      await navigator.clipboard.writeText(value + MAIL_DOMAIN);
+      await navigator.clipboard.writeText(value + mailDomain);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -77,7 +80,7 @@ export function HandleField({
       for (let attempt = 0; attempt < 8; attempt++) {
         let candidate = base;
         while (candidate.length < 20) candidate += Math.floor(Math.random() * 10);
-        const res = await checkHandleAvailable({ data: { handle: candidate } });
+        const res = await checkHandleAvailable({ data: { handle: candidate, domain: mailDomain } });
         if (res.ok && res.available) {
           onChange(candidate);
           return;
@@ -100,7 +103,7 @@ export function HandleField({
     onStatusChange("checking");
     let active = true;
     const timer = setTimeout(async () => {
-      const res = await checkHandleAvailable({ data: { handle: value } });
+      const res = await checkHandleAvailable({ data: { handle: value, domain: mailDomain } });
       if (!active) return;
       if (!res.ok) onStatusChange("error");
       else onStatusChange(res.available ? "free" : "taken");
@@ -109,7 +112,7 @@ export function HandleField({
       active = false;
       clearTimeout(timer);
     };
-  }, [value, onStatusChange]);
+  }, [value, onStatusChange, mailDomain]);
 
   return (
     <div className="space-y-2">
@@ -126,7 +129,7 @@ export function HandleField({
             className="min-w-0 border-0 bg-transparent focus-visible:ring-0"
           />
           <span className="flex select-none items-center gap-2 border-l border-border px-3 font-mono text-sm text-muted-foreground">
-            {MAIL_DOMAIN}
+            {mailDomain}
             {status === "checking" && <Loader2 className="size-4 animate-spin" />}
             {status === "free" && <CheckCircle2 className="size-4 text-success" />}
             {(status === "taken" || status === "invalid") && (
@@ -184,7 +187,7 @@ export function HandleField({
         }
       >
         {status === "free"
-          ? t("auth.handleFree", { address: value + MAIL_DOMAIN })
+          ? t("auth.handleFree", { address: value + mailDomain })
           : status === "taken"
             ? t("auth.handleTaken")
             : status === "invalid"

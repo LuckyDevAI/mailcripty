@@ -17,7 +17,8 @@ import {
   loginWithPasskey,
   offerCredentialSave,
 } from "@/lib/passkey";
-import { MAIL_DOMAIN } from "@/components/auth/HandleField";
+import { useSiteEdition } from "@/lib/site-edition-context";
+import { EditionMark } from "@/components/layout/EditionMark";
 import { mfaPending } from "@/lib/mfa";
 import { signInWithAddress } from "@/lib/directory.functions";
 import { goToPendingNext } from "@/lib/mcp-return";
@@ -44,6 +45,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const { t } = useI18n();
+  const { mailDomain } = useSiteEdition();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -93,7 +95,7 @@ function LoginPage() {
     e.preventDefault();
     const raw = username.trim().toLowerCase();
     if (!raw || !password) return;
-    const typed = raw.includes("@") ? raw : raw + MAIL_DOMAIN;
+    const typed = raw.includes("@") ? raw : raw + mailDomain;
     await doLogin(typed, password, remember && canPasskey);
   };
 
@@ -112,6 +114,7 @@ function LoginPage() {
         <div className="mb-6 flex justify-center">
           <Logo size={48} withWordmark />
         </div>
+        <div className="mb-4 flex justify-center"><EditionMark /></div>
         <h1 className="mb-6 text-center text-2xl font-semibold">{t("auth.signinTitle")}</h1>
         <form className="space-y-4" onSubmit={onSubmit}>
           <div className="space-y-2">
@@ -120,7 +123,7 @@ function LoginPage() {
               id="login-username"
               name="username"
               autoComplete="username webauthn"
-              placeholder={`nome${MAIL_DOMAIN}`}
+              placeholder={`nome${mailDomain}`}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />

@@ -11,6 +11,9 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteNav } from "@/components/layout/SiteNav";
+import { EditionMark } from "@/components/layout/EditionMark";
+import { LanguagePicker } from "@/components/layout/LanguagePicker";
+import { useSiteEdition } from "@/lib/site-edition-context";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
@@ -22,7 +25,7 @@ import {
   loginWithPasskey,
 } from "@/lib/passkey";
 import { mfaPending } from "@/lib/mfa";
-import { HandleField, MAIL_DOMAIN, type HandleStatus } from "@/components/auth/HandleField";
+import { HandleField, type HandleStatus } from "@/components/auth/HandleField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { TURNSTILE_ENABLED } from "@/lib/turnstile";
@@ -53,6 +56,7 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const { t } = useI18n();
+  const { mailDomain } = useSiteEdition();
   const features = [
     { icon: ShieldCheck, key: "hybrid" },
     { icon: ServerOff, key: "zk" },
@@ -125,7 +129,7 @@ function Landing() {
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    const signupEmail = mode === "signup" ? handle + MAIL_DOMAIN : email;
+    const signupEmail = mode === "signup" ? handle + mailDomain : email;
     if (!signupEmail || !password) {
       toast.error(t("err.missing"));
       return;
@@ -185,7 +189,7 @@ function Landing() {
     {
       const typed = rawEmail.trim().toLowerCase();
       const res = await signInWithAddress({
-        data: { address: typed.includes("@") ? typed : typed + MAIL_DOMAIN, password },
+        data: { address: typed.includes("@") ? typed : typed + mailDomain, password },
       }).catch(() => null);
       const { data: sess, error } = res?.ok
         ? await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token })
@@ -219,9 +223,10 @@ function Landing() {
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <Logo size={36} withWordmark tagline />
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col gap-2"><Logo size={36} withWordmark tagline /><EditionMark /></div>
+          <div className="flex flex-wrap items-center gap-4">
             <SiteNav />
+            <LanguagePicker />
             <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground lg:inline">
               {t("nav.zk")}
             </span>
@@ -265,7 +270,7 @@ function Landing() {
                       type="hidden"
                       name="username"
                       autoComplete="username"
-                      value={handle ? handle + MAIL_DOMAIN : ""}
+                      value={handle ? handle + mailDomain : ""}
                       readOnly
                     />
                   </>
