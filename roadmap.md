@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [x] Rimuovere da «Domini aziendali» i comandi duplicati per suggerimenti del mouse e carattere, lasciandoli soltanto in Impostazioni.
+- [x] Verificato nella pagina autenticata: zero occorrenze in «Domini aziendali», voci «Carattere» e «Mouse Tips» presenti in Impostazioni, build OK.
+
 - [x] Aggiungere il pulsante Modifica con icona matita accanto a Scrivi nella rubrica, riutilizzando i campi del contatto.
 - [x] Verificare apertura, modifica, salvataggio e annullamento nella rubrica autenticata; dati conservati dopo ricarica, preferiti invariati, prova rimossa e visualizzazione verificata a 1280/681/390 px.
 
