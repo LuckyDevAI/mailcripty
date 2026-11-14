@@ -46,3 +46,4 @@
 - [ ] Pubblicazione della campagna (rinviata a gennaio dall'utente)
 - [x] Correggere la compilazione dell'AAB Android (fatto 2026-11-03: parentesi in `android/app/build.gradle` + campo opzionale «Codice interno» nel workflow)
 - [ ] Lanciare il workflow «Android AAB» e caricare il nuovo pacchetto nella release di Google Play — in attesa dell'utente su GitHub/Play Console
+- [x] Mettere «Professionista o società, sei conforme?» sopra «Avviso GDPR · Art. 9, 10, 25 e 32» (fatto 2026-11-14: ordine invertito in home.tsx, verificato in italiano e inglese)
