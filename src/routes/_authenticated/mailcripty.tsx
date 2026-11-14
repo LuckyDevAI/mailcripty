@@ -1,4 +1,5 @@
 import { TrialGateBanner } from "@/components/mail/TrialGateBanner";
+import { RecipientInput } from "@/components/mail/RecipientInput";
 import { openSearchIndex, type SearchIndex } from "@/lib/searchIndex";
 import { SearchIndexIndicator } from "@/components/mail/SearchIndexIndicator";
 import { RecoveryKitDialog } from "@/components/security/RecoveryKitDialog";
@@ -1832,22 +1833,8 @@ function MailPage() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="to">Destinatario</Label>
-              <Input
-                id="to"
-                type="email"
-                list="mailcripty-contacts"
-                placeholder="destinatario@dominio.it"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-              />
-              <datalist id="mailcripty-contacts">
-                {contacts.map((c) => (
-                  <option key={c.id} value={c.address}>
-                    {c.display_name}
-                  </option>
-                ))}
-              </datalist>
+              <Label htmlFor="to">Destinatari</Label>
+              <RecipientInput id="to" value={to} onChange={setTo} contacts={contacts} placeholder="destinatario@dominio.it" />
             </div>
             <div className="flex items-center gap-1.5">
               <Label htmlFor="subject" className="shrink-0">Oggetto</Label>

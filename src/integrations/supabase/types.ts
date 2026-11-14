@@ -1351,12 +1351,15 @@ export type Database = {
       }
       user_settings: {
         Row: {
+          analytics_consent: string | null
+          analytics_consent_at: string | null
           autoreply_body: string
           autoreply_enabled: boolean
           autoreply_from: string | null
           autoreply_subject: string
           autoreply_to: string | null
           created_at: string
+          preferred_edition: string | null
           reading_pane: string
           signature: string
           signature_enabled: boolean
@@ -1369,12 +1372,15 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          analytics_consent?: string | null
+          analytics_consent_at?: string | null
           autoreply_body?: string
           autoreply_enabled?: boolean
           autoreply_from?: string | null
           autoreply_subject?: string
           autoreply_to?: string | null
           created_at?: string
+          preferred_edition?: string | null
           reading_pane?: string
           signature?: string
           signature_enabled?: boolean
@@ -1387,12 +1393,15 @@ export type Database = {
           user_id: string
         }
         Update: {
+          analytics_consent?: string | null
+          analytics_consent_at?: string | null
           autoreply_body?: string
           autoreply_enabled?: boolean
           autoreply_from?: string | null
           autoreply_subject?: string
           autoreply_to?: string | null
           created_at?: string
+          preferred_edition?: string | null
           reading_pane?: string
           signature?: string
           signature_enabled?: boolean

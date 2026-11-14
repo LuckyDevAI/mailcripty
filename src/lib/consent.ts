@@ -112,11 +112,11 @@ function restoreChoices(purposes: Purpose[]) {
 }
 
 /** Persists only the purposes passed, so one answer never stands in for another. */
-export function saveChoices(choices: Partial<Record<Purpose, Choice>>) {
+export function saveChoices(choices: Partial<Record<Purpose, Choice>>, at: number = Date.now()) {
   for (const [purpose, choice] of Object.entries(choices) as [Purpose, Choice][]) {
     if (!isPurpose(purpose)) continue;
     try {
-      localStorage.setItem(keyOf(purpose), JSON.stringify({ choice, at: Date.now() }));
+      localStorage.setItem(keyOf(purpose), JSON.stringify({ choice, at }));
       // Code from before the per-purpose answers still reads the legacy key, so a refusal reaches it too.
       if (choice === "denied" && localStorage.getItem(LEGACY_KEY) !== null) localStorage.setItem(LEGACY_KEY, "denied");
       delete unsaved[purpose];
@@ -150,4 +150,15 @@ export function onConsentChange(listener: () => void): () => void {
     window.removeEventListener(CHANGE_EVENT, listener);
     window.removeEventListener("storage", onStorage);
   };
+}
+
+/** Raw stored answer with its timestamp, used to sync the choice with the signed-in account. */
+export function storedAnswerWithTime(purpose: Purpose): { choice: Choice; at: number } | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(keyOf(purpose)) ?? "null");
+    if ((saved?.choice !== "granted" && saved?.choice !== "denied") || typeof saved.at !== "number") return null;
+    return { choice: saved.choice, at: saved.at };
+  } catch {
+    return null;
+  }
 }
