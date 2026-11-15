@@ -9,8 +9,9 @@
 
 # Roadmap
 
-- [ ] Ridimensionare indirizzi, etichette, data, stati e pulsanti del messaggio, senza fuoriuscite nelle finestre strette.
-- [ ] Verificare la lettura a 680 px e su desktop, mantenendo disponibili copia, traduzione e menu delle azioni.
+- [x] Ridimensionare indirizzi, etichette, data, stati e pulsanti del messaggio, senza fuoriuscite nelle finestre strette.
+- [x] Verificare la dimensione del lettore in isolamento a 390/680/1280 px, per posta normale, spam, programmata, posticipata e cestinata; nessuna fuoriuscita, anteprima senza errori.
+- [ ] Verificare apertura e azioni nella cassetta reale dopo sblocco da parte dell'utente; accesso temporaneo riuscito, ma Master Password non disponibile e non richiesta in chat.
 
 - [x] Predisporre WKD e MTA-STS per entrambe le edizioni, senza pubblicare chiavi incompatibili o dichiarare certificazioni non verificate; 24 test superati, inclusi lookup anonimi reali, divieto elenco/scrittura e policy dei due host.
 - [x] Collegare i due sottodomini MTA-STS tramite Lovable: entrambi connessi, instradamento DNS verificato; policy .com Cloudflare e .eu IONOS separate.
