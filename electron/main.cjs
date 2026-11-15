@@ -280,6 +280,12 @@ async function checkForUpdates({ silent = true } = {}) {
 }
 const ALLOWED_HOSTS = new Set([
   "mailcripty.lovable.app",
+  "mailcripty.com",
+  "www.mailcripty.com",
+  "mailcripty.eu",
+  "www.mailcripty.eu",
+  "mailcripty.app",
+  "www.mailcripty.app",
   "accounts.google.com",
   "appleid.apple.com",
 ]);

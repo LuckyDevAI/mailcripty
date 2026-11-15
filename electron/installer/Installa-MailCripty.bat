@@ -83,7 +83,7 @@ if "%OPT_AUTOSTART%"=="S" (
 echo Registrazione in "App installate"...
 set "KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\MailCripty"
 reg add "%KEY%" /v DisplayName /t REG_SZ /d "MailCripty (Email cifrata E2EE)" /f >nul
-reg add "%KEY%" /v DisplayVersion /t REG_SZ /d "1.0.3" /f >nul
+reg add "%KEY%" /v DisplayVersion /t REG_SZ /d "1.0.2" /f >nul
 reg add "%KEY%" /v Publisher /t REG_SZ /d "MailCripty" /f >nul
 reg add "%KEY%" /v DisplayIcon /t REG_SZ /d "%DEST%\MailCripty.exe" /f >nul
 reg add "%KEY%" /v InstallLocation /t REG_SZ /d "%DEST%" /f >nul
