@@ -4,6 +4,8 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
+  useMatches,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -23,6 +25,7 @@ import { SiteEditionProvider, useSiteEdition } from "@/lib/site-edition-context"
 import consentDefaults from "@/lib/consent-defaults.js?raw";
 import { StartupWelcome } from "@/components/layout/StartupWelcome";
 import { CookieConsent } from "@/components/privacy/CookieConsent";
+import { firstRunVisibility } from "@/lib/startup-preferences";
 
 function NotFoundComponent() {
   return (
@@ -151,7 +154,11 @@ function RootComponent() {
 }
 
 function FirstRunPanels() {
-  const { ready, needsChoice } = useSiteEdition();
+  const { ready, needsChoice, signedIn, accountReady } = useSiteEdition();
+  const { pathname } = useLocation();
+  const matches = useMatches();
   const [dismissed, setDismissed] = useState(false);
-  return <><StartupWelcome onDismiss={() => setDismissed(true)} /><CookieConsent paused={!ready || (needsChoice && !dismissed)} /></>;
+  const visibility = firstRunVisibility({ pathname, signedIn, accountReady: ready && accountReady, authenticatedPage: matches.some((match) => match.routeId === "/_authenticated") });
+  useEffect(() => { if (!signedIn) setDismissed(false); }, [signedIn]);
+  return <><StartupWelcome enabled={visibility.edition} onDismiss={() => setDismissed(true)} /><CookieConsent automatic={visibility.cookies} hidden={visibility.edition && needsChoice && !dismissed} /></>;
 }

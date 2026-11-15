@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [ ] Separare finestra cookie sulla prima pagina pubblica prima del login e scelta edizione dopo l'accesso; trasferire integralmente il testo «Solo cookie necessari» nella finestra cookie.
+- [ ] Verificare finestre separate e preferenze conservate su dispositivo e account, anche dopo ricarica.
+
 - [x] Rimuovere da «Domini aziendali» i comandi duplicati per suggerimenti del mouse e carattere, lasciandoli soltanto in Impostazioni.
 - [x] Verificato nella pagina autenticata: zero occorrenze in «Domini aziendali», voci «Carattere» e «Mouse Tips» presenti in Impostazioni, build OK.
 

@@ -8,6 +8,18 @@ export function parseEditionPreference(value: string | null): SiteEdition | null
   return value === "european" || value === "international" ? value : null;
 }
 
+export function firstRunVisibility({ pathname, signedIn, accountReady, authenticatedPage }: {
+  pathname: string;
+  signedIn: boolean;
+  accountReady: boolean;
+  authenticatedPage: boolean;
+}) {
+  return {
+    cookies: accountReady && !signedIn && (pathname === "/" || pathname === "/home"),
+    edition: accountReady && signedIn && authenticatedPage,
+  };
+}
+
 export function preferredLanguage(saved: string | null, languages: readonly string[]): PreferredLanguage {
   const stored = LANGUAGE_CODES.find((code) => code === saved);
   if (stored) return stored;

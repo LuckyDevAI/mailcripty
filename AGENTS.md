@@ -62,6 +62,7 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 - Authorize external and secure-link sender selections through one owner-scoped server helper; sharing validation prevents either send mode accepting a forged twin identity.
 - Enforce the approved web checkout origin in the shared payment hook and link other editions to it while preserving native-app restrictions, because adding an edition does not authorize another payment origin.
 - Keep the visitor-selected edition, language and analytics consent as device-local preferences behind shared first-run/settings components; analytics permission is read only through the consent module, and advertising stays off until it has its own purpose.
+- Coordinate first-run panels through the edition provider's settled account state and authenticated route matches: automatic consent belongs only on the signed-out entry/home pages, edition selection only after sign-in, and manual cookie settings remain available without overlapping the edition panel.
 
 ## Contacts
 - Reuse the address-book form for creation and editing; fetch extended contact details only when editing, so mail composition keeps its lightweight contact list and updates preserve fields and favorites.

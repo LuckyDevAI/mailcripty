@@ -13,7 +13,7 @@ export function CookieSettingsButton({ compact = false }: { compact?: boolean })
   return <Button variant={compact ? "link" : "secondary"} size="sm" className={compact ? "h-auto p-0 text-[11px] text-muted-foreground" : "h-auto min-h-8 whitespace-normal"} onClick={() => window.dispatchEvent(new Event(SETTINGS_EVENT))}><Cookie />{startupText(lang, "settings")}</Button>;
 }
 
-export function CookieConsent({ paused }: { paused: boolean }) {
+export function CookieConsent({ automatic, hidden = false }: { automatic: boolean; hidden?: boolean }) {
   const { lang } = useI18n();
   const [banner, setBanner] = useState(false);
   const [settings, setSettings] = useState(false);
@@ -33,12 +33,14 @@ export function CookieConsent({ paused }: { paused: boolean }) {
     window.addEventListener(SETTINGS_EVENT, open);
     return () => { active = false; unsubscribe(); window.removeEventListener(SETTINGS_EVENT, open); };
   }, []);
-  const visible = settings || (banner && !paused);
+  const visible = !hidden && (settings || (banner && automatic));
   useEffect(() => { if (visible) panel.current?.focus(); }, [visible, settings]);
   const save = (granted: boolean) => { saveChoices({ analytics: granted && !gpc ? "granted" : "denied" }); setSettings(false); setBanner(false); };
   if (!visible) return null;
   return <section ref={panel} tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="cookie-title" className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto rounded-lg border border-border bg-background p-5 text-foreground shadow-panel sm:bottom-6">
     <div className="flex items-center justify-between gap-3"><h2 id="cookie-title" className="flex items-center gap-2 text-base font-semibold"><ShieldCheck className="size-4 text-primary" />{startupText(lang, settings ? "settings" : "consentTitle")}</h2>{settings && <Button size="icon" variant="ghost" aria-label={startupText(lang, "close")} onClick={() => setSettings(false)}><X /></Button>}</div>
+    <h3 className="mt-4 text-sm font-semibold">{startupText(lang, "noticeTitle")}</h3>
+    <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{startupText(lang, "notice")}</p>
     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{startupText(lang, "counts")} {startupText(lang, "clicks")}</p>
     <Link to="/privacy" className="mt-2 inline-block text-xs underline">{startupText(lang, "privacy")}</Link>
     {settings ? <div className="mt-4 space-y-4">
