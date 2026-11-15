@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [x] Spostare le caselle email sotto il rispettivo dominio in /azienda, senza modificare aziende, indirizzi o controlli.
+- [x] Verificare la separazione per dominio: 7 test superati; pagina autenticata a 680 e 1280 px con 1 casella fastiseasy.com, 4 toptickets.store, 4 evertwin.ai e 10 apprentice.technology, 38 personali separate; gruppi conservati dopo ricarica, comandi invariati, nessuna fuoriuscita né errore.
+
 - [x] Raggruppare le caselle email sotto la rispettiva azienda in /azienda, mantenendo separate le caselle personali e conservando Attiva/Disattiva.
 - [x] Verificare il raggruppamento con 4 test e nella pagina autenticata a 680 e 1280 px: 10 indirizzi Apprentice, 9 Fastiseasy e 38 personali, conservati dopo ricarica, senza fuoriuscite né errori.
 

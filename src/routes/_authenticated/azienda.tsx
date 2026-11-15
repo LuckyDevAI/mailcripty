@@ -132,6 +132,9 @@ function CheckLine({ label, ok, found }: { label: string; ok: boolean; found: st
 
 function DomainBlock({
   domain,
+  mailboxes,
+  busyMailbox,
+  onToggleMailbox,
   isAdmin,
   busy,
   onActivate,
@@ -139,6 +142,9 @@ function DomainBlock({
   onRemove,
 }: {
   domain: OrgSummary["domains"][number];
+  mailboxes: MyMailbox[];
+  busyMailbox: string | null;
+  onToggleMailbox: (mailbox: MyMailbox) => void;
   isAdmin: boolean;
   busy: boolean;
   onActivate: () => void;
@@ -168,8 +174,8 @@ function DomainBlock({
   return (
     <li className="rounded-lg border border-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="font-mono text-sm">{domain.domain}</p>
+        <div className="min-w-0">
+          <p className="break-all font-mono text-sm">{domain.domain}</p>
           <StatusPill status={domain.status} />
         </div>
         <div className="flex flex-wrap items-center gap-1">
@@ -244,13 +250,26 @@ function DomainBlock({
           </p>
         </div>
       </details>
+
+      <div className="mt-4 space-y-2 border-t border-border pt-3">
+        <h5 className="flex items-center gap-2 text-xs font-semibold">
+          <Mail className="size-3.5 shrink-0 text-primary" /> Caselle associate
+          <span className="font-normal text-muted-foreground">({mailboxes.length})</span>
+        </h5>
+        {mailboxes.length ? (
+          <MailboxList boxes={mailboxes} busy={busyMailbox} onToggle={onToggleMailbox} embedded />
+        ) : (
+          <p className="text-xs text-muted-foreground">Nessuna casella associata a questo dominio.</p>
+        )}
+      </div>
     </li>
   );
 }
 
-function OrgPanel({ org, mailboxes, busyMailbox, onToggleMailbox, onChanged }: {
+function OrgPanel({ org, mailboxes, mailboxesByDomain, busyMailbox, onToggleMailbox, onChanged }: {
   org: OrgSummary;
   mailboxes: MyMailbox[];
+  mailboxesByDomain: Map<string, MyMailbox[]>;
   busyMailbox: string | null;
   onToggleMailbox: (mailbox: MyMailbox) => void;
   onChanged: () => void;
@@ -297,7 +316,7 @@ function OrgPanel({ org, mailboxes, busyMailbox, onToggleMailbox, onChanged }: {
         </span>
       </div>
 
-      <div className="space-y-4 rounded-lg border border-border p-4">
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             <Mail className="size-4 text-primary" /> Caselle e domini
@@ -307,13 +326,7 @@ function OrgPanel({ org, mailboxes, busyMailbox, onToggleMailbox, onChanged }: {
           </span>
         </div>
 
-        {mailboxes.length ? (
-          <MailboxList boxes={mailboxes} busy={busyMailbox} onToggle={onToggleMailbox} />
-        ) : (
-          <p className="text-xs text-muted-foreground">Nessuna casella personale associata ai domini di questa azienda.</p>
-        )}
-
-        <div className="space-y-3 border-t border-border pt-4">
+        <div className="space-y-3">
           <h4 className="flex items-center gap-2 text-sm font-semibold">
             <Globe className="size-4 text-primary" /> Domini collegati
           </h4>
@@ -325,6 +338,9 @@ function OrgPanel({ org, mailboxes, busyMailbox, onToggleMailbox, onChanged }: {
               <DomainBlock
                 key={d.id}
                 domain={d}
+                mailboxes={mailboxesByDomain.get(d.id) ?? []}
+                busyMailbox={busyMailbox}
+                onToggleMailbox={onToggleMailbox}
                 isAdmin={isAdmin}
                 busy={busy}
                 onActivate={() =>
@@ -506,17 +522,18 @@ function OrgPanel({ org, mailboxes, busyMailbox, onToggleMailbox, onChanged }: {
   );
 }
 
-function MailboxList({ boxes, busy, onToggle }: {
+function MailboxList({ boxes, busy, onToggle, embedded = false }: {
   boxes: MyMailbox[];
   busy: string | null;
   onToggle: (mailbox: MyMailbox) => void;
+  embedded?: boolean;
 }) {
   return (
-      <ul className="space-y-2">
+      <ul className={embedded ? "divide-y divide-border" : "space-y-2"}>
         {boxes.map((b) => (
           <li
             key={b.address}
-            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border px-3 py-2 ${b.isActive ? "" : "opacity-50"}`}
+            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2 ${embedded ? "" : "rounded-md border border-border px-3"} ${b.isActive ? "" : "opacity-50"}`}
           >
             <div className="min-w-0">
               <p className="break-all font-mono text-sm">{b.address}</p>
@@ -701,6 +718,7 @@ function DomainsDashboard() {
                 key={o.id}
                 org={o}
                 mailboxes={groupedBoxes.byOrganization.get(o.id) ?? []}
+                mailboxesByDomain={groupedBoxes.byDomain}
                 busyMailbox={busyMailbox}
                 onToggleMailbox={(box) => void toggleMailbox(box)}
                 onChanged={() => { void load(); void loadBoxes(); }}
