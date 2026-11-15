@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [ ] Predisporre WKD e MTA-STS per entrambe le edizioni, senza pubblicare chiavi incompatibili o dichiarare certificazioni non verificate.
+- [ ] Attivare e verificare le policy di trasporto sui domini gestibili; documentare eventuali blocchi DNS e il motore OpenPGP ancora necessario.
+
 - [x] Separare finestra cookie sulla prima pagina pubblica prima del login e scelta edizione dopo l'accesso; trasferire integralmente il testo «Solo cookie necessari» nella finestra cookie.
 - [x] Verificare cookie su prima pagina e /home, assenza automatica su login/privacy, rifiuto e accettazione conservati dopo ricarica a 390/681/1280 px; 18 test superati, anteprima senza errori.
 - [ ] Verificare scelta edizione e sincronizzazione cookie in un account reale — attendo l'indirizzo dell'account di prova offerto dall'utente; Master Password non necessaria per questo controllo.
