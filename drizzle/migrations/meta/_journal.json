@@ -148,6 +148,20 @@
       "when": 1794666759907,
       "tag": "0020_user_settings_device_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794732535964,
+      "tag": "0021_openpgp_public_directory",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794732637236,
+      "tag": "0022_openpgp_directory_explicit_grants",
+      "breakpoints": true
     }
   ]
 }

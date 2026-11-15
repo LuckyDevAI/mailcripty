@@ -522,6 +522,53 @@ export type Database = {
         }
         Relationships: []
       }
+      mail_openpgp_keys: {
+        Row: {
+          address: string
+          created_at: string
+          domain: string
+          fingerprint: string
+          local_part: string
+          public_key_base64: string
+          published: boolean
+          updated_at: string
+          user_id: string
+          wkd_hash: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          domain: string
+          fingerprint: string
+          local_part: string
+          public_key_base64: string
+          published?: boolean
+          updated_at?: string
+          user_id: string
+          wkd_hash: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          domain?: string
+          fingerprint?: string
+          local_part?: string
+          public_key_base64?: string
+          published?: boolean
+          updated_at?: string
+          user_id?: string
+          wkd_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_openpgp_keys_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_rules: {
         Row: {
           action: string
@@ -1470,6 +1517,13 @@ export type Database = {
           email: string
           id: string
           public_key_jwk: string
+        }[]
+      }
+      lookup_wkd_key: {
+        Args: { _domain: string; _hash: string; _local?: string }
+        Returns: {
+          address: string
+          public_key_base64: string
         }[]
       }
       mailbox_storage_bytes: { Args: never; Returns: number }

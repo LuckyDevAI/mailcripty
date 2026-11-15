@@ -67,3 +67,7 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 ## Contacts
 - Reuse the address-book form for creation and editing; fetch extended contact details only when editing, so mail composition keeps its lightweight contact list and updates preserve fields and favorites.
 - Sync the edition and analytics-consent preferences to the signed-in account's settings row while keeping device storage authoritative for guests; the account's edition wins and the newest consent answer wins, so a later refusal always prevails.
+
+## Email interoperability
+- Serve WKD as exact-address validated binary OpenPGP certificates through a single-hash public lookup, never reinterpret internal JWKs or advertise keys before PGP/MIME reception exists, because incompatible key publication makes incoming mail unreadable.
+- Keep MTA-STS policies tied to each domain's actual MX records and start in testing mode; publish the discovery TXT only after HTTPS verification, because twin account identities do not imply identical mail transport infrastructure.

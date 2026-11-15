@@ -9,8 +9,10 @@
 
 # Roadmap
 
-- [ ] Predisporre WKD e MTA-STS per entrambe le edizioni, senza pubblicare chiavi incompatibili o dichiarare certificazioni non verificate.
-- [ ] Attivare e verificare le policy di trasporto sui domini gestibili; documentare eventuali blocchi DNS e il motore OpenPGP ancora necessario.
+- [x] Predisporre WKD e MTA-STS per entrambe le edizioni, senza pubblicare chiavi incompatibili o dichiarare certificazioni non verificate; 24 test superati, inclusi lookup anonimi reali, divieto elenco/scrittura e policy dei due host.
+- [x] Collegare i due sottodomini MTA-STS tramite Lovable: entrambi connessi, instradamento DNS verificato; policy .com Cloudflare e .eu IONOS separate.
+- [x] Documentare prerequisiti, directory ancora senza chiavi, cifratura PGP/MIME da integrare e limiti di DANE/certificazioni.
+- [ ] Attivare discovery MTA-STS dopo pubblicazione e verifica HTTPS senza redirect/login: TXT .com pronto, TXT .eu richiede modifica DNS IONOS. Non pubblicare chiavi degli account prima della futura integrazione PGP/MIME.
 
 - [x] Separare finestra cookie sulla prima pagina pubblica prima del login e scelta edizione dopo l'accesso; trasferire integralmente il testo «Solo cookie necessari» nella finestra cookie.
 - [x] Verificare cookie su prima pagina e /home, assenza automatica su login/privacy, rifiuto e accettazione conservati dopo ricarica a 390/681/1280 px; 18 test superati, anteprima senza errori.

@@ -32,6 +32,7 @@ import { Route as StudiLegaliRouteImport } from './routes/studi-legali'
 import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
 import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
 import { Route as WarrantCanaryRouteImport } from './routes/warrant-canary'
+import { Route as Char91DotwellKnownChar93MtaStsChar91DotChar93txtRouteImport } from './routes/[.well-known]/mta-sts[.]txt'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAziendaRouteImport } from './routes/_authenticated/azienda'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
@@ -47,6 +48,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as SicuroTokenRouteImport } from './routes/sicuro.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as Char91DotwellKnownChar93OpenpgpkeySplatRouteImport } from './routes/[.well-known]/openpgpkey.$'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
 import { Route as ApiPublicCryptoSourceRouteImport } from './routes/api/public/crypto-source'
@@ -176,6 +178,12 @@ const WarrantCanaryRoute = WarrantCanaryRouteImport.update({
   path: '/warrant-canary',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute =
+  Char91DotwellKnownChar93MtaStsChar91DotChar93txtRouteImport.update({
+    id: '/.well-known/mta-sts.txt',
+    path: '/.well-known/mta-sts.txt',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -253,6 +261,12 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OpenpgpkeySplatRoute =
+  Char91DotwellKnownChar93OpenpgpkeySplatRouteImport.update({
+    id: '/.well-known/openpgpkey/$',
+    path: '/.well-known/openpgpkey/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -351,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/.well-known/mta-sts.txt': typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/azienda': typeof AuthenticatedAziendaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
@@ -366,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/sicuro/$token': typeof SicuroTokenRoute
   '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
@@ -404,6 +420,7 @@ export interface FileRoutesByTo {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/.well-known/mta-sts.txt': typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/azienda': typeof AuthenticatedAziendaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
@@ -419,6 +436,7 @@ export interface FileRoutesByTo {
   '/sicuro/$token': typeof SicuroTokenRoute
   '/blog': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
@@ -459,6 +477,7 @@ export interface FileRoutesById {
   '/trasparenza': typeof TrasparenzaRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
+  '/.well-known/mta-sts.txt': typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/azienda': typeof AuthenticatedAziendaRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
@@ -474,6 +493,7 @@ export interface FileRoutesById {
   '/sicuro/$token': typeof SicuroTokenRoute
   '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
@@ -514,6 +534,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/.well-known/mta-sts.txt'
     | '/.well-known/oauth-protected-resource'
     | '/azienda'
     | '/calendario'
@@ -529,6 +550,7 @@ export interface FileRouteTypes {
     | '/sicuro/$token'
     | '/blog/'
     | '/.lovable/oauth/consent'
+    | '/.well-known/openpgpkey/$'
     | '/admin/versioni'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
@@ -567,6 +589,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/.well-known/mta-sts.txt'
     | '/.well-known/oauth-protected-resource'
     | '/azienda'
     | '/calendario'
@@ -582,6 +605,7 @@ export interface FileRouteTypes {
     | '/sicuro/$token'
     | '/blog'
     | '/.lovable/oauth/consent'
+    | '/.well-known/openpgpkey/$'
     | '/admin/versioni'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
@@ -621,6 +645,7 @@ export interface FileRouteTypes {
     | '/trasparenza'
     | '/verifica-2fa'
     | '/warrant-canary'
+    | '/.well-known/mta-sts.txt'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/azienda'
     | '/_authenticated/calendario'
@@ -636,6 +661,7 @@ export interface FileRouteTypes {
     | '/sicuro/$token'
     | '/blog/'
     | '/.lovable/oauth/consent'
+    | '/.well-known/openpgpkey/$'
     | '/_authenticated/admin/versioni'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
@@ -676,12 +702,14 @@ export interface RootRouteChildren {
   TrasparenzaRoute: typeof TrasparenzaRoute
   Verifica2faRoute: typeof Verifica2faRoute
   WarrantCanaryRoute: typeof WarrantCanaryRoute
+  Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute: typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   BlogSlugRoute: typeof BlogSlugRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotwellKnownChar93OpenpgpkeySplatRoute: typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
@@ -859,6 +887,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WarrantCanaryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/mta-sts.txt': {
+      id: '/.well-known/mta-sts.txt'
+      path: '/.well-known/mta-sts.txt'
+      fullPath: '/.well-known/mta-sts.txt'
+      preLoaderRoute: typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -962,6 +997,13 @@ declare module '@tanstack/react-router' {
       path: '/.lovable/oauth/consent'
       fullPath: '/.lovable/oauth/consent'
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/openpgpkey/$': {
+      id: '/.well-known/openpgpkey/$'
+      path: '/.well-known/openpgpkey/$'
+      fullPath: '/.well-known/openpgpkey/$'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OpenpgpkeySplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -1120,6 +1162,8 @@ const rootRouteChildren: RootRouteChildren = {
   TrasparenzaRoute: TrasparenzaRoute,
   Verifica2faRoute: Verifica2faRoute,
   WarrantCanaryRoute: WarrantCanaryRoute,
+  Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute:
+    Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
@@ -1127,6 +1171,8 @@ const rootRouteChildren: RootRouteChildren = {
   SicuroTokenRoute: SicuroTokenRoute,
   BlogIndexRoute: BlogIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotwellKnownChar93OpenpgpkeySplatRoute:
+    Char91DotwellKnownChar93OpenpgpkeySplatRoute,
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
