@@ -21,6 +21,7 @@ import { EditionMark } from "@/components/layout/EditionMark";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { proText } from "@/lib/i18n-professionals";
 import { useI18n } from "@/lib/i18n";
+import { EuInteroperability } from "@/components/home/EuInteroperability";
 import billboardFront from "@/assets/mailcripty-billboard-rooftop.jpg.asset.json";
 
 export const Route = createFileRoute("/home")({
@@ -266,6 +267,7 @@ function HomeLanding() {
                 </p>
               </div>
             </div>
+            <EuInteroperability lang={lang} />
             <div className="mt-10 grid grid-cols-3 gap-2 sm:gap-5">
               {problems.map((p) => (
                 <article
