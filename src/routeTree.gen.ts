@@ -26,6 +26,7 @@ import { Route as PianiRouteImport } from './routes/piani'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfessionistiRouteImport } from './routes/professionisti'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RimborsiRouteImport } from './routes/rimborsi'
 import { Route as SicurezzaRouteImport } from './routes/sicurezza'
 import { Route as StudiLegaliRouteImport } from './routes/studi-legali'
@@ -146,6 +147,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ProfessionistiRoute = ProfessionistiRouteImport.update({
   id: '/professionisti',
   path: '/professionisti',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RimborsiRoute = RimborsiRouteImport.update({
@@ -359,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/professionisti': typeof ProfessionistiRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
   '/studi-legali': typeof StudiLegaliRoute
@@ -414,6 +421,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/professionisti': typeof ProfessionistiRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
   '/studi-legali': typeof StudiLegaliRoute
@@ -471,6 +479,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/professionisti': typeof ProfessionistiRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rimborsi': typeof RimborsiRoute
   '/sicurezza': typeof SicurezzaRoute
   '/studi-legali': typeof StudiLegaliRoute
@@ -528,6 +537,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/professionisti'
+    | '/reset-password'
     | '/rimborsi'
     | '/sicurezza'
     | '/studi-legali'
@@ -583,6 +593,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/professionisti'
+    | '/reset-password'
     | '/rimborsi'
     | '/sicurezza'
     | '/studi-legali'
@@ -639,6 +650,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/professionisti'
+    | '/reset-password'
     | '/rimborsi'
     | '/sicurezza'
     | '/studi-legali'
@@ -696,6 +708,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfessionistiRoute: typeof ProfessionistiRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RimborsiRoute: typeof RimborsiRoute
   SicurezzaRoute: typeof SicurezzaRoute
   StudiLegaliRoute: typeof StudiLegaliRoute
@@ -843,6 +856,13 @@ declare module '@tanstack/react-router' {
       path: '/professionisti'
       fullPath: '/professionisti'
       preLoaderRoute: typeof ProfessionistiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rimborsi': {
@@ -1156,6 +1176,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ProfessionistiRoute: ProfessionistiRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RimborsiRoute: RimborsiRoute,
   SicurezzaRoute: SicurezzaRoute,
   StudiLegaliRoute: StudiLegaliRoute,

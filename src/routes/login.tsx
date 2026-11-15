@@ -22,6 +22,7 @@ import { EditionMark } from "@/components/layout/EditionMark";
 import { mfaPending } from "@/lib/mfa";
 import { signInWithAddress } from "@/lib/directory.functions";
 import { goToPendingNext } from "@/lib/mcp-return";
+import { ForgotPasswordBox } from "@/components/auth/ForgotPasswordBox";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -53,6 +54,7 @@ function LoginPage() {
   const [canPasskey, setCanPasskey] = useState(false);
   const [savedPasskey, setSavedPasskey] = useState(false);
   const [remember, setRemember] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
 
   useEffect(() => {
     setSavedPasskey(hasLoginPasskey());
@@ -70,6 +72,7 @@ function LoginPage() {
     if (error) {
       setLoading(false);
       toast.error(t("err.signin"), { description: error.message });
+      setShowForgot(true);
       return;
     }
     if (enroll) {
@@ -94,7 +97,8 @@ function LoginPage() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const raw = username.trim().toLowerCase();
-    if (!raw || !password) return;
+    if (raw && !password) { setShowForgot(true); return; }
+    if (!raw) return;
     const typed = raw.includes("@") ? raw : raw + mailDomain;
     await doLogin(typed, password, remember && canPasskey);
   };
@@ -156,7 +160,15 @@ function LoginPage() {
               <Fingerprint className="size-4" /> Accedi con passkey
             </Button>
           )}
+          {!showForgot && (
+            <button type="button" className="block w-full text-center text-sm text-destructive underline underline-offset-4" onClick={() => setShowForgot(true)}>
+              Password dimenticata, crea nuova Password
+            </button>
+          )}
         </form>
+        {showForgot && (
+          <ForgotPasswordBox initialEmail={username.trim() ? (username.includes("@") ? username.trim().toLowerCase() : username.trim().toLowerCase() + mailDomain) : ""} />
+        )}
         <p className="mt-6 text-center text-sm text-muted-foreground">
           <Link to="/" className="underline underline-offset-4">
             {t("auth.newUser")}

@@ -27,6 +27,7 @@ import {
 import { mfaPending } from "@/lib/mfa";
 import { HandleField, type HandleStatus } from "@/components/auth/HandleField";
 import { PasswordField } from "@/components/auth/PasswordField";
+import { ForgotPasswordBox } from "@/components/auth/ForgotPasswordBox";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { TURNSTILE_ENABLED } from "@/lib/turnstile";
 import { verifySignupChallenge } from "@/lib/signup-guard.functions";
@@ -137,8 +138,14 @@ function Landing() {
     navigate({ to: "/mailcripty", replace: true });
   };
 
+  const [showForgot, setShowForgot] = useState(false);
+
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "signin" && email.trim() && !password) {
+      setShowForgot(true);
+      return;
+    }
     const signupEmail = mode === "signup" ? handle + mailDomain : email;
     if (!signupEmail || !password) {
       toast.error(t("err.missing"));
@@ -208,6 +215,7 @@ function Landing() {
       setLoading(false);
       if (error) {
         toast.error(t("err.signin"), { description: error.message });
+        setShowForgot(true);
         return;
       }
       if (offerSave) await offerCredentialSave(signinEmail, password);
@@ -320,7 +328,13 @@ function Landing() {
                     <Fingerprint className="size-4" /> Accedi con passkey
                   </Button>
                 )}
+                {mode === "signin" && !showForgot && (
+                  <button type="button" className="block w-full text-center text-sm text-destructive underline underline-offset-4" onClick={() => setShowForgot(true)}>
+                    Password dimenticata, crea nuova Password
+                  </button>
+                )}
               </form>
+              {mode === "signin" && showForgot && <ForgotPasswordBox initialEmail={email} />}
 
               <Button
                 type="button"

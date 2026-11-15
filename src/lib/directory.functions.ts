@@ -108,3 +108,43 @@ export const lookupRecipientAddress = createServerFn({ method: 'POST' })
       recipient: { id: found.id, email: data.address, public_key_jwk: found.public_key_jwk },
     }
   })
+
+const RESET_ORIGINS = [
+  'https://mailcripty.com', 'https://www.mailcripty.com',
+  'https://mailcripty.eu', 'https://www.mailcripty.eu',
+  'https://mailcripty.app', 'https://www.mailcripty.app',
+  'https://mailcripty.lovable.app',
+]
+
+/**
+ * Invia il link per creare/modificare la password. Risponde sempre "ok",
+ * così non rivela se un indirizzo è registrato.
+ */
+export const requestPasswordReset = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) =>
+    z
+      .object({
+        address: z.string().trim().toLowerCase().email().max(255),
+        origin: z.string().url().max(255),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    let email = data.address
+    if (isMailCriptyAddress(email)) {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const { data: resolved } = await supabaseAdmin.rpc('resolve_login_email' as never, {
+        _address: email,
+      } as never)
+      if (typeof resolved === 'string' && resolved) email = resolved
+    }
+    const origin = RESET_ORIGINS.includes(data.origin) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(data.origin) || /^http:\/\/localhost(:\d+)?$/.test(data.origin)
+      ? data.origin
+      : 'https://mailcripty.com'
+    const { createClient } = await import('@supabase/supabase-js')
+    const client = createClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!, {
+      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    })
+    await client.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/reset-password` }).catch(() => null)
+    return { ok: true as const }
+  })
