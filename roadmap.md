@@ -9,8 +9,9 @@
 
 # Roadmap
 
-- [ ] Separare finestra cookie sulla prima pagina pubblica prima del login e scelta edizione dopo l'accesso; trasferire integralmente il testo «Solo cookie necessari» nella finestra cookie.
-- [ ] Verificare finestre separate e preferenze conservate su dispositivo e account, anche dopo ricarica.
+- [x] Separare finestra cookie sulla prima pagina pubblica prima del login e scelta edizione dopo l'accesso; trasferire integralmente il testo «Solo cookie necessari» nella finestra cookie.
+- [x] Verificare cookie su prima pagina e /home, assenza automatica su login/privacy, rifiuto e accettazione conservati dopo ricarica a 390/681/1280 px; 18 test superati, anteprima senza errori.
+- [ ] Verificare scelta edizione e sincronizzazione cookie in un account reale — attendo l'indirizzo dell'account di prova offerto dall'utente; Master Password non necessaria per questo controllo.
 
 - [x] Rimuovere da «Domini aziendali» i comandi duplicati per suggerimenti del mouse e carattere, lasciandoli soltanto in Impostazioni.
 - [x] Verificato nella pagina autenticata: zero occorrenze in «Domini aziendali», voci «Carattere» e «Mouse Tips» presenti in Impostazioni, build OK.
