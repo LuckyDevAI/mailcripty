@@ -27,6 +27,15 @@ describe('privacy delle immagini email', () => {
 });
 
 describe('HTML email isolato', () => {
+  it('preserva integralmente il token del link protetto quando prepara la lettura HTML', () => {
+    const link = 'https://mailcripty.com/s/prova-token?edition=eu#codice-separato';
+    const result = sanitizeMailHtml(`<a href="${link}">Apri il messaggio protetto</a>`);
+    const container = document.createElement('template');
+    container.innerHTML = result.html;
+    const destination = container.content.querySelector('a')?.getAttribute('href');
+    expect(destination).toBe(link);
+    expect(new URL(destination ?? 'https://invalid.example').hash).toBe('#codice-separato');
+  });
   it('rimuove script, eventi, moduli, CSS remoto e URL pericolosi', () => {
     const result = sanitizeMailHtml('<script>alert(1)</script><style>@import "https://evil.example/a.css";</style><form action="https://evil.example"><input></form><iframe src="https://evil.example"></iframe><img src="javascript:alert(1)" onerror="alert(2)"><a href="javascript:alert(3)" ping="https://evil.example">link</a><div style="position:fixed;background:url(https://evil.example)">Testo</div>', true);
     expect(result.html).not.toMatch(/script|onerror|iframe|form|input|javascript|evil\.example|position:fixed/i);

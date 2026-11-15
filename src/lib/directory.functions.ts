@@ -94,7 +94,7 @@ export const lookupRecipientAddress = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) =>
     z.object({ address: z.string().trim().toLowerCase().email().max(255) }).parse(data),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data: rows, error } = await supabaseAdmin.rpc('lookup_recipient' as never, {
       _address: data.address,
@@ -103,7 +103,9 @@ export const lookupRecipientAddress = createServerFn({ method: 'POST' })
     const found = (rows as { id: string; email: string; public_key_jwk: string }[] | null)?.[0] ?? null
     // Restituisce solo ciò che serve a cifrare per quell'indirizzo esatto:
     // nessun dato di profilo, e l'indirizzo è quello già noto al chiamante.
-    if (!found || !found.public_key_jwk || found.id === context.userId) return { recipient: null }
+    // Anche il proprio account e i suoi alias sono destinatari interni:
+    // l'RPC risolve la proprietà, senza escludere il mittente.
+    if (!found || !found.public_key_jwk) return { recipient: null }
     return {
       recipient: { id: found.id, email: data.address, public_key_jwk: found.public_key_jwk },
     }

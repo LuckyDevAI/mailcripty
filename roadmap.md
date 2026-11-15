@@ -9,6 +9,10 @@
 
 # Roadmap
 
+- [x] Correggere la ricerca dei destinatari per inviare posta interna cifrata al proprio account e ai propri alias, incluse le varianti .com/.eu; verificati tutti i 38 indirizzi/varianti nell'account admin.dev.ai.
+- [x] Verificare la regressione con 30 test e controllare apertura link HTML in una nuova scheda a 680/1280 px: già consentita, nessuna modifica al sandbox, nessuna richiesta per immagini/CSS e nessun errore.
+- [ ] Verificare invio e lettura completi dalla cassetta reale: attende lo sblocco da parte dell'utente con la Master Password, non disponibile né richiesta; i precedenti avvisi con link protetto restano legati al loro codice.
+
 - [x] Aggiungere «Professionista o società, sei conforme?» sopra l'avviso GDPR in /professionisti, rinominare il link «Studi Professionali e Società» e rimuovere «Accedi alla cassetta postale» dal piè di pagina.
 - [x] Verificare le tre modifiche nell'anteprima a 680 e 1280 px: domanda sopra l'avviso, link rinominato presente, link di accesso rimosso, nessun errore.
 

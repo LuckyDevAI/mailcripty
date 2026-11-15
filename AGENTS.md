@@ -20,6 +20,7 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Dipendenze
 
+- Run unit tests with a dedicated Vitest config without Start transforms so actual handlers remain testable.
 - `package.json` deve contenere solo pacchetti realmente pubblicati: dopo ogni modifica, rigenerare `bun.lock` (`bun install`) e `package-lock.json` (`npm install --package-lock-only`), perché l'anteprima installa con bun e il workflow MSIX su GitHub installa con npm.
 - La posta in entrata inoltra il MIME grezzo in base64 e lo analizza lato server con `postal-mime`; il parser manuale del Worker resta solo come fallback per testo e compatibilità.
 - L'invio usa due comandi espliciti: quello cifrato conserva la cifratura interna o il link protetto esterno, quello non cifrato richiede conferma e salva il testo in chiaro; la separazione evita di inviare inconsapevolmente contenuti leggibili.
@@ -70,5 +71,6 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 - Sync the edition and analytics-consent preferences to the signed-in account's settings row while keeping device storage authoritative for guests; the account's edition wins and the newest consent answer wins, so a later refusal always prevails.
 
 ## Email interoperability
+- Keep recipient lookup inclusive of the sender's own resolved account and aliases; directory ownership resolution, not caller inequality, determines internal encrypted delivery.
 - Serve WKD as exact-address validated binary OpenPGP certificates through a single-hash public lookup, never reinterpret internal JWKs or advertise keys before PGP/MIME reception exists, because incompatible key publication makes incoming mail unreadable.
 - Keep MTA-STS policies tied to each domain's actual MX records and start in testing mode; publish the discovery TXT only after HTTPS verification, because twin account identities do not imply identical mail transport infrastructure.
