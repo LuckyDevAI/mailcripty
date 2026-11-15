@@ -262,6 +262,7 @@ function MailPage() {
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [onlyAttachments, setOnlyAttachments] = useState(false);
   const [to, setTo] = useState("");
+  const [toDraft, setToDraft] = useState("");
   const prefilledTo = search.to;
   useEffect(() => {
     if (!prefilledTo) return;
@@ -705,6 +706,7 @@ function MailPage() {
 
   const resetComposer = () => {
     setTo("");
+    setToDraft("");
     setSubject("");
     setBody("");
     setScheduledAt("");
@@ -750,7 +752,10 @@ function MailPage() {
       .map(fixDomain);
 
 
+  const committedTo = to;
   const handleSend = async (mode: "encrypted" | "plain") => {
+    // Include an address still being typed (not yet turned into a chip).
+    const to = [committedTo, toDraft.trim()].filter(Boolean).join(", ");
     if (moderation?.suspended || moderation?.mail_frozen) {
       toast.error(
         moderation.suspended ? "Account sospeso" : "Casella congelata",
@@ -1137,6 +1142,7 @@ function MailPage() {
           .join(", ")
       : row.sender_email;
     setTo(forward ? "" : others);
+    setToDraft("");
     setSubject(
       forward
         ? content.subject.startsWith("Fwd:")
@@ -1225,6 +1231,7 @@ function MailPage() {
         ),
       ) as { to: string; subject: string; body: string };
       setTo(plain.to);
+      setToDraft("");
       setSubject(plain.subject);
       setBody(plain.body);
       setDraftId(id);
@@ -1834,7 +1841,7 @@ function MailPage() {
             )}
             <div className="space-y-2">
               <Label htmlFor="to">Destinatari</Label>
-              <RecipientInput id="to" value={to} onChange={setTo} contacts={contacts} placeholder="destinatario@dominio.it" />
+              <RecipientInput id="to" value={to} onChange={setTo} draft={toDraft} onDraftChange={setToDraft} contacts={contacts} placeholder="destinatario@dominio.it" />
             </div>
             <div className="flex items-center gap-1.5">
               <Label htmlFor="subject" className="shrink-0">Oggetto</Label>

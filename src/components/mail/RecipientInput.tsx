@@ -4,10 +4,14 @@ import { X } from "lucide-react";
 type Contact = { id: string; address: string; display_name: string };
 
 /** Multi-recipient field: each address becomes a chip; the value stays a comma-separated string. */
-export function RecipientInput({ id, value, onChange, contacts, placeholder }: {
+export function RecipientInput({ id, value, onChange, contacts, placeholder, draft: draftProp, onDraftChange }: {
   id: string; value: string; onChange: (v: string) => void; contacts: Contact[]; placeholder?: string;
+  /** Optional controlled draft, so the parent can include a not-yet-committed address when sending. */
+  draft?: string; onDraftChange?: (v: string) => void;
 }) {
-  const [draft, setDraft] = useState("");
+  const [localDraft, setLocalDraft] = useState("");
+  const draft = draftProp ?? localDraft;
+  const setDraft = (v: string) => { setLocalDraft(v); onDraftChange?.(v); };
   const chips = value.split(/[;,]/).map((v) => v.trim()).filter(Boolean);
   const commit = (raw: string) => {
     const parts = raw.split(/[;,\s]/).map((v) => v.trim()).filter(Boolean);
