@@ -20,6 +20,7 @@ import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as EulaRouteImport } from './routes/eula'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as InteroperabilitaRouteImport } from './routes/interoperabilita'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PianiRouteImport } from './routes/piani'
@@ -117,6 +118,11 @@ const GdprRoute = GdprRouteImport.update({
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InteroperabilitaRoute = InteroperabilitaRouteImport.update({
+  id: '/interoperabilita',
+  path: '/interoperabilita',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -359,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
+  '/interoperabilita': typeof InteroperabilitaRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
@@ -415,6 +422,7 @@ export interface FileRoutesByTo {
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
+  '/interoperabilita': typeof InteroperabilitaRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
@@ -473,6 +481,7 @@ export interface FileRoutesById {
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
+  '/interoperabilita': typeof InteroperabilitaRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/piani': typeof PianiRoute
@@ -531,6 +540,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/gdpr'
     | '/home'
+    | '/interoperabilita'
     | '/login'
     | '/mcp'
     | '/piani'
@@ -587,6 +597,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/gdpr'
     | '/home'
+    | '/interoperabilita'
     | '/login'
     | '/mcp'
     | '/piani'
@@ -644,6 +655,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/gdpr'
     | '/home'
+    | '/interoperabilita'
     | '/login'
     | '/mcp'
     | '/piani'
@@ -702,6 +714,7 @@ export interface RootRouteChildren {
   EulaRoute: typeof EulaRoute
   GdprRoute: typeof GdprRoute
   HomeRoute: typeof HomeRoute
+  InteroperabilitaRoute: typeof InteroperabilitaRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   PianiRoute: typeof PianiRoute
@@ -814,6 +827,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interoperabilita': {
+      id: '/interoperabilita'
+      path: '/interoperabilita'
+      fullPath: '/interoperabilita'
+      preLoaderRoute: typeof InteroperabilitaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -1170,6 +1190,7 @@ const rootRouteChildren: RootRouteChildren = {
   EulaRoute: EulaRoute,
   GdprRoute: GdprRoute,
   HomeRoute: HomeRoute,
+  InteroperabilitaRoute: InteroperabilitaRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   PianiRoute: PianiRoute,
