@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [x] Raggruppare le caselle email sotto la rispettiva azienda in /azienda, mantenendo separate le caselle personali e conservando Attiva/Disattiva.
+- [x] Verificare il raggruppamento con 4 test e nella pagina autenticata a 680 e 1280 px: 10 indirizzi Apprentice, 9 Fastiseasy e 38 personali, conservati dopo ricarica, senza fuoriuscite né errori.
+
 - [x] Correggere la ricerca dei destinatari per inviare posta interna cifrata al proprio account e ai propri alias, incluse le varianti .com/.eu; verificati tutti i 38 indirizzi/varianti nell'account admin.dev.ai.
 - [x] Verificare la regressione con 30 test e controllare apertura link HTML in una nuova scheda a 680/1280 px: già consentita, nessuna modifica al sandbox, nessuna richiesta per immagini/CSS e nessun errore.
 - [ ] Verificare invio e lettura completi dalla cassetta reale: attende lo sblocco da parte dell'utente con la Master Password, non disponibile né richiesta; i precedenti avvisi con link protetto restano legati al loro codice.

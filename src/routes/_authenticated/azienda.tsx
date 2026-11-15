@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { groupCompanyMailboxes } from "@/lib/company-mailboxes";
 import {
   Building2,
   CheckCircle2,
@@ -247,7 +248,13 @@ function DomainBlock({
   );
 }
 
-function OrgPanel({ org, onChanged }: { org: OrgSummary; onChanged: () => void }) {
+function OrgPanel({ org, mailboxes, busyMailbox, onToggleMailbox, onChanged }: {
+  org: OrgSummary;
+  mailboxes: MyMailbox[];
+  busyMailbox: string | null;
+  onToggleMailbox: (mailbox: MyMailbox) => void;
+  onChanged: () => void;
+}) {
   const isAdmin = org.myRole === "org_admin";
   const runAddDomain = useServerFn(addOrgDomain);
   const runRemoveDomain = useServerFn(removeOrgDomain);
@@ -288,6 +295,17 @@ function OrgPanel({ org, onChanged }: { org: OrgSummary; onChanged: () => void }
           {isAdmin ? "amministratore aziendale" : "membro"} · {activeDomains}/{org.domains.length}{" "}
           domini attivi · {org.members.length} membri
         </span>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Mail className="size-4 text-primary" /> Le mie caselle email
+        </h3>
+        {mailboxes.length ? (
+          <MailboxList boxes={mailboxes} busy={busyMailbox} onToggle={onToggleMailbox} />
+        ) : (
+          <p className="text-xs text-muted-foreground">Nessuna casella personale associata ai domini di questa azienda.</p>
+        )}
       </div>
 
       <div className="space-y-3">
@@ -482,61 +500,20 @@ function OrgPanel({ org, onChanged }: { org: OrgSummary; onChanged: () => void }
   );
 }
 
-function MyMailboxes() {
-  const runList = useServerFn(listMyMailboxes);
-  const runSet = useServerFn(setMyAliasActive);
-  const [boxes, setBoxes] = useState<MyMailbox[]>([]);
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await runList();
-      setBoxes(res.mailboxes);
-    } catch (e) {
-      toast.error("Impossibile caricare le caselle", {
-        description: e instanceof Error ? e.message : String(e),
-      });
-    }
-  }, [runList]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const toggle = async (b: MyMailbox) => {
-    if (!b.id) return;
-    setBusy(b.id);
-    try {
-      await runSet({ data: { id: b.id, active: !b.isActive } });
-      toast.success(b.isActive ? "Casella disattivata" : "Casella attivata");
-      window.dispatchEvent(new Event("mailcripty:addresses-changed"));
-      await load();
-    } catch (e) {
-      toast.error("Operazione non riuscita", {
-        description: e instanceof Error ? e.message : String(e),
-      });
-    } finally {
-      setBusy(null);
-    }
-  };
-
+function MailboxList({ boxes, busy, onToggle }: {
+  boxes: MyMailbox[];
+  busy: string | null;
+  onToggle: (mailbox: MyMailbox) => void;
+}) {
   return (
-    <section className="panel space-y-3 p-6">
-      <h2 className="flex items-center gap-2 text-base font-semibold">
-        <Mail className="size-4 text-primary" /> Le mie caselle email
-      </h2>
-      <p className="text-xs text-muted-foreground">
-        Una casella disattivata non riceve né invia posta e sparisce dal menu Accounts, ma non
-        viene cancellata: puoi riattivarla quando vuoi.
-      </p>
       <ul className="space-y-2">
         {boxes.map((b) => (
           <li
             key={b.address}
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 ${b.isActive ? "" : "opacity-50"}`}
+            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border px-3 py-2 ${b.isActive ? "" : "opacity-50"}`}
           >
-            <div>
-              <p className="font-mono text-sm">{b.address}</p>
+            <div className="min-w-0">
+              <p className="break-all font-mono text-sm">{b.address}</p>
               <p className="text-xs text-muted-foreground">
                 {b.primary ? "indirizzo principale" : b.isActive ? "attiva" : "disattivata"}
                 {b.lastActivity
@@ -549,8 +526,8 @@ function MyMailboxes() {
                 size="sm"
                 variant={b.isActive ? "outline" : "default"}
                 className="h-7 px-2 text-xs"
-                disabled={busy === b.id}
-                onClick={() => void toggle(b)}
+                disabled={busy !== null}
+                onClick={() => onToggle(b)}
               >
                 {busy === b.id ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -564,14 +541,17 @@ function MyMailboxes() {
           </li>
         ))}
       </ul>
-    </section>
   );
 }
 
 function DomainsDashboard() {
   const runOrgs = useServerFn(getMyOrganizations);
   const runCreateOrg = useServerFn(createOrganization);
+  const runList = useServerFn(listMyMailboxes);
+  const runSet = useServerFn(setMyAliasActive);
   const [orgs, setOrgs] = useState<OrgSummary[]>([]);
+  const [boxes, setBoxes] = useState<MyMailbox[]>([]);
+  const [busyMailbox, setBusyMailbox] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [orgName, setOrgName] = useState("");
   const [creating, setCreating] = useState(false);
@@ -589,9 +569,40 @@ function DomainsDashboard() {
     }
   }, [runOrgs]);
 
+  const loadBoxes = useCallback(async () => {
+    try {
+      const res = await runList();
+      setBoxes(res.mailboxes);
+    } catch (e) {
+      toast.error("Impossibile caricare le caselle", {
+        description: e instanceof Error ? e.message : String(e),
+      });
+    }
+  }, [runList]);
+
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadBoxes();
+  }, [load, loadBoxes]);
+
+  const toggleMailbox = async (box: MyMailbox) => {
+    if (!box.id || busyMailbox !== null) return;
+    setBusyMailbox(box.id);
+    try {
+      await runSet({ data: { id: box.id, active: !box.isActive } });
+      toast.success(box.isActive ? "Casella disattivata" : "Casella attivata");
+      window.dispatchEvent(new Event("mailcripty:addresses-changed"));
+      await loadBoxes();
+    } catch (e) {
+      toast.error("Operazione non riuscita", {
+        description: e instanceof Error ? e.message : String(e),
+      });
+    } finally {
+      setBusyMailbox(null);
+    }
+  };
+
+  const groupedBoxes = useMemo(() => groupCompanyMailboxes(boxes, orgs), [boxes, orgs]);
 
   const totals = useMemo(() => {
     const domains = orgs.flatMap((o) => o.domains);
@@ -668,7 +679,10 @@ function DomainsDashboard() {
           ))}
         </div>
 
-        <MyMailboxes />
+        <p className="text-xs text-muted-foreground">
+          Una casella disattivata non riceve né invia posta e sparisce dal menu Accounts, ma non
+          viene cancellata: puoi riattivarla quando vuoi.
+        </p>
 
         {loading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -677,8 +691,28 @@ function DomainsDashboard() {
         ) : (
           <div className="space-y-6">
             {orgs.map((o) => (
-              <OrgPanel key={o.id} org={o} onChanged={() => void load()} />
+              <OrgPanel
+                key={o.id}
+                org={o}
+                mailboxes={groupedBoxes.byOrganization.get(o.id) ?? []}
+                busyMailbox={busyMailbox}
+                onToggleMailbox={(box) => void toggleMailbox(box)}
+                onChanged={() => { void load(); void loadBoxes(); }}
+              />
             ))}
+
+            {groupedBoxes.unassigned.length > 0 && (
+              <section className="panel space-y-3 p-6">
+                <h2 className="flex items-center gap-2 text-base font-semibold">
+                  <Mail className="size-4 text-primary" /> Le mie caselle personali
+                </h2>
+                <MailboxList
+                  boxes={groupedBoxes.unassigned}
+                  busy={busyMailbox}
+                  onToggle={(box) => void toggleMailbox(box)}
+                />
+              </section>
+            )}
 
             <section className="panel space-y-3 p-6">
               <h2 className="flex items-center gap-2 text-base font-semibold">
