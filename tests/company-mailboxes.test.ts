@@ -4,7 +4,7 @@ import type { MyMailbox, OrgSummary } from '../src/lib/org.functions'
 
 const organizations: OrgSummary[] = [
   {
-    id: 'apprentice', name: 'Apprentice', status: 'active', myRole: 'org_admin', members: [],
+    id: 'apprentice', name: 'apprentice.technology', status: 'active', myRole: 'org_admin', members: [],
     domains: [{ id: 'apprentice-domain', domain: 'apprentice.technology', status: 'active', verified_at: null }],
   },
   {

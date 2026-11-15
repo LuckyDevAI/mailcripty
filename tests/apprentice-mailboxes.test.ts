@@ -37,10 +37,10 @@ describe.skipIf(!url || !key || !token)('Indirizzi Apprentice nella cassetta del
     expect(members).toHaveLength(0)
   })
 
-  it('Apprentice e Fastiseasy rimangono aziende separate', async () => {
-    const organizations = await readRows('organizations', 'select=id,name&name=in.(Apprentice,Fastiseasy)')
+  it('apprentice.technology e Fastiseasy rimangono aziende separate', async () => {
+    const organizations = await readRows('organizations', 'select=id,name&name=in.(apprentice.technology,Fastiseasy)')
     expect(organizations).toHaveLength(2)
-    const apprentice = organizations.find((o) => o.name === 'Apprentice')
+    const apprentice = organizations.find((o) => o.name === 'apprentice.technology')
     const fastiseasy = organizations.find((o) => o.name === 'Fastiseasy')
     expect(apprentice?.id).toBeTypeOf('string')
     expect(fastiseasy?.id).toBeTypeOf('string')

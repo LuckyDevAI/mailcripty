@@ -297,83 +297,89 @@ function OrgPanel({ org, mailboxes, busyMailbox, onToggleMailbox, onChanged }: {
         </span>
       </div>
 
-      <div className="space-y-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <Mail className="size-4 text-primary" /> Le mie caselle email
-        </h3>
+      <div className="space-y-4 rounded-lg border border-border p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Mail className="size-4 text-primary" /> Caselle e domini
+          </h3>
+          <span className="text-xs text-muted-foreground">
+            {mailboxes.length} caselle · {org.domains.length} domini
+          </span>
+        </div>
+
         {mailboxes.length ? (
           <MailboxList boxes={mailboxes} busy={busyMailbox} onToggle={onToggleMailbox} />
         ) : (
           <p className="text-xs text-muted-foreground">Nessuna casella personale associata ai domini di questa azienda.</p>
         )}
-      </div>
 
-      <div className="space-y-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <Globe className="size-4 text-primary" /> Domini
-        </h3>
-        {org.domains.length === 0 && (
-          <p className="text-xs text-muted-foreground">Nessun dominio collegato.</p>
-        )}
-        <ul className="space-y-3">
-          {org.domains.map((d) => (
-            <DomainBlock
-              key={d.id}
-              domain={d}
-              isAdmin={isAdmin}
-              busy={busy}
-              onActivate={() =>
-                void guard(
-                  () => runDomainStatus({ data: { domainId: d.id, status: "active" } }),
-                  "Dominio attivato",
-                )
-              }
-              onSuspend={() =>
-                void guard(
-                  () => runDomainStatus({ data: { domainId: d.id, status: "suspended" } }),
-                  "Dominio sospeso",
-                )
-              }
-              onRemove={() =>
-                void guard(() => runRemoveDomain({ data: { domainId: d.id } }), "Dominio rimosso")
-              }
-            />
-          ))}
-        </ul>
-
-        {isAdmin && (
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="min-w-56 flex-1 space-y-1">
-              <Label htmlFor={`dom-${org.id}`}>Nuovo dominio</Label>
-              <Input
-                id={`dom-${org.id}`}
-                placeholder="azienda.it"
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && domain.trim())
-                    void guard(async () => {
-                      await runAddDomain({ data: { orgId: org.id, domain: domain.trim() } });
-                      setDomain("");
-                    }, "Dominio aggiunto: configura i DNS");
-                }}
+        <div className="space-y-3 border-t border-border pt-4">
+          <h4 className="flex items-center gap-2 text-sm font-semibold">
+            <Globe className="size-4 text-primary" /> Domini collegati
+          </h4>
+          {org.domains.length === 0 && (
+            <p className="text-xs text-muted-foreground">Nessun dominio collegato.</p>
+          )}
+          <ul className="space-y-3">
+            {org.domains.map((d) => (
+              <DomainBlock
+                key={d.id}
+                domain={d}
+                isAdmin={isAdmin}
+                busy={busy}
+                onActivate={() =>
+                  void guard(
+                    () => runDomainStatus({ data: { domainId: d.id, status: "active" } }),
+                    "Dominio attivato",
+                  )
+                }
+                onSuspend={() =>
+                  void guard(
+                    () => runDomainStatus({ data: { domainId: d.id, status: "suspended" } }),
+                    "Dominio sospeso",
+                  )
+                }
+                onRemove={() =>
+                  void guard(() => runRemoveDomain({ data: { domainId: d.id } }), "Dominio rimosso")
+                }
               />
+            ))}
+          </ul>
+
+          {isAdmin && (
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="min-w-56 flex-1 space-y-1">
+                <Label htmlFor={`dom-${org.id}`}>Nuovo dominio</Label>
+                <Input
+                  id={`dom-${org.id}`}
+                  placeholder="azienda.it"
+                  value={domain}
+                  onChange={(e) => setDomain(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && domain.trim())
+                      void guard(async () => {
+                        await runAddDomain({ data: { orgId: org.id, domain: domain.trim() } });
+                        setDomain("");
+                      }, "Dominio aggiunto: configura i DNS");
+                  }}
+                />
+              </div>
+              <Button
+                size="sm"
+                className="gap-1"
+                disabled={busy || !domain.trim()}
+                onClick={() =>
+                  void guard(async () => {
+                    await runAddDomain({ data: { orgId: org.id, domain: domain.trim() } });
+                    setDomain("");
+                  }, "Dominio aggiunto: configura i DNS")
+                }
+              >
+                <Plus className="size-3.5" /> Aggiungi dominio
+              </Button>
             </div>
-            <Button
-              size="sm"
-              className="gap-1"
-              disabled={busy || !domain.trim()}
-              onClick={() =>
-                void guard(async () => {
-                  await runAddDomain({ data: { orgId: org.id, domain: domain.trim() } });
-                  setDomain("");
-                }, "Dominio aggiunto: configura i DNS")
-              }
-            >
-              <Plus className="size-3.5" /> Aggiungi dominio
-            </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="space-y-3">
