@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [x] Aggiungere «Professionista o società, sei conforme?» sopra l'avviso GDPR in /professionisti, rinominare il link «Studi Professionali e Società» e rimuovere «Accedi alla cassetta postale» dal piè di pagina.
+- [x] Verificare le tre modifiche nell'anteprima a 680 e 1280 px: domanda sopra l'avviso, link rinominato presente, link di accesso rimosso, nessun errore.
+
 - [x] Ridimensionare indirizzi, etichette, data, stati e pulsanti del messaggio, senza fuoriuscite nelle finestre strette.
 - [x] Verificare la dimensione del lettore in isolamento a 390/680/1280 px, per posta normale, spam, programmata, posticipata e cestinata; nessuna fuoriuscita, anteprima senza errori.
 - [ ] Verificare apertura e azioni nella cassetta reale dopo sblocco da parte dell'utente; accesso temporaneo riuscito, ma Master Password non disponibile e non richiesta in chat.

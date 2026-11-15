@@ -23,13 +23,13 @@ export type ProText = {
 };
 
 const it: ProText = {
-  eyebrow: "Studi legali, medici e professionisti",
+  eyebrow: "Studi Professionali e Società",
   title: "Email cifrata e conforme GDPR per chi tratta dati sensibili",
   intro:
     "Avvocati, notai, medici, psicologi, commercialisti e consulenti del lavoro trattano ogni giorno dati particolari e giudiziari. MailCripty cifra messaggi e allegati sul tuo dispositivo: nessun server, nemmeno il nostro, può leggerli.",
   badges: ["Made in UE", "Server UE", "Cifratura end-to-end"],
   homeLink: ["Sei un Professionista o una Società?", "Scopri come restare conforme"],
-  footer: "Studi legali e medici",
+  footer: "Studi Professionali e Società",
   gdprT: "Avviso GDPR (Art. 9, 10, 25 e 32)",
   otpT: "Link protetti con codice OTP: anche verso Gmail, Outlook e Libero",
   otp: [

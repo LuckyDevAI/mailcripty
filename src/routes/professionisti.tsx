@@ -4,7 +4,7 @@ import { LegalPage, LegalSection } from "@/components/layout/LegalPage";
 import { useI18n } from "@/lib/i18n";
 import { proText } from "@/lib/i18n-professionals";
 
-const TITLE = "Email cifrata per studi legali e medici, conforme GDPR — MailCripty";
+const TITLE = "Email cifrata per Studi Professionali e Società — MailCripty";
 const DESC =
   "Email end-to-end per avvocati, medici e professionisti: avviso GDPR Art. 9, 10, 25, 32, link protetti OTP verso Gmail, confronto con la PEC e dominio dello studio. Made in UE.";
 const URL = "https://mailcripty.com/professionisti";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/professionisti")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Service",
-          name: "MailCripty per studi legali e medici",
+          name: "MailCripty per Studi Professionali e Società",
           description: DESC,
           url: URL,
           areaServed: "EU",
@@ -57,8 +57,11 @@ function ProfessionalsPage() {
 
       <div role="note" className="flex gap-4 rounded-xl border border-destructive/50 bg-destructive/10 px-6 py-5">
         <AlertTriangle className="mt-0.5 size-6 shrink-0 text-destructive" aria-hidden />
-        <div>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-destructive">{p.gdprT}</p>
+        <div className="min-w-0">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-destructive">
+            {t("home.problem.gdprT2")}
+          </p>
+          <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-destructive">{p.gdprT}</p>
           <p className="mt-2 text-sm leading-relaxed text-foreground">{t("home.problem.gdprD")}</p>
           <p className="mt-3 text-sm text-foreground">
             <Link to="/privacy" className="underline underline-offset-2 hover:opacity-80">
