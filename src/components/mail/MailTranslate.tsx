@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { Languages, Loader2, Lock, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { MailBodyText } from "@/components/mail/MailBodyText";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { detectLang, modelFor, onModelDownload, translateText } from "@/lib/localTranslate";
 
@@ -125,31 +126,33 @@ export function MailTranslateButton({ className }: { className?: string }) {
     useMailTranslate();
 
   return (
-    <button
+    <Button
       type="button"
+      size="sm"
+      variant="outline"
       onClick={toggle}
       disabled={busy || !visible}
       aria-label={`Traduci in ${targetName} (locale)`}
       title={`Traduci in ${targetName} (locale)`}
-      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-primary bg-surface px-2.5 py-1 text-[15px] font-medium leading-tight text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-wait disabled:opacity-80 [&_svg]:text-primary${className ? ` ${className}` : ""}`}
+      className={`shrink-0 gap-1.5 border-primary bg-surface px-2 text-xs disabled:cursor-wait disabled:opacity-80 [&_svg]:size-3.5 [&_svg]:text-primary${className ? ` ${className}` : ""}`}
     >
       {busy ? (
         <>
-          <Loader2 className="size-[18px]! animate-spin" />
+          <Loader2 className="animate-spin" />
           {progress > 0 ? `Modello ${progress}%` : "Traduco"}
         </>
       ) : translated ? (
         <>
-          <RotateCcw className="size-[18px]!" />
+          <RotateCcw />
           {showOriginal ? "Traduzione" : "Originale"}
         </>
       ) : (
         <>
-          <Languages className="size-[18px]!" />
+          <Languages />
           Traduci ({targetName})
         </>
       )}
-    </button>
+    </Button>
   );
 }
 

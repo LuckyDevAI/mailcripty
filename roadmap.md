@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [ ] Ridimensionare indirizzi, etichette, data, stati e pulsanti del messaggio, senza fuoriuscite nelle finestre strette.
+- [ ] Verificare la lettura a 680 px e su desktop, mantenendo disponibili copia, traduzione e menu delle azioni.
+
 - [x] Predisporre WKD e MTA-STS per entrambe le edizioni, senza pubblicare chiavi incompatibili o dichiarare certificazioni non verificate; 24 test superati, inclusi lookup anonimi reali, divieto elenco/scrittura e policy dei due host.
 - [x] Collegare i due sottodomini MTA-STS tramite Lovable: entrambi connessi, instradamento DNS verificato; policy .com Cloudflare e .eu IONOS separate.
 - [x] Documentare prerequisiti, directory ancora senza chiavi, cifratura PGP/MIME da integrare e limiti di DANE/certificazioni.

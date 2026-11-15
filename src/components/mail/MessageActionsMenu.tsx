@@ -79,19 +79,26 @@ export function MessageActionsMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {isSnooze ? (
-          <button
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
             aria-label="Posticipa"
-            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium text-primary transition-colors hover:bg-primary/10"
+            className="shrink-0 gap-1.5 px-2 text-xs text-primary [&_svg]:size-3.5"
           >
-            <AlarmClock className="size-[21px]" /> Posticipa
-          </button>
+            <AlarmClock /> Posticipa
+          </Button>
         ) : (
-          <button
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
             aria-label="Altre azioni"
-            className="text-muted-foreground transition-colors hover:text-primary"
+            title="Altre azioni"
+            className="size-8 shrink-0 border-transparent bg-transparent text-muted-foreground hover:text-primary"
           >
-            <MoreHorizontal className="size-6" />
-          </button>
+            <MoreHorizontal />
+          </Button>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 bg-popover">

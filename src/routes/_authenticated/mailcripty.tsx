@@ -2390,15 +2390,15 @@ function MailPage() {
           <div
             className={
               readingPane === "right"
-                ? "grid gap-4 @[420px]:grid-cols-[280px_minmax(0,1fr)]"
+                ? "grid gap-4 @[640px]:grid-cols-[280px_minmax(0,1fr)]"
                 : "flex flex-col gap-4"
             }
           >
             {readingPane !== "expanded" && (
               <div
-                className={`space-y-1 overflow-y-auto rounded-xl border border-border bg-surface p-2 ${
-                  readingPane === "bottom" ? "max-h-72" : "@[420px]:max-h-[70vh]"
-                } ${selected ? "hidden @[420px]:block" : ""}`}
+                className={`min-w-0 space-y-1 overflow-y-auto rounded-xl border border-border bg-surface p-2 ${
+                  readingPane === "bottom" ? "max-h-72" : "@[640px]:max-h-[70vh]"
+                } ${selected ? "hidden @[640px]:block" : ""}`}
               >
                 {visible.length === 0 && (
                   <p className="p-6 text-center text-sm text-muted-foreground">
@@ -2432,14 +2432,14 @@ function MailPage() {
                     )}
                     <button
                       onClick={() => selectMessage(m)}
-                      className={`flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left transition-colors ${
+                      className={`flex w-full min-w-0 flex-col gap-0.5 rounded-lg px-3 py-2 text-left transition-colors ${
                         selected?.id === m.id ? "bg-primary/10" : "hover:bg-surface-2"
                       }`}
                     >
-                      <span className="flex items-center gap-2">
+                      <span className="flex w-full min-w-0 items-center gap-2">
                         {unread && <span className="size-1.5 shrink-0 rounded-full bg-primary" />}
                         <span
-                          className={`truncate font-mono text-xs ${
+                          className={`min-w-0 truncate font-mono text-xs ${
                             unread ? "text-foreground" : "text-muted-foreground"
                           }`}
                         >
@@ -2450,7 +2450,7 @@ function MailPage() {
                         )}
                       </span>
                       <span
-                        className={`truncate text-sm ${unread ? "font-semibold" : "font-normal"}`}
+                        className={`w-full min-w-0 truncate text-sm ${unread ? "font-semibold" : "font-normal"}`}
                       >
                         {head?.subject || (m.is_encrypted ? "Messaggio cifrato" : "(nessun oggetto)")}
                       </span>
@@ -2490,64 +2490,75 @@ function MailPage() {
                 ? decrypted[m.id]
                 : readableMailContent(m.plain_subject, m.plain_body);
               return (
-                <article key={m.id} className="rounded-xl border border-border bg-surface p-4">
+                <article key={m.id} className="min-w-0 rounded-xl border border-border bg-surface p-3 sm:p-4">
                   <MailTranslateProvider text={open?.body ?? ""}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="flex flex-wrap items-center gap-x-2 font-mono text-lg text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <span className="mr-1 font-sans text-[16.5px] font-bold uppercase tracking-tighter text-label-from [font-stretch:semi-condensed]">
+                  <div className="min-w-0 space-y-2">
+                    <div className="grid min-w-0 gap-1 font-mono text-xs leading-5 text-muted-foreground">
+                      <div className="grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-1.5">
+                        <span className="pt-1 font-sans text-[11px] font-bold uppercase text-label-from">
                           DA
                         </span>
-                        {m.sender_email}
-                        <button
+                        <span className="min-w-0 break-all py-1">{m.sender_email}</span>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
                           onClick={() => {
                             void navigator.clipboard.writeText(m.sender_email);
                             toast("Indirizzo mittente copiato");
                           }}
                           aria-label="Copia indirizzo mittente"
                           title="Copia indirizzo mittente"
-                          className="text-muted-foreground transition-colors hover:text-primary"
+                          className="size-7 shrink-0 border-transparent bg-transparent text-muted-foreground hover:text-primary [&_svg]:size-3.5"
                         >
-                          <Copy className="size-6" />
-                        </button>
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <span className="mr-1 font-sans text-[16.5px] font-bold uppercase tracking-tighter text-label-to [font-stretch:semi-condensed]">
+                          <Copy />
+                        </Button>
+                      </div>
+                      <div className="grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-1.5">
+                        <span className="pt-1 font-sans text-[11px] font-bold uppercase text-label-to">
                           A
                         </span>
-                        {m.recipient_email}
-                        <button
+                        <span className="min-w-0 break-all py-1">{m.recipient_email}</span>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
                           onClick={() => {
                             void navigator.clipboard.writeText(m.recipient_email);
                             toast("Indirizzo destinatario copiato");
                           }}
                           aria-label="Copia indirizzo destinatario"
                           title="Copia indirizzo destinatario"
-                          className="text-muted-foreground transition-colors hover:text-primary"
+                          className="size-7 shrink-0 border-transparent bg-transparent text-muted-foreground hover:text-primary [&_svg]:size-3.5"
                         >
-                          <Copy className="size-6" />
-                        </button>
-                      </span>
-                    </p>
+                          <Copy />
+                        </Button>
+                      </div>
+                    </div>
 
 
                     {m.recipient_id === userId && !m.deleted_at && (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
                           onClick={() => void handleSetRead(m, true)}
                           disabled={!!m.read_at}
-                          className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+                          className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary disabled:opacity-40 [&_svg]:size-3.5"
                         >
-                          <MailOpen className="size-[21px]" /> Segna già letta
-                        </button>
-                        <button
+                          <MailOpen /> Segna già letta
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
                           onClick={() => void handleSetRead(m, false)}
                           disabled={!m.read_at}
-                          className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium text-muted-foreground transition-colors hover:text-primary disabled:opacity-40"
+                          className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary disabled:opacity-40 [&_svg]:size-3.5"
                         >
-                          <Mail className="size-[21px]" /> Segna da leggere
-                        </button>
-                        <div className="flex flex-nowrap items-center gap-1">
+                          <Mail /> Segna da leggere
+                        </Button>
                           <MessageActionsMenu
                             mode="snooze"
                             isRead={!!m.read_at}
@@ -2556,43 +2567,49 @@ function MailPage() {
                             onSnooze={(iso) => void handleSnooze(m, iso)}
                           />
                           <MailTranslateButton />
-                        </div>
                       </div>
                     )}
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       {m.status === "scheduled" && m.scheduled_at && (
-                        <span className="flex items-center gap-1.5 rounded-md border border-primary px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-primary">
-                          <Clock className="size-[18px]" />
+                        <span className="flex max-w-full items-center gap-1 rounded-md border border-primary px-2 py-1 text-[11px] font-bold text-primary [overflow-wrap:anywhere]">
+                          <Clock className="size-3 shrink-0" />
                           {new Date(m.scheduled_at).toLocaleString("it-IT")}
                         </span>
                       )}
                       {!m.is_encrypted && (
-                        <span className="flex items-center gap-1.5 rounded-md border border-destructive px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-destructive">
-                          <AlertTriangle className="size-[18px]" /> Non cifrata
+                        <span className="flex items-center gap-1 rounded-md border border-destructive px-2 py-1 text-[11px] font-bold uppercase text-destructive">
+                          <AlertTriangle className="size-3 shrink-0" /> Non cifrata
                         </span>
                       )}
                       {m.is_spam && (
-                        <span className="flex items-center gap-1.5 rounded-md border border-destructive bg-destructive/10 px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-destructive">
-                          <AlertTriangle className="size-[18px]" /> Spam
+                        <span className="flex max-w-full items-center gap-1 rounded-md border border-destructive bg-destructive/10 px-2 py-1 text-[11px] font-bold uppercase text-destructive [overflow-wrap:anywhere]">
+                          <AlertTriangle className="size-3 shrink-0" /> Spam
                           {m.spam_reason ? ` · ${m.spam_reason}` : ""}
                         </span>
                       )}
                       {!m.is_spam && (m.spam_score ?? 0) >= 45 && (
-                        <span className="flex items-center gap-1.5 rounded-md border border-gold px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-gold">
-                          <AlertTriangle className="size-[18px]" /> Sospetta
+                        <span className="flex max-w-full items-center gap-1 rounded-md border border-gold px-2 py-1 text-[11px] font-bold uppercase text-gold [overflow-wrap:anywhere]">
+                          <AlertTriangle className="size-3 shrink-0" /> Sospetta
                           {m.spam_reason ? ` · ${m.spam_reason}` : ""}
                         </span>
                       )}
-                      <time className="font-mono text-lg text-muted-foreground">
+                      <time className="min-w-0 font-mono text-xs leading-5 text-muted-foreground">
                         {new Date(m.created_at).toLocaleString("it-IT")}
                       </time>
-                      <button
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
                         onClick={() => void handleToggleStar(m)}
                         aria-label={m.is_starred ? "Togli da speciali" : "Segna come speciale"}
-                        className={m.is_starred ? "text-gold" : "text-muted-foreground"}
+                        title={m.is_starred ? "Togli da speciali" : "Segna come speciale"}
+                        className={`size-8 border-transparent bg-transparent ${m.is_starred ? "text-gold" : "text-muted-foreground"}`}
                       >
-                        <Star className={`size-6 ${m.is_starred ? "fill-current" : ""}`} />
-                      </button>
+                        <Star className={m.is_starred ? "fill-current" : ""} />
+                      </Button>
                       {m.recipient_id === userId && !m.deleted_at && (
                         <MessageActionsMenu
                           isRead={!!m.read_at}
@@ -2604,10 +2621,13 @@ function MailPage() {
                           onReportNotSpam={() => void handleReportSpam(m, false)}
                         />
                       )}
+                      </div>
+                    </div>
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       {!(m.recipient_id === userId && !m.deleted_at) && <MailTranslateButton />}
                       {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (
-                        <span className="flex items-center gap-1.5 rounded-md border border-gold px-3 py-1 text-[15px] font-bold uppercase tracking-wide text-gold">
-                          <Clock className="size-[18px]" />
+                        <span className="flex max-w-full items-center gap-1 rounded-md border border-gold px-2 py-1 text-[11px] font-bold text-gold [overflow-wrap:anywhere]">
+                          <Clock className="size-3 shrink-0" />
                           {new Date(m.snoozed_until).toLocaleString("it-IT")}
                         </span>
                       )}
@@ -2616,7 +2636,7 @@ function MailPage() {
                           aria-label="Sposta in cartella"
                           value={m.folder_id ?? ""}
                           onChange={(e) => void handleMoveToFolder(m.id, e.target.value || null)}
-                          className="rounded-md border border-border bg-surface px-3 py-1.5 text-lg text-muted-foreground"
+                          className="h-8 min-w-0 max-w-full rounded-md border border-border bg-surface px-2 text-xs text-muted-foreground"
                         >
                           <option value="">Nessuna cartella</option>
                           {folders.folders.map((f) => (
@@ -2628,49 +2648,66 @@ function MailPage() {
                       )}
                       {m.deleted_at ? (
                         <>
-                          <button
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
                             onClick={() => void handleRestore(m.id)}
                             aria-label="Ripristina messaggio"
-                            className="text-muted-foreground transition-colors hover:text-primary"
+                            title="Ripristina messaggio"
+                            className="size-8 text-muted-foreground hover:text-primary"
                           >
-                            <Undo2 className="size-6" />
-                          </button>
-                          <button
+                            <Undo2 />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
                             onClick={() => void handlePurge(m.id)}
                             aria-label="Elimina definitivamente"
-                            className="text-destructive"
+                            title="Elimina definitivamente"
+                            className="size-8 text-destructive"
                           >
-                            <Trash2 className="size-6" />
-                          </button>
+                            <Trash2 />
+                          </Button>
                         </>
                       ) : (
                         <>
-                          <button
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
                             onClick={() => void handleDelete(m.id)}
                             aria-label="Sposta nel cestino"
                             title="Sposta nel cestino"
-                            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium tracking-tight text-muted-foreground transition-colors hover:border-destructive hover:text-destructive"
+                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:border-destructive hover:text-destructive [&_svg]:size-3.5"
                           >
-                            <Trash2 className="size-[21px]" />
+                            <Trash2 />
                             Cestina
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
                             onClick={() => void handleArchive(m, !m.archived_at)}
                             title={m.archived_at ? "Togli dall'archivio" : "Archivia e segna come letta"}
-                            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1 text-[16.5px] font-medium tracking-tight text-muted-foreground transition-colors hover:text-primary"
+                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary [&_svg]:size-3.5"
                           >
-                            <Archive className="size-[21px]" />
+                            <Archive />
                             {m.archived_at ? "Disarchivia" : "Archivia"}
-                          </button>
+                          </Button>
                           {m.is_spam && m.recipient_id === userId && (
-                            <button
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
                               onClick={() => void handleReportSpam(m, false)}
                               title="Riporta il messaggio nella posta normale"
-                              className="flex items-center gap-1.5 rounded-md border border-primary px-3 py-1 text-[16.5px] font-medium tracking-tight text-primary transition-colors hover:bg-primary/10"
+                              className="gap-1.5 px-2 text-xs text-primary [&_svg]:size-3.5"
                             >
-                              <ShieldCheck className="size-[21px]" />
+                              <ShieldCheck />
                               Non è spam
-                            </button>
+                            </Button>
                           )}
                         </>
                       )}
@@ -2681,7 +2718,7 @@ function MailPage() {
                     <div className="mt-2 select-text rounded-lg border border-border bg-surface-raised p-3 [cursor:text]">
                       <div className="flex items-center gap-1.5">
                         <p className="shrink-0 text-sm font-semibold text-foreground">Oggetto</p>
-                        <h3 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-3 py-1.5 text-sm font-medium text-foreground">
+                        <h3 className="min-w-0 flex-1 rounded-lg border-2 border-primary bg-background px-3 py-1.5 text-sm font-medium text-foreground [overflow-wrap:anywhere]">
                           {open.subject}
                         </h3>
                       </div>

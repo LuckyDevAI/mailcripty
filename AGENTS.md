@@ -26,6 +26,7 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Dati e prestazioni
 
+- Mail reader layouts switch by container width and keep at least 344px for a side-by-side reading pane; address rows use shrinkable grid tracks so long addresses cannot push controls outside the window.
 - Conteggi e somme sulla posta si calcolano nel database (es. `mailbox_storage_bytes()`, `security invoker` così RLS resta valido), non scaricando le righe: il corpo cifrato di ogni email è pesante e al client serve solo il risultato.
 - Le colonne pesanti (corpo ed envelope cifrato) si scaricano solo quando servono davvero, ad esempio all'apertura della sezione "Esporta email"; all'avvio della dashboard bastano `id, recipient_id, read_at`.
 
