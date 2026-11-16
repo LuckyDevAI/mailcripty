@@ -13,24 +13,24 @@
 
 La policy va servita da `https://mta-sts.<dominio>/.well-known/mta-sts.txt` con certificato valido e senza login, redirect o challenge. Il solo file sul dominio principale non attiva lo standard.
 
-| Dominio | MX rilevati il 15 novembre 2026 | Gestore DNS |
+| Dominio | MX verificati il 16 novembre 2026 | Gestore DNS |
 | --- | --- | --- |
 | mailcripty.com | route1.mx.cloudflare.net, route2.mx.cloudflare.net, route3.mx.cloudflare.net | Cloudflare |
-| mailcripty.eu | mx00.ionos.it, mx01.ionos.it | IONOS |
+| mailcripty.eu | route1.mx.cloudflare.net, route2.mx.cloudflare.net, route3.mx.cloudflare.net | Cloudflare |
 
-I due sottodomini MTA-STS sono stati collegati tramite la procedura Lovable, con record di instradamento verificati e stato connesso. Il codice nuovo resta nell'anteprima finché non viene pubblicato. Non cambiare i record MX, SPF o la delega DNS per questa fase.
+I due sottodomini MTA-STS sono stati collegati tramite la procedura Lovable, con record di instradamento verificati e stato connesso. Il codice nuovo resta nell'anteprima finché non viene pubblicato. La zona europea è delegata a Cloudflare e usa la cifratura SSL/TLS «Completo»; il registrar resta IONOS.
 
 Solo dopo pubblicazione e verifica HTTPS del file corretto si può aggiungere, per ciascuna zona:
 
 ```text
 Tipo: TXT
 Nome: _mta-sts
-Valore: v=STSv1; id=2026111501
+Valore: v=STSv1; id=2026111601
 ```
 
 La modalità `testing` non impone ancora TLS e non blocca il trasporto insicuro. Prima di `enforce`, verificare STARTTLS e catena/nomi dei certificati di tutti gli MX, predisporre una destinazione TLS-RPT monitorata e verificare i rapporti. Incrementare l'ID a ogni variazione del file.
 
-Il record `_mta-sts` non è stato aggiunto anticipatamente: attende la pubblicazione e la verifica del contenuto HTTPS corretto su entrambi i sottodomini. Il record europeo va modificato presso IONOS, non nella zona Cloudflare ancora in attesa di delega. Le verifiche sul sito pubblicato devono anche escludere redirect, schermate di login e challenge automatiche; i test locali non attestano il comportamento dell'hosting pubblico.
+Il record `_mta-sts` non è stato aggiunto anticipatamente: attende la pubblicazione e la verifica del contenuto HTTPS corretto su entrambi i sottodomini. Entrambi i record vanno gestiti nelle rispettive zone Cloudflare. Le verifiche sul sito pubblicato devono anche escludere redirect, schermate di login e challenge automatiche; i test locali non attestano il comportamento dell'hosting pubblico.
 
 ## Cosa non è ancora interoperabile
 

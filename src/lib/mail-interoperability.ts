@@ -2,11 +2,11 @@
 export const INTEROPERABILITY_DOMAINS = ["mailcripty.com", "mailcripty.eu"] as const;
 export type InteroperabilityDomain = (typeof INTEROPERABILITY_DOMAINS)[number];
 
-export const MTA_STS_POLICY_ID = "2026111501";
+export const MTA_STS_POLICY_ID = "2026111601";
 export const MTA_STS_MAX_AGE = 86400;
 export const MTA_STS_MX: Record<InteroperabilityDomain, readonly string[]> = {
   "mailcripty.com": ["route1.mx.cloudflare.net", "route2.mx.cloudflare.net", "route3.mx.cloudflare.net"],
-  "mailcripty.eu": ["mx00.ionos.it", "mx01.ionos.it"],
+  "mailcripty.eu": ["route1.mx.cloudflare.net", "route2.mx.cloudflare.net", "route3.mx.cloudflare.net"],
 };
 
 export function asMailDomain(domain: string): InteroperabilityDomain | null {

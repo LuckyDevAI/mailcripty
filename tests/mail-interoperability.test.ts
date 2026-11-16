@@ -67,7 +67,7 @@ describe("MTA-STS senza alterare i server MX attuali", () => {
   it(".com consente soltanto i tre MX Cloudflare", () => {
     expect(mtaStsPolicy("mailcripty.com")).toBe("version: STSv1\nmode: testing\nmx: route1.mx.cloudflare.net\nmx: route2.mx.cloudflare.net\nmx: route3.mx.cloudflare.net\nmax_age: 86400\n");
   });
-  it(".eu conserva i due MX IONOS senza fingere ricezione Cloudflare", () => {
-    expect(mtaStsPolicy("mailcripty.eu")).toBe("version: STSv1\nmode: testing\nmx: mx00.ionos.it\nmx: mx01.ionos.it\nmax_age: 86400\n");
+  it(".eu consente soltanto i tre MX Cloudflare dopo la migrazione da IONOS", () => {
+    expect(mtaStsPolicy("mailcripty.eu")).toBe("version: STSv1\nmode: testing\nmx: route1.mx.cloudflare.net\nmx: route2.mx.cloudflare.net\nmx: route3.mx.cloudflare.net\nmax_age: 86400\n");
   });
 });
