@@ -1,7 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { decryptBytes, encryptBytes } from "@/lib/crypto";
 
-export const MAX_ATTACHMENTS_BYTES = 25 * 1024 * 1024;
+export const MAX_ATTACHMENTS_BYTES = 30 * 1024 * 1024;
+export const MAX_ATTACHMENT_COUNT = 10;
 
 export type AttachmentRow = {
   id: string;

@@ -85,8 +85,10 @@ import {
   uploadEncryptedAttachment,
   decryptAttachmentFile,
   MAX_ATTACHMENTS_BYTES,
+  MAX_ATTACHMENT_COUNT,
   type AttachmentRow,
 } from "@/lib/attachments";
+import { cn } from "@/lib/utils";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { MailRulesSection } from "@/components/mail/MailRulesSection";
@@ -280,6 +282,7 @@ function MailPage() {
   const [scheduledAt, setScheduledAt] = useState("");
   const [secureIssued, setSecureIssued] = useState<{ to: string; code: string; link: string } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const [draggingFiles, setDraggingFiles] = useState(false);
   const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [composeOpen, setComposeOpen] = useState(false);
@@ -302,6 +305,34 @@ function MailPage() {
     to.trim() && to.includes("@") && !isMailCriptyAddress(to),
   );
   const attachedBytes = files.reduce((s, f) => s + f.size, 0);
+
+  /**
+   * Inserisce nuovi allegati: toglie i duplicati e non va oltre
+   * MAX_ATTACHMENT_COUNT file. Avvisa quando qualcosa viene scartato.
+   */
+  const addFiles = (incoming: File[]) => {
+    if (incoming.length === 0) return;
+    const known = new Set(files.map((f) => `${f.name}:${f.size}`));
+    const fresh = incoming.filter((f) => !known.has(`${f.name}:${f.size}`));
+    const room = MAX_ATTACHMENT_COUNT - files.length;
+    if (room <= 0) {
+      toast.error(`Hai già ${MAX_ATTACHMENT_COUNT} allegati`, {
+        description: "Rimuovine uno per poterne aggiungere altri.",
+      });
+      return;
+    }
+    const accepted = fresh.slice(0, room);
+    if (accepted.length === 0) {
+      toast.error("Nessun nuovo allegato", { description: "Questi file sono già in lista." });
+      return;
+    }
+    if (accepted.length < fresh.length) {
+      toast.error(`Massimo ${MAX_ATTACHMENT_COUNT} allegati`, {
+        description: `Aggiunti ${accepted.length}, scartati ${fresh.length - accepted.length}.`,
+      });
+    }
+    setFiles([...files, ...accepted]);
+  };
 
 
   /** Rilegge l'elenco degli indirizzi dell'utente (principale, alias, aziendali). */
@@ -1170,7 +1201,7 @@ function MailPage() {
         void Promise.allSettled(fwdRows.map((a) => decryptAttachmentFile(a, uid, pk))).then(
           (res) => {
             const ok = res.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-            setFiles((prev) => [...prev, ...ok]);
+            setFiles((prev) => [...prev, ...ok].slice(0, MAX_ATTACHMENT_COUNT));
             toast.dismiss(tid);
             if (ok.length < fwdRows.length)
               toast.error(`${fwdRows.length - ok.length} allegati non recuperabili`);
@@ -1865,16 +1896,15 @@ function MailPage() {
                     .filter((f): f is File => !!f);
                   if (pastedFiles.length > 0) {
                     e.preventDefault();
-                    setFiles((prev) => [
-                      ...prev,
-                      ...pastedFiles.map((f) =>
+                    addFiles(
+                      pastedFiles.map((f) =>
                         f.name && f.name !== "image.png"
                           ? f
                           : new File([f], `incolla-${Date.now()}.${(f.type.split("/")[1] || "png")}`, {
                               type: f.type,
                             }),
                       ),
-                    ]);
+                    );
                     toast.success(
                       pastedFiles.length === 1
                         ? "Allegato incollato dagli appunti"
@@ -1893,12 +1923,12 @@ function MailPage() {
                     setBody(body.slice(0, start) + text + body.slice(end));
                   }
                 }}
+                onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   const dropped = Array.from(e.dataTransfer?.files ?? []);
                   if (dropped.length > 0) {
                     e.preventDefault();
-                    setFiles((prev) => [...prev, ...dropped]);
-                    toast.success("Allegati aggiunti");
+                    addFiles(dropped);
                   }
                 }}
               />
@@ -1966,27 +1996,45 @@ function MailPage() {
               <Label htmlFor="files" className="flex items-center gap-2">
                 <Paperclip className="size-4 text-primary" /> Allegati cifrati (max 25 MB)
               </Label>
-              <div className="relative">
+              <div
+                className={cn(
+                  "relative rounded-md border-2 border-dashed border-ring bg-surface-raised-lighter transition-colors",
+                  draggingFiles ? "border-primary bg-primary/10" : "hover:border-primary/60",
+                )}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (!draggingFiles) setDraggingFiles(true);
+                }}
+                onDragLeave={(e) => {
+                  if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+                  setDraggingFiles(false);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDraggingFiles(false);
+                  addFiles(Array.from(e.dataTransfer?.files ?? []));
+                }}
+              >
                 <Input
                   id="files"
                   type="file"
                   multiple
                   onChange={(e) => {
                     const picked = Array.from(e.target.files ?? []);
-                    if (picked.length) {
-                      setFiles((prev) => {
-                        const known = new Set(prev.map((f) => `${f.name}:${f.size}`));
-                        return [...prev, ...picked.filter((f) => !known.has(`${f.name}:${f.size}`))];
-                      });
-                    }
+                    if (picked.length) addFiles(picked);
                     e.target.value = "";
                   }}
-                  className="cursor-pointer appearance-none text-transparent file:hidden"
+                  className="h-[72px] w-full cursor-pointer appearance-none border-0 bg-transparent text-transparent shadow-none file:hidden"
                 />
-                <span className="pointer-events-none absolute inset-y-0 left-3 right-3 flex items-center truncate text-sm text-foreground">
-                  {files.length > 0
-                    ? `${files.length} file allegat${files.length === 1 ? "o" : "i"}. Aggiungi file:`
-                    : "Scegli file: nessun file selezionato"}
+                <span className="pointer-events-none absolute inset-y-0 left-3 right-3 flex flex-col justify-center gap-1">
+                  <span className="truncate text-sm text-foreground">
+                    {files.length > 0
+                      ? `${files.length} file allegat${files.length === 1 ? "o" : "i"} su ${MAX_ATTACHMENT_COUNT}. Aggiungi o trascina file:`
+                      : "Scegli file: nessun file selezionato"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Trascina qui i file da allegare: fino a {MAX_ATTACHMENT_COUNT} in tutto, max 25 MB.
+                  </span>
                 </span>
               </div>
               {files.length > 0 && (
