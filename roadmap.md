@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [x] Inserire l’anteprima solo con un allegato dentro la casella Messaggio, immediatamente dopo l’ultima riga del testo, senza cambiare invio o cifratura.
+- [x] Verificare scelta/rimozione, passaggio uno/due allegati, testo lungo e disposizione a 609/1280 px nella cassetta autenticata: immagini locali visibili e apribili, PDF apribili, HTML solo scaricabili, URL revocati, nessun errore o fuoriuscita; 8 test superati.
+
 - [x] Spostare le caselle email sotto il rispettivo dominio in /azienda, senza modificare aziende, indirizzi o controlli.
 - [x] Verificare la separazione per dominio: 7 test superati; pagina autenticata a 680 e 1280 px con 1 casella fastiseasy.com, 4 toptickets.store, 4 evertwin.ai e 10 apprentice.technology, 38 personali separate; gruppi conservati dopo ricarica, comandi invariati, nessuna fuoriuscita né errore.
 

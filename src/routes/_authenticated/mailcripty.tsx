@@ -13,7 +13,7 @@ import { useSiteEdition } from "@/lib/site-edition-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { ComposerMessageField } from "@/components/mail/ComposerMessageField";
 import { toast } from "sonner";
 import {
   decryptMessage,
@@ -1880,13 +1880,13 @@ function MailPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="body">Messaggio</Label>
-              <Textarea
+              <ComposerMessageField
                 id="body"
                 ref={bodyRef}
                 rows={7}
+                files={files}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                className="bg-surface-raised-lighter"
 
                 onPaste={(e) => {
                   const items = Array.from(e.clipboardData?.items ?? []);
