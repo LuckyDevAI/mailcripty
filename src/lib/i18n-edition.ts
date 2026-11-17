@@ -1,7 +1,7 @@
 import { startupText } from "@/lib/i18n-startup";
 
 export const EDITION_DICTS: Record<string, Record<string, string>> = {
-  it: { "edition.european": "Edizione europea", "edition.international": "Edizione internazionale", "edition.madeInEU": "Made in UE" },
+  it: { "edition.european": "Edizione Europea", "edition.international": "Edizione Internazionale", "edition.madeInEU": "Made in UE" },
   en: { "edition.european": "European edition", "edition.international": "International edition", "edition.madeInEU": "Made in EU" },
   "en-US": { "edition.european": "European edition", "edition.international": "International edition", "edition.madeInEU": "Made in EU" },
   de: { "edition.european": "Europäische Ausgabe", "edition.international": "Internationale Ausgabe", "edition.madeInEU": "Made in EU" },
