@@ -1991,10 +1991,22 @@ function MailPage() {
               </div>
               {files.length > 0 && (
                 <ul className="space-y-1 text-xs text-muted-foreground">
-                  {files.map((f) => (
-                    <li key={f.name} className="flex items-center justify-between gap-2">
+                  {files.map((f, i) => (
+                    <li
+                      key={`${f.name}:${f.size}:${i}`}
+                      className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2"
+                    >
                       <span className="truncate">{f.name}</span>
-                      <span>{formatBytes(f.size)}</span>
+                      <span className="shrink-0">{formatBytes(f.size)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
+                        aria-label={`Rimuovi allegato ${f.name}`}
+                        title="Rimuovi allegato"
+                        className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <X className="size-3.5" />
+                      </button>
                     </li>
                   ))}
                   <li
