@@ -15,6 +15,14 @@ import { StatsSection } from "@/components/admin/StatsSection";
 import { MailManagerSection } from "@/components/admin/MailManagerSection";
 import { AuthorityMetadataSection } from "@/components/admin/AuthorityMetadataSection";
 import { SharedAliasesSection } from "@/components/admin/SharedAliasesSection";
+import { UserAdminActions } from "@/components/admin/UserAdminActions";
+import { AdminAuditSection } from "@/components/admin/AdminAuditSection";
+import { useServerFn } from "@tanstack/react-start";
+import { adminInviteUser, adminSetPlan, adminSetRole, adminSuspendedIds } from "@/lib/admin-users.functions";
+import { Download, UserPlus } from "lucide-react";
+
+type RoleKind = "user" | "manager" | "admin";
+const SELECT_CLS = "h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground";
 
 
 
@@ -46,6 +54,8 @@ type Row = {
   tier: PlanTier;
   expiresAt: string | null;
   isAdmin: boolean;
+  role: RoleKind;
+  suspended: boolean;
 };
 
 type DeletionLog = {
@@ -65,11 +75,22 @@ function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [selfId, setSelfId] = useState<string | null>(null);
+  const [planF, setPlanF] = useState<"all" | PlanTier>("all");
+  const [roleF, setRoleF] = useState<"all" | RoleKind>("all");
+  const [statusF, setStatusF] = useState<"all" | "active" | "suspended" | "expired">("all");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [auditKey, setAuditKey] = useState(0);
+  const setPlanFn = useServerFn(adminSetPlan);
+  const setRoleFn = useServerFn(adminSetRole);
+  const inviteFn = useServerFn(adminInviteUser);
+  const suspendedFn = useServerFn(adminSuspendedIds);
 
   const load = useCallback(async () => {
     const { data: sess } = await supabase.auth.getSession();
     const uid = sess.session?.user.id;
     if (!uid) return;
+    setSelfId(uid);
 
     const { data: myRoles } = await supabase
       .from("user_roles")
@@ -95,6 +116,11 @@ function AdminPage() {
       ]);
 
     setDeletions((logs ?? []) as DeletionLog[]);
+    const suspendedSet = new Set((await suspendedFn().catch(() => ({ ids: [] as string[] }))).ids);
+    setAuditKey((k) => k + 1);
+    const managerSet = new Set(
+      (roles ?? []).filter((r) => r.role === "manager").map((r) => r.user_id),
+    );
 
     const planMap = new Map((plans ?? []).map((p) => [p.user_id, p]));
     const adminSet = new Set(
@@ -115,11 +141,13 @@ function AdminPage() {
           tier: active,
           expiresAt: plan?.expires_at ?? null,
           isAdmin: adminSet.has(p.id),
+          role: (adminSet.has(p.id) ? "admin" : managerSet.has(p.id) ? "manager" : "user") as RoleKind,
+          suspended: suspendedSet.has(p.id),
         };
       }),
     );
     setLoading(false);
-  }, []);
+  }, [suspendedFn]);
 
   useEffect(() => {
     void load();
@@ -127,8 +155,58 @@ function AdminPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? rows.filter((r) => r.email.toLowerCase().includes(q)) : rows;
-  }, [rows, query]);
+    const now = Date.now();
+    return rows.filter((r) => {
+      if (q && !r.email.toLowerCase().includes(q)) return false;
+      if (planF !== "all" && r.tier !== planF) return false;
+      if (roleF !== "all" && r.role !== roleF) return false;
+      const expired = !!r.expiresAt && new Date(r.expiresAt).getTime() < now;
+      if (statusF === "suspended" && !r.suspended) return false;
+      if (statusF === "active" && (r.suspended || expired)) return false;
+      if (statusF === "expired" && !expired) return false;
+      return true;
+    });
+  }, [rows, query, planF, roleF, statusF]);
+
+  const exportCsv = () => {
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = [
+      ["email", "registrato", "piano", "scadenza", "ruolo", "stato"].join(","),
+      ...filtered.map((r) =>
+        [r.email, r.created_at, r.tier, r.expiresAt ?? "", r.role, r.suspended ? "sospeso" : "attivo"].map(esc).join(","),
+      ),
+    ];
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mailcripty-utenti-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const invite = async () => {
+    try {
+      await inviteFn({ data: { email: inviteEmail } });
+      toast.success("Invito inviato", { description: inviteEmail });
+      setInviteEmail("");
+      void load();
+    } catch (e) {
+      toast.error("Invito non riuscito", { description: (e as Error).message });
+    }
+  };
+
+  const setRole = async (row: Row, role: RoleKind) => {
+    setBusy(row.id);
+    try {
+      await setRoleFn({ data: { userId: row.id, role } });
+      toast.success("Ruolo aggiornato");
+      void load();
+    } catch (e) {
+      toast.error("Modifica ruolo non riuscita", { description: (e as Error).message });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const stats = useMemo(
     () => ({
@@ -142,34 +220,21 @@ function AdminPage() {
 
   const setPlan = async (userId: string, tier: PlanTier) => {
     setBusy(userId);
-    const expires =
-      tier === "free"
-        ? null
-        : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
-    const { error } = await supabase
-      .from("user_plans")
-      .upsert({ user_id: userId, plan: tier, expires_at: expires }, { onConflict: "user_id" });
-    setBusy(null);
-    if (error) {
-      toast.error("Aggiornamento piano non riuscito", { description: error.message });
-      return;
+    try {
+      await setPlanFn({
+        data: {
+          userId,
+          tier,
+          expiresAt: tier === "free" ? null : new Date(Date.now() + 365 * 86400000).toISOString(),
+        },
+      });
+      toast.success(`Piano aggiornato: ${PLANS[tier].name}`);
+      void load();
+    } catch (e) {
+      toast.error("Aggiornamento piano non riuscito", { description: (e as Error).message });
+    } finally {
+      setBusy(null);
     }
-    toast.success(`Piano aggiornato: ${PLANS[tier].name}`);
-    void load();
-  };
-
-  const toggleAdmin = async (row: Row) => {
-    setBusy(row.id);
-    const { error } = row.isAdmin
-      ? await supabase.from("user_roles").delete().eq("user_id", row.id).eq("role", "admin")
-      : await supabase.from("user_roles").insert({ user_id: row.id, role: "admin" });
-    setBusy(null);
-    if (error) {
-      toast.error("Modifica ruolo non riuscita", { description: error.message });
-      return;
-    }
-    toast.success(row.isAdmin ? "Ruolo admin rimosso" : "Ruolo admin assegnato");
-    void load();
   };
 
   if (loading) {
@@ -242,66 +307,109 @@ function AdminPage() {
           </div>
 
           <div className="mt-8 panel p-5">
-            <Input
-              placeholder="Cerca per email…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="max-w-sm"
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                placeholder="Cerca per email…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="h-8 max-w-[220px]"
+              />
+              <select aria-label="Filtro piano" className={SELECT_CLS} value={planF} onChange={(e) => setPlanF(e.target.value as typeof planF)}>
+                <option value="all">Tutti i piani</option>
+                {PLAN_LIST.map((p) => <option key={p.tier} value={p.tier}>{p.name}</option>)}
+              </select>
+              <select aria-label="Filtro ruolo" className={SELECT_CLS} value={roleF} onChange={(e) => setRoleF(e.target.value as typeof roleF)}>
+                <option value="all">Tutti i ruoli</option>
+                <option value="admin">Admin</option>
+                <option value="manager">Manager</option>
+                <option value="user">Standard</option>
+              </select>
+              <select aria-label="Filtro stato" className={SELECT_CLS} value={statusF} onChange={(e) => setStatusF(e.target.value as typeof statusF)}>
+                <option value="all">Tutti gli stati</option>
+                <option value="active">Attivi</option>
+                <option value="suspended">Sospesi</option>
+                <option value="expired">Scaduti</option>
+              </select>
+              <Button size="sm" variant="outline" onClick={exportCsv}>
+                <Download className="size-4" /> CSV
+              </Button>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Input
+                type="email"
+                placeholder="Email da invitare…"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                className="h-8 max-w-[260px]"
+              />
+              <Button size="sm" disabled={!inviteEmail.includes("@")} onClick={invite}>
+                <UserPlus className="size-4" /> Invita utente
+              </Button>
+              <span className="text-xs text-muted-foreground">{filtered.length} di {rows.length} utenti</span>
+            </div>
 
             <div className="mt-5 overflow-x-auto">
-              <table className="w-full min-w-[720px] text-sm">
+              <table className="w-full min-w-[560px] text-sm">
                 <thead>
                   <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                    <th className="py-2 pr-4">Utente</th>
-                    <th className="py-2 pr-4">Registrato</th>
-                    <th className="py-2 pr-4">Piano</th>
-                    <th className="py-2 pr-4">Scadenza</th>
-                    <th className="py-2">Ruolo</th>
+                    <th className="py-2 pr-3">Utente</th>
+                    <th className="py-2 pr-3">Registrato</th>
+                    <th className="py-2 pr-3">Piano</th>
+                    <th className="py-2 pr-3">Scadenza</th>
+                    <th className="py-2 pr-3">Ruolo</th>
+                    <th className="py-2 text-right">Azioni</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((r) => (
                     <tr key={r.id} className="border-b border-border/60">
-                      <td className="py-3 pr-4 font-mono text-xs">{r.email}</td>
-                      <td className="py-3 pr-4 text-muted-foreground">
+                      <td className="max-w-[220px] py-2 pr-3 font-mono text-xs break-all">
+                        {r.email}
+                        {r.suspended && (
+                          <span className="ml-1 rounded bg-destructive/15 px-1.5 py-0.5 text-[10px] text-destructive">sospeso</span>
+                        )}
+                      </td>
+                      <td className="py-2 pr-3 text-xs text-muted-foreground">
                         {new Date(r.created_at).toLocaleDateString("it-IT")}
                       </td>
-                      <td className="py-3 pr-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {PLAN_LIST.map((p) => (
-                            <Button
-                              key={p.tier}
-                              size="sm"
-                              variant={r.tier === p.tier ? "default" : "secondary"}
-                              disabled={busy === r.id}
-                              onClick={() => setPlan(r.id, p.tier)}
-                            >
-                              {p.name}
-                            </Button>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="py-3 pr-4 text-muted-foreground">
-                        {r.expiresAt
-                          ? new Date(r.expiresAt).toLocaleDateString("it-IT")
-                          : "—"}
-                      </td>
-                      <td className="py-3">
-                        <Button
-                          size="sm"
-                          variant={r.isAdmin ? "gold" : "outline"}
+                      <td className="py-2 pr-3">
+                        <select
+                          aria-label={`Piano di ${r.email}`}
+                          className={`${SELECT_CLS} max-w-[120px]`}
+                          value={r.tier}
                           disabled={busy === r.id}
-                          onClick={() => toggleAdmin(r)}
+                          onChange={(e) => setPlan(r.id, e.target.value as PlanTier)}
                         >
-                          {r.isAdmin ? "Admin" : "Rendi admin"}
-                        </Button>
+                          {PLAN_LIST.map((p) => <option key={p.tier} value={p.tier}>{p.name}</option>)}
+                        </select>
+                      </td>
+                      <td className="py-2 pr-3 text-xs text-muted-foreground">
+                        {r.expiresAt ? new Date(r.expiresAt).toLocaleDateString("it-IT") : "—"}
+                      </td>
+                      <td className="py-2 pr-3">
+                        <select
+                          aria-label={`Ruolo di ${r.email}`}
+                          className={SELECT_CLS}
+                          value={r.role}
+                          disabled={busy === r.id || r.id === selfId}
+                          onChange={(e) => setRole(r, e.target.value as RoleKind)}
+                        >
+                          <option value="user">Standard</option>
+                          <option value="manager">Manager</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      </td>
+                      <td className="py-2 text-right">
+                        <UserAdminActions
+                          row={{ id: r.id, email: r.email, tier: r.tier, suspended: r.suspended, isSelf: r.id === selfId }}
+                          onChanged={() => void load()}
+                        />
                       </td>
                     </tr>
                   ))}
                   {filtered.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-6 text-center text-muted-foreground">
+                      <td colSpan={6} className="py-6 text-center text-muted-foreground">
                         Nessun utente trovato.
                       </td>
                     </tr>
@@ -310,6 +418,8 @@ function AdminPage() {
               </table>
             </div>
           </div>
+
+          <AdminAuditSection refreshKey={auditKey} />
 
           <div className="mt-8 panel p-5">
             <h2 className="text-lg font-semibold">Log eliminazioni account</h2>

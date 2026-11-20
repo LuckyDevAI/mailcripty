@@ -176,6 +176,13 @@
       "when": 1795188956623,
       "tag": "0024_shared_alias_assignments",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795202162080,
+      "tag": "0025_admin_audit_log",
+      "breakpoints": true
     }
   ]
 }
