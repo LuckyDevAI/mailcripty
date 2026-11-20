@@ -1017,6 +1017,38 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_alias_assignments: {
+        Row: {
+          alias_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          manager_id: string
+        }
+        Insert: {
+          alias_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          manager_id: string
+        }
+        Update: {
+          alias_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          manager_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_alias_assignments_alias_id_fkey"
+            columns: ["alias_id"]
+            isOneToOne: false
+            referencedRelation: "user_aliases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spam_feedback: {
         Row: {
           created_at: string
@@ -1557,7 +1589,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "moderator" | "user" | "manager"
       org_role: "org_admin" | "member"
       plan_tier: "free" | "pro" | "top"
     }
@@ -1687,7 +1719,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "moderator", "user", "manager"],
       org_role: ["org_admin", "member"],
       plan_tier: ["free", "pro", "top"],
     },

@@ -322,6 +322,12 @@ export const listMySenderAddresses = createServerFn({ method: 'GET' })
       if (dom) out.add((m.address as string).toLowerCase())
     }
 
+    {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const { aliasesSharedWith } = await import('@/lib/shared-aliases.server')
+      for (const a of await aliasesSharedWith(supabaseAdmin, userId)) out.add(a)
+    }
+
     const usage = await addressUsage(supabase, userId)
     const addresses = [...new Set([...out].flatMap(twinMailAddresses))]
     addresses.sort((x, y) => {

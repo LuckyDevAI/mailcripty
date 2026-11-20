@@ -18,6 +18,12 @@ export async function resolveOwnedSender(
     .select('address').eq('user_id', userId).eq('is_active', true)
   if (aliasError) throw new Error(aliasError.message)
   if (aliases?.some((a) => canonicalMailAddress(a.address) === canonicalMailAddress(address))) return address
+  {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { aliasesSharedWith } = await import('@/lib/shared-aliases.server')
+    const shared = await aliasesSharedWith(supabaseAdmin, userId)
+    if (shared.some((a) => canonicalMailAddress(a) === canonicalMailAddress(address))) return address
+  }
   if (isMailCriptyAddress(address)) throw new Error('Mittente non autorizzato per questo account.')
 
   const { data: member, error: memberError } = await supabase.from('org_members')

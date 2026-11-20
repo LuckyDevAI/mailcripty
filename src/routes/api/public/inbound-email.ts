@@ -285,97 +285,120 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           console.error('mail rules failed', e)
         }
 
-        // External mail remains labelled non-E2EE. Only its original HTML is
-        // additionally protected at rest with the recipient's public key.
-        let htmlEnvelope: { iv: string; ciphertext: string; encryptedAesKey: string } | null = null
-        if (parsedMime.html) {
-          try {
-            const { data: htmlKey } = await supabaseAdmin.from('profiles').select('public_key_jwk').eq('id', profile.id).maybeSingle()
-            if (htmlKey?.public_key_jwk) {
-              const encrypted = await encryptForRecipient(new TextEncoder().encode(parsedMime.html), htmlKey.public_key_jwk)
-              htmlEnvelope = { iv: encrypted.iv, ciphertext: bytesToB64(encrypted.cipher), encryptedAesKey: encrypted.wrapped }
-            }
-          } catch {
-            // Never fall back to storing unencrypted HTML or block text delivery.
-            console.error('inbound HTML preservation unavailable')
-          }
-        }
-
-        const { data: inserted, error } = await supabaseAdmin
-          .from('messages')
-          .insert({
-            sender_id: null,
-            recipient_id: profile.id,
-            sender_email: visibleFrom,
-            recipient_email: parsed.to,
-            // Conserva separatamente il mittente SMTP per diagnosi e rimbalzi.
-            external_address: parsed.from,
-            direction: 'inbound',
-            is_encrypted: false,
-            plain_subject: subject || '(nessun oggetto)',
-            plain_body: bodyText || '',
-            html_envelope: htmlEnvelope,
-
-            spam_score: verdict?.score ?? null,
-            spam_reason: verdict?.reason || null,
-            is_spam: verdict?.isSpam ?? false,
-            has_attachments: incomingAttachments.length > 0,
-            ...ruleUpdate,
-          } as never)
-          .select('id')
-          .maybeSingle()
-
-        if (error) {
-          console.error('inbound-email insert failed', error.message)
-          return Response.json({ error: 'Storage failed' }, { status: 500 })
-        }
-
-        // Allegati: cifrati subito con la chiave pubblica del destinatario.
-        if (inserted && incomingAttachments.length > 0) {
-          const { data: keyRow } = await supabaseAdmin
-            .from('profiles')
-            .select('public_key_jwk')
-            .eq('id', profile.id)
-            .maybeSingle()
-          const jwk = (keyRow as { public_key_jwk: string | null } | null)?.public_key_jwk
-          let total = 0
-          for (const att of incomingAttachments) {
+        // Consegna a un singolo destinatario (titolare o manager di un alias condiviso):
+        // HTML e allegati sono cifrati con la chiave pubblica di ciascuno.
+        const ownerId = profile.id
+        const deliver = async (targetId: string): Promise<{ inserted: { id: string } | null; failed: boolean }> => {
+          // External mail remains labelled non-E2EE. Only its original HTML is
+          // additionally protected at rest with the recipient's public key.
+          let htmlEnvelope: { iv: string; ciphertext: string; encryptedAesKey: string } | null = null
+          if (parsedMime.html) {
             try {
-              if (!jwk) {
-                console.error('inbound attachment skipped: recipient public key unavailable')
-                break
+              const { data: htmlKey } = await supabaseAdmin.from('profiles').select('public_key_jwk').eq('id', targetId).maybeSingle()
+              if (htmlKey?.public_key_jwk) {
+                const encrypted = await encryptForRecipient(new TextEncoder().encode(parsedMime.html), htmlKey.public_key_jwk)
+                htmlEnvelope = { iv: encrypted.iv, ciphertext: bytesToB64(encrypted.cipher), encryptedAesKey: encrypted.wrapped }
               }
-              const bytes = b64ToBytes(att.data)
-              total += bytes.byteLength
-              if (total > 25 * 1024 * 1024) break
-              const enc = await encryptForRecipient(bytes, jwk)
-              const path = `${profile.id}/${crypto.randomUUID()}`
-              const { error: upErr } = await supabaseAdmin.storage
-                .from('attachments')
-                .upload(path, new Blob([enc.cipher as unknown as ArrayBuffer]), { contentType: 'application/octet-stream' })
-              if (upErr) {
-                console.error('inbound attachment upload failed', upErr.message)
-                continue
-              }
-              const { error: attachmentError } = await supabaseAdmin.from('attachments').insert({
-                message_id: (inserted as { id: string }).id,
-                owner_id: profile.id,
-                recipient_id: profile.id,
-                storage_path: path,
-                filename: att.filename || 'allegato',
-                mime_type: att.mime || 'application/octet-stream',
-                size_bytes: enc.cipher.byteLength,
-                iv: enc.iv,
-                key_for_recipient: enc.wrapped,
-                key_for_sender: enc.wrapped,
-              } as never)
-              if (attachmentError) {
-                console.error('inbound attachment metadata failed', attachmentError.message)
-              }
-            } catch (e) {
-              console.error('inbound attachment failed', e)
+            } catch {
+              // Never fall back to storing unencrypted HTML or block text delivery.
+              console.error('inbound HTML preservation unavailable')
             }
           }
+
+          const { data: inserted, error } = await supabaseAdmin
+            .from('messages')
+            .insert({
+              sender_id: null,
+              recipient_id: targetId,
+              sender_email: visibleFrom,
+              recipient_email: parsed.to,
+              // Conserva separatamente il mittente SMTP per diagnosi e rimbalzi.
+              external_address: parsed.from,
+              direction: 'inbound',
+              is_encrypted: false,
+              plain_subject: subject || '(nessun oggetto)',
+              plain_body: bodyText || '',
+              html_envelope: htmlEnvelope,
+
+              spam_score: verdict?.score ?? null,
+              spam_reason: verdict?.reason || null,
+              is_spam: verdict?.isSpam ?? false,
+              has_attachments: incomingAttachments.length > 0,
+              ...(targetId === ownerId ? ruleUpdate : {}),
+            } as never)
+            .select('id')
+            .maybeSingle()
+
+          if (error) {
+            console.error('inbound-email insert failed', error.message)
+            return { inserted: null, failed: true }
+          }
+
+          // Allegati: cifrati subito con la chiave pubblica del destinatario.
+          if (inserted && incomingAttachments.length > 0) {
+            const { data: keyRow } = await supabaseAdmin
+              .from('profiles')
+              .select('public_key_jwk')
+              .eq('id', targetId)
+              .maybeSingle()
+            const jwk = (keyRow as { public_key_jwk: string | null } | null)?.public_key_jwk
+            let total = 0
+            for (const att of incomingAttachments) {
+              try {
+                if (!jwk) {
+                  console.error('inbound attachment skipped: recipient public key unavailable')
+                  break
+                }
+                const bytes = b64ToBytes(att.data)
+                total += bytes.byteLength
+                if (total > 25 * 1024 * 1024) break
+                const enc = await encryptForRecipient(bytes, jwk)
+                const path = `${targetId}/${crypto.randomUUID()}`
+                const { error: upErr } = await supabaseAdmin.storage
+                  .from('attachments')
+                  .upload(path, new Blob([enc.cipher as unknown as ArrayBuffer]), { contentType: 'application/octet-stream' })
+                if (upErr) {
+                  console.error('inbound attachment upload failed', upErr.message)
+                  continue
+                }
+                const { error: attachmentError } = await supabaseAdmin.from('attachments').insert({
+                  message_id: (inserted as { id: string }).id,
+                  owner_id: targetId,
+                  recipient_id: targetId,
+                  storage_path: path,
+                  filename: att.filename || 'allegato',
+                  mime_type: att.mime || 'application/octet-stream',
+                  size_bytes: enc.cipher.byteLength,
+                  iv: enc.iv,
+                  key_for_recipient: enc.wrapped,
+                  key_for_sender: enc.wrapped,
+                } as never)
+                if (attachmentError) {
+                  console.error('inbound attachment metadata failed', attachmentError.message)
+                }
+              } catch (e) {
+                console.error('inbound attachment failed', e)
+              }
+            }
+          }
+          return { inserted: inserted as { id: string } | null, failed: false }
+        }
+
+        const primary = await deliver(ownerId)
+        if (primary.failed) return Response.json({ error: 'Storage failed' }, { status: 500 })
+        const inserted = primary.inserted
+
+        // Alias condiviso: ogni manager assegnato (e il titolare) riceve la sua copia cifrata.
+        try {
+          const { sharedAliasGroup, groupMembers } = await import('@/lib/shared-aliases.server')
+          const group = await sharedAliasGroup(supabaseAdmin, parsed.to)
+          if (group) {
+            for (const member of groupMembers(group)) {
+              if (member !== ownerId) await deliver(member)
+            }
+          }
+        } catch (e) {
+          console.error('shared alias delivery failed', e)
         }
 
         // Impronta semantica della campagna spam, per riconoscere i cloni futuri.

@@ -1,3 +1,4 @@
+import { useIsManager } from "@/hooks/use-is-manager";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,10 +37,10 @@ import {
   XCircle,
 } from "lucide-react";
 
-// Limiti alias: 4 per tutti, 50 per l'account amministratore (come nella dashboard account).
+// Limiti alias: 4 per tutti, 100 per l'account amministratore (come nella dashboard account).
 const DEFAULT_MAX_ALIASES = 4;
 const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
-const ADMIN_MAX_ALIASES = 50;
+const ADMIN_MAX_ALIASES = 100;
 
 const PREFIXES = [
   { c: "+39", flag: "🇮🇹" }, { c: "+41", flag: "🇨🇭" }, { c: "+33", flag: "🇫🇷" },
@@ -76,6 +77,7 @@ export const Route = createFileRoute("/_authenticated/rubrica")({
 function ContactsPage() {
   const { mailDomain } = useSiteEdition();
   const [userId, setUserId] = useState<string | null>(null);
+  const isManager = useIsManager(userId);
   const { contacts, loading, refresh, add, update, remove, loadDetails } = useContacts(userId);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loadingEditId, setLoadingEditId] = useState<string | null>(null);
@@ -217,7 +219,7 @@ function ContactsPage() {
     }
   };
 
-  const maxAliases = userId === ADMIN_UID ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
+  const maxAliases = userId === ADMIN_UID || isManager ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
   const aliasSlotsLeft = maxAliases - aliasCount;
 
   const addAliasHere = async () => {

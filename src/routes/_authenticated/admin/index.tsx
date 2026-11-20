@@ -14,6 +14,7 @@ import { SpamRulesSection } from "@/components/admin/SpamRulesSection";
 import { StatsSection } from "@/components/admin/StatsSection";
 import { MailManagerSection } from "@/components/admin/MailManagerSection";
 import { AuthorityMetadataSection } from "@/components/admin/AuthorityMetadataSection";
+import { SharedAliasesSection } from "@/components/admin/SharedAliasesSection";
 
 
 
@@ -365,6 +366,8 @@ function AdminPage() {
               <Button size="sm">Gestisci versioni</Button>
             </Link>
           </div>
+
+          <SharedAliasesSection />
 
           <MailManagerSection
             accounts={filtered.map((r) => ({ id: r.id, email: r.email }))}

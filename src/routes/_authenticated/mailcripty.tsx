@@ -1,3 +1,4 @@
+import { getSharedAliasPeers, storeSharedSentCopies } from "@/lib/shared-aliases.functions";
 import { TrialGateBanner } from "@/components/mail/TrialGateBanner";
 import { RecipientInput } from "@/components/mail/RecipientInput";
 import { openSearchIndex, type SearchIndex } from "@/lib/searchIndex";
@@ -301,6 +302,8 @@ function MailPage() {
   const markNotSpam = useServerFn(reportNotSpam);
   const spamLearner = useSpamFilter(userId);
   const listSenders = useServerFn(listMySenderAddresses);
+  const sharedPeers = useServerFn(getSharedAliasPeers);
+  const storeSharedCopies = useServerFn(storeSharedSentCopies);
   const isExternalRecipient = Boolean(
     to.trim() && to.includes("@") && !isMailCriptyAddress(to),
   );
@@ -1013,6 +1016,24 @@ function MailPage() {
       const messageId = inserted.id as string;
       if (!replyTo) {
         await supabase.from("messages").update({ thread_id: messageId }).eq("id", messageId);
+      }
+
+      // Alias condiviso: ogni altro partecipante riceve nella sua posta inviata
+      // una copia cifrata con la propria chiave pubblica.
+      if (fromAddress && senderAddresses.includes(fromAddress) && !scheduleIso) {
+        try {
+          const { peers } = await sharedPeers({ data: { address: fromAddress } });
+          if (peers.length > 0) {
+            const copies = await Promise.all(
+              peers.map(async (p) => ({ userId: p.id, blob: await encryptMessage(payload, p.public_key_jwk) })),
+            );
+            await storeSharedCopies({
+              data: { address: fromAddress, recipientEmail: recipient.email, threadId: inserted.thread_id ?? messageId, copies },
+            });
+          }
+        } catch {
+          toast.warning("Copia per l'alias condiviso non salvata");
+        }
       }
 
       for (const file of files) {

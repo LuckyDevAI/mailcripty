@@ -1,3 +1,4 @@
+import { useIsManager } from "@/hooks/use-is-manager";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -94,10 +95,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
 });
 
-// Limite esteso (50 alias) riservato all'account amministratore admin.dev.ai@mailcripty.com.
+// Limite esteso (100 alias) riservato all'account amministratore admin.dev.ai@mailcripty.com.
 // Per gli altri account il limite dipende dal piano: FREE 0, PRO 4, TOP 10.
 const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
-const ADMIN_MAX_ALIASES = 50;
+const ADMIN_MAX_ALIASES = 100;
 
 type AliasRow = { id: string; address: string; created_at: string };
 
@@ -176,6 +177,7 @@ function DashboardPage() {
   const { mailDomain } = useSiteEdition();
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
+  const isManager = useIsManager(userId);
   const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [aliases, setAliases] = useState<AliasRow[]>([]);
@@ -373,7 +375,7 @@ function DashboardPage() {
 
   const primary = profile?.mailcripty_address ?? profile?.email ?? "—";
   const maxAliases =
-    userId === ADMIN_UID
+    userId === ADMIN_UID || isManager
       ? ADMIN_MAX_ALIASES
       : planInfo.tier === "top"
         ? 10

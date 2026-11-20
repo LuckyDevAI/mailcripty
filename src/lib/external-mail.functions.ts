@@ -57,6 +57,26 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
 
     if (error) throw new Error(error.message)
 
+    // Alias condiviso: copia nella posta inviata degli altri partecipanti.
+    if (!scheduled) {
+      try {
+        const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+        const { sharedAliasGroup, groupMembers } = await import('@/lib/shared-aliases.server')
+        const group = await sharedAliasGroup(supabaseAdmin, senderAddress)
+        if (group && groupMembers(group).includes(userId)) {
+          const copies = groupMembers(group).filter((m) => m !== userId).map((m) => ({
+            sender_id: m, recipient_id: null, sender_email: senderAddress, recipient_email: data.to,
+            external_address: data.to, direction: 'outbound', is_encrypted: false,
+            plain_subject: data.subject, plain_body: data.body, status: 'sent',
+            read_at: new Date().toISOString(),
+          }))
+          if (copies.length) await (supabaseAdmin as any).from('messages').insert(copies)
+        }
+      } catch (e) {
+        console.error('shared alias sent copy failed', e)
+      }
+    }
+
     if (scheduled) {
       return { id: inserted.id as string, sent: false, scheduled: true, reason: null }
     }
