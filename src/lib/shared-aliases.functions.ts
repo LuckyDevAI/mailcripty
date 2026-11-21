@@ -102,6 +102,73 @@ export const getSharedAliasPeers = createServerFn({ method: 'POST' })
 
 const blob = z.object({ iv: z.string().max(100), ciphertext: z.string().max(2_000_000), encryptedAesKey: z.string().max(5000) })
 
+/** Only public encryption keys for the exact shared destination; no private profiles. */
+export const getSharedAliasDeliveryTargets = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((d: unknown) => z.object({ address: z.string().trim().toLowerCase().email() }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { sharedDeliveryTargets } = await import('@/lib/shared-aliases.server')
+    const delivery = await sharedDeliveryTargets(supabaseAdmin, data.address)
+    return { targets: delivery?.targets ?? [] }
+  })
+
+/** Persist all encrypted inbox copies atomically; recheck recipients and sender server-side. */
+export const sendSharedAliasEncryptedMessage = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((d: unknown) => z.object({
+    address: z.string().trim().toLowerCase().email(),
+    from: z.string().trim().toLowerCase().email().optional(),
+    senderBlob: blob.nullable(),
+    copies: z.array(z.object({ userId: z.string().uuid(), publicKeyJwk: z.string().max(10000), blob })).min(1).max(100),
+    scheduledAt: z.string().datetime().nullable(),
+    inReplyTo: z.string().uuid().nullable(),
+    threadId: z.string().uuid().nullable(),
+    hasAttachments: z.boolean(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { resolveOwnedSender } = await import('@/lib/sender-addresses.server')
+    const sender = await resolveOwnedSender(context.supabase, context.userId, data.from)
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { sharedDeliveryTargets } = await import('@/lib/shared-aliases.server')
+    const delivery = await sharedDeliveryTargets(supabaseAdmin, data.address)
+    if (!delivery) throw new Error('Le condivisioni dell’alias sono cambiate: riprova')
+    const ids = new Set(data.copies.map((c) => c.userId))
+    if (ids.size !== data.copies.length || ids.size !== delivery.targets.length ||
+      delivery.targets.some((t) => !data.copies.some((c) => c.userId === t.id && c.publicKeyJwk === t.public_key_jwk))) {
+      throw new Error('I destinatari o le chiavi dell’alias sono cambiati: riprova')
+    }
+    const primaryId = crypto.randomUUID()
+    const threadId = data.threadId ?? primaryId
+    const rows = data.copies.map((c) => {
+      const primary = c.userId === delivery.group.ownerId
+      return {
+        id: primary ? primaryId : crypto.randomUUID(),
+        // Only the primary row belongs in the sender's Sent folder. Peers get inbox-only rows.
+        sender_id: primary ? context.userId : null,
+        recipient_id: c.userId,
+        sender_email: sender,
+        recipient_email: data.address,
+        direction: 'internal',
+        is_encrypted: true,
+        iv: c.blob.iv,
+        ciphertext: c.blob.ciphertext,
+        encrypted_aes_key: c.blob.encryptedAesKey,
+        sender_iv: primary ? data.senderBlob?.iv ?? null : null,
+        sender_ciphertext: primary ? data.senderBlob?.ciphertext ?? null : null,
+        sender_encrypted_aes_key: primary ? data.senderBlob?.encryptedAesKey ?? null : null,
+        status: data.scheduledAt ? 'scheduled' : 'sent',
+        scheduled_at: data.scheduledAt,
+        in_reply_to: data.inReplyTo,
+        thread_id: threadId,
+        has_attachments: data.hasAttachments,
+      }
+    })
+    const { error } = await (supabaseAdmin as any).from('messages').insert(rows)
+    if (error) throw new Error(error.message)
+    return { id: primaryId, thread_id: threadId, deliveries: rows.map((r) => ({ messageId: r.id, recipientId: r.recipient_id })) }
+  })
+
 /** Salva nella posta inviata degli altri partecipanti una copia cifrata con la loro chiave. */
 export const storeSharedSentCopies = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])

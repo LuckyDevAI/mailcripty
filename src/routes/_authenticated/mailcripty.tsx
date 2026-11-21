@@ -1,4 +1,4 @@
-import { getSharedAliasPeers, storeSharedSentCopies } from "@/lib/shared-aliases.functions";
+import { getSharedAliasPeers, storeSharedSentCopies, getSharedAliasDeliveryTargets, sendSharedAliasEncryptedMessage } from "@/lib/shared-aliases.functions";
 import { TrialGateBanner } from "@/components/mail/TrialGateBanner";
 import { RecipientInput } from "@/components/mail/RecipientInput";
 import { openSearchIndex, type SearchIndex } from "@/lib/searchIndex";
@@ -304,6 +304,8 @@ function MailPage() {
   const listSenders = useServerFn(listMySenderAddresses);
   const sharedPeers = useServerFn(getSharedAliasPeers);
   const storeSharedCopies = useServerFn(storeSharedSentCopies);
+  const sharedDeliveryTargets = useServerFn(getSharedAliasDeliveryTargets);
+  const sendSharedEncrypted = useServerFn(sendSharedAliasEncryptedMessage);
   const isExternalRecipient = Boolean(
     to.trim() && to.includes("@") && !isMailCriptyAddress(to),
   );
@@ -980,17 +982,36 @@ function MailPage() {
         return;
       }
       if (!recipient.public_key_jwk) throw new Error("Il destinatario non ha ancora generato le chiavi");
+      if (!userId) throw new Error("Accedi prima di inviare");
 
       const payload = JSON.stringify({ subject, body: finalBody });
+      const { targets } = await sharedDeliveryTargets({ data: { address: recipientAddress } });
       const forRecipient = await encryptMessage(payload, recipient.public_key_jwk);
       const forSender = profile?.public_key_jwk
         ? await encryptMessage(payload, profile.public_key_jwk)
         : null;
 
-      const { data: inserted, error: insertError } = await supabase
+      const sharedResult = targets.length > 0
+        ? await sendSharedEncrypted({ data: {
+            address: recipientAddress,
+            ...(fromAddress ? { from: fromAddress } : {}),
+            senderBlob: forSender,
+            copies: await Promise.all(targets.map(async (t) => ({
+              userId: t.id, publicKeyJwk: t.public_key_jwk,
+              blob: await encryptMessage(payload, t.public_key_jwk),
+            }))),
+            scheduledAt: scheduleIso,
+            inReplyTo: replyTo?.id ?? null,
+            threadId: replyTo?.threadId ?? null,
+            hasAttachments: files.length > 0,
+          } })
+        : null;
+      const { data: inserted, error: insertError } = sharedResult
+        ? { data: sharedResult, error: null }
+        : await supabase
         .from("messages")
         .insert({
-          sender_id: userId!,
+          sender_id: userId,
           recipient_id: recipient.id,
           sender_email:
             fromAddress && senderAddresses.includes(fromAddress)
@@ -1012,9 +1033,10 @@ function MailPage() {
         .select("id, thread_id")
         .single();
       if (insertError) throw new Error(insertError.message);
+      if (!inserted) throw new Error("Messaggio non salvato");
 
       const messageId = inserted.id as string;
-      if (!replyTo) {
+      if (!replyTo && !sharedResult) {
         await supabase.from("messages").update({ thread_id: messageId }).eq("id", messageId);
       }
 
@@ -1037,15 +1059,16 @@ function MailPage() {
       }
 
       for (const file of files) {
-        const { error: upError } = await uploadEncryptedAttachment({
-          file,
-          userId: userId!,
-          messageId,
-          recipientId: recipient.id,
-          recipientPublicKeyJwk: recipient.public_key_jwk,
-          senderPublicKeyJwk: profile?.public_key_jwk ?? null,
-        });
-        if (upError) toast.error(`Allegato "${file.name}" non caricato`, { description: upError });
+        const deliveries = sharedResult?.deliveries ?? [{ messageId, recipientId: recipient.id }];
+        for (const delivery of deliveries) {
+          const key = targets.find((t) => t.id === delivery.recipientId)?.public_key_jwk ?? recipient.public_key_jwk;
+          const { error: upError } = await uploadEncryptedAttachment({
+            file, userId, messageId: delivery.messageId,
+            recipientId: delivery.recipientId, recipientPublicKeyJwk: key,
+            senderPublicKeyJwk: profile?.public_key_jwk ?? null,
+          });
+          if (upError) toast.error(`Allegato "${file.name}" non caricato`, { description: upError });
+        }
       }
 
       resetComposer();

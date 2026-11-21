@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [ ] Correggere la consegna interna cifrata agli alias condivisi: copie separate per titolare e Manager, inclusi allegati e invii differiti.
+- [ ] Verificare destinatari autorizzati, cifratura individuale e consegna con test di regressione; controllare la cassetta autenticata se sbloccabile.
+
 - [x] Inserire l’anteprima solo con un allegato dentro la casella Messaggio, immediatamente dopo l’ultima riga del testo, senza cambiare invio o cifratura.
 - [x] Verificare scelta/rimozione, passaggio uno/due allegati, testo lungo e disposizione a 609/1280 px nella cassetta autenticata: immagini locali visibili e apribili, PDF apribili, HTML solo scaricabili, URL revocati, nessun errore o fuoriuscita; 8 test superati.
 
