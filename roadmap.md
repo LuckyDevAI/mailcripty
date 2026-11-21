@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [x] Estendere il controllo degli alias condivisi a invio cifrato/non cifrato, posta inviata, allegati, risposte, bozze, link protetti, ricezione esterna, automazioni, API, lettura/esportazioni, app native e regole effettive del database; rieseguiti 26 test, tutti superati.
+- [ ] Completare tutti i percorsi ancora incompleti degli alias condivisi e provarli end-to-end — attende approvazione del piano complessivo; nessuna modifica a email già consegnate, ruoli, assegnazioni, impostazioni o dati di esempio.
+
 - [x] Correggere la consegna interna cifrata agli alias condivisi: copie separate per titolare e Manager, inclusi allegati e invii differiti.
 - [x] Verificare destinatari autorizzati, cifratura individuale e consegna: 26 test superati; nei tre account temporanei invio interno, apertura e download dell’allegato da entrambi i partecipanti, risposta del Manager e replica interna ricevuta e decifrata da titolare e Manager; nessun errore, build OK. La programmazione è verificata nei test, non attendendo la consegna differita reale.
 
