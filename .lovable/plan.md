@@ -4,7 +4,7 @@
 Ogni nuova email ricevuta da un alias condiviso e ogni risposta inviata da quell’alias devono essere leggibili da titolare e Manager assegnati, allegati compresi. Le email cifrate devono avere una copia protetta con la chiave di ciascun partecipante. Gli invii programmati devono diventare ricevuti/inviati soltanto alla consegna.
 
 ## Esito del controllo completo
-Il precedente riepilogo riguardava **solo l’invio interno cifrato immediato**: non certifica ancora tutti i percorsi. In questa verifica ho letto i percorsi sotto elencati e le regole effettive del database; ho rieseguito i 26 test della correzione precedente, tutti superati.
+Il precedente riepilogo certificava **solo l’invio interno cifrato immediato**. Ho letto tutti i percorsi sotto e le regole effettive del database; rieseguiti 26 test, tutti superati.
 
 | Dove si incontra la regola | Esito del codice letto |
 |---|---|
@@ -13,10 +13,10 @@ Il precedente riepilogo riguardava **solo l’invio interno cifrato immediato**:
 | Rispondi a tutti, inoltro e destinatari multipli | Riutilizzano lo stesso invio; ereditano le differenze fra modalità cifrata e non cifrata. L’inoltro recupera gli allegati localmente, ma la successiva copia nella posta inviata degli altri partecipanti non li conserva. |
 | Invio interno senza cifratura, dopo conferma | Non corretto: scrive una sola copia per il destinatario titolare e non condivide la posta inviata. Gli allegati sono preparati solo per quel destinatario. |
 | Posta inviata da un alias condiviso, cifrata | Parziale: altri partecipanti ricevono il testo cifrato, ma la copia perde allegati, collegamento alla conversazione e riferimento alla risposta. Le chiavi mancanti vengono ignorate dalla ricerca dei partecipanti. |
-| Invio interno cifrato programmato | La preparazione conserva data e copie per i destinatari. Manca la copia programmata nella posta inviata degli altri partecipanti dell’alias mittente. La consegna automatica tratta le copie come invii separati, senza un controllo unitario del mittente originario e delle assegnazioni. |
+| Invio interno cifrato programmato | Prepara copie e data per i destinatari, non gli Inviati degli altri partecipanti dell’alias mittente. La consegna automatica tratta le copie separatamente, senza controllo unitario di mittente e assegnazioni. |
 | Invio esterno non cifrato immediato | Condivide il testo nella posta inviata degli altri partecipanti, ma gli errori di copia vengono solo registrati. Non garantisce quindi che tutti vedano l’invio. Gli allegati esterni non sono supportati: limite esistente, non introdotto da questa correzione. |
 | Invio esterno non cifrato programmato | Non corretto: non prepara le copie per gli altri partecipanti e l’attività automatica non le aggiunge. Va preservato un solo invio esterno, senza reinviare ogni copia condivisa. |
-| Ricezione esterna tramite inoltro della posta, anche domini aziendali e varianti europee/internazionali | Distribuisce testo, HTML protetto e allegati per partecipante. Tuttavia, conferma successo anche se una copia per Manager fallisce; le regole personali vengono applicate soltanto al titolare e la classificazione del titolare viene riutilizzata per tutti. |
+| Ricezione esterna, anche domini aziendali e varianti europee/internazionali | Distribuisce testo, HTML protetto e allegati. Conferma successo anche se una copia per Manager fallisce; applica solo le regole del titolare e riutilizza la sua classificazione per tutti. |
 | Nuovo messaggio esterno con link protetto | Non corretto per la posta condivisa: salva soltanto la conversazione del mittente effettivo, senza copie nella posta inviata degli altri partecipanti. Gli allegati nel link protetto restano non supportati. |
 | Risposta del destinatario dal link protetto | Non corretto: il browser ottiene una sola chiave e il server consegna soltanto al mittente effettivo, non a tutti i partecipanti dell’alias. |
 | Importazione di una conversazione protetta nell’account del destinatario | È un’operazione individuale protetta dalla verifica del destinatario, non un nuovo invio. Non va usata per distribuire retroattivamente conversazioni già ricevute. |
@@ -33,9 +33,9 @@ Il precedente riepilogo riguardava **solo l’invio interno cifrato immediato**:
 | App desktop Windows/macOS/Linux e Android | Caricano lo stesso sito: non hanno un invio separato. Il codice è stato letto; i pacchetti installati non sono stati eseguiti in questa verifica. |
 
 ## Correzioni da realizzare
-1. Usare una gestione comune delle copie per nuovi invii interni cifrati e non cifrati, posta inviata e risposte: includere conversazione, data programmata e allegati per ciascun partecipante.
-2. Quando si risponde a un’email ricevuta su un alias condiviso ancora autorizzato, proporre quell’alias come mittente; conservarlo nella bozza. Ricontrollare sempre l’autorizzazione al momento dell’invio.
-3. Preparare insieme le nuove copie programmate e consegnarle come un unico invio logico. Non far partire email esterne duplicate per le copie negli Inviati e non mostrarle come ricevute prima della consegna. Se autorizzazioni o chiavi cambiano, non consegnare silenziosamente a un gruppo incompleto.
+1. Unificare le copie per nuovi invii interni cifrati/non cifrati, Inviati e risposte: conservare conversazione, data e allegati per partecipante.
+2. Rispondere dall’alias destinatario ancora autorizzato e conservarlo nella bozza; ricontrollare l’autorizzazione all’invio.
+3. Consegnare insieme le copie programmate, senza trasmissioni esterne duplicate né apparizioni premature nell’Arrivo. Non consegnare silenziosamente a un gruppo incompleto se cambiano autorizzazioni o chiavi.
 4. Completare il messaggio con link protetto e le **nuove risposte** del destinatario con copie cifrate individuali per gli attuali partecipanti autorizzati. Non cambiare codice, scadenza o contenuto delle conversazioni già inviate.
 5. Rendere rilevabili e recuperabili le copie esterne fallite senza duplicare le copie riuscite; applicare a ciascuno le sue regole e preferenze già salvate, senza modificarle.
 6. Risolvere le risposte automatiche per indirizzo effettivo, non per presenza di `sender_id`; distribuire i nuovi messaggi e registrarne la posta inviata condivisa, preservando impostazioni e limiti automatici esistenti.
@@ -50,10 +50,10 @@ Il precedente riepilogo riguardava **solo l’invio interno cifrato immediato**:
 
 ## Dettagli tecnici
 - Aggiungere solo metadati di coordinamento per i nuovi invii/copie, con identità dell’invio originario e vincoli di unicità per destinatario/tipo di copia. Nessun backfill dei messaggi precedenti.
-- Centralizzare scoperta del gruppo, validazione chiavi, persistenza delle copie e risultati di consegna nei moduli degli alias condivisi. Le funzioni autenticate continuano a verificare account e mittente; gli endpoint pubblici conservano la verifica del chiamante o del codice del link.
-- Preservare RLS, MFA, controlli di moderazione e quote. Qualunque nuova struttura di coordinamento deve avere accesso minimo esplicito, senza allargare l’accesso a messaggi o chiavi.
+- Centralizzare scoperta, chiavi e copie; mantenere verifiche di account/mittente e di chiamante/codice negli endpoint pubblici.
+- Preservare RLS, MFA, moderazione e quote. Nuove strutture: accesso minimo esplicito, nessun ampliamento dell’accesso ai messaggi.
 - Collegare metadati degli allegati e conversazioni alle copie nuove; completare il caricamento prima di dichiarare pronta una consegna con allegati.
-- Consegna automatica idempotente per invio logico, distinguendo le copie negli Inviati dai messaggi da trasmettere realmente. Chiavi/assegnazioni non più valide richiedono ripreparazione dal browser, non ricifratura sul server.
+- Consegna automatica idempotente distinta dalle copie degli Inviati. Chiavi/assegnazioni cambiate richiedono ripreparazione nel browser, non ricifratura sul server.
 
 ## Verifica e limiti attuali
 - Conservare i 26 test esistenti e aggiungere casi per ogni regola corretta: invio non cifrato, copie degli Inviati con allegati, link protetto e risposta, programmazione, revoche, errori parziali, automazioni e lettura tramite assistente.
