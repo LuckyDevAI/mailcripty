@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Loader2, UserCheck, Users } from "lucide-react";
+import { Link2, Loader2, UserCheck, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   adminSetAliasShare,
   adminSetManager,
@@ -40,9 +39,11 @@ export function SharedAliasesSection() {
   useEffect(() => { void refresh(); }, [refresh]);
 
   const managers = useMemo(() => users.filter((u) => u.isManager), [users]);
-  const shownUsers = useMemo(
-    () => users.filter((u) => u.email.toLowerCase().includes(userQuery.trim().toLowerCase())),
-    [users, userQuery],
+  const [linkQuery, setLinkQuery] = useState<Record<string, string>>({});
+  const userQ = userQuery.trim().toLowerCase();
+  const foundUsers = useMemo(
+    () => (userQ.length >= 2 ? users.filter((u) => !u.isManager && u.email.toLowerCase().includes(userQ)).slice(0, 20) : []),
+    [users, userQ],
   );
   const shownAliases = useMemo(
     () => aliases.filter((a) => a.address.includes(aliasQuery.trim().toLowerCase())),
@@ -93,19 +94,25 @@ export function SharedAliasesSection() {
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="min-w-0 space-y-2">
             <p className="text-sm font-semibold">Manager approvati ({managers.length})</p>
-            <Input placeholder="Cerca account" value={userQuery} onChange={(e) => setUserQuery(e.target.value)} />
+            <Input placeholder="Cerca email da approvare (almeno 2 lettere)" value={userQuery} onChange={(e) => setUserQuery(e.target.value)} />
+            {userQ.length >= 2 && (
+              <ul className="max-h-60 space-y-1 overflow-y-auto">
+                {foundUsers.length === 0 && <li className="text-xs text-muted-foreground">Nessun account trovato.</li>}
+                {foundUsers.map((u) => (
+                  <li key={u.id} className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm">
+                    <span className="min-w-0 truncate">{u.email}</span>
+                    <Button size="sm" disabled={busy === u.id} onClick={() => void toggleManager(u)}>
+                      <UserCheck className="size-4" /> Approva
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <ul className="max-h-80 space-y-1 overflow-y-auto">
-              {shownUsers.map((u) => (
+              {managers.map((u) => (
                 <li key={u.id} className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm">
                   <span className="min-w-0 truncate">{u.email}</span>
-                  <Button
-                    size="sm"
-                    variant={u.isManager ? "outline" : "default"}
-                    disabled={busy === u.id}
-                    onClick={() => void toggleManager(u)}
-                  >
-                    {u.isManager ? "Revoca" : (<><UserCheck className="size-4" /> Approva</>)}
-                  </Button>
+                  <Button size="sm" variant="outline" disabled={busy === u.id} onClick={() => void toggleManager(u)}>Revoca</Button>
                 </li>
               ))}
             </ul>
@@ -113,31 +120,49 @@ export function SharedAliasesSection() {
 
           <div className="min-w-0 space-y-2">
             <p className="text-sm font-semibold">I tuoi alias ({aliases.length})</p>
-            <Input placeholder="Cerca alias" value={aliasQuery} onChange={(e) => setAliasQuery(e.target.value)} />
-            {managers.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Approva almeno un Manager per condividere gli alias.</p>
+            <Input placeholder="Cerca alias (almeno 2 lettere)" value={aliasQuery} onChange={(e) => setAliasQuery(e.target.value)} />
+            {aliasQuery.trim().length < 2 ? (
+              <p className="text-xs text-muted-foreground">Cerca un alias per decidere chi lo vede oltre a te.</p>
             ) : (
-              <ul className="max-h-80 space-y-2 overflow-y-auto">
-                {shownAliases.map((a) => (
-                  <li key={a.aliasId} className="rounded-md border border-border px-3 py-2 text-sm">
-                    <p className="truncate font-medium">{a.address}</p>
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                      {managers.map((m) => {
-                        const checked = a.managerIds.includes(m.id);
-                        return (
-                          <label key={m.id} className="flex min-w-0 items-center gap-2 text-xs">
-                            <Checkbox
-                              checked={checked}
-                              disabled={busy === `${a.aliasId}:${m.id}`}
-                              onCheckedChange={(v) => void toggleShare(a, m.id, v === true)}
-                            />
+              <ul className="max-h-[32rem] space-y-2 overflow-y-auto">
+                {shownAliases.length === 0 && <li className="text-xs text-muted-foreground">Nessun alias trovato.</li>}
+                {shownAliases.map((a) => {
+                  const linked = managers.filter((m) => a.managerIds.includes(m.id));
+                  const q = (linkQuery[a.aliasId] ?? "").trim().toLowerCase();
+                  const candidates = q.length >= 2
+                    ? managers.filter((m) => !a.managerIds.includes(m.id) && m.email.toLowerCase().includes(q))
+                    : [];
+                  return (
+                    <li key={a.aliasId} className="space-y-2 rounded-md border border-border px-3 py-2 text-sm">
+                      <p className="truncate font-medium">{a.address}</p>
+                      <div className="flex flex-wrap gap-1">
+                        {linked.length === 0 && <span className="text-xs text-muted-foreground">Lo vedi solo tu.</span>}
+                        {linked.map((m) => (
+                          <span key={m.id} className="flex max-w-full items-center gap-1 rounded-full border border-primary/50 bg-primary/10 px-2 py-0.5 text-xs">
                             <span className="truncate">{m.email}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </li>
-                ))}
+                            <button type="button" aria-label={`Scollega ${m.email}`} disabled={busy === `${a.aliasId}:${m.id}`} onClick={() => void toggleShare(a, m.id, false)}>
+                              <X className="size-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                      <Input
+                        placeholder={managers.length ? "Cerca Manager da collegare" : "Approva prima un Manager"}
+                        disabled={managers.length === 0}
+                        value={linkQuery[a.aliasId] ?? ""}
+                        onChange={(e) => setLinkQuery((p) => ({ ...p, [a.aliasId]: e.target.value }))}
+                      />
+                      {candidates.map((m) => (
+                        <div key={m.id} className="flex items-center justify-between gap-2 text-xs">
+                          <span className="min-w-0 truncate">{m.email}</span>
+                          <Button size="sm" disabled={busy === `${a.aliasId}:${m.id}`} onClick={() => { void toggleShare(a, m.id, true); setLinkQuery((p) => ({ ...p, [a.aliasId]: "" })); }}>
+                            <Link2 className="size-4" /> Collega
+                          </Button>
+                        </div>
+                      ))}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
