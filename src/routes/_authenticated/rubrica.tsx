@@ -18,6 +18,7 @@ import {
   Building2,
   Cake,
   CheckCircle2,
+  Copy,
   MapPin,
   Pencil,
   Phone,
@@ -52,6 +53,40 @@ const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio"
 const EMPTY_FORM = { last_name: "", company: "", job_title: "", website: "", encrypted_email: "", phone_prefix: "+39", phone: "", street: "", city: "", postal_code: "", country: "", bd: "", bm: "", by: "", labels: "" };
 
 type AliasStatus = "idle" | "invalid" | "checking" | "free" | "taken";
+
+function ContactEmailRow({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      toast.error("Copia non riuscita", { description: "Seleziona l'indirizzo e copialo manualmente." });
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+      <div className="min-w-0">
+        <span className="block text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+        <span className="block break-all font-mono text-xs text-muted-foreground">{value}</span>
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="h-7 shrink-0 gap-1 px-2 text-[10px]"
+        onClick={() => void copy()}
+        aria-label={copied ? `Copiato: ${label}` : `Copia ${label}: ${value}`}
+      >
+        {copied ? <CheckCircle2 className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+        {copied ? "Copiato" : "Copia"}
+      </Button>
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/_authenticated/rubrica")({
   head: () => ({
@@ -434,13 +469,13 @@ function ContactsPage() {
               </p>
             )}
             {filtered.map((c) => {
-              const encrypted = isMailCriptyAddress(c.address);
+              const encrypted = isMailCriptyAddress(c.address) || (c.encrypted_email ? isMailCriptyAddress(c.encrypted_email) : false);
               return (
                 <article
                   key={c.id}
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"
                 >
-                  <div className="min-w-0 max-w-full">
+                  <div className="min-w-0 max-w-full flex-1">
                     <p className="flex flex-wrap items-center gap-2 font-semibold">
                       <span className="break-words [overflow-wrap:anywhere]">{c.display_name}</span>
                       {encrypted ? (
@@ -453,7 +488,10 @@ function ContactsPage() {
                         </span>
                       )}
                     </p>
-                    <p className="truncate font-mono text-xs text-muted-foreground">{c.address}</p>
+                    <div className="mt-1 space-y-1.5">
+                      <ContactEmailRow label="Email" value={c.address} />
+                      {c.encrypted_email && <ContactEmailRow label="Email criptata" value={c.encrypted_email} />}
+                    </div>
                     {c.notes && <p className="mt-1 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{c.notes}</p>}
                   </div>
                   <div className="flex max-w-full flex-wrap items-center gap-2">

@@ -6,6 +6,7 @@ export type Contact = {
   id: string;
   display_name: string;
   address: string;
+  encrypted_email: string | null;
   notes: string | null;
   is_favorite: boolean;
 };
@@ -38,7 +39,7 @@ export function useContacts(userId: string | null) {
     await syncAliasContacts(userId);
     const { data } = await supabase
       .from("contacts")
-      .select("id, display_name, address, notes, is_favorite")
+      .select("id, display_name, address, encrypted_email, notes, is_favorite")
       .order("is_favorite", { ascending: false })
       .order("display_name", { ascending: true });
     setContacts((data as Contact[] | null) ?? []);
