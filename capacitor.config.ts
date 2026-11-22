@@ -15,6 +15,10 @@ const config: CapacitorConfig = {
     errorPath: "offline.html",
     allowNavigation: ["mailcripty.com", "*.mailcripty.com"],
   },
+  ios: {
+    contentInset: "always",
+    limitsNavigationsToAppBoundDomains: false,
+  },
   android: {
     allowMixedContent: false,
     webContentsDebuggingEnabled: false,
