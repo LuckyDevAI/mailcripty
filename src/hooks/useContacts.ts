@@ -15,6 +15,8 @@ export type ContactExtra = {
   last_name?: string | null;
   company?: string | null;
   job_title?: string | null;
+  website?: string | null;
+  encrypted_email?: string | null;
   phone_prefix?: string | null;
   phone?: string | null;
   street?: string | null;
@@ -81,7 +83,7 @@ export function useContacts(userId: string | null) {
     if (!userId) return { data: null, error: "Utente non autenticato" };
     const { data, error } = await supabase
       .from("contacts")
-      .select("id, display_name, address, notes, is_favorite, first_name, last_name, company, job_title, phone_prefix, phone, street, city, postal_code, country, birthday_day, birthday_month, birthday_year, labels")
+      .select("id, display_name, address, notes, is_favorite, first_name, last_name, company, job_title, website, encrypted_email, phone_prefix, phone, street, city, postal_code, country, birthday_day, birthday_month, birthday_year, labels")
       .eq("id", id)
       .eq("user_id", userId)
       .maybeSingle();

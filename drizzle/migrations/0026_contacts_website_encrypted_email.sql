@@ -1,0 +1,1 @@
+ALTER TABLE public.contacts ADD COLUMN IF NOT EXISTS website text, ADD COLUMN IF NOT EXISTS encrypted_email text;

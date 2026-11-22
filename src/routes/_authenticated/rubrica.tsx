@@ -49,7 +49,7 @@ const PREFIXES = [
   { c: "+43", flag: "🇦🇹" }, { c: "+32", flag: "🇧🇪" }, { c: "+48", flag: "🇵🇱" },
 ];
 const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
-const EMPTY_FORM = { last_name: "", company: "", job_title: "", phone_prefix: "+39", phone: "", street: "", city: "", postal_code: "", country: "", bd: "", bm: "", by: "", labels: "" };
+const EMPTY_FORM = { last_name: "", company: "", job_title: "", website: "", encrypted_email: "", phone_prefix: "+39", phone: "", street: "", city: "", postal_code: "", country: "", bd: "", bm: "", by: "", labels: "" };
 
 type AliasStatus = "idle" | "invalid" | "checking" | "free" | "taken";
 
@@ -158,7 +158,7 @@ function ContactsPage() {
       setAddress(contact.address);
       setNotes(contact.notes ?? "");
       setF({
-        last_name: contact.last_name ?? "", company: contact.company ?? "", job_title: contact.job_title ?? "",
+        last_name: contact.last_name ?? "", company: contact.company ?? "", job_title: contact.job_title ?? "", website: contact.website ?? "", encrypted_email: contact.encrypted_email ?? "",
         phone_prefix: contact.phone_prefix ?? "+39", phone: contact.phone ?? "", street: contact.street ?? "",
         city: contact.city ?? "", postal_code: contact.postal_code ?? "", country: contact.country ?? "",
         bd: contact.birthday_day?.toString() ?? "", bm: contact.birthday_month?.toString() ?? "",
@@ -196,7 +196,7 @@ function ContactsPage() {
       address: address.trim().toLowerCase(),
       notes: t(notes),
       extra: {
-        first_name: t(name), last_name: t(f.last_name), company: t(f.company), job_title: t(f.job_title),
+        first_name: t(name), last_name: t(f.last_name), company: t(f.company), job_title: t(f.job_title), website: t(f.website), encrypted_email: t(f.encrypted_email)?.toLowerCase() ?? null,
         phone_prefix: f.phone ? f.phone_prefix : null, phone: t(f.phone), street: t(f.street), city: t(f.city),
         postal_code: t(f.postal_code), country: t(f.country), birthday_day: day, birthday_month: n(f.bm),
         birthday_year: n(f.by), labels: f.labels.split(",").map((x) => x.trim()).filter(Boolean),
@@ -301,6 +301,12 @@ function ContactsPage() {
                 {PREFIXES.map((p) => <option key={p.c} value={p.c}>{p.flag} {p.c}</option>)}
               </select>
               <Input aria-label="Telefono" type="tel" className="h-7 text-xs" placeholder="Telefono" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+            </div>
+            <div className="pl-5">
+              <Input aria-label="Email criptata" type="email" className="h-7 text-xs" placeholder="Email criptata (es. nome@mailcripty.com)" value={f.encrypted_email} onChange={(e) => setF({ ...f, encrypted_email: e.target.value })} />
+            </div>
+            <div className="pl-5">
+              <Input aria-label="Web" type="text" inputMode="url" className="h-7 text-xs" placeholder="Web (www.esempio.com)" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} />
             </div>
             {expanded && (
               <>

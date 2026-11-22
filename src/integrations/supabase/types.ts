@@ -327,6 +327,7 @@ export type Database = {
           country: string | null
           created_at: string
           display_name: string
+          encrypted_email: string | null
           first_name: string | null
           id: string
           is_favorite: boolean
@@ -340,6 +341,7 @@ export type Database = {
           street: string | null
           updated_at: string
           user_id: string
+          website: string | null
         }
         Insert: {
           address: string
@@ -351,6 +353,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           display_name: string
+          encrypted_email?: string | null
           first_name?: string | null
           id?: string
           is_favorite?: boolean
@@ -364,6 +367,7 @@ export type Database = {
           street?: string | null
           updated_at?: string
           user_id: string
+          website?: string | null
         }
         Update: {
           address?: string
@@ -375,6 +379,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           display_name?: string
+          encrypted_email?: string | null
           first_name?: string | null
           id?: string
           is_favorite?: boolean
@@ -388,6 +393,7 @@ export type Database = {
           street?: string | null
           updated_at?: string
           user_id?: string
+          website?: string | null
         }
         Relationships: []
       }
