@@ -755,7 +755,7 @@ function MailPage() {
 
   const withSignature = (text: string) =>
     useSignature && settings.signature_enabled && settings.signature.trim()
-      ? `${text}\n\nCordiali saluti.\n${settings.signature.trim()}`
+      ? `${text}\n\nKind regards.\n${settings.signature.trim()}`
       : text;
 
   // Domini scritti male che vanno corretti automaticamente in mailcripty.com
