@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Loader2, MoreHorizontal } from "lucide-react";
+import { Loader2, MoreHorizontal, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -73,6 +73,22 @@ export function UserAdminActions({ row, onChanged }: { row: AdminRowLite; onChan
 
   return (
     <>
+      {!row.isSelf && (
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          className="mr-1 h-8 gap-1 px-2 text-xs whitespace-nowrap"
+          aria-label={`Elimina account di ${row.email}`}
+          disabled={busy}
+          onClick={() => {
+            setConfirm("");
+            setOpen("delete");
+          }}
+        >
+          <Trash2 className="size-3.5" /> Elimina account
+        </Button>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="icon" variant="ghost" aria-label={`Azioni per ${row.email}`} disabled={busy}>
