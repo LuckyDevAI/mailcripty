@@ -218,6 +218,14 @@ function AdminPage() {
     [rows],
   );
 
+  const showPlan = (tier: "all" | PlanTier) => {
+    setQuery("");
+    setRoleF("all");
+    setStatusF("all");
+    setPlanF(tier);
+    document.getElementById("elenco-utenti")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const setPlan = async (userId: string, tier: PlanTier) => {
     setBusy(userId);
     try {
@@ -290,23 +298,35 @@ function AdminPage() {
 
           <StatsSection />
 
-          <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">
+          <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-3" aria-label="Filtra utenti per piano">
             {[
-              { label: "Utenti", value: stats.total, icon: Users },
-              { label: "Free", value: stats.free, icon: ShieldCheck },
-              { label: "Pro", value: stats.pro, icon: ShieldCheck },
-              { label: "Top", value: stats.top, icon: ShieldCheck },
-            ].map((s) => (
-              <div key={s.label} className="panel min-w-0 p-3 sm:p-4">
-                <p className="truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {s.label}
-                </p>
-                <p className="mt-1 text-xl font-semibold sm:text-2xl">{s.value}</p>
-              </div>
-            ))}
+              { label: "Utenti", value: stats.total, tier: "all" as const, icon: Users },
+              { label: "Free", value: stats.free, tier: "free" as const, icon: ShieldCheck },
+              { label: "Pro", value: stats.pro, tier: "pro" as const, icon: ShieldCheck },
+              { label: "Top", value: stats.top, tier: "top" as const, icon: ShieldCheck },
+            ].map((s) => {
+              const active = planF === s.tier;
+              return (
+                <button
+                  key={s.label}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={s.tier === "all" ? "Mostra tutti gli utenti" : `Mostra utenti ${s.label}`}
+                  onClick={() => showPlan(s.tier)}
+                  className={`panel min-w-0 cursor-pointer p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-4 ${
+                    active ? "border-primary bg-primary/10" : "hover:border-primary/60 hover:bg-surface-raised"
+                  }`}
+                >
+                  <span className="block truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                    {s.label}
+                  </span>
+                  <span className="mt-1 block text-xl font-semibold sm:text-2xl">{s.value}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="mt-8 panel p-5">
+          <div id="elenco-utenti" className="mt-8 panel scroll-mt-6 p-5">
             <div className="flex flex-wrap items-center gap-2">
               <Input
                 placeholder="Cerca per email…"
