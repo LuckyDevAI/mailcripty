@@ -373,7 +373,7 @@ export const Route = createFileRoute('/api/public/inbound-email')({
                   iv: enc.iv,
                   key_for_recipient: enc.wrapped,
                   key_for_sender: enc.wrapped,
-                  content_id: att.contentId ?? null,
+                  content_id: ('contentId' in att ? att.contentId : undefined) ?? null,
                 } as never)
                 if (attachmentError) {
                   console.error('inbound attachment metadata failed', attachmentError.message)
