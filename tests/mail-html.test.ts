@@ -55,3 +55,19 @@ describe('HTML email isolato', () => {
     expect(result.document).toContain('rel="noopener noreferrer nofollow"');
   });
 });
+describe('impaginazione email HTML', () => {
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  it('mostra le immagini incorporate cid: dagli allegati, anche con immagini esterne bloccate', () => {
+    const result = sanitizeMailHtml('<img src="cid:image001.png@01DA">', false, { 'image001.png@01da': png });
+    expect(result.html).toContain(`src="${png}"`);
+  });
+  it('ignora cid senza allegato e data URL non raster', () => {
+    expect(sanitizeMailHtml('<img src="cid:x@y">').html).not.toContain('src=');
+    expect(sanitizeMailHtml('<img src="cid:a">', true, { a: 'data:image/svg+xml;base64,PHN2Zz4=' }).html).not.toContain('src=');
+  });
+  it('scurisce i testi grigio chiaro su fondo bianco', () => {
+    const result = sanitizeMailHtml('<p style="color:#bbbbbb">Avvertenza</p><p style="color:#bbbbbb;background-color:#000">Scuro</p>');
+    expect(result.html).toMatch(/color: ?rgb\(85, 85, 85\)/);
+    expect(result.html).toMatch(/color: ?rgb\(187, 187, 187\)/);
+  });
+});

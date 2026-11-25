@@ -43,7 +43,7 @@ const b64ToBytes = (b64: string) => {
   return out
 }
 
-type InboundAttachment = { filename: string; mime: string; data: string }
+type InboundAttachment = { filename: string; mime: string; data: string; contentId?: string | undefined }
 
 function attachmentContentToBytes(content: string | ArrayBuffer | Uint8Array): Uint8Array {
   if (typeof content === 'string') return new TextEncoder().encode(content)
@@ -77,6 +77,7 @@ async function parseRawMime(rawMime: string): Promise<{
     filename: (attachment.filename || `allegato-${index + 1}`).slice(0, 255),
     mime: (attachment.mimeType || 'application/octet-stream').slice(0, 255),
     data: bytesToB64(attachmentContentToBytes(attachment.content)),
+    contentId: attachment.contentId ? attachment.contentId.replace(/^<|>$/g, '').slice(0, 255) : undefined,
   }))
   return { from, subject: email.subject || '', text, html: (email.html || '').slice(0, 2_000_000), attachments }
 }
@@ -372,6 +373,7 @@ export const Route = createFileRoute('/api/public/inbound-email')({
                   iv: enc.iv,
                   key_for_recipient: enc.wrapped,
                   key_for_sender: enc.wrapped,
+                  content_id: att.contentId ?? null,
                 } as never)
                 if (attachmentError) {
                   console.error('inbound attachment metadata failed', attachmentError.message)

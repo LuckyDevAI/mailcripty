@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FileText, Code, Image, ImageOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { decryptMessage, type EncryptedMessage } from '@/lib/crypto';
-import { mailHtmlDocument } from '@/lib/mail-html';
+import { mailHtmlDocument, normalizeContentId } from '@/lib/mail-html';
+import { decryptAttachmentDataUrl, type AttachmentRow } from '@/lib/attachments';
 import { normalizeImageSender, senderImagesAllowed } from '@/lib/mail-image-policy';
 import { useMailViewText } from '@/lib/i18n-mail-view';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ export type MailHtmlBodyProps = {
   originalHtml?: string | undefined;
   canLoadHtml?: boolean | undefined;
   className?: string | undefined;
+  inlineAttachments?: AttachmentRow[] | undefined;
 };
 
 function readEnvelope(value: unknown): EncryptedMessage | null {
@@ -35,12 +37,15 @@ function readEnvelope(value: unknown): EncryptedMessage | null {
   return { iv: value.iv, ciphertext: value.ciphertext, encryptedAesKey: value.encryptedAesKey };
 }
 
-export function MailHtmlBody({ messageId, userId, sender, text, privateKey, preferences, originalHtml, canLoadHtml = true, className }: MailHtmlBodyProps) {
+export function MailHtmlBody({ messageId, userId, sender, text, privateKey, preferences, originalHtml, canLoadHtml = true, className, inlineAttachments }: MailHtmlBodyProps) {
   const tr = useMailViewText();
   const [mode, setMode] = useState<'html' | 'text'>('html');
   const [showOnce, setShowOnce] = useState(false);
   const [locallyBlocked, setLocallyBlocked] = useState(false);
-  const [rendered, setRendered] = useState<{ document: string; imageCount: number } | null>(null);
+  const [rendered, setRendered] = useState<{ document: string; imageCount: number; body: string; css: string } | null>(null);
+  const [inlineImages, setInlineImages] = useState<Record<string, string>>({});
+  const [height, setHeight] = useState(256);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const htmlQuery = useQuery({
     queryKey: ['mail-original-html', userId, messageId],
     enabled: !!userId && !!privateKey && canLoadHtml && originalHtml === undefined,
@@ -58,6 +63,52 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
   const html = originalHtml ?? htmlQuery.data ?? null;
   const alwaysAllowed = senderImagesAllowed(sender, preferences.allowedSenders);
   const allowImages = !locallyBlocked && !preferences.loading && (alwaysAllowed || showOnce);
+  // Immagini incorporate (cid:) decifrate in locale dagli allegati del messaggio.
+  useEffect(() => {
+    if (!html || !userId || !privateKey || !inlineAttachments?.length || !/src\s*=\s*["']?\s*cid:/i.test(html)) return;
+    let cancelled = false;
+    const raster = inlineAttachments.filter((a) => /^image\/(png|jpeg|gif|webp)$/i.test(a.mime_type) && a.size_bytes < 3 * 1024 * 1024);
+    void Promise.allSettled(raster.map(async (a) => ({ a, url: await decryptAttachmentDataUrl(a, userId, privateKey) }))).then((results) => {
+      if (cancelled) return;
+      const map: Record<string, string> = {};
+      for (const r of results) {
+        if (r.status !== 'fulfilled') continue;
+        const { a, url } = r.value;
+        if (a.content_id) map[normalizeContentId(a.content_id)] = url;
+        // Email precedenti: abbina il cid al nome del file (es. image001.png@01D...).
+        const name = a.filename.toLowerCase();
+        for (const m of html.matchAll(/cid:([^"'\s>)]+)/gi)) {
+          const cid = normalizeContentId(m[1] ?? '');
+          if (!map[cid] && (cid === name || cid.split('@')[0] === name)) map[cid] = url;
+        }
+      }
+      setInlineImages(map);
+    });
+    return () => { cancelled = true; };
+  }, [html, userId, privateKey, inlineAttachments]);
+
+  // Altezza adattata al contenuto: misurata in una copia isolata (shadow DOM) della stessa larghezza.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!rendered || !frame) return;
+    const host = document.createElement('div');
+    host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none';
+    const root = host.attachShadow({ mode: 'closed' });
+    root.innerHTML = `<style>${rendered.css.replace(/html,body|body/g, '.b')}</style><div class="b">${rendered.body}</div>`;
+    document.body.append(host);
+    const measure = () => {
+      host.style.width = `${frame.clientWidth}px`;
+      const inner = root.querySelector('.b') as HTMLElement | null;
+      if (inner) setHeight(Math.min(Math.max(inner.scrollHeight + 4, 160), 20000));
+    };
+    measure();
+    root.querySelectorAll('img').forEach((img) => img.addEventListener('load', measure));
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    return () => { observer.disconnect(); host.remove(); };
+  }, [rendered]);
+
   const validSender = useMemo(() => normalizeImageSender(sender), [sender]);
 
   useEffect(() => {
@@ -67,11 +118,11 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
       return;
     }
     try {
-      setRendered(mailHtmlDocument(html, allowImages));
+      setRendered(mailHtmlDocument(html, allowImages, inlineImages));
     } catch {
       setRendered(null);
     }
-  }, [html, allowImages, mode]);
+  }, [html, allowImages, mode, inlineImages]);
 
   const changePreference = async (allow: boolean) => {
     try {
@@ -121,8 +172,11 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
             title={tr.frame}
             sandbox="allow-popups allow-popups-to-escape-sandbox"
             referrerPolicy="no-referrer"
+            ref={frameRef}
             srcDoc={rendered.document}
-            className="mail-document-frame block h-[min(65vh,640px)] min-h-64 w-full rounded-md border border-border"
+            style={{ height }}
+            scrolling="no"
+            className="mail-document-frame block w-full rounded-md border border-border"
           />
         </>
       ) : <MailBodyText text={text} {...(className ? { className } : {})} />}

@@ -145,6 +145,7 @@ export type Database = {
       }
       attachments: {
         Row: {
+          content_id: string | null
           created_at: string
           filename: string
           id: string
@@ -159,6 +160,7 @@ export type Database = {
           storage_path: string
         }
         Insert: {
+          content_id?: string | null
           created_at?: string
           filename: string
           id?: string
@@ -173,6 +175,7 @@ export type Database = {
           storage_path: string
         }
         Update: {
+          content_id?: string | null
           created_at?: string
           filename?: string
           id?: string

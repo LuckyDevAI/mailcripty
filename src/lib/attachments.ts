@@ -16,6 +16,7 @@ export type AttachmentRow = {
   iv: string;
   key_for_recipient: string | null;
   key_for_sender: string | null;
+  content_id?: string | null;
 };
 
 /** Cifra un file nel browser e lo carica nello spazio privato dell'utente. */
@@ -115,4 +116,13 @@ export async function decryptAttachmentFile(
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
   const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
   return new File([plain], row.filename, { type: row.mime_type || "application/octet-stream" });
+}
+
+/** Decifra un allegato immagine in un data URL (per immagini cid: incorporate). */
+export async function decryptAttachmentDataUrl(row: AttachmentRow, userId: string, privateKey: CryptoKey): Promise<string> {
+  const file = await decryptAttachmentFile(row, userId, privateKey);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:${row.mime_type};base64,${btoa(bin)}`;
 }

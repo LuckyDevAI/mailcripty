@@ -425,7 +425,7 @@ function MailPage() {
     const { data } = await supabase
       .from("attachments")
       .select(
-        "id, message_id, owner_id, recipient_id, storage_path, filename, mime_type, size_bytes, iv, key_for_recipient, key_for_sender",
+        "id, message_id, owner_id, recipient_id, storage_path, filename, mime_type, size_bytes, iv, key_for_recipient, key_for_sender, content_id",
       );
     const grouped: Record<string, AttachmentRow[]> = {};
     for (const row of (data as AttachmentRow[] | null) ?? []) {
@@ -2849,6 +2849,7 @@ function MailPage() {
                             text={open.body}
                             privateKey={privateKeyRef.current}
                             preferences={imagePreferences}
+                            inlineAttachments={attachments[m.id]}
                             className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
                           />
                         ) : undefined}

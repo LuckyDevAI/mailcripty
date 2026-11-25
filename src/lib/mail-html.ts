@@ -29,11 +29,35 @@ function safeInlineCss(value: string): string {
 }
 
 /** Never returns active content, remote CSS, forms or automatic navigation. */
-export function sanitizeMailHtml(html: string, allowImages = false): { html: string; imageCount: number } {
+export function normalizeContentId(value: string): string {
+  return value.trim().replace(/^cid:/i, '').replace(/^<|>$/g, '').trim().toLowerCase();
+}
+
+const INLINE_DATA_URL = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+
+/** Colore troppo chiaro per un fondo bianco (luminanza relativa alta). */
+function tooLight(color: string): boolean {
+  const match = color.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/);
+  if (!match) return false;
+  if (match[4] !== undefined && Number(match[4]) < 0.5) return false;
+  const lin = (v: string) => { const c = Number(v) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const l = 0.2126 * lin(match[1]!) + 0.7152 * lin(match[2]!) + 0.0722 * lin(match[3]!);
+  // Contrasto con il bianco inferiore a ~4.5:1.
+  return l > 0.18;
+}
+
+export function sanitizeMailHtml(html: string, allowImages = false, inlineImages: Record<string, string> = {}): { html: string; imageCount: number } {
   const purifier = createDOMPurify(window);
   const imageUrls = new WeakMap<Node, string>();
+  const inlineUrls = new WeakMap<Node, string>();
   purifier.addHook('uponSanitizeAttribute', (node, attribute) => {
     if (attribute.attrName === 'src' && node.nodeName === 'IMG') {
+      if (/^\s*cid:/i.test(attribute.attrValue)) {
+        const local = inlineImages[normalizeContentId(attribute.attrValue)];
+        if (local && INLINE_DATA_URL.test(local)) inlineUrls.set(node, local);
+        attribute.keepAttr = false;
+        return;
+      }
       const url = safeMailWebUrl(attribute.attrValue);
       if (url) imageUrls.set(node, url);
       attribute.keepAttr = false;
@@ -63,6 +87,12 @@ export function sanitizeMailHtml(html: string, allowImages = false): { html: str
   });
   let imageCount = 0;
   for (const image of fragment.querySelectorAll('img')) {
+    const local = inlineUrls.get(image);
+    if (local) {
+      // Immagine incorporata nel messaggio: già decifrata in locale, nessuna rete.
+      image.setAttribute('src', local);
+      continue;
+    }
     const url = imageUrls.get(image);
     if (url && safeMailWebUrl(url)) {
       imageCount += 1;
@@ -73,6 +103,22 @@ export function sanitizeMailHtml(html: string, allowImages = false): { html: str
       } else {
         image.setAttribute('alt', image.getAttribute('alt') || '▧');
       }
+    }
+  }
+  // Testi grigio chiaro su fondo bianco: scuriti per restare leggibili.
+  for (const element of fragment.querySelectorAll<HTMLElement>('[style*="color"], font[color]')) {
+    const color = element.style.color || element.getAttribute('color') || '';
+    if (!color) continue;
+    const probe = document.createElement('span').style;
+    probe.color = color;
+    let hasBackground = false;
+    for (let current: HTMLElement | null = element; current; current = current.parentElement) {
+      const bg = current.style.backgroundColor || current.getAttribute('bgcolor');
+      if (bg && bg !== 'transparent' && !/^(#fff(fff)?|white|rgb\(255,\s*255,\s*255\))$/i.test(bg.trim())) { hasBackground = true; break; }
+    }
+    if (!hasBackground && tooLight(probe.color)) {
+      element.style.color = '#555555';
+      if (element.hasAttribute('color')) element.setAttribute('color', '#555555');
     }
   }
   // Rende cliccabili gli indirizzi scritti come testo semplice.
@@ -111,14 +157,18 @@ export function sanitizeMailHtml(html: string, allowImages = false): { html: str
 }
 
 /** Defence in depth: the iframe also has no scripts, forms or same-origin access. */
-export function mailHtmlDocument(html: string, allowImages: boolean): { document: string; imageCount: number } {
-  const sanitized = sanitizeMailHtml(html, allowImages);
+export const MAIL_DOCUMENT_CSS = ':root{color-scheme:light}html,body{overflow-x:hidden}body{margin:0;padding:16px;font:14px Arial,Helvetica,sans-serif;overflow-wrap:anywhere;letter-spacing:0}img{max-width:100%!important;height:auto!important}table{max-width:100%!important}table[width],table[style*="width"]{width:100%!important}td,th{word-break:break-word}pre{white-space:pre-wrap}a{text-decoration:underline}*{box-sizing:border-box}';
+
+export function mailHtmlDocument(html: string, allowImages: boolean, inlineImages: Record<string, string> = {}): { document: string; imageCount: number; body: string; css: string } {
+  const sanitized = sanitizeMailHtml(html, allowImages, inlineImages);
   const tokens = getComputedStyle(document.documentElement);
   const background = tokens.getPropertyValue('--mail-document-background').trim();
   const foreground = tokens.getPropertyValue('--mail-document-foreground').trim();
-  const csp = `default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src ${allowImages ? 'https: http:' : "'none'"}; font-src 'none'; connect-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`;
+  const csp = `default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src ${allowImages ? 'data: https: http:' : Object.keys(inlineImages).length ? 'data:' : "'none'"}; font-src 'none'; connect-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`;
   return {
     document: `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:16px;background:${background};color:${foreground};font:14px Arial,Helvetica,sans-serif;overflow-wrap:anywhere;letter-spacing:0}img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap}a{text-decoration:underline}*{box-sizing:border-box}</style></head><body>${sanitized.html}</body></html>`,
     imageCount: sanitized.imageCount,
+    body: sanitized.html,
+    css: MAIL_DOCUMENT_CSS,
   };
 }
