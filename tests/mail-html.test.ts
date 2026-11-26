@@ -70,4 +70,12 @@ describe('impaginazione email HTML', () => {
     expect(result.html).toMatch(/color: ?rgb\(85, 85, 85\)/);
     expect(result.html).toMatch(/color: ?rgb\(187, 187, 187\)/);
   });
+  it('usa le stesse regole di impaginazione nel documento visibile e nella misurazione', () => {
+    const result = mailHtmlDocument('<img style="width:600px;height:300px"><table width="700"><tr><td>Testo lungo</td></tr></table>');
+    expect(result.document).toContain(`<style>${result.css}</style>`);
+    expect(result.css).toContain('img{max-width:100%!important;height:auto!important}');
+    expect(result.css).toContain('table[width],table[style*="width"]{width:100%!important}');
+    expect(result.css).toContain('html,body{overflow-x:hidden}');
+    expect(result.css).toContain('td,th{word-break:break-word}');
+  });
 });

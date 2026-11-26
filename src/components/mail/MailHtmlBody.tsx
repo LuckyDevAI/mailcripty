@@ -96,16 +96,23 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
     host.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none';
     const root = host.attachShadow({ mode: 'closed' });
     root.innerHTML = `<style>${rendered.css.replace(/html,body|body/g, '.b')}</style><div class="b">${rendered.body}</div>`;
+    // Nella copia fuori schermo il lazy loading non partirebbe: servono le dimensioni finali.
+    root.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
     document.body.append(host);
+    const inner = root.querySelector('.b') as HTMLElement | null;
     const measure = () => {
       host.style.width = `${frame.clientWidth}px`;
-      const inner = root.querySelector('.b') as HTMLElement | null;
       if (inner) setHeight(Math.min(Math.max(inner.scrollHeight + 4, 160), 20000));
     };
     measure();
-    root.querySelectorAll('img').forEach((img) => img.addEventListener('load', measure));
+    root.querySelectorAll('img').forEach((img) => {
+      img.addEventListener('load', measure);
+      img.addEventListener('error', measure);
+    });
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
+    // Anche immagini e contenuti che cambiano dopo il primo rendering aggiornano l'altezza.
+    if (inner) observer.observe(inner);
     return () => { observer.disconnect(); host.remove(); };
   }, [rendered]);
 
@@ -175,7 +182,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
             ref={frameRef}
             srcDoc={rendered.document}
             style={{ height }}
-            scrolling="no"
+            scrolling="auto"
             className="mail-document-frame block w-full rounded-md border border-border"
           />
         </>

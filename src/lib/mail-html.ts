@@ -165,10 +165,12 @@ export function mailHtmlDocument(html: string, allowImages: boolean, inlineImage
   const background = tokens.getPropertyValue('--mail-document-background').trim();
   const foreground = tokens.getPropertyValue('--mail-document-foreground').trim();
   const csp = `default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src ${allowImages ? 'data: https: http:' : Object.keys(inlineImages).length ? 'data:' : "'none'"}; font-src 'none'; connect-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`;
+  // Il documento visibile e la copia di misurazione devono usare esattamente le stesse regole.
+  const css = `${MAIL_DOCUMENT_CSS}body{background:${background};color:${foreground}}`;
   return {
-    document: `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:16px;background:${background};color:${foreground};font:14px Arial,Helvetica,sans-serif;overflow-wrap:anywhere;letter-spacing:0}img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap}a{text-decoration:underline}*{box-sizing:border-box}</style></head><body>${sanitized.html}</body></html>`,
+    document: `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body>${sanitized.html}</body></html>`,
     imageCount: sanitized.imageCount,
     body: sanitized.html,
-    css: MAIL_DOCUMENT_CSS,
+    css,
   };
 }
