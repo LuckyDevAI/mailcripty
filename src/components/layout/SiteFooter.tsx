@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Network, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles } from "lucide-react";
+import { ChevronDown, Network, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles, Globe } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SupportChat, SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { useI18n } from "@/lib/i18n";
@@ -197,6 +197,12 @@ export function SiteFooter() {
               <Lock className="size-4" /> {t("nav.signin")}
             </Link>
           </div>
+        </div>
+
+        {/* Riga infrastruttura europea: sempre visibile */}
+        <div className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+          <Globe className="mt-0.5 size-3.5 shrink-0 text-primary" />
+          <span>{t("footer.euInfra")}</span>
         </div>
 
         {/* Righe legal: tutte le voci legali su 1 sola riga, sempre visibili */}
