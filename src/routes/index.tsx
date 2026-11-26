@@ -14,7 +14,6 @@ import { SiteNav } from "@/components/layout/SiteNav";
 import { EditionMark } from "@/components/layout/EditionMark";
 import { LanguagePicker } from "@/components/layout/LanguagePicker";
 import { useSiteEdition } from "@/lib/site-edition-context";
-import { AdSlot } from "@/components/ads/AdSlot";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -447,9 +446,6 @@ function Landing() {
           </div>
         </section>
 
-      </div>
-      <div className="mx-auto w-full max-w-6xl px-6 pb-8">
-        <AdSlot />
       </div>
       <DesktopDownloads />
       </main>
