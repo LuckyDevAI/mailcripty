@@ -350,6 +350,10 @@ export const Route = createFileRoute('/api/public/inbound-email')({
                   console.error('inbound attachment skipped: recipient public key unavailable')
                   break
                 }
+                if (isBlockedAttachment(att.filename, att.mime)) {
+                  console.warn('inbound attachment blocked: executable type')
+                  continue
+                }
                 const bytes = b64ToBytes(att.data)
                 total += bytes.byteLength
                 if (total > 25 * 1024 * 1024) break
@@ -416,3 +420,9 @@ export const Route = createFileRoute('/api/public/inbound-email')({
     },
   },
 })
+
+const BLOCKED_EXT = /\.(exe|scr|com|bat|cmd|pif|msi|msp|cpl|vbs|vbe|js|jse|wsf|wsh|hta|ps1|psm1|jar|lnk|reg|dll|sys|apk|app|dmg|pkg|iso|img|vhd|vhdx|chm|scf|application|gadget|msc|appx|msix)$/i
+const BLOCKED_MIME = /(x-msdownload|x-msdos-program|x-ms-installer|x-executable|x-sh|x-bat|vnd\.microsoft\.portable-executable|java-archive|x-ms-shortcut|vnd\.android\.package-archive|hta)/i
+function isBlockedAttachment(filename?: string | null, mime?: string | null) {
+  return BLOCKED_EXT.test((filename ?? '').trim()) || BLOCKED_MIME.test(mime ?? '')
+}

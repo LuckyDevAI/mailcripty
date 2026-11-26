@@ -1050,7 +1050,7 @@ function MailPage() {
               peers.map(async (p) => ({ userId: p.id, blob: await encryptMessage(payload, p.public_key_jwk) })),
             );
             await storeSharedCopies({
-              data: { address: fromAddress, recipientEmail: recipient.email, threadId: inserted.thread_id ?? messageId, copies },
+              data: { address: fromAddress, recipientEmail: recipient.email, threadId: inserted.thread_id ?? messageId, sourceMessageId: messageId, copies },
             });
           }
         } catch {

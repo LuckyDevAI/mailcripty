@@ -15,7 +15,7 @@ import { isMailCriptyAddress } from '@/lib/site-edition';
 //     "appName": "Il mio sito", "replyTo": "supporto@esempio.com",
 //     "from": "campagne@mailcripty.com", "fromName": "Campagne" }
 
-const MAX_PER_HOUR = 60;
+const MAX_PER_HOUR = 10;
 const MAX_GLOBAL_PER_HOUR = 150;
 const WINDOW_MS = 60 * 60 * 1000;
 
@@ -52,8 +52,8 @@ function recipientAllowed(to: string) {
 
 const schema = z.object({
   to: z.string().trim().toLowerCase().email().max(255),
-  subject: z.string().trim().min(1).max(200),
-  body: z.string().trim().min(1).max(20000),
+  subject: z.string().trim().min(1).max(200).regex(/^[^\r\n<>]*$/),
+  body: z.string().trim().min(1).max(5000).refine((b) => !/<[a-z!\/]/i.test(b), 'HTML non consentito'),
   appName: z.string().trim().max(80).optional(),
   replyTo: z.string().trim().toLowerCase().email().max(320).optional(),
   from: z.enum(ALLOWED_FROM).optional(),

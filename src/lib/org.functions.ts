@@ -156,6 +156,15 @@ export const addOrgMember = createServerFn({ method: 'POST' })
     if (!profile) {
       throw new Error('Nessun account MailCripty registrato con questa email.')
     }
+    // Solo account con email confermata e corrispondente all'identità di accesso.
+    {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(profile.id)
+      const u = authUser?.user
+      if (!u || !u.email_confirmed_at || (u.email ?? '').toLowerCase() !== data.email.toLowerCase()) {
+        throw new Error('Account non verificato: il titolare deve confermare la propria email.')
+      }
+    }
     const { error } = await supabase.from('org_members').insert({
       org_id: data.orgId,
       user_id: profile.id,
@@ -234,7 +243,8 @@ export const setOrgDomainStatus = createServerFn({ method: 'POST' })
       if (!check.allOk) throw new Error('Verifica DNS non superata: configura MX, SPF e DMARC prima di attivare il dominio')
     }
 
-    const { error } = await supabase
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { error } = await (supabaseAdmin as any)
       .from('org_domains')
       .update({
         status: data.status,

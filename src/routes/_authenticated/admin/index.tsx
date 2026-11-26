@@ -169,7 +169,10 @@ function AdminPage() {
   }, [rows, query, planF, roleF, statusF]);
 
   const exportCsv = () => {
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const esc = (raw: string) => {
+      const v = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      return `"${v.replace(/"/g, '""')}"`;
+    };
     const lines = [
       ["email", "registrato", "piano", "scadenza", "ruolo", "stato"].join(","),
       ...filtered.map((r) =>

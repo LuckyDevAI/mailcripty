@@ -176,6 +176,7 @@ export const storeSharedSentCopies = createServerFn({ method: 'POST' })
     address: z.string().trim().toLowerCase().email(),
     recipientEmail: z.string().trim().toLowerCase().max(320),
     threadId: z.string().uuid().nullable().optional(),
+    sourceMessageId: z.string().uuid(),
     copies: z.array(z.object({ userId: z.string().uuid(), blob })).max(50),
   }).parse(d))
   .handler(async ({ data, context }) => {
@@ -186,6 +187,27 @@ export const storeSharedSentCopies = createServerFn({ method: 'POST' })
     if (!group) return { stored: 0 }
     const members = groupMembers(group)
     if (!members.includes(ctx.userId)) throw new Error('Forbidden')
+    // Le copie devono corrispondere a un invio reale e recente del chiamante da questo alias.
+    const { data: src } = await (supabaseAdmin as any)
+      .from('messages')
+      .select('id, sender_id, sender_email, recipient_email, thread_id, created_at')
+      .eq('id', data.sourceMessageId)
+      .maybeSingle()
+    if (
+      !src || src.sender_id !== ctx.userId ||
+      String(src.sender_email).toLowerCase() !== data.address ||
+      String(src.recipient_email).toLowerCase() !== data.recipientEmail ||
+      Date.now() - new Date(src.created_at).getTime() > 10 * 60 * 1000
+    ) throw new Error('Forbidden')
+    const srcThread = (src.thread_id as string | null) ?? src.id
+    const { count } = await (supabaseAdmin as any)
+      .from('messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('thread_id', srcThread)
+      .is('recipient_id', null)
+      .neq('sender_id', ctx.userId)
+      .gte('created_at', src.created_at)
+    if ((count ?? 0) > 0) throw new Error('Copie già salvate')
     const rows = data.copies
       .filter((c) => c.userId !== ctx.userId && members.includes(c.userId))
       .map((c) => ({
@@ -199,6 +221,7 @@ export const storeSharedSentCopies = createServerFn({ method: 'POST' })
         sender_ciphertext: c.blob.ciphertext,
         sender_encrypted_aes_key: c.blob.encryptedAesKey,
         status: 'sent',
+        thread_id: srcThread,
         read_at: new Date().toISOString(),
       }))
     if (rows.length === 0) return { stored: 0 }
