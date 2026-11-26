@@ -12,9 +12,6 @@ const SCRIPT_SRC = [
   "'unsafe-inline'", // richiesto dagli script di idratazione inline di TanStack Start
   "https://cdn.paddle.com",
   "https://*.paddle.com",
-  "https://pagead2.googlesyndication.com",
-  "https://googleads.g.doubleclick.net",
-  "https://*.googlesyndication.com",
   "https://*.lovable.app",
   "https://*.lovable.dev",
   "https://challenges.cloudflare.com",
@@ -35,7 +32,6 @@ const CONNECT_SRC = [
   "https://*.lovable.app",
   "https://*.lovable.dev",
   "wss://*.lovable.dev",
-  "https://*.googlesyndication.com",
   "https://challenges.cloudflare.com",
   // Traduttore locale: download una tantum dei modelli, poi in cache
   "https://huggingface.co",
@@ -61,7 +57,7 @@ export function buildContentSecurityPolicy(isDev: boolean): string {
     ["media-src", [SELF, "data:", "blob:"]],
     ["connect-src", connectSrc],
     ["worker-src", [SELF, "blob:"]],
-    ["frame-src", [SELF, "https://*.paddle.com", "https://*.googlesyndication.com", "https://googleads.g.doubleclick.net", "https://challenges.cloudflare.com"]],
+    ["frame-src", [SELF, "https://*.paddle.com", "https://challenges.cloudflare.com"]],
     ["frame-ancestors", FRAME_ANCESTORS],
     ["form-action", [SELF]],
     ["manifest-src", [SELF]],

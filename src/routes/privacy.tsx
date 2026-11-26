@@ -56,8 +56,8 @@ function PrivacyPage() {
       <LegalSection title="3. Finalità e base giuridica">
         <p>
           Trattiamo i dati per erogare il servizio (esecuzione del contratto), garantire sicurezza
-          e prevenzione degli abusi (legittimo interesse), adempiere a obblighi di legge e, previo
-          consenso, mostrare pubblicità sui piani gratuiti.
+          e prevenzione degli abusi (legittimo interesse), adempiere a obblighi di legge. Non
+          mostriamo pubblicità.
         </p>
       </LegalSection>
 

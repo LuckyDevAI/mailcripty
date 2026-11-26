@@ -39,7 +39,7 @@ function GdprPage() {
       <LegalSection title="2. Basi giuridiche (art. 6)">
         <p>
           Esecuzione del contratto per l'erogazione del servizio, legittimo interesse per sicurezza
-          e antiabuso, consenso per le finalità pubblicitarie e obbligo legale per gli adempimenti
+          e antiabuso, consenso per le statistiche facoltative e obbligo legale per gli adempimenti
           fiscali sui piani a pagamento.
         </p>
       </LegalSection>
