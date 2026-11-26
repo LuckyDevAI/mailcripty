@@ -1,3 +1,4 @@
+import { SIGNUP_MAIL_DOMAIN } from "@/lib/site-edition";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -6,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Check, CheckCircle2, Copy, Loader2, Shuffle, XCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { MAIL_DOMAINS } from "@/lib/site-edition";
-import { useSiteEdition } from "@/lib/site-edition-context";
 
 export const MAIL_DOMAIN = "@mailcripty.com";
 /** Regola permissiva usata per i domini aziendali (ammette anche - e _). */
@@ -58,7 +58,7 @@ export function HandleField({
   onStatusChange: (s: HandleStatus) => void;
 }) {
   const { t } = useI18n();
-  const { mailDomain } = useSiteEdition();
+  const mailDomain = SIGNUP_MAIL_DOMAIN;
   const [generating, setGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
 

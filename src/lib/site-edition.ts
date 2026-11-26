@@ -46,3 +46,5 @@ export function twinMailAddresses(address: string): string[] {
 export function initialEditionLanguage(edition: SiteEdition, saved: string | null): string {
   return saved || SITE_EDITIONS[edition].defaultLanguage;
 }
+/** Every new account is born @mailcripty.com; @mailcripty.eu is only added later as an alias. */
+export const SIGNUP_MAIL_DOMAIN = "@mailcripty.com";

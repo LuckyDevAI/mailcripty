@@ -1,3 +1,4 @@
+import { SIGNUP_MAIL_DOMAIN } from "@/lib/site-edition";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -226,7 +227,7 @@ function SecureMailbox() {
     }
     setBusy(true);
     try {
-      const email = handle + mailDomain;
+      const email = handle + SIGNUP_MAIL_DOMAIN;
       const { data, error } = await supabase.auth.signUp({
         email,
         password,

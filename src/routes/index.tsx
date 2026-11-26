@@ -33,7 +33,7 @@ import { TURNSTILE_ENABLED } from "@/lib/turnstile";
 import { verifySignupChallenge } from "@/lib/signup-guard.functions";
 import { signInWithAddress } from "@/lib/directory.functions";
 import { getSiteEdition } from "@/lib/site-edition.functions";
-import { SITE_EDITIONS } from "@/lib/site-edition";
+import { SITE_EDITIONS, SIGNUP_MAIL_DOMAIN } from "@/lib/site-edition";
 
 export const Route = createFileRoute("/")({
   loader: () => getSiteEdition(),
@@ -146,7 +146,7 @@ function Landing() {
       setShowForgot(true);
       return;
     }
-    const signupEmail = mode === "signup" ? handle + mailDomain : email;
+    const signupEmail = mode === "signup" ? handle + SIGNUP_MAIL_DOMAIN : email;
     if (!signupEmail || !password) {
       toast.error(t("err.missing"));
       return;
@@ -288,7 +288,7 @@ function Landing() {
                       type="hidden"
                       name="username"
                       autoComplete="username"
-                      value={handle ? handle + mailDomain : ""}
+                      value={handle ? handle + SIGNUP_MAIL_DOMAIN : ""}
                       readOnly
                     />
                   </>
