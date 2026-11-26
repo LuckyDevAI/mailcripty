@@ -2,6 +2,7 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 
 import { renderErrorPage } from "./lib/error-page";
 import { applySecurityHeaders } from "./lib/security-headers";
+import { canonicalRedirectTarget } from "./lib/site-edition-redirect";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const securityHeadersMiddleware = createMiddleware().server(async ({ next, request }) => {
@@ -14,6 +15,18 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next, reque
   return response;
 });
 
+
+/** One public site: the european host and the www variants answer with a permanent redirect. */
+const canonicalHostMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const target = canonicalRedirectTarget(new URL(request.url), request.headers.get("x-forwarded-host"));
+  if (target) {
+    return new Response(null, {
+      status: 301,
+      headers: { location: target, "cache-control": "public, max-age=0, must-revalidate" },
+    });
+  }
+  return next();
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   if (new URL(request.url).pathname.startsWith("/lovable/")) {
@@ -42,6 +55,6 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [securityHeadersMiddleware, errorMiddleware, csrfMiddleware],
+  requestMiddleware: [securityHeadersMiddleware, canonicalHostMiddleware, errorMiddleware, csrfMiddleware],
 }));
 

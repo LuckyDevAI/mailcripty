@@ -92,3 +92,6 @@
 
 - [x] Rinominare Apprentice in apprentice.technology e unire caselle e domini in un solo blocco, senza unire aziende diverse.
 - [x] Verificare titolo, blocco unico e controlli esistenti nella pagina autenticata a 1280 e 680 px: 10 caselle, dominio attivo, nessuna fuoriuscita né errore; 4 test superati.
+
+- [x] Reindirizzare in modo permanente mailcripty.eu, www.mailcripty.eu e www.mailcripty.com verso https://mailcripty.com, mantenendo le caselle email e gli indirizzi di servizio (WKD, MTA-STS) attivi sui propri domini.
+- [x] Verificare il reindirizzamento nel server di sviluppo: 301 con percorso e parametri conservati, endpoint WKD e MTA-STS non reindirizzati, localhost invariato; 14 test superati, build OK.
