@@ -18,13 +18,13 @@ export async function syncAliasContacts(userId: string | null): Promise<number> 
     ((contacts as { address: string }[] | null) ?? []).map((c) => c.address.trim().toLowerCase()),
   );
 
-  const own: string[] = [];
   const primary = (profile as { mailcripty_address: string | null } | null)?.mailcripty_address;
-  if (primary) own.push(primary);
+  // Solo l'indirizzo di accesso ottiene il gemello .com/.eu; gli alias restano come creati.
+  const own: string[] = primary ? twinMailAddresses(primary) : [];
   for (const a of ((aliases as { address: string }[] | null) ?? [])) own.push(a.address);
+  const primaryTwins = new Set(own.slice(0, primary ? twinMailAddresses(primary).length : 0).map((a) => a.trim().toLowerCase()));
 
   const rows = own
-    .flatMap(twinMailAddresses)
     .map((a) => a.trim().toLowerCase())
     .filter((a) => a.includes("@"))
     .filter((a, i, arr) => arr.indexOf(a) === i)
@@ -32,7 +32,7 @@ export async function syncAliasContacts(userId: string | null): Promise<number> 
     .map((address) => ({
       user_id: userId,
       display_name:
-        address === primary?.trim().toLowerCase()
+        primaryTwins.has(address)
           ? "Io (indirizzo principale)"
           : `Io (alias ${address.split("@")[0]})`,
       address,
