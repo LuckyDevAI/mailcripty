@@ -32,6 +32,7 @@ import {
 import {
   Archive,
   CalendarDays,
+  MessageCircle,
   ChevronDown,
   Clock,
   CornerDownLeft,
@@ -2225,6 +2226,11 @@ function MailPage() {
               <Button asChild variant="secondary" size="sm">
                 <Link to="/calendario">
                   <CalendarDays className="size-4" /> Calendario
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" size="sm">
+                <Link to="/chat">
+                  <MessageCircle className="size-4" /> Chat
                 </Link>
               </Button>
               <AccountMenu onSignOut={() => void handleSignOut()} onLock={handleLock} />

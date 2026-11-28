@@ -38,6 +38,7 @@ import { Route as Char91DotwellKnownChar93MtaStsChar91DotChar93txtRouteImport } 
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAziendaRouteImport } from './routes/_authenticated/azienda'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
+import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFirmaDigitaleRouteImport } from './routes/_authenticated/firma-digitale'
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
@@ -212,6 +213,11 @@ const AuthenticatedCalendarioRoute = AuthenticatedCalendarioRouteImport.update({
   path: '/calendario',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -383,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/azienda': typeof AuthenticatedAziendaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
+  '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/gmail': typeof AuthenticatedGmailRoute
@@ -440,6 +447,7 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/azienda': typeof AuthenticatedAziendaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
+  '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/gmail': typeof AuthenticatedGmailRoute
@@ -499,6 +507,7 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/azienda': typeof AuthenticatedAziendaRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
+  '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/firma-digitale': typeof AuthenticatedFirmaDigitaleRoute
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
@@ -558,6 +567,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/azienda'
     | '/calendario'
+    | '/chat'
     | '/dashboard'
     | '/firma-digitale'
     | '/gmail'
@@ -615,6 +625,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/azienda'
     | '/calendario'
+    | '/chat'
     | '/dashboard'
     | '/firma-digitale'
     | '/gmail'
@@ -673,6 +684,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/azienda'
     | '/_authenticated/calendario'
+    | '/_authenticated/chat'
     | '/_authenticated/dashboard'
     | '/_authenticated/firma-digitale'
     | '/_authenticated/gmail'
@@ -955,6 +967,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCalendarioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/chat': {
+      id: '/_authenticated/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AuthenticatedChatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -1150,6 +1169,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAziendaRoute: typeof AuthenticatedAziendaRoute
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
+  AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFirmaDigitaleRoute: typeof AuthenticatedFirmaDigitaleRoute
   AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
@@ -1164,6 +1184,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAziendaRoute: AuthenticatedAziendaRoute,
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
+  AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFirmaDigitaleRoute: AuthenticatedFirmaDigitaleRoute,
   AuthenticatedGmailRoute: AuthenticatedGmailRoute,

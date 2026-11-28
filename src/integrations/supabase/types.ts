@@ -319,6 +319,110 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          label_for_a: string
+          label_for_b: string
+          last_message_at: string
+          user_a: string
+          user_b: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label_for_a: string
+          label_for_b: string
+          last_message_at?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label_for_a?: string
+          label_for_b?: string
+          last_message_at?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: []
+      }
+      chat_identities: {
+        Row: {
+          chat_id: string
+          created_at: string
+          discoverable_by_email: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chat_id?: string
+          created_at?: string
+          discoverable_by_email?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: string
+          created_at?: string
+          discoverable_by_email?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      chat_messages: {
+        Row: {
+          ciphertext: string
+          conversation_id: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          iv: string
+          key_for_recipient: string
+          key_for_sender: string
+          read_at: string | null
+          recipient_id: string
+          sender_id: string
+        }
+        Insert: {
+          ciphertext: string
+          conversation_id: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          iv: string
+          key_for_recipient: string
+          key_for_sender: string
+          read_at?: string | null
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          ciphertext?: string
+          conversation_id?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          iv?: string
+          key_for_recipient?: string
+          key_for_sender?: string
+          read_at?: string | null
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
           address: string
@@ -1550,6 +1654,13 @@ export type Database = {
         Args: { _tokens: string[]; _verdict: string }
         Returns: number
       }
+      chat_peer_key: {
+        Args: { _conversation: string }
+        Returns: {
+          peer_id: string
+          public_key_jwk: string
+        }[]
+      }
       check_mail_handle_available: {
         Args: { _domain: string; _handle: string }
         Returns: boolean
@@ -1610,6 +1721,13 @@ export type Database = {
         }[]
       }
       mc_canon_address: { Args: { _addr: string }; Returns: string }
+      my_chat_identity: {
+        Args: never
+        Returns: {
+          chat_id: string
+          discoverable_by_email: boolean
+        }[]
+      }
       my_mail_access: { Args: never; Returns: boolean }
       plan_quota_bytes: {
         Args: { _plan: Database["public"]["Enums"]["plan_tier"] }
@@ -1618,6 +1736,7 @@ export type Database = {
       purge_old_trash: { Args: never; Returns: number }
       resolve_inbound_recipient: { Args: { _address: string }; Returns: string }
       resolve_login_email: { Args: { _address: string }; Returns: string }
+      start_chat: { Args: { _query: string }; Returns: string }
       storage_used_bytes: { Args: { _user_id: string }; Returns: number }
       users_over_storage_threshold: {
         Args: { _threshold?: number }
