@@ -1,3 +1,4 @@
+import { ENTERPRISE_REMOTE_POST_EN, ENTERPRISE_REMOTE_POST_IT } from "./blog-posts-enterprise-remote";
 import { PROVIDER_POST_EN, PROVIDER_POST_IT } from "./blog-posts-provider";
 import { SECURITY_POST_EN } from "./blog-posts-security-en";
 import { PRIVACY_POST_EN, PRIVACY_POST_IT } from "./blog-posts-privacy";
@@ -27,6 +28,8 @@ export type BlogPost = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  ENTERPRISE_REMOTE_POST_IT,
+  ENTERPRISE_REMOTE_POST_EN,
   WINDOWS_POST_IT,
   WINDOWS_POST_EN,
   PRIVACY_POST_IT,

@@ -32,6 +32,8 @@ const CONNECT_SRC = [
   "https://*.lovable.app",
   "https://*.lovable.dev",
   "wss://*.lovable.dev",
+  "https://*.lovable.cloud",
+  "wss://*.lovable.cloud",
   "https://challenges.cloudflare.com",
   // Traduttore locale: download una tantum dei modelli, poi in cache
   "https://huggingface.co",

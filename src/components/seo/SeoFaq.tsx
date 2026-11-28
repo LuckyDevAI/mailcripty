@@ -10,8 +10,8 @@ export const DESKTOP_FAQ: FaqItem[] = [
 ];
 
 export const PLANS_FAQ: FaqItem[] = [
-  { q: "MailCripty è gratis per sempre?", a: "No. Puoi iniziare con una prova gratuita di 30 giorni (500 MB). Al 20° giorno ti mandiamo un'email: dopo 10 giorni parte il piano Pro a 10 € il primo anno, salvo disdetta." },
-  { q: "Quanto costano Pro e Top?", a: "Pro costa 10 € e Top 40 € per il primo anno in promozione, poi il rinnovo è ogni 6 mesi. Enterprise per aziende e studi è su preventivo." },
+  { q: "MailCripty è gratis per sempre?", a: "No. Puoi iniziare con una prova gratuita di 30 giorni (500 MB). Al 20° giorno ti mandiamo un'email: dopo 10 giorni parte il piano Pro (15 GB) a 19,99 € all'anno, salvo disdetta." },
+  { q: "Quanto costano Pro e Top?", a: "Pro costa 19,99 € all'anno (15 GB) e Top 39,99 € all'anno (40 GB), con rinnovo annuale salvo disdetta. Enterprise per aziende e studi è su preventivo." },
   { q: "Posso disdire quando voglio?", a: "Sì. Gestisci l'abbonamento dal tuo account e i pagamenti passano da Paddle, il rivenditore autorizzato. Le condizioni di rimborso sono nella pagina dedicata." },
   { q: "Tutti i piani hanno la cifratura end-to-end?", a: "Sì, anche il piano Free. Cambia lo spazio disponibile e le funzioni avanzate, non il livello di protezione." },
 ];
