@@ -225,6 +225,13 @@
       "when": 1795863602768,
       "tag": "0031_swap_plan_quotas",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795863677762,
+      "tag": "0032_top_is_the_highest_plan",
+      "breakpoints": true
     }
   ]
 }

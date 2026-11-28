@@ -62,7 +62,7 @@ export const PROVIDER_POST_EN: BlogPost = {
       blocks: [
         { type: "p", text: "Free tiers often impose ceilings that clash with professional work: Proton starts at 500 MB (expandable to 1 GB), Tuta offers 1 GB, Mailfence splits 500 MB for email and 500 MB for documents. A year of tax data or PDF invoices fills these limits quickly." },
         { type: "p", text: "Entry-level paid plans help but still need monitoring: Mailbox.org Light, for example, includes 2 GB. For long-term archives, choose plans with ample headroom so you never delete financial records or bounce incoming mail." },
-        { type: "p", text: "MailCripty offers a 30-day free trial with 500 MB, then Pro unless cancelled; Pro (40 GB) and Top (15 GB) are designed for professional archives." },
+        { type: "p", text: "MailCripty offers a 30-day free trial with 500 MB, then Pro unless cancelled; Pro (15 GB) and Top (40 GB) are designed for professional archives." },
       ],
     },
     {
@@ -173,7 +173,7 @@ export const PROVIDER_POST_IT: BlogPost = {
       blocks: [
         { type: "p", text: "I piani gratuiti hanno limiti stretti: Proton parte da 500 MB (espandibili a 1 GB), Tuta offre 1 GB, Mailfence divide 500 MB per la posta e 500 MB per i documenti. Un anno di documenti fiscali o fatture PDF li esaurisce in fretta." },
         { type: "p", text: "I piani base a pagamento aiutano ma vanno tenuti d'occhio: Mailbox.org Light, per esempio, include 2 GB. Per archivi a lungo termine scegli piani con ampio margine, così non dovrai cancellare documenti contabili né perdere email per casella piena." },
-        { type: "p", text: "MailCripty offre una prova gratuita di 30 giorni con 500 MB, poi Pro salvo disdetta; Pro (40 GB) e Top (15 GB) sono pensati per gli archivi professionali." },
+        { type: "p", text: "MailCripty offre una prova gratuita di 30 giorni con 500 MB, poi Pro salvo disdetta; Pro (15 GB) e Top (40 GB) sono pensati per gli archivi professionali." },
       ],
     },
     {

@@ -27,12 +27,12 @@ export const Route = createFileRoute("/piani")({
       {
         name: "description",
         content:
-          "Prova gratuita di 30 giorni (500 MB), poi Pro 40 GB a 39,99 €/anno salvo disdetta; Pro 40 GB a 39,99 €/anno, Top 15 GB a 19,99 €/anno ed Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
+          "Prova gratuita di 30 giorni (500 MB), poi Pro 15 GB a 19,99 €/anno salvo disdetta; Pro 15 GB a 19,99 €/anno, Top 40 GB a 39,99 €/anno ed Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
       },
       { property: "og:title", content: "Piani e prezzi — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Prova gratuita di 30 giorni con 500 MB, Pro 40 GB a 39,99 €/anno, Top 15 GB a 19,99 €/anno, Enterprise su richiesta.",
+        content: "Prova gratuita di 30 giorni con 500 MB, Pro 15 GB a 19,99 €/anno, Top 40 GB a 39,99 €/anno, Enterprise su richiesta.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://mailcripty.com/piani" },
@@ -50,8 +50,8 @@ export const Route = createFileRoute("/piani")({
           url: "https://mailcripty.com/piani",
           offers: [
             { name: "Prova gratuita 30 giorni — 500 MB", price: "0" },
-            { name: "Pro — 40 GB", price: "39.99" },
-            { name: "Top — 15 GB", price: "19.99" },
+            { name: "Pro — 15 GB", price: "19.99" },
+            { name: "Top — 40 GB", price: "39.99" },
           ].map((o) => ({
             "@type": "Offer",
             name: o.name,
