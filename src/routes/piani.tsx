@@ -12,7 +12,8 @@ import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
-import { isDesktopApp, isMobileApp, openPlansInBrowser } from "@/lib/platform";
+import { isDesktopApp, isIOSApp, isMobileApp, openPlansInBrowser } from "@/lib/platform";
+import { iosOfferText } from "@/lib/ios-pricing";
 import promoBadge from "@/assets/promo-award-new.png.asset.json";
 import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { BillingDetailsDialog, type BillingData } from "@/components/billing/BillingDetailsDialog";
@@ -74,9 +75,9 @@ function PricingPage() {
   const [user, setUser] = useState<{ id: string; email: string | null } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // Nelle app i pagamenti sono disattivati: si paga solo nel browser.
-  const [appMode, setAppMode] = useState<"web" | "desktop" | "mobile">("web");
+  const [appMode, setAppMode] = useState<"web" | "desktop" | "mobile" | "ios">("web");
   useEffect(() => {
-    setAppMode(isMobileApp() ? "mobile" : isDesktopApp() ? "desktop" : "web");
+    setAppMode(isIOSApp() ? "ios" : isMobileApp() ? "mobile" : isDesktopApp() ? "desktop" : "web");
   }, []);
 
   useEffect(() => {
@@ -84,6 +85,33 @@ function PricingPage() {
       setUser(data.user ? { id: data.user.id, email: data.user.email ?? null } : null);
     });
   }, []);
+
+  const buyIos = async (tier: "pro" | "top") => {
+    if (!user) {
+      toast.info("Accedi per abbonarti");
+      return;
+    }
+    setBusy(tier);
+    try {
+      const { purchaseIosPlan } = await import("@/lib/ios-iap");
+      await purchaseIosPlan(tier);
+      toast.success("Abbonamento avviato");
+    } catch (e) {
+      toast.error("Acquisto non completato", { description: e instanceof Error ? e.message : undefined });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const restoreIos = async () => {
+    try {
+      const { restoreIosPurchases } = await import("@/lib/ios-iap");
+      await restoreIosPurchases();
+      toast.success("Acquisti ripristinati");
+    } catch (e) {
+      toast.error("Ripristino non riuscito", { description: e instanceof Error ? e.message : undefined });
+    }
+  };
 
   const [pending, setPending] = useState<PlanDef | null>(null);
 
@@ -227,7 +255,22 @@ function PricingPage() {
                 </ul>
 
 
-                {appMode === "mobile" ? (
+                {appMode === "ios" ? (
+                  plan.tier === "free" ? null : (
+                    <div className="mt-7 space-y-2">
+                      <p className="text-xs text-muted-foreground">{iosOfferText(plan.tier === "top" ? "top" : "pro")}</p>
+                      <Button
+                        className="w-full"
+                        variant={plan.highlight ? "default" : "gold"}
+                        disabled={busy === plan.tier}
+                        onClick={() => void buyIos(plan.tier === "top" ? "top" : "pro")}
+                      >
+                        {busy === plan.tier && <Loader2 className="size-4 animate-spin" />}
+                        Inizia 30 giorni gratis
+                      </Button>
+                    </div>
+                  )
+                ) : appMode === "mobile" ? (
                   <p className="mt-7 text-center text-xs text-muted-foreground">{t("pricing.mobileNote")}</p>
                 ) : appMode === "desktop" ? (
                   <div className="mt-7 space-y-2">
@@ -301,6 +344,17 @@ function PricingPage() {
               </button>
             </section>
           </div>
+
+          {appMode === "ios" && (
+            <div className="mt-8 space-y-2 text-xs text-muted-foreground">
+              <p>Il pagamento viene addebitato sull'account Apple alla conferma. L'abbonamento si rinnova automaticamente salvo disdetta almeno 24 ore prima della scadenza, da Impostazioni › Apple ID › Abbonamenti.</p>
+              <div className="flex flex-wrap gap-4">
+                <button type="button" className="underline" onClick={() => void restoreIos()}>Ripristina acquisti</button>
+                <Link to="/eula" className="underline">Termini (EULA)</Link>
+                <Link to="/privacy" className="underline">Privacy</Link>
+              </div>
+            </div>
+          )}
 
           <p className="mt-10 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
             <ShieldCheck className="size-4 text-primary" /> {t("pricing.zk")}
