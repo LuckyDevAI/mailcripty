@@ -6,3 +6,6 @@
 
 ## Admin actions
 - Route privileged admin user changes through admin-users server functions that verify the admin role and write admin_audit_log, so every change is traceable.
+
+## Encrypted chat
+- Chat text is browser-encrypted (one AES key wrapped for both parties); peers resolve only via start_chat RPC so Chat ID contacts never see emails.

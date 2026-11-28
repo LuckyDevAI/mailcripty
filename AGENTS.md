@@ -76,5 +76,3 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 - Keep MTA-STS policies tied to each domain's actual MX records and start in testing mode; publish the discovery TXT only after HTTPS verification, because twin account identities do not imply identical mail transport infrastructure.
 
 
-## Encrypted chat
-- Chat messages are encrypted in the browser with one AES-GCM key wrapped for recipient and sender; peers are resolved only via the start_chat definer RPC (email when discoverable, or random Chat ID), so email addresses are never exposed to Chat ID contacts.
