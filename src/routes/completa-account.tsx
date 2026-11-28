@@ -136,6 +136,15 @@ function CompleteAccountPage() {
         >
           {busy ? "Attivazione…" : "Attiva la casella e continua"}
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3 min-h-11 w-full"
+          disabled={busy}
+          onClick={() => void navigate({ to: "/mailcripty", replace: true })}
+        >
+          Continua con il mio indirizzo attuale
+        </Button>
         <Button type="button" variant="link" className="mt-4 w-full" disabled={busy} onClick={() => void cancel()}>
           Esci e torna all’accesso
         </Button>

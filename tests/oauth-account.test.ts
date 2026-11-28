@@ -3,10 +3,19 @@ import {
   COMPLETE_ACCOUNT_PATH,
   appleRevokeUrl,
   destinationAfterOAuth,
+  destinationForExistingSession,
   oauthRedirectUri,
 } from "../src/lib/oauth-account";
 
 describe("ritorno dell’accesso OAuth", () => {
+  it("porta le sessioni esistenti alla posta senza imporre un indirizzo @mailcripty.com", () => {
+    expect(destinationForExistingSession(false)).toBe("/mailcripty");
+  });
+
+  it("mantiene la verifica in due passaggi prima della posta per le sessioni esistenti", () => {
+    expect(destinationForExistingSession(true)).toBe("/verifica-2fa");
+  });
+
   it("usa sempre la pagina pubblica di completamento sullo stesso dominio", () => {
     expect(oauthRedirectUri("https://mailcripty.com/piani?x=1")).toBe(
       "https://mailcripty.com/completa-account",

@@ -9,6 +9,8 @@
 
 # Roadmap
 
+- [x] Ripristinare accesso alla posta per sessioni senza @mailcripty.com e rendere facoltativa la scelta dell’indirizzo; account di prova autenticato con mailcripty_address NULL arriva a /mailcripty dalla home e dal pulsante di continuazione, con Master Password ancora richiesta, nessun errore e 5 test superati.
+
 - [x] Completare Sign in with Apple gestito e accesso email + biometria: pulsante ufficiale, ritorno con MFA obbligatoria, assegnazione @mailcripty.com anche con Apple Private Relay e revoca Apple dopo eliminazione account; 115 test Vitest + 7 Bun superati, build OK, assegnazione/duplicati verificati sul database.
 - [ ] Verificare il flusso OAuth reale con un Apple ID, la revoca su dispositivo e Face ID/Touch ID su iPhone: richiede interazione dell’utente e un dispositivo Apple; il sandbox ha provato interfaccia, avvio OAuth, ritorno e provisioning, non l’autenticazione Apple completa.
 

@@ -1,5 +1,12 @@
 export const COMPLETE_ACCOUNT_PATH = "/completa-account";
 
+// Returning sessions already have a usable email identity, including company addresses.
+export function destinationForExistingSession(
+  mfaRequired: boolean,
+): "/verifica-2fa" | "/mailcripty" {
+  return mfaRequired ? "/verifica-2fa" : "/mailcripty";
+}
+
 export function oauthRedirectUri(origin: string): string {
   return `${new URL(origin).origin}${COMPLETE_ACCOUNT_PATH}`;
 }

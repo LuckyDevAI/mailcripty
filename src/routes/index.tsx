@@ -34,6 +34,7 @@ import { rememberNext } from "@/lib/mcp-return";
 import {
   COMPLETE_ACCOUNT_PATH,
   destinationAfterOAuth,
+  destinationForExistingSession,
   oauthRedirectUri,
 } from "@/lib/oauth-account";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
@@ -116,10 +117,16 @@ function Landing() {
     }, 3000);
     supabase.auth
       .getUser()
-      .then(({ data }) => {
+      .then(async ({ data }) => {
         if (!active) return;
-        if (data.user) navigate({ to: COMPLETE_ACCOUNT_PATH, replace: true });
-        else setChecking(false);
+        if (!data.user) {
+          setChecking(false);
+          return;
+        }
+        const pending = await mfaPending();
+        if (!active) return;
+        if (pending) rememberNext("/mailcripty");
+        navigate({ to: destinationForExistingSession(pending), replace: true });
       })
       .catch(() => {
         if (active) setChecking(false);
