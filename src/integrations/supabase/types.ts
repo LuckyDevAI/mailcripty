@@ -1665,6 +1665,10 @@ export type Database = {
         Args: { _domain: string; _handle: string }
         Returns: boolean
       }
+      claim_oauth_mail_address: {
+        Args: { _handle: string; _user_id: string }
+        Returns: string
+      }
       current_plan: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["plan_tier"]

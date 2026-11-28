@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [x] Completare Sign in with Apple gestito e accesso email + biometria: pulsante ufficiale, ritorno con MFA obbligatoria, assegnazione @mailcripty.com anche con Apple Private Relay e revoca Apple dopo eliminazione account; 115 test Vitest + 7 Bun superati, build OK, assegnazione/duplicati verificati sul database.
+- [ ] Verificare il flusso OAuth reale con un Apple ID, la revoca su dispositivo e Face ID/Touch ID su iPhone: richiede interazione dell’utente e un dispositivo Apple; il sandbox ha provato interfaccia, avvio OAuth, ritorno e provisioning, non l’autenticazione Apple completa.
+
 - [x] Estendere il controllo degli alias condivisi a invio cifrato/non cifrato, posta inviata, allegati, risposte, bozze, link protetti, ricezione esterna, automazioni, API, lettura/esportazioni, app native e regole effettive del database; rieseguiti 26 test, tutti superati.
 - [ ] Completare tutti i percorsi ancora incompleti degli alias condivisi e provarli end-to-end — attende approvazione del piano complessivo; nessuna modifica a email già consegnate, ruoli, assegnazioni, impostazioni o dati di esempio.
 

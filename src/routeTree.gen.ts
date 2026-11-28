@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as BugBountyRouteImport } from './routes/bug-bounty'
 import { Route as CodiceRouteImport } from './routes/codice'
+import { Route as CompletaAccountRouteImport } from './routes/completa-account'
 import { Route as CondizioniRouteImport } from './routes/condizioni'
 import { Route as ContattiRouteImport } from './routes/contatti'
 import { Route as CookieRouteImport } from './routes/cookie'
@@ -84,6 +85,11 @@ const BugBountyRoute = BugBountyRouteImport.update({
 const CodiceRoute = CodiceRouteImport.update({
   id: '/codice',
   path: '/codice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompletaAccountRoute = CompletaAccountRouteImport.update({
+  id: '/completa-account',
+  path: '/completa-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CondizioniRoute = CondizioniRouteImport.update({
@@ -364,6 +370,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
+  '/completa-account': typeof CompletaAccountRoute
   '/condizioni': typeof CondizioniRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
@@ -422,6 +429,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
+  '/completa-account': typeof CompletaAccountRoute
   '/condizioni': typeof CondizioniRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
@@ -482,6 +490,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/bug-bounty': typeof BugBountyRoute
   '/codice': typeof CodiceRoute
+  '/completa-account': typeof CompletaAccountRoute
   '/condizioni': typeof CondizioniRoute
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
@@ -542,6 +551,7 @@ export interface FileRouteTypes {
     | '/'
     | '/bug-bounty'
     | '/codice'
+    | '/completa-account'
     | '/condizioni'
     | '/contatti'
     | '/cookie'
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
     | '/'
     | '/bug-bounty'
     | '/codice'
+    | '/completa-account'
     | '/condizioni'
     | '/contatti'
     | '/cookie'
@@ -659,6 +670,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/bug-bounty'
     | '/codice'
+    | '/completa-account'
     | '/condizioni'
     | '/contatti'
     | '/cookie'
@@ -719,6 +731,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   BugBountyRoute: typeof BugBountyRoute
   CodiceRoute: typeof CodiceRoute
+  CompletaAccountRoute: typeof CompletaAccountRoute
   CondizioniRoute: typeof CondizioniRoute
   ContattiRoute: typeof ContattiRoute
   CookieRoute: typeof CookieRoute
@@ -790,6 +803,13 @@ declare module '@tanstack/react-router' {
       path: '/codice'
       fullPath: '/codice'
       preLoaderRoute: typeof CodiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/completa-account': {
+      id: '/completa-account'
+      path: '/completa-account'
+      fullPath: '/completa-account'
+      preLoaderRoute: typeof CompletaAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/condizioni': {
@@ -1204,6 +1224,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   BugBountyRoute: BugBountyRoute,
   CodiceRoute: CodiceRoute,
+  CompletaAccountRoute: CompletaAccountRoute,
   CondizioniRoute: CondizioniRoute,
   ContattiRoute: ContattiRoute,
   CookieRoute: CookieRoute,

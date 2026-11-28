@@ -9,14 +9,16 @@ import { deleteMyAccount } from "@/lib/account.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { decryptPrivateKey, type EncryptedBlob } from "@/lib/crypto";
 import { useNavigate } from "@tanstack/react-router";
+import { appleRevokeUrl } from "@/lib/oauth-account";
 
-type Step = null | "disclaimer" | "confirm" | "master" | "final";
+type Step = null | "disclaimer" | "confirm" | "master" | "final" | "deleted";
 
 export function DeleteAccountButton({ className }: { className?: string }) {
   const [step, setStep] = useState<Step>(null);
   const [busy, setBusy] = useState(false);
   const [master, setMaster] = useState("");
   const [showMaster, setShowMaster] = useState(false);
+  const [appleAccount, setAppleAccount] = useState(false);
   const navigate = useNavigate();
   const run = useServerFn(deleteMyAccount);
 
@@ -58,11 +60,18 @@ export function DeleteAccountButton({ className }: { className?: string }) {
   const handleDelete = async () => {
     setBusy(true);
     try {
+      const { data } = await supabase.auth.getUser();
+      const providers: unknown = data.user?.app_metadata?.providers;
+      setAppleAccount(
+        data.user?.app_metadata?.provider === "apple" ||
+          (Array.isArray(providers) && providers.includes("apple")),
+      );
       await run({ data: {} });
       await supabase.auth.signOut();
       toast.success("Account eliminato definitivamente.");
-      close();
-      void navigate({ to: "/" });
+      setMaster("");
+      setShowMaster(false);
+      setStep("deleted");
     } catch (e) {
       toast.error("Eliminazione non riuscita", {
         description: e instanceof Error ? e.message : "Riprova più tardi.",
@@ -72,6 +81,9 @@ export function DeleteAccountButton({ className }: { className?: string }) {
     }
   };
 
+  const disconnectApple = () => {
+    window.open(appleRevokeUrl(window.location.origin), "_blank", "noopener,noreferrer");
+  };
 
   return (
     <>
@@ -182,6 +194,26 @@ export function DeleteAccountButton({ className }: { className?: string }) {
                     {busy && <Loader2 className="size-4 animate-spin" />} Verifica e prosegui
                   </Button>
                 </div>
+              </>
+            ) : step === "deleted" ? (
+              <>
+                <h2 className="text-lg font-semibold">Account eliminato</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Il tuo account MailCripty è stato eliminato definitivamente.
+                </p>
+                {appleAccount && (
+                  <div className="mt-5 rounded-md border border-border bg-surface p-4">
+                    <p className="text-sm text-muted-foreground">
+                      Per completare la disconnessione, revoca anche l’autorizzazione MailCripty dal tuo Apple ID.
+                    </p>
+                    <Button type="button" className="mt-4 w-full" onClick={disconnectApple}>
+                      Disconnect Apple
+                    </Button>
+                  </div>
+                )}
+                <Button type="button" variant="secondary" className="mt-5 w-full" onClick={() => void navigate({ to: "/" })}>
+                  Torna alla home
+                </Button>
               </>
             ) : (
               <>

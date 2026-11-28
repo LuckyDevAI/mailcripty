@@ -69,6 +69,8 @@
 
 :root {
   --radius: 0.75rem;
+  --apple-sign-in-background: #ffffff;
+  --apple-sign-in-foreground: #000000;
   /* Original email documents stay independent of the app's theme/font palette. */
   --mail-document-background: #ffffff;
   --mail-document-foreground: #202124;
@@ -169,6 +171,40 @@
     background-attachment: fixed;
   }
 }
+
+html:not(.dark) {
+  --apple-sign-in-background: #000000;
+  --apple-sign-in-foreground: #ffffff;
+}
+
+/* Pulsante ufficiale Apple: logo originale, altezza 44 px e testo al 43%. */
+.apple-sign-in-button {
+  min-width: 140px;
+  height: 44px;
+  padding: 0 32px;
+  gap: 8px;
+  border: 0;
+  background-color: var(--apple-sign-in-background);
+  color: var(--apple-sign-in-foreground);
+  box-shadow: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+.apple-sign-in-button:hover,
+.apple-sign-in-button:focus-visible {
+  background-color: var(--apple-sign-in-background);
+  color: var(--apple-sign-in-foreground);
+}
+.apple-sign-in-button img {
+  width: 31px;
+  height: 44px;
+  flex: none;
+}
+.apple-sign-in-logo-white { display: none; }
+html:not(.dark) .apple-sign-in-logo-black { display: none; }
+html:not(.dark) .apple-sign-in-logo-white { display: block; }
 
 @utility panel {
   background: linear-gradient(

@@ -17,6 +17,7 @@ import { useSiteEdition } from "@/lib/site-edition-context";
 import { DesktopDownloads } from "@/components/desktop/DesktopDownloads";
 import { useI18n } from "@/lib/i18n";
 import {
+  enrollLoginPasskey,
   offerCredentialSave,
   hasLoginPasskey,
   isEmbedded,
@@ -27,6 +28,14 @@ import { mfaPending } from "@/lib/mfa";
 import { HandleField, type HandleStatus } from "@/components/auth/HandleField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { ForgotPasswordBox } from "@/components/auth/ForgotPasswordBox";
+import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
+import { isIOSApp } from "@/lib/platform";
+import { rememberNext } from "@/lib/mcp-return";
+import {
+  COMPLETE_ACCOUNT_PATH,
+  destinationAfterOAuth,
+  oauthRedirectUri,
+} from "@/lib/oauth-account";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { TURNSTILE_ENABLED } from "@/lib/turnstile";
 import { verifySignupChallenge } from "@/lib/signup-guard.functions";
@@ -84,10 +93,15 @@ function Landing() {
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [humanToken, setHumanToken] = useState("");
   const [savedPasskey, setSavedPasskey] = useState(false);
+  const [canPasskey, setCanPasskey] = useState(false);
+  const [remember, setRemember] = useState(false);
+  const [iosBiometrics, setIosBiometrics] = useState(false);
   useEffect(() => {
-    void isPlatformAuthenticatorAvailable().then((ok) =>
-      setSavedPasskey(ok && !isEmbedded() && hasLoginPasskey()),
-    );
+    setIosBiometrics(isIOSApp());
+    void isPlatformAuthenticatorAvailable().then((ok) => {
+      setCanPasskey(ok && !isEmbedded());
+      setSavedPasskey(ok && !isEmbedded() && hasLoginPasskey());
+    });
   }, []);
 
   // All'apertura (anche su desktop) mostriamo sempre la schermata di accesso.
@@ -97,44 +111,53 @@ function Landing() {
 
   useEffect(() => {
     let active = true;
-    // Fail-safe: se il controllo sessione non risponde, mostra comunque la landing
     const fallback = setTimeout(() => {
       if (active) setChecking(false);
     }, 3000);
     supabase.auth
-      .getSession()
+      .getUser()
       .then(({ data }) => {
         if (!active) return;
-        if (data.session) navigate({ to: "/mailcripty", replace: true });
+        if (data.user) navigate({ to: COMPLETE_ACCOUNT_PATH, replace: true });
         else setChecking(false);
       })
       .catch(() => {
         if (active) setChecking(false);
       });
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-        navigate({ to: "/mailcripty", replace: true });
-      }
-    });
     return () => {
       active = false;
       clearTimeout(fallback);
-      sub.subscription.unsubscribe();
     };
   }, [navigate]);
 
   const handleOAuth = async (provider: "google" | "apple") => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
+    try {
+      const result = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: oauthRedirectUri(window.location.origin),
+      });
+      if (result.error) {
+        setLoading(false);
+        toast.error(t("err.signin"), { description: result.error.message });
+        return;
+      }
+      if (result.redirected) return;
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) {
+        setLoading(false);
+        toast.error(t("err.signin"), { description: "Sessione non disponibile. Riprova." });
+        return;
+      }
+      const pending = await mfaPending();
+      if (pending) rememberNext(COMPLETE_ACCOUNT_PATH);
       setLoading(false);
-      toast.error(t("err.signin"), { description: result.error.message });
-      return;
+      navigate({ to: destinationAfterOAuth(pending), replace: true });
+    } catch (error) {
+      setLoading(false);
+      toast.error(t("err.signin"), {
+        description: error instanceof Error ? error.message : "Accesso non riuscito",
+      });
     }
-    if (result.redirected) return;
-    navigate({ to: "/mailcripty", replace: true });
   };
 
   const [showForgot, setShowForgot] = useState(false);
@@ -186,7 +209,7 @@ function Landing() {
       await offerCredentialSave(signupEmail, password);
       navigate({ to: "/mailcripty", replace: true });
     } else {
-      await signInWith(email, password, true);
+      await signInWith(email, password, true, remember && canPasskey);
     }
   };
 
@@ -194,36 +217,47 @@ function Landing() {
     try {
       const p = await loginWithPasskey();
       setLoading(true);
-      await signInWith(p.email, p.password, false);
+      await signInWith(p.email, p.password, false, false);
     } catch (e) {
       setLoading(false);
       toast.error("Accesso con passkey non riuscito", { description: (e as Error).message });
     }
   };
 
-  const signInWith = async (rawEmail: string, password: string, offerSave: boolean) => {
-    {
-      const typed = rawEmail.trim().toLowerCase();
-      const res = await signInWithAddress({
-        data: { address: typed.includes("@") ? typed : typed + mailDomain, password },
-      }).catch(() => null);
-      const { data: sess, error } = res?.ok
-        ? await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token })
-        : { data: null, error: new Error(res?.error ?? "Credenziali non valide") };
-      const signinEmail = sess?.user?.email ?? typed;
+  const signInWith = async (rawEmail: string, password: string, offerSave: boolean, enroll: boolean) => {
+    const typed = rawEmail.trim().toLowerCase();
+    const res = await signInWithAddress({
+      data: { address: typed.includes("@") ? typed : typed + mailDomain, password },
+    }).catch(() => null);
+    const { data: sess, error } = res?.ok
+      ? await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token })
+      : { data: null, error: new Error(res?.error ?? "Credenziali non valide") };
+    const signinEmail = sess?.user?.email ?? typed;
+    if (error) {
       setLoading(false);
-      if (error) {
-        toast.error(t("err.signin"), { description: error.message });
-        setShowForgot(true);
-        return;
-      }
-      if (offerSave) await offerCredentialSave(signinEmail, password);
-      if (await mfaPending()) {
-        navigate({ to: "/verifica-2fa", replace: true });
-        return;
-      }
-      navigate({ to: "/mailcripty", replace: true });
+      toast.error(t("err.signin"), { description: error.message });
+      setShowForgot(true);
+      return;
     }
+    if (enroll) {
+      try {
+        await enrollLoginPasskey({ email: signinEmail, password });
+        setSavedPasskey(true);
+        toast.success("Accesso biometrico attivato: la prossima volta accedi con un tocco");
+      } catch (error) {
+        toast.error("Accesso biometrico non attivato", {
+          description: error instanceof Error ? error.message : "Riprova",
+        });
+      }
+    } else if (offerSave) {
+      await offerCredentialSave(signinEmail, password);
+    }
+    setLoading(false);
+    if (await mfaPending()) {
+      navigate({ to: "/verifica-2fa", replace: true });
+      return;
+    }
+    navigate({ to: "/mailcripty", replace: true });
   };
 
   if (checking) {
@@ -274,7 +308,22 @@ function Landing() {
                 <p className="mt-2 whitespace-pre-line text-sm font-medium text-gold">{t("auth.signupPitch")}</p>
               )}
 
-              <form className="mt-6 space-y-4" onSubmit={handleEmailAuth}>
+              <div className="mt-6 grid gap-3">
+                <AppleSignInButton disabled={loading} onClick={() => void handleOAuth("apple")} />
+                <Button
+                  variant="secondary"
+                  className="h-11 w-full text-base"
+                  disabled={loading}
+                  onClick={() => void handleOAuth("google")}
+                >
+                  Continue with Google
+                </Button>
+              </div>
+              <div className="my-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="h-px flex-1 bg-border" /> {t("auth.or")} <span className="h-px flex-1 bg-border" />
+              </div>
+
+              <form className="space-y-4" onSubmit={handleEmailAuth}>
                 {mode === "signup" ? (
                   <>
                     <HandleField
@@ -306,6 +355,14 @@ function Landing() {
                   </div>
                 )}
                 <PasswordField value={password} onChange={setPassword} mode={mode} />
+                {mode === "signin" && canPasskey && !savedPasskey && (
+                  <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                    {iosBiometrics
+                      ? "Attiva Face ID / Touch ID su questo dispositivo"
+                      : "Attiva l’accesso biometrico su questo dispositivo"}
+                  </label>
+                )}
                 {mode === "signup" && TURNSTILE_ENABLED && (
                   <TurnstileWidget onToken={setHumanToken} />
                 )}
@@ -324,7 +381,8 @@ function Landing() {
                     disabled={loading}
                     onClick={() => void onPasskey()}
                   >
-                    <Fingerprint className="size-4" /> Accedi con passkey
+                    <Fingerprint className="size-4" />
+                    {iosBiometrics ? "Accedi con Face ID / Touch ID" : "Accedi con biometria"}
                   </Button>
                 )}
                 {mode === "signin" && !showForgot && (
@@ -344,28 +402,6 @@ function Landing() {
                 {mode === "signup" ? t("auth.haveAccount") : t("auth.newUser")}
               </Button>
 
-              <div className="my-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                <span className="h-px flex-1 bg-border" /> {t("auth.or")} <span className="h-px flex-1 bg-border" />
-              </div>
-
-              <div className="grid gap-3">
-                <Button
-                  variant="secondary"
-                  className="w-full"
-                  disabled={loading}
-                  onClick={() => handleOAuth("google")}
-                >
-                  {t("auth.google")}
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="w-full"
-                  disabled={loading}
-                  onClick={() => handleOAuth("apple")}
-                >
-                  {t("auth.apple")}
-                </Button>
-              </div>
             </>
           )}
         </section>
