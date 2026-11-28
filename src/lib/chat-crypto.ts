@@ -40,6 +40,9 @@ export const CHAT_TIMERS = [
   { label: "1 ora", ms: 3600_000 },
   { label: "24 ore", ms: 86_400_000 },
   { label: "7 giorni", ms: 604_800_000 },
+  { label: "1 mese", ms: 2_592_000_000 },
+  { label: "3 mesi", ms: 7_776_000_000 },
+  { label: "1 anno", ms: 31_536_000_000 },
 ] as const;
 
 export function isChatId(q: string) {
