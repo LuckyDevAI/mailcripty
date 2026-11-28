@@ -233,6 +233,13 @@ function PricingPage() {
                   {plan.tier !== "free" && (
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 size-4 shrink-0 text-success" />
+                      <span className="text-muted-foreground">{t("pricing.encryptedChat")}</span>
+                    </li>
+                  )}
+
+                  {plan.tier !== "free" && (
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 size-4 shrink-0 text-success" />
                       <span className="text-muted-foreground">
                         {plan.tier === "top" ? "+ 6 alias" : "+ 4 alias"}
                       </span>
@@ -316,6 +323,10 @@ function PricingPage() {
                     <span className="text-muted-foreground">{t(`plan.enterprise.f${n}`)}</span>
                   </li>
                 ))}
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-4 shrink-0 text-success" />
+                  <span className="text-muted-foreground">{t("pricing.encryptedChat")}</span>
+                </li>
               </ul>
 
               <Button asChild className="mt-7 w-full" variant="gold">
