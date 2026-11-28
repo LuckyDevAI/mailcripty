@@ -16,7 +16,7 @@ const Email = ({ endDate = '—' }: Props) => (
         <Heading style={heading}>Mancano 10 giorni alla fine della prova</Heading>
         <Text style={content}>
           La tua prova gratuita di 30 giorni termina il {endDate}. Da quel giorno, salvo disdetta,
-          parte il piano Pro: 10 € il primo anno, con 10 GB di spazio cifrato.
+          parte il piano Pro: 19,99 € all'anno, con 15 GB di spazio cifrato.
         </Text>
         <Text style={content}>
           Se non vuoi continuare, puoi disdire prima di quella data dalla pagina del tuo account:
@@ -26,7 +26,7 @@ const Email = ({ endDate = '—' }: Props) => (
         <Hr style={hr} />
         <Text style={content}>
           Your 30-day free trial ends on {endDate}. Unless you cancel, MailCripty Pro starts then
-          (€10 for the first year, 10 GB). You can cancel anytime before that date from your account.
+          (€19.99 per year, 15 GB). You can cancel anytime before that date from your account.
         </Text>
         <Text style={footer}>Promemoria automatico inviato una sola volta, 10 giorni prima della fine della prova.</Text>
       </Container>

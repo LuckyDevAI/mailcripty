@@ -425,12 +425,7 @@ function Landing() {
                     </span>
                   ) : (
                     <span className="font-mono text-xs">
-                      <span className="font-semibold whitespace-nowrap text-gold">
-                        {t("plans.promoBadge").replace("{p}", `${p.priceEurYear} €`)}
-                      </span>{" "}
-                      <span className="whitespace-nowrap text-muted-foreground">
-                        {t("plans.promoThen")}
-                      </span>
+                      <span className="font-semibold whitespace-nowrap">{p.priceLabel}</span>
                     </span>
                   )}
                 </span>

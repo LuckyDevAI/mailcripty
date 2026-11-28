@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { IOS_OFFER, iosOfferText } from "../src/lib/ios-pricing";
+import { iosOfferText, IOS_OFFER } from "../src/lib/ios-pricing";
+import { PLANS } from "../src/lib/plans";
 
-describe("offerta iOS", () => {
-  it("Pro: 30 giorni gratis, 9,99 € 1° anno, poi ogni 6 mesi", () => {
-    expect(IOS_OFFER.pro).toEqual({ price: "9,99 €", trialDays: 30, introMonths: 12, renewMonths: 6 });
-    expect(iosOfferText("pro")).toContain("9,99 € ogni 6 mesi");
+describe("piani", () => {
+  it("Pro: 19,99 € all'anno con 15 GB", () => {
+    expect(PLANS.pro.priceEurYear).toBe(19.99);
+    expect(PLANS.pro.quotaBytes).toBe(15 * 1024 ** 3);
+    expect(IOS_OFFER.pro.price).toBe("19,99 €");
   });
-  it("Top: 30 giorni gratis, 39,99 € 1° anno, poi ogni 6 mesi", () => {
-    expect(IOS_OFFER.top).toEqual({ price: "39,99 €", trialDays: 30, introMonths: 12, renewMonths: 6 });
-    expect(iosOfferText("top")).toContain("39,99 € per il 1° anno");
+  it("Top: 39,99 € all'anno con 40 GB", () => {
+    expect(PLANS.top.priceEurYear).toBe(39.99);
+    expect(PLANS.top.quotaBytes).toBe(40 * 1024 ** 3);
+  });
+  it("30 giorni di prova, poi annuale", () => {
+    expect(iosOfferText("top")).toBe("Inizia il tuo abbonamento con 30 giorni di prova gratuita, poi 39,99 € all'anno, salvo disdetta.");
   });
 });

@@ -211,6 +211,13 @@
       "when": 1795863179639,
       "tag": "0029_encrypted_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795863533618,
+      "tag": "0030_update_plan_quotas",
+      "breakpoints": true
     }
   ]
 }

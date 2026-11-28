@@ -1,11 +1,11 @@
 // Offerta abbonamenti Apple (App Store Connect, gruppo "MailCripty Subscriptions").
-// Durata base 6 mesi; offerta introduttiva: 30 giorni gratis, poi 1 anno al prezzo indicato.
+// Durata annuale; offerta introduttiva: 30 giorni di prova gratuita.
 export const IOS_OFFER = {
-  pro: { price: "9,99 €", trialDays: 30, introMonths: 12, renewMonths: 6 },
-  top: { price: "39,99 €", trialDays: 30, introMonths: 12, renewMonths: 6 },
+  pro: { price: "19,99 €", trialDays: 30, renewMonths: 12 },
+  top: { price: "39,99 €", trialDays: 30, renewMonths: 12 },
 } as const;
 
 export function iosOfferText(plan: keyof typeof IOS_OFFER): string {
   const o = IOS_OFFER[plan];
-  return `Inizia il tuo abbonamento con ${o.trialDays} giorni gratis, poi ${o.price} per il 1° anno (solo la prima volta), poi ${o.price} ogni ${o.renewMonths} mesi, salvo disdetta.`;
+  return `Inizia il tuo abbonamento con ${o.trialDays} giorni di prova gratuita, poi ${o.price} all'anno, salvo disdetta.`;
 }

@@ -14,7 +14,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { isDesktopApp, isIOSApp, isMobileApp, openPlansInBrowser } from "@/lib/platform";
 import { iosOfferText } from "@/lib/ios-pricing";
-import promoBadge from "@/assets/promo-award-new.png.asset.json";
 import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { BillingDetailsDialog, type BillingData } from "@/components/billing/BillingDetailsDialog";
 import { useSiteEdition } from "@/lib/site-edition-context";
@@ -28,12 +27,12 @@ export const Route = createFileRoute("/piani")({
       {
         name: "description",
         content:
-          "Prova gratuita di 30 giorni (500 MB), poi Pro 10 GB a 10 €/anno salvo disdetta; Pro 10 GB a 10 €/anno, Top 50 GB a 40 €/anno ed Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
+          "Prova gratuita di 30 giorni (500 MB), poi Pro 15 GB a 19,99 €/anno salvo disdetta; Pro 15 GB a 19,99 €/anno, Top 40 GB a 39,99 €/anno ed Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
       },
       { property: "og:title", content: "Piani e prezzi — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Prova gratuita di 30 giorni con 500 MB, 10 GB a 10 €/anno, 50 GB a 40 €/anno, Enterprise su richiesta.",
+        content: "Prova gratuita di 30 giorni con 500 MB, Pro 15 GB a 19,99 €/anno, Top 40 GB a 39,99 €/anno, Enterprise su richiesta.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://mailcripty.com/piani" },
@@ -51,8 +50,8 @@ export const Route = createFileRoute("/piani")({
           url: "https://mailcripty.com/piani",
           offers: [
             { name: "Prova gratuita 30 giorni — 500 MB", price: "0" },
-            { name: "Pro — 10 GB", price: "10" },
-            { name: "Top — 50 GB", price: "40" },
+            { name: "Pro — 15 GB", price: "19.99" },
+            { name: "Top — 40 GB", price: "39.99" },
           ].map((o) => ({
             "@type": "Offer",
             name: o.name,
@@ -217,24 +216,11 @@ function PricingPage() {
                   <span className="font-mono text-4xl font-bold">
                     {plan.tier === "free" ? plan.priceLabel : plan.priceLabel.replace("/anno", "")}
                   </span>
-                  {plan.tier !== "free" && (
-                    <img
-                      src={promoBadge.url}
-                      alt={t("pricing.promoAlt")}
-                      className="h-24 w-24 shrink-0 object-contain"
-                      loading="lazy"
-                    />
-                  )}
                 </span>
 
                 <p className="mt-1 font-mono text-sm text-primary">
                   {t("pricing.quotaLine").replace("{q}", plan.quotaLabel)}
                 </p>
-                {plan.tier !== "free" && (
-                  <p className="mt-3 rounded-md border border-gold/40 bg-gold/10 px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-gold">
-                    {t("pricing.promoLine").split("{p}").join(`${plan.priceEurYear} €`)}
-                  </p>
-                )}
 
                 <ul className="mt-6 flex-1 space-y-3 text-sm">
                   {(plan.tier === "free" ? [1, 2, 3, 4] : [2, 3, 4]).map((n) => (
