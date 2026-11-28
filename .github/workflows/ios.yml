@@ -54,10 +54,18 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>teamID</key><string>$TEAM</string>
             <key>signingStyle</key><string>automatic</string>
           </dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive \
-            -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/out $AUTH
+            -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/out $AUTH \
+            > $RUNNER_TEMP/export.log 2>&1 || {
+              grep -E "error:" $RUNNER_TEMP/export.log | head -n 40; tail -n 60 $RUNNER_TEMP/export.log
+              for f in $(find /var/folders $TMPDIR -name "*.xcdistributionlogs" -type d 2>/dev/null); do
+                echo "== $f"; find "$f" -name "*.log" -exec tail -n 60 {} \; ; done
+              exit 1; }
+          IPA=$(ls $RUNNER_TEMP/out/*.ipa | head -n 1)
+          echo "Carico $IPA su TestFlight"
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER" --output-format normal
