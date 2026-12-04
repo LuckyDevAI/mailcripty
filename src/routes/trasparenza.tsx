@@ -3,7 +3,7 @@ import { LegalPage, LegalSection } from "@/components/layout/LegalPage";
 
 const TITLE = "Trasparenza e whitepaper tecnico — MAILCRIPTY";
 const DESC =
-  "Come funziona la crittografia di MAILCRIPTY: gestione delle chiavi, algoritmi, metadati conservati, limiti noti e stato degli audit indipendenti.";
+  "Come funziona la crittografia di MAILCRIPTY: gestione delle chiavi, algoritmi, metadati conservati, limiti noti, uso dell'intelligenza artificiale (AI Act) e stato degli audit indipendenti.";
 const URL = "https://mailcripty.com/trasparenza";
 
 export const Route = createFileRoute("/trasparenza")({
@@ -42,6 +42,7 @@ function TransparencyPage() {
     <LegalPage
       eyebrow="Trasparenza"
       title="Whitepaper tecnico e trasparenza"
+      updated="4 dicembre 2026"
       intro="Questa pagina descrive in modo verificabile come MAILCRIPTY cifra i messaggi, dove vivono le chiavi, quali metadati restano sui nostri server e quali sono oggi i limiti dichiarati del servizio."
     >
       <LegalSection title="1. Modello crittografico">
@@ -197,7 +198,66 @@ function TransparencyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="10. Contatti per verifiche tecniche">
+      <LegalSection title="10. Intelligenza artificiale — Regolamento (UE) 2024/1689">
+        <p>
+          <strong>Nessun addestramento.</strong> Non usiamo email, allegati, contatti o chat per
+          addestrare modelli di intelligenza artificiale per finalità generali, né per costruire
+          profili pubblicitari. I messaggi cifrati end-to-end arrivano ai nostri server già
+          illeggibili: non possono essere analizzati da nessun sistema, nostro o di terzi.
+        </p>
+        <p>
+          <strong>Dove usiamo sistemi di IA.</strong> In tre punti, e solo in questi:
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Traduzione delle email:</strong> avviene sul dispositivo con un modello scaricato
+            una sola volta; il testo non viene inviato a nessun servizio.
+          </li>
+          <li>
+            <strong>Assistente di supporto:</strong> alla finestra di aiuto risponde un sistema di
+            IA, non una persona. Riceve soltanto ciò che viene scritto in quella finestra, mai il
+            contenuto della casella.
+          </li>
+          <li>
+            <strong>Filtro antispam:</strong> la posta ordinaria in arrivo da provider esterni, che
+            non è cifrata end-to-end (punto 7), viene controllata in automatico, anche con modelli
+            di IA, al solo scopo di stabilire se è spam. Le segnalazioni «spam» e «non è spam»
+            insegnano al filtro a riconoscere campagne simili.
+          </li>
+        </ul>
+        <p>
+          <strong>Trasparenza (Articolo 50).</strong> Le regole di trasparenza dell'AI Act si
+          applicano dal 2 agosto 2026: chi interagisce con un sistema di IA deve esserne informato.
+          Per una risposta umana è sempre disponibile{" "}
+          <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">
+            info@mailcripty.com
+          </a>
+          , con risposta entro 24 ore.
+        </p>
+        <p>
+          <strong>Nessun uso ad alto rischio.</strong> Non usiamo riconoscimento biometrico o delle
+          emozioni, punteggi sulle persone, né decisioni automatizzate con effetti giuridici sugli
+          utenti. Testo ufficiale consolidato:{" "}
+          <a
+            href="https://eur-lex.europa.eu/eli/reg/2024/1689"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            Regolamento (UE) 2024/1689 su EUR-Lex
+          </a>
+          . Approfondimento:{" "}
+          <a
+            href="/blog/ai-act-europeo-email-cifrata-addestramento-ia-2026"
+            className="text-primary hover:underline"
+          >
+            l'AI Act spiegato a chi usa la posta
+          </a>
+          .
+        </p>
+      </LegalSection>
+
+      <LegalSection title="11. Contatti per verifiche tecniche">
         <p>
           Ricercatori, clienti e revisori possono richiedere dettagli tecnici o segnalare
           vulnerabilità scrivendo a{" "}

@@ -85,6 +85,7 @@ function InteropPage() {
 
       <LegalSection title="Norme europee">
         <p><strong className="text-foreground">eIDAS 2.0 (UE 2024/1183) e REM:</strong> l'Unione Europea non impone un protocollo unico per la posta comune, ma definisce la Posta Elettronica Raccomandata Qualificata tramite lo standard ETSI EN 319 532 (in Italia l'evoluzione della PEC). Regola l'interoperabilità certificata tra gestori, l'identità tramite EUDI Wallet e la validità legale della trasmissione.</p>
+        <p><strong className="text-foreground">AI Act (UE 2024/1689):</strong> non usiamo i contenuti della posta per addestrare modelli di intelligenza artificiale e dichiariamo dove impieghiamo sistemi automatici. I dettagli sono nella pagina <Link to="/trasparenza" className="underline">Trasparenza</Link>.</p>
         <p><strong className="text-foreground">ENISA, BSI e ACN:</strong> per l'email cifrata end-to-end su SMTP raccomandano due standard aperti, OpenPGP e S/MIME (RFC 8551), insieme a DANE e MTA-STS per il trasporto.</p>
       </LegalSection>
 
