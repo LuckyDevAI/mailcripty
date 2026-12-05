@@ -248,7 +248,7 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className="shrink-0 underline-offset-2 transition-colors hover:text-foreground hover:underline"
             >
-              AI EUROPEAN ACT
+              Ai European Act
             </a>
             <CookieSettingsButton compact />
             </div>
