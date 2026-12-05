@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Network, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles, Globe } from "lucide-react";
+import { ChevronDown, GraduationCap, Network, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles, Globe } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SupportChat, SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
 import { useI18n } from "@/lib/i18n";
@@ -178,6 +178,9 @@ export function SiteFooter() {
             </a>
             <Link to="/interoperabilita" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Network className="size-4" /> Interoperabilità
+            </Link>
+            <Link to="/tutorial" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
+              <GraduationCap className="size-4" /> Tutorial
             </Link>
             <Link to="/piani" className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
               <Sparkles className="size-4" /> {t("footer.pricing")}

@@ -21,6 +21,7 @@ import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as EulaRouteImport } from './routes/eula'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as ImpostazioniRouteImport } from './routes/impostazioni'
 import { Route as InteroperabilitaRouteImport } from './routes/interoperabilita'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -33,6 +34,7 @@ import { Route as RimborsiRouteImport } from './routes/rimborsi'
 import { Route as SicurezzaRouteImport } from './routes/sicurezza'
 import { Route as StudiLegaliRouteImport } from './routes/studi-legali'
 import { Route as TrasparenzaRouteImport } from './routes/trasparenza'
+import { Route as TutorialRouteImport } from './routes/tutorial'
 import { Route as Verifica2faRouteImport } from './routes/verifica-2fa'
 import { Route as WarrantCanaryRouteImport } from './routes/warrant-canary'
 import { Route as Char91DotwellKnownChar93MtaStsChar91DotChar93txtRouteImport } from './routes/[.well-known]/mta-sts[.]txt'
@@ -127,6 +129,11 @@ const HomeRoute = HomeRouteImport.update({
   path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImpostazioniRoute = ImpostazioniRouteImport.update({
+  id: '/impostazioni',
+  path: '/impostazioni',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InteroperabilitaRoute = InteroperabilitaRouteImport.update({
   id: '/interoperabilita',
   path: '/interoperabilita',
@@ -185,6 +192,11 @@ const StudiLegaliRoute = StudiLegaliRouteImport.update({
 const TrasparenzaRoute = TrasparenzaRouteImport.update({
   id: '/trasparenza',
   path: '/trasparenza',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutorialRoute = TutorialRouteImport.update({
+  id: '/tutorial',
+  path: '/tutorial',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Verifica2faRoute = Verifica2faRouteImport.update({
@@ -378,6 +390,7 @@ export interface FileRoutesByFullPath {
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
+  '/impostazioni': typeof ImpostazioniRoute
   '/interoperabilita': typeof InteroperabilitaRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
@@ -390,6 +403,7 @@ export interface FileRoutesByFullPath {
   '/sicurezza': typeof SicurezzaRoute
   '/studi-legali': typeof StudiLegaliRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/tutorial': typeof TutorialRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
   '/.well-known/mta-sts.txt': typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
@@ -437,6 +451,7 @@ export interface FileRoutesByTo {
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
+  '/impostazioni': typeof ImpostazioniRoute
   '/interoperabilita': typeof InteroperabilitaRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
@@ -449,6 +464,7 @@ export interface FileRoutesByTo {
   '/sicurezza': typeof SicurezzaRoute
   '/studi-legali': typeof StudiLegaliRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/tutorial': typeof TutorialRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
   '/.well-known/mta-sts.txt': typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
@@ -498,6 +514,7 @@ export interface FileRoutesById {
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
+  '/impostazioni': typeof ImpostazioniRoute
   '/interoperabilita': typeof InteroperabilitaRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
@@ -510,6 +527,7 @@ export interface FileRoutesById {
   '/sicurezza': typeof SicurezzaRoute
   '/studi-legali': typeof StudiLegaliRoute
   '/trasparenza': typeof TrasparenzaRoute
+  '/tutorial': typeof TutorialRoute
   '/verifica-2fa': typeof Verifica2faRoute
   '/warrant-canary': typeof WarrantCanaryRoute
   '/.well-known/mta-sts.txt': typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
@@ -559,6 +577,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/gdpr'
     | '/home'
+    | '/impostazioni'
     | '/interoperabilita'
     | '/login'
     | '/mcp'
@@ -571,6 +590,7 @@ export interface FileRouteTypes {
     | '/sicurezza'
     | '/studi-legali'
     | '/trasparenza'
+    | '/tutorial'
     | '/verifica-2fa'
     | '/warrant-canary'
     | '/.well-known/mta-sts.txt'
@@ -618,6 +638,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/gdpr'
     | '/home'
+    | '/impostazioni'
     | '/interoperabilita'
     | '/login'
     | '/mcp'
@@ -630,6 +651,7 @@ export interface FileRouteTypes {
     | '/sicurezza'
     | '/studi-legali'
     | '/trasparenza'
+    | '/tutorial'
     | '/verifica-2fa'
     | '/warrant-canary'
     | '/.well-known/mta-sts.txt'
@@ -678,6 +700,7 @@ export interface FileRouteTypes {
     | '/eula'
     | '/gdpr'
     | '/home'
+    | '/impostazioni'
     | '/interoperabilita'
     | '/login'
     | '/mcp'
@@ -690,6 +713,7 @@ export interface FileRouteTypes {
     | '/sicurezza'
     | '/studi-legali'
     | '/trasparenza'
+    | '/tutorial'
     | '/verifica-2fa'
     | '/warrant-canary'
     | '/.well-known/mta-sts.txt'
@@ -739,6 +763,7 @@ export interface RootRouteChildren {
   EulaRoute: typeof EulaRoute
   GdprRoute: typeof GdprRoute
   HomeRoute: typeof HomeRoute
+  ImpostazioniRoute: typeof ImpostazioniRoute
   InteroperabilitaRoute: typeof InteroperabilitaRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
@@ -751,6 +776,7 @@ export interface RootRouteChildren {
   SicurezzaRoute: typeof SicurezzaRoute
   StudiLegaliRoute: typeof StudiLegaliRoute
   TrasparenzaRoute: typeof TrasparenzaRoute
+  TutorialRoute: typeof TutorialRoute
   Verifica2faRoute: typeof Verifica2faRoute
   WarrantCanaryRoute: typeof WarrantCanaryRoute
   Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute: typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
@@ -861,6 +887,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/impostazioni': {
+      id: '/impostazioni'
+      path: '/impostazioni'
+      fullPath: '/impostazioni'
+      preLoaderRoute: typeof ImpostazioniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/interoperabilita': {
       id: '/interoperabilita'
       path: '/interoperabilita'
@@ -943,6 +976,13 @@ declare module '@tanstack/react-router' {
       path: '/trasparenza'
       fullPath: '/trasparenza'
       preLoaderRoute: typeof TrasparenzaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutorial': {
+      id: '/tutorial'
+      path: '/tutorial'
+      fullPath: '/tutorial'
+      preLoaderRoute: typeof TutorialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verifica-2fa': {
@@ -1232,6 +1272,7 @@ const rootRouteChildren: RootRouteChildren = {
   EulaRoute: EulaRoute,
   GdprRoute: GdprRoute,
   HomeRoute: HomeRoute,
+  ImpostazioniRoute: ImpostazioniRoute,
   InteroperabilitaRoute: InteroperabilitaRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
@@ -1244,6 +1285,7 @@ const rootRouteChildren: RootRouteChildren = {
   SicurezzaRoute: SicurezzaRoute,
   StudiLegaliRoute: StudiLegaliRoute,
   TrasparenzaRoute: TrasparenzaRoute,
+  TutorialRoute: TutorialRoute,
   Verifica2faRoute: Verifica2faRoute,
   WarrantCanaryRoute: WarrantCanaryRoute,
   Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute:

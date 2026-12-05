@@ -25,6 +25,7 @@ import { SiteEditionProvider, useSiteEdition } from "@/lib/site-edition-context"
 import consentDefaults from "@/lib/consent-defaults.js?raw";
 import { StartupWelcome } from "@/components/layout/StartupWelcome";
 import { CookieConsent } from "@/components/privacy/CookieConsent";
+import { TutorialDialog } from "@/components/tutorial/Tutorial";
 import { firstRunVisibility } from "@/lib/startup-preferences";
 
 function NotFoundComponent() {
@@ -160,5 +161,5 @@ function FirstRunPanels() {
   const [dismissed, setDismissed] = useState(false);
   const visibility = firstRunVisibility({ pathname, signedIn, accountReady: ready && accountReady, authenticatedPage: matches.some((match) => match.routeId === "/_authenticated") });
   useEffect(() => { if (!signedIn) setDismissed(false); }, [signedIn]);
-  return <><StartupWelcome enabled={visibility.edition} onDismiss={() => setDismissed(true)} /><CookieConsent automatic={visibility.cookies} hidden={visibility.edition && needsChoice && !dismissed} /></>;
+  return <><StartupWelcome enabled={visibility.edition} onDismiss={() => setDismissed(true)} /><CookieConsent automatic={visibility.cookies} hidden={visibility.edition && needsChoice && !dismissed} /><TutorialDialog signedIn={signedIn} accountReady={ready && accountReady} authenticatedPage={visibility.edition} editionPending={needsChoice && !dismissed} /></>;
 }
