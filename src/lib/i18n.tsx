@@ -3,23 +3,15 @@ import { DASH_DICTS } from "@/lib/i18n-dashboard";
 import { useSiteEdition } from "@/lib/site-edition-context";
 import { preferredLanguage } from "@/lib/startup-preferences";
 import { EDITION_DICTS } from "@/lib/i18n-edition";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { LANGUAGE_CATALOG, isRtlLanguage, languageFlag, type LangCode } from "@/lib/languages";
+import { getLocale } from "@/lib/i18n/locale-store";
+import { ensureLocale } from "@/lib/i18n/locales";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-export const LANGUAGES = [
-  { code: "en", flag: "🇬🇧", label: "English" },
-  { code: "zh", flag: "🇨🇳", label: "中文" },
-  { code: "hi", flag: "🇮🇳", label: "हिन्दी" },
-  { code: "es", flag: "🇪🇸", label: "Español" },
-  { code: "fr", flag: "🇫🇷", label: "Français" },
-  { code: "en-US", flag: "🇺🇸", label: "English (US)" },
-  { code: "bn", flag: "🇧🇩", label: "বাংলা" },
-  { code: "pt", flag: "🇵🇹", label: "Português" },
-  { code: "ru", flag: "🇷🇺", label: "Русский" },
-  { code: "de", flag: "🇩🇪", label: "Deutsch" },
-  { code: "it", flag: "🇮🇹", label: "Italiano" },
-] as const;
+/** Lingue dell'interfaccia, dal catalogo condiviso. */
+export const LANGUAGES = LANGUAGE_CATALOG.map((l) => ({ code: l.code, flag: languageFlag(l.code), label: l.label }));
 
-export type LangCode = (typeof LANGUAGES)[number]["code"];
+export type { LangCode };
 
 export const STORAGE_KEY = "mailcripty.lang";
 
@@ -1715,7 +1707,7 @@ export const TRANSLATION_KEYS = Object.keys({
 
 /** Testo di default (da codice) per una lingua/chiave. */
 export function baseTranslation(lang: string, key: string): string {
-  return DICTS[lang]?.[key] ?? DICTS["en"]?.[key] ?? "";
+  return DICTS[lang]?.[key] ?? getLocale(lang)?.core[key] ?? DICTS["en"]?.[key] ?? "";
 }
 
 /** Override caricati dal database (modificabili dal pannello /admin). */
@@ -1743,7 +1735,7 @@ export async function fetchTranslationOverrides(): Promise<Record<string, Dict>>
 
 export function translate(lang: string, key: string, vars?: Record<string, string>): string {
   const raw =
-    OVERRIDES[lang]?.[key] ?? DICTS[lang]?.[key] ?? OVERRIDES["en"]?.[key] ?? DICTS["en"]?.[key] ?? key;
+    OVERRIDES[lang]?.[key] ?? DICTS[lang]?.[key] ?? getLocale(lang)?.core[key] ?? OVERRIDES["en"]?.[key] ?? DICTS["en"]?.[key] ?? key;
   if (!vars) return raw;
   return Object.entries(vars).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`, v), raw);
 }
@@ -1751,15 +1743,7 @@ export function translate(lang: string, key: string, vars?: Record<string, strin
 
 export function detectLang(): LangCode {
   if (typeof navigator === "undefined") return "it";
-  const prefs = [...(navigator.languages ?? []), navigator.language].filter(Boolean);
-  for (const full of prefs) {
-    const exact = LANGUAGES.find((l) => l.code.toLowerCase() === full.toLowerCase())?.code;
-    if (exact) return exact;
-    const base = full.slice(0, 2).toLowerCase();
-    const match = LANGUAGES.find((l) => l.code === base)?.code;
-    if (match) return match;
-  }
-  return "en";
+  return preferredLanguage(null, [...(navigator.languages ?? []), navigator.language].filter(Boolean));
 }
 
 type I18nValue = {
@@ -1774,12 +1758,20 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const { edition, defaultLanguage, mailDomain } = useSiteEdition();
   const [lang, setLangState] = useState<LangCode>(defaultLanguage);
   const [overridesVersion, setOverridesVersion] = useState(0);
+  const request = useRef(0);
+  // Le lingue caricate su richiesta si attivano solo quando i loro testi sono arrivati.
+  const applyLang = useCallback((next: LangCode) => {
+    const id = ++request.current;
+    void ensureLocale(next).then(() => {
+      if (request.current === id) setLangState(next);
+    });
+  }, []);
 
   useEffect(() => {
     let saved: string | null = null;
     try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* Browser language still works without storage. */ }
-    setLangState(preferredLanguage(saved, [...(navigator.languages ?? []), navigator.language].filter(Boolean)));
-  }, []);
+    applyLang(preferredLanguage(saved, [...(navigator.languages ?? []), navigator.language].filter(Boolean)));
+  }, [applyLang]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1796,15 +1788,16 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = isRtlLanguage(lang) ? "rtl" : "ltr";
   }, [lang]);
 
   const setLang = useCallback((l: LangCode) => {
     try { localStorage.setItem(STORAGE_KEY, l); } catch { /* Keep the preference in this tab. */ }
-    setLangState(l);
-  }, []);
+    applyLang(l);
+  }, [applyLang]);
   const t = useCallback(
     (key: string, vars?: Record<string, string>) => {
-      const copy = EDITION_DICTS[lang]?.[key] ?? EDITION_DICTS['en']?.[key];
+      const copy = EDITION_DICTS[lang]?.[key] ?? getLocale(lang)?.edition[key] ?? EDITION_DICTS['en']?.[key];
       if (copy) return copy;
       const text = translate(lang, key, vars);
       return ["auth.signupPitch", "auth.signin", "secure.activateDesc", "secure.activateTitle", "dash.alias"].includes(key)

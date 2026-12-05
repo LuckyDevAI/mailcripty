@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/locale-store";
 const keys = ["welcome", "edition", "choose", "eu", "com", "shared", "continue", "saved", "noticeTitle", "notice", "privacy", "settings", "consentTitle", "analytics", "necessary", "necessaryInfo", "provider", "save", "accept", "reject", "close", "gpc", "counts", "clicks", "policyTitle", "policyIntro", "storageTitle", "storageInfo", "statsTitle", "statsInfo", "choicesTitle", "choicesInfo"] as const;
 type StartupKey = typeof keys[number];
 
@@ -15,5 +16,8 @@ const messages: Record<string, readonly string[]> = {
 };
 
 export function startupText(lang: string, key: StartupKey): string {
-  return (messages[lang === "en-US" ? "en" : lang] ?? messages["en"])?.[keys.indexOf(key)] ?? "";
+  return (messages[lang === "en-US" ? "en" : lang] ?? getLocale(lang)?.startup ?? messages["en"])?.[keys.indexOf(key)] ?? "";
 }
+
+/** Testi inglesi: base per le lingue caricate su richiesta. */
+export const STARTUP_BASE = messages["en"] ?? [];

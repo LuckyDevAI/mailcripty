@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/locale-store";
 // Testi della pagina /professionisti (studi legali, medici, professionisti) in 10 lingue.
 export type ProText = {
   eyebrow: string;
@@ -422,5 +423,5 @@ const bn: ProText = {
 export const PRO_TEXTS: Record<string, ProText> = { it, en, "en-US": en, es, fr, de, pt, ru, zh, hi, bn };
 
 export function proText(lang: string): ProText {
-  return PRO_TEXTS[lang] ?? en;
+  return PRO_TEXTS[lang] ?? getLocale(lang)?.pro ?? en;
 }

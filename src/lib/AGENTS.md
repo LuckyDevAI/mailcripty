@@ -9,3 +9,8 @@
 
 ## Encrypted chat
 - Chat text is browser-encrypted (one AES key wrapped for both parties); peers resolve only via start_chat RPC so Chat ID contacts never see emails.
+
+## Interface languages
+- Keep one language catalog (`src/lib/languages.ts`: codes, native labels, flags, groups, RTL, EUR-Lex code) and derive picker, browser detection and legal links from it, so adding a language is one entry plus its text file.
+- Languages beyond the built-in dictionaries live as one lazy-loaded bundle per language under `src/lib/i18n/<region>/`, registered in the region file; each i18n module reads them through `getLocale` with English fallback, so the initial download does not grow with the number of languages.
+- Switch the active language only after its bundle has loaded, and set the document direction from the catalog, so screens never flash English or the wrong direction.

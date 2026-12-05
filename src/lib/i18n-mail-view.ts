@@ -1,4 +1,5 @@
 import { useI18n } from '@/lib/i18n';
+import { getLocale } from '@/lib/i18n/locale-store';
 
 const it = {
   html: 'HTML', text: 'Solo testo', always: 'Scarica sempre immagini da questo mittente',
@@ -21,7 +22,8 @@ const dictionaries: Record<string, Dict> = {
   hi: { html: 'HTML', text: 'केवल पाठ', always: 'इस प्रेषक की तस्वीरें हमेशा डाउनलोड करें', once: 'तस्वीरें दिखाएँ', block: 'इस प्रेषक की तस्वीरें डाउनलोड करना बंद करें', blocked: 'बाहरी तस्वीरें अवरुद्ध हैं', allowed: 'इस प्रेषक की तस्वीरों की अनुमति है', saved: 'चयन सहेजा गया', error: 'चयन नहीं सहेजा गया। फिर कोशिश करें।', loading: 'HTML लोड हो रहा है…', unavailable: 'मूल HTML उपलब्ध नहीं है', frame: 'ईमेल की HTML सामग्री', privacy: 'तस्वीरें डाउनलोड करने से प्रेषक को पता चल सकता है कि आपने ईमेल खोला है।' },
   bn: { html: 'HTML', text: 'শুধু লেখা', always: 'এই প্রেরকের ছবি সবসময় ডাউনলোড করুন', once: 'ছবি দেখান', block: 'এই প্রেরকের ছবি ডাউনলোড বন্ধ করুন', blocked: 'বাইরের ছবি অবরুদ্ধ', allowed: 'এই প্রেরকের ছবি অনুমোদিত', saved: 'পছন্দ সংরক্ষিত', error: 'পছন্দ সংরক্ষিত হয়নি। আবার চেষ্টা করুন।', loading: 'HTML লোড হচ্ছে…', unavailable: 'মূল HTML পাওয়া যাচ্ছে না', frame: 'ইমেলের HTML বিষয়বস্তু', privacy: 'ছবি ডাউনলোড করলে প্রেরক জানতে পারেন যে আপনি ইমেল খুলেছেন।' },
 };
+export const MAIL_VIEW_BASE = en;
 export function useMailViewText() {
   const { lang } = useI18n();
-  return dictionaries[lang] ?? en;
+  return dictionaries[lang] ?? (getLocale(lang)?.mailView as Dict | undefined) ?? en;
 }

@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/locale-store";
 type Page = { eyebrow: string; title: string; text: string; points: readonly [string, string, string]; badge: string };
 type TutorialCopy = {
   heading: string; intro: string; skip: string; later: string; prev: string; next: string; finish: string;
@@ -53,6 +54,17 @@ const en: TutorialCopy = {
   ],
 };
 
+const fill = (template: string, vars: Record<string, number>) =>
+  template.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ""));
+
 export function tutorialText(lang: string): TutorialCopy {
-  return lang === "it" ? it : en;
+  if (lang === "it") return it;
+  const extra = getLocale(lang)?.tutorial;
+  if (!extra || extra.pages.length !== en.pages.length) return en;
+  return {
+    ...extra,
+    pageOf: (n, total) => fill(extra.pageOf, { n, total }),
+    goTo: (n) => fill(extra.goTo, { n }),
+    pages: extra.pages as unknown as TutorialCopy["pages"],
+  };
 }

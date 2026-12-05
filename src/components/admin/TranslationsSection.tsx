@@ -1,3 +1,4 @@
+import { ensureLocale } from "@/lib/i18n/locales";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, RotateCcw, Save, Search } from "lucide-react";
@@ -27,6 +28,7 @@ export function TranslationsSection() {
 
   const load = useCallback(async (code: LangCode) => {
     setLoading(true);
+    await ensureLocale(code);
     const { data, error } = await supabase
       .from("translation_overrides")
       .select("key, value")

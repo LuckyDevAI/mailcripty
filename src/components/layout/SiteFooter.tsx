@@ -1,3 +1,4 @@
+import { aiActUrl, eurLexLanguage } from "@/lib/languages";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, GraduationCap, Network, ChevronUp, KeyRound, LifeBuoy, Lock, Mail, MonitorDown, ServerOff, ShieldCheck, Sparkles, Globe } from "lucide-react";
@@ -15,9 +16,7 @@ const START_YEAR = 2025;
 
 export function SiteFooter() {
   const { t, lang } = useI18n();
-  const aiActLanguage = ["it", "es", "fr", "pt", "de"].includes(lang)
-    ? lang.toUpperCase()
-    : "EN";
+  const aiActLanguage = eurLexLanguage(lang);
   const [open, setOpen] = useState(false);
   const currentYear = new Date().getFullYear();
   const endYear = Math.max(currentYear + 4, 2030);
@@ -242,7 +241,7 @@ export function SiteFooter() {
               </Link>
             ))}
             <a
-              href={`https://eur-lex.europa.eu/legal-content/${aiActLanguage}/TXT/?uri=CELEX:32024R1689`}
+              href={aiActUrl(lang)}
               hrefLang={aiActLanguage.toLowerCase()}
               target="_blank"
               rel="noopener noreferrer"

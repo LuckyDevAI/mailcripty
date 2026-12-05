@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/locale-store";
 
 /** Testi della sezione "Filtri e regole" in 10 lingue. */
 type K =
@@ -142,9 +143,12 @@ const bn: D = {
 
 const DICTS: Record<string, D> = { it, en, "en-US": en, es, fr, de, pt, ru, zh, hi, bn };
 
+/** Testi inglesi: base per le lingue caricate su richiesta. */
+export const RULES_BASE = en;
+
 export function useRulesText() {
   const { lang } = useI18n();
-  const d = DICTS[lang] ?? en;
+  const d = DICTS[lang] ?? (getLocale(lang)?.rules as D | undefined) ?? en;
   return (key: K, vars?: Record<string, string | number>) =>
     d[key].replace(/\{(\w+)\}/g, (_, v: string) => String(vars?.[v] ?? ""));
 }

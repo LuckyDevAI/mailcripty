@@ -9,9 +9,9 @@ describe("Primo avvio e preferenze", () => {
     expect(preferredLanguage("de", ["it-IT"])).toBe("de");
   });
   it("usa la prima lingua supportata e distingue inglese americano", () => {
-    expect(preferredLanguage(null, ["ja-JP", "fr-CA"])).toBe("fr");
+    expect(preferredLanguage(null, ["xx-XX", "fr-CA"])).toBe("fr");
     expect(preferredLanguage(null, ["en-US"])).toBe("en-US");
-    expect(preferredLanguage(null, ["ja-JP"])).toBe("en");
+    expect(preferredLanguage(null, ["xx-XX"])).toBe("en");
   });
   it("richiede una scelta esplicita .eu o .com senza inferirla dalla lingua", () => {
     expect(parseEditionPreference(null)).toBeNull();

@@ -1,8 +1,9 @@
 import type { SiteEdition } from "@/lib/site-edition";
+import { LANGUAGE_CODES, matchLanguage, type LangCode } from "@/lib/languages";
 
 export const EDITION_PREFERENCE_KEY = "mailcripty.edition";
-export const LANGUAGE_CODES = ["en", "zh", "hi", "es", "fr", "en-US", "bn", "pt", "ru", "de", "it"] as const;
-export type PreferredLanguage = typeof LANGUAGE_CODES[number];
+export { LANGUAGE_CODES };
+export type PreferredLanguage = LangCode;
 
 export function parseEditionPreference(value: string | null): SiteEdition | null {
   return value === "european" || value === "international" ? value : null;
@@ -24,10 +25,8 @@ export function preferredLanguage(saved: string | null, languages: readonly stri
   const stored = LANGUAGE_CODES.find((code) => code === saved);
   if (stored) return stored;
   for (const language of languages) {
-    const exact = LANGUAGE_CODES.find((code) => code.toLowerCase() === language.toLowerCase());
-    if (exact) return exact;
-    const base = LANGUAGE_CODES.find((code) => code === language.split("-")[0]?.toLowerCase());
-    if (base) return base;
+    const match = matchLanguage(language);
+    if (match) return match;
   }
   return "en";
 }
