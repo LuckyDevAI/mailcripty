@@ -208,16 +208,28 @@ export function SiteFooter() {
           <span>{t("footer.euInfra")}</span>
         </div>
 
-        {/* Righe legal: tutte le voci legali su 1 sola riga, sempre visibili */}
-        <div className="mt-3 flex items-center gap-3 text-[11px] text-muted-foreground">
-          <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/70">
+        {/* Collegamenti legali su due righe, con interruzione dopo Blog. */}
+        <div className="mt-3 flex items-start gap-3 text-[11px] text-muted-foreground">
+          <span className="shrink-0 font-mono text-[10px] leading-relaxed uppercase tracking-[0.18em] text-foreground/70">
             {t("footer.legal")}
           </span>
           <nav
             aria-label={t("footer.legal")}
-            className="flex min-w-0 flex-nowrap items-center gap-2.5 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="grid min-w-0 flex-1 gap-2"
           >
-            {legalLinks.map((l) => (
+            <div className="flex min-w-0 items-center gap-2.5 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {legalLinks.slice(0, legalLinks.findIndex((l) => l.to === "/blog") + 1).map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="shrink-0 underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              >
+                {l.label}
+              </Link>
+            ))}
+            </div>
+            <div className="flex min-w-0 items-center gap-2.5 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {legalLinks.slice(legalLinks.findIndex((l) => l.to === "/blog") + 1).map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
@@ -236,6 +248,7 @@ export function SiteFooter() {
               AI EUROPEAN ACT
             </a>
             <CookieSettingsButton compact />
+            </div>
           </nav>
         </div>
       </div>
