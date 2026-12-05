@@ -15,6 +15,9 @@ const START_YEAR = 2025;
 
 export function SiteFooter() {
   const { t, lang } = useI18n();
+  const aiActLanguage = ["it", "es", "fr", "pt", "de"].includes(lang)
+    ? lang.toUpperCase()
+    : "EN";
   const [open, setOpen] = useState(false);
   const currentYear = new Date().getFullYear();
   const endYear = Math.max(currentYear + 4, 2030);
@@ -223,6 +226,15 @@ export function SiteFooter() {
                 {l.label}
               </Link>
             ))}
+            <a
+              href={`https://eur-lex.europa.eu/legal-content/${aiActLanguage}/TXT/?uri=CELEX:32024R1689`}
+              hrefLang={aiActLanguage.toLowerCase()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 underline-offset-2 transition-colors hover:text-foreground hover:underline"
+            >
+              AI EUROPEAN ACT
+            </a>
             <CookieSettingsButton compact />
           </nav>
         </div>
