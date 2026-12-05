@@ -9,6 +9,9 @@
 
 # Roadmap
 
+- [x] Rinominare Datacenter location, impostare UE iniziale e richiedere spunta + OK per Global; chiarire che la preferenza non trasferisce i dati e non elimina automaticamente le tutele GDPR.
+- [x] Verificare annullamento, conferma, riapertura e persistenza nella pagina autenticata: 7 test superati, Annulla/Escape e ritorno UE immediato verificati a 390/627/1280 px, nessun errore; vecchie scelte Global prive di consenso ignorate.
+
 - [x] Ripristinare accesso alla posta per sessioni senza @mailcripty.com e rendere facoltativa la scelta dell’indirizzo; account di prova autenticato con mailcripty_address NULL arriva a /mailcripty dalla home e dal pulsante di continuazione, con Master Password ancora richiesta, nessun errore e 5 test superati.
 
 - [x] Completare Sign in with Apple gestito e accesso email + biometria: pulsante ufficiale, ritorno con MFA obbligatoria, assegnazione @mailcripty.com anche con Apple Private Relay e revoca Apple dopo eliminazione account; 115 test Vitest + 7 Bun superati, build OK, assegnazione/duplicati verificati sul database.

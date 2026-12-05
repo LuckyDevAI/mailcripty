@@ -49,7 +49,7 @@ const en: Dict = {
   "dash.font": "Font",
   "dash.language": "Language",
   "dash.mouseTips": "Mouse Tips",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "Themes",
 
 };
@@ -75,7 +75,7 @@ const it: Dict = {
   "dash.font": "Carattere",
   "dash.language": "Lingua",
   "dash.mouseTips": "Mouse Tips",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "Temi",
 
 };
@@ -101,7 +101,7 @@ const es: Dict = {
   "dash.font": "Fuente",
   "dash.language": "Idioma",
   "dash.mouseTips": "Consejos del ratón",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "Temas",
 
 };
@@ -127,7 +127,7 @@ const fr: Dict = {
   "dash.font": "Police",
   "dash.language": "Langue",
   "dash.mouseTips": "Infobulles",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "Thèmes",
 
 };
@@ -153,7 +153,7 @@ const de: Dict = {
   "dash.font": "Schriftart",
   "dash.language": "Sprache",
   "dash.mouseTips": "Maus-Tipps",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "Designs",
 
 };
@@ -179,7 +179,7 @@ const pt: Dict = {
   "dash.font": "Fonte",
   "dash.language": "Idioma",
   "dash.mouseTips": "Dicas do mouse",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "Temas",
 
 };
@@ -205,7 +205,7 @@ const ru: Dict = {
   "dash.font": "Шрифт",
   "dash.language": "Язык",
   "dash.mouseTips": "Подсказки",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "Темы",
 
 };
@@ -231,7 +231,7 @@ const zh: Dict = {
   "dash.font": "字体",
   "dash.language": "语言",
   "dash.mouseTips": "鼠标提示",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "主题",
 
 };
@@ -257,7 +257,7 @@ const hi: Dict = {
   "dash.font": "फ़ॉन्ट",
   "dash.language": "भाषा",
   "dash.mouseTips": "माउस सुझाव",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "थीम",
 
 };
@@ -283,7 +283,7 @@ const bn: Dict = {
   "dash.font": "ফন্ট",
   "dash.language": "ভাষা",
   "dash.mouseTips": "মাউস টিপস",
-  "dash.dataRegion": "Data location",
+  "dash.dataRegion": "Datacenter location",
   "dash.themes": "থিম",
 
 };
