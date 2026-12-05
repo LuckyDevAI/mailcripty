@@ -8,4 +8,6 @@ export const EU_NORTH: Record<string, LocaleLoader> = {
   "et": () => import("./eu-north/et"),
   "lv": () => import("./eu-north/lv"),
   "lt": () => import("./eu-north/lt"),
+  "nb": () => import("./eu-north/nb"),
+  "is": () => import("./eu-north/is"),
 };

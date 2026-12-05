@@ -8,12 +8,13 @@ import { ASIA_SOUTH } from "@/lib/i18n/asia-south";
 import { SEA_PACIFIC } from "@/lib/i18n/sea-pacific";
 import { MID_EAST } from "@/lib/i18n/mid-east";
 import { AFRICA } from "@/lib/i18n/africa";
+import { AMERICAS } from "@/lib/i18n/americas";
 import { CONSTRUCTED } from "@/lib/i18n/constructed";
 
 /** Lingue caricate su richiesta, raggruppate per area: ogni lingua è un file scaricato solo quando viene scelta. */
 export const LOCALE_LOADERS: Record<string, LocaleLoader> = {
   ...EU_NORTH, ...EU_CENTRAL, ...EU_SOUTH, ...EU_EAST,
-  ...ASIA_EAST, ...ASIA_SOUTH, ...SEA_PACIFIC, ...MID_EAST, ...AFRICA, ...CONSTRUCTED,
+  ...ASIA_EAST, ...ASIA_SOUTH, ...SEA_PACIFIC, ...MID_EAST, ...AFRICA, ...AMERICAS, ...CONSTRUCTED,
 };
 
 const pending: Record<string, Promise<void>> = {};

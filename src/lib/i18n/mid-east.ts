@@ -5,4 +5,5 @@ export const MID_EAST: Record<string, LocaleLoader> = {
   "ar": () => import("./mid-east/ar"),
   "fa": () => import("./mid-east/fa"),
   "tr": () => import("./mid-east/tr"),
+  "he": () => import("./mid-east/he"),
 };

@@ -7,4 +7,7 @@ export const EU_SOUTH: Record<string, LocaleLoader> = {
   "hr": () => import("./eu-south/hr"),
   "sl": () => import("./eu-south/sl"),
   "ga": () => import("./eu-south/ga"),
+  "ca": () => import("./eu-south/ca"),
+  "sq": () => import("./eu-south/sq"),
+  "la": () => import("./eu-south/la"),
 };

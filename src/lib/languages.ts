@@ -1,9 +1,9 @@
 /**
  * Catalogo unico delle lingue dell'interfaccia: 24 lingue ufficiali UE,
- * le lingue più parlate al mondo, Esperanto e Klingon.
+ * le lingue più parlate al mondo, varianti regionali, Latino, Esperanto e Klingon.
  * Modulo senza dizionari: può essere importato ovunque senza peso.
  */
-export type LanguageGroup = "europe" | "asia" | "mideast-africa" | "constructed";
+export type LanguageGroup = "europe" | "americas" | "asia" | "mideast-africa" | "constructed";
 
 type Entry = {
   code: string;
@@ -44,8 +44,16 @@ export const LANGUAGE_CATALOG = [
   { code: "ga", label: "Gaeilge", country: "ie", group: "europe", eurLex: "GA" },
   { code: "uk", label: "Українська", country: "ua", group: "europe" },
   { code: "ru", label: "Русский", country: "ru", group: "europe" },
+  { code: "nb", label: "Norsk bokmål", country: "no", group: "europe" },
+  { code: "is", label: "Íslenska", country: "is", group: "europe" },
+  { code: "ca", label: "Català", country: "ad", group: "europe" },
+  { code: "sq", label: "Shqip", country: "al", group: "europe" },
+  { code: "la", label: "Latina", country: "va", group: "europe" },
+  { code: "pt-BR", label: "Português (Brasil)", country: "br", group: "americas" },
+  { code: "es-419", label: "Español (Latinoamérica)", country: "mx", group: "americas" },
   { code: "zh", label: "中文", country: "cn", group: "asia" },
   { code: "zh-TW", label: "繁體中文", country: "tw", group: "asia" },
+  { code: "zh-HK", label: "繁體中文（香港）", country: "hk", group: "asia" },
   { code: "ja", label: "日本語", country: "jp", group: "asia" },
   { code: "ko", label: "한국어", country: "kr", group: "asia" },
   { code: "vi", label: "Tiếng Việt", country: "vn", group: "asia" },
@@ -70,6 +78,7 @@ export const LANGUAGE_CATALOG = [
   { code: "fil", label: "Filipino", country: "ph", group: "asia" },
   { code: "ar", label: "العربية", country: "sa", group: "mideast-africa", rtl: true },
   { code: "fa", label: "فارسی", country: "ir", group: "mideast-africa", rtl: true },
+  { code: "he", label: "עברית", country: "il", group: "mideast-africa", rtl: true },
   { code: "tr", label: "Türkçe", country: "tr", group: "mideast-africa" },
   { code: "sw", label: "Kiswahili", country: "tz", group: "mideast-africa" },
   { code: "ha", label: "Hausa", country: "ng", group: "mideast-africa" },
@@ -86,6 +95,7 @@ export const LANGUAGE_CODES = LANGUAGE_CATALOG.map((l) => l.code) as readonly La
 
 export const LANGUAGE_GROUPS: readonly { id: LanguageGroup; label: string }[] = [
   { id: "europe", label: "Europe" },
+  { id: "americas", label: "Americas" },
   { id: "asia", label: "Asia" },
   { id: "mideast-africa", label: "Middle East & Africa" },
   { id: "constructed", label: "Esperanto & Klingon" },
@@ -115,7 +125,10 @@ export function languageFlag(code: string): string {
 }
 
 /** Codici del browser che non coincidono con quelli del catalogo. */
-const ALIASES: Record<string, LangCode> = { tl: "fil", nb: "da", "zh-hk": "zh-TW", "zh-mo": "zh-TW", "zh-hant": "zh-TW" };
+const ALIASES: Record<string, LangCode> = {
+  tl: "fil", no: "nb", nn: "nb", iw: "he", "zh-mo": "zh-HK", "zh-hant": "zh-TW",
+  ...Object.fromEntries(["mx", "ar", "co", "cl", "pe", "ve", "ec", "gt", "cu", "bo", "do", "hn", "py", "sv", "ni", "cr", "pa", "uy", "us"].map((c) => [`es-${c}`, "es-419" as const])),
+};
 
 /** Lingua del catalogo corrispondente a un codice del browser, o null. */
 export function matchLanguage(tag: string): LangCode | null {

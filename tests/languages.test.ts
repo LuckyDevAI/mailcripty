@@ -8,15 +8,18 @@ const codes = LANGUAGE_CATALOG.map((l) => l.code as string);
 const EU_24 = ["bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "ga", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv"];
 
 describe("Lingue dell'interfaccia", () => {
-  it("offre 60 lingue più l'inglese americano", () => {
-    expect(new Set(codes).size).toBe(61);
-    expect(codes.filter((c) => c !== "en-US")).toHaveLength(60);
+  it("offre 70 lingue e varianti", () => {
+    expect(new Set(codes).size).toBe(70);
+    expect(codes).toHaveLength(70);
+  });
+  it("comprende Latino, Norvegese, Ebraico, Catalano, Islandese, Albanese e le varianti di Brasile, Hong Kong e America Latina", () => {
+    for (const code of ["la", "nb", "he", "ca", "is", "sq", "pt-BR", "zh-HK", "es-419"]) expect(codes).toContain(code);
   });
   it("comprende le 24 lingue ufficiali UE, Esperanto e Klingon", () => {
     for (const code of [...EU_24, "eo", "tlh"]) expect(codes).toContain(code);
   });
-  it("scrive da destra a sinistra solo arabo, urdu e persiano", () => {
-    expect(codes.filter(isRtlLanguage).sort()).toEqual(["ar", "fa", "ur"]);
+  it("scrive da destra a sinistra solo arabo, ebraico, persiano e urdu", () => {
+    expect(codes.filter(isRtlLanguage).sort()).toEqual(["ar", "fa", "he", "ur"]);
   });
   it("apre l'AI Act nella lingua scelta per le 24 lingue UE, in inglese per le altre", () => {
     expect(codes.filter((c) => eurLexLanguage(c) !== "EN").sort()).toEqual(EU_24.filter((c) => c !== "en").sort());
@@ -25,7 +28,14 @@ describe("Lingue dell'interfaccia", () => {
   });
   it("riconosce la lingua del browser tra quelle nuove", () => {
     expect(preferredLanguage(null, ["sv-SE"])).toBe("sv");
-    expect(preferredLanguage(null, ["zh-HK"])).toBe("zh-TW");
+    expect(preferredLanguage(null, ["zh-HK"])).toBe("zh-HK");
+    expect(preferredLanguage(null, ["zh-Hant"])).toBe("zh-TW");
+    expect(preferredLanguage(null, ["pt-BR"])).toBe("pt-BR");
+    expect(preferredLanguage(null, ["pt-PT"])).toBe("pt");
+    expect(preferredLanguage(null, ["es-MX"])).toBe("es-419");
+    expect(preferredLanguage(null, ["es-ES"])).toBe("es");
+    expect(preferredLanguage(null, ["no"])).toBe("nb");
+    expect(preferredLanguage(null, ["he-IL"])).toBe("he");
     expect(preferredLanguage(null, ["zh-CN"])).toBe("zh");
     expect(preferredLanguage(null, ["tl-PH"])).toBe("fil");
     expect(preferredLanguage("tlh", ["it-IT"])).toBe("tlh");
