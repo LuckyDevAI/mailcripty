@@ -103,3 +103,6 @@
 
 - [x] Reindirizzare in modo permanente mailcripty.eu, www.mailcripty.eu e www.mailcripty.com verso https://mailcripty.com, mantenendo le caselle email e gli indirizzi di servizio (WKD, MTA-STS) attivi sui propri domini.
 - [x] Verificare il reindirizzamento nel server di sviluppo: 301 con percorso e parametri conservati, endpoint WKD e MTA-STS non reindirizzati, localhost invariato; 14 test superati, build OK.
+
+- [x] Aggiungere e verificare compilazione e modifica dei dati fiscali in Impostazioni → Fatture: 7 test superati, salvataggio/ricarica/ripristino nel browser con richieste fiscali simulate a 1280 e 429 px; campi Paddle business/address verificati nei test. Nessuna modifica ai dati reali dell’account.
+- [ ] Verificare la fattura PDF emessa da Paddle dopo un pagamento reale con dati aziendali — richiede un acquisto dell’utente.

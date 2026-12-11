@@ -12,7 +12,8 @@ export function usePaddleCheckout() {
     customerEmail?: string | undefined;
     customData?: Record<string, string>;
     successUrl?: string;
-    address?: { countryCode: string; postalCode?: string };
+    address?: { countryCode: string; postalCode?: string; firstLine?: string; city?: string; region?: string };
+    business?: { name: string; taxIdentifier: string };
   }) => {
     if (isMobileApp() || isDesktopApp()) throw new Error("I pagamenti sono disponibili solo nel browser.");
     if (!isCheckoutOrigin(window.location.origin)) {
@@ -27,7 +28,7 @@ export function usePaddleCheckout() {
       window.Paddle.Checkout.open({
         items: [{ priceId: paddlePriceId, quantity: options.quantity ?? 1 }],
         customer: options.customerEmail
-          ? { email: options.customerEmail, ...(options.address ? { address: options.address } : {}) }
+          ? { email: options.customerEmail, ...(options.address ? { address: options.address } : {}), ...(options.business ? { business: options.business } : {}) }
           : undefined,
         customData: options.customData,
         settings: {

@@ -15,6 +15,7 @@ import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { isDesktopApp, isIOSApp, isMobileApp, openPlansInBrowser } from "@/lib/platform";
 import { iosOfferText } from "@/lib/ios-pricing";
 import { SUPPORT_CHAT_EVENT } from "@/components/support/SupportChat";
+import { billingCheckoutFields } from "@/components/billing/billing-data";
 import { BillingDetailsDialog, type BillingData } from "@/components/billing/BillingDetailsDialog";
 import { useSiteEdition } from "@/lib/site-edition-context";
 
@@ -139,7 +140,7 @@ function PricingPage() {
           taxCode: billing.tax_code,
           vatNumber: billing.vat_number,
         },
-        address: { countryCode: billing.country, postalCode: billing.postal_code },
+        ...billingCheckoutFields(billing),
       });
     } catch (e) {
       toast.error("Checkout non disponibile", {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { z } from "zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,68 +10,13 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 
-export type BillingData = {
-  customer_type: "privato" | "azienda";
-  full_name: string;
-  company_name: string;
-  tax_code: string;
-  vat_number: string;
-  sdi_code: string;
-  pec: string;
-  address: string;
-  postal_code: string;
-  city: string;
-  province: string;
-  country: string;
-};
-
-const EMPTY: BillingData = {
-  customer_type: "privato",
-  full_name: "",
-  company_name: "",
-  tax_code: "",
-  vat_number: "",
-  sdi_code: "",
-  pec: "",
-  address: "",
-  postal_code: "",
-  city: "",
-  province: "",
-  country: "IT",
-};
-
-const s = (max: number) => z.string().trim().max(max);
-const schema = z
-  .object({
-    customer_type: z.enum(["privato", "azienda"]),
-    full_name: s(120).min(2, "Inserisci nome e cognome"),
-    company_name: s(160),
-    tax_code: s(20),
-    vat_number: s(20),
-    sdi_code: s(7),
-    pec: s(160).refine((v) => !v || z.string().email().safeParse(v).success, "PEC non valida"),
-    address: s(200).min(3, "Inserisci l'indirizzo"),
-    postal_code: s(12).min(3, "CAP non valido"),
-    city: s(100).min(2, "Inserisci la città"),
-    province: s(40),
-    country: s(2).regex(/^[A-Za-z]{2}$/, "Paese: codice di 2 lettere (es. IT)"),
-  })
-  .superRefine((d, ctx) => {
-    const it = d.country.toUpperCase() === "IT";
-    if (d.customer_type === "azienda") {
-      if (!d.company_name) ctx.addIssue({ code: "custom", path: ["company_name"], message: "Inserisci la ragione sociale" });
-      if (!d.vat_number) ctx.addIssue({ code: "custom", path: ["vat_number"], message: "Inserisci la Partita IVA" });
-      if (it && !d.sdi_code && !d.pec)
-        ctx.addIssue({ code: "custom", path: ["sdi_code"], message: "Inserisci codice SDI o PEC" });
-    } else if (it && !/^[A-Za-z0-9]{16}$/.test(d.tax_code)) {
-      ctx.addIssue({ code: "custom", path: ["tax_code"], message: "Codice fiscale di 16 caratteri" });
-    }
-  });
+import type { Database } from "@/integrations/supabase/types";
+import { EMPTY, billingFromRow, billingSchema, type BillingData } from "./billing-data";
+export type { BillingData } from "./billing-data";
 
 export function BillingDetailsDialog({
   open,
@@ -79,41 +24,49 @@ export function BillingDetailsDialog({
   userId,
   planName,
   onConfirmed,
+  embedded = false,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   userId: string;
-  planName: string;
+  planName?: string;
+  embedded?: boolean;
   onConfirmed: (data: BillingData) => void;
 }) {
   const [data, setData] = useState<BillingData>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
+  const queryKey = ["billing-profile", userId];
+  const profile = useQuery({
+    queryKey,
+    enabled: open && !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("billing_profiles").select("*").eq("user_id", userId).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const save = useMutation({
+    mutationFn: async (row: Database["public"]["Tables"]["billing_profiles"]["Insert"]) => {
+      const { error } = await supabase.from("billing_profiles").upsert(row);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
+  const saving = save.isPending;
 
   useEffect(() => {
-    if (!open) return;
-    void supabase
-      .from("billing_profiles")
-      .select("*")
-      .eq("user_id", userId)
-      .maybeSingle()
-      .then(({ data: row }) => {
-        if (!row) return;
-        const r = row as Record<string, unknown>;
-        const next = { ...EMPTY };
-        (Object.keys(EMPTY) as (keyof BillingData)[]).forEach((k) => {
-          if (typeof r[k] === "string") (next as Record<string, string>)[k] = r[k] as string;
-        });
-        setData(next);
-      });
-  }, [open, userId]);
+    if (!open || !profile.isSuccess) return;
+    setData(billingFromRow(profile.data));
+    setErrors({});
+  }, [open, profile.data, profile.isSuccess]);
 
   const set = (k: keyof BillingData) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setData((d) => ({ ...d, [k]: e.target.value }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse(data);
+    const parsed = billingSchema.safeParse(data);
     if (!parsed.success) {
       const errs: Record<string, string> = {};
       parsed.error.issues.forEach((i) => (errs[String(i.path[0])] ??= i.message));
@@ -121,7 +74,6 @@ export function BillingDetailsDialog({
       return;
     }
     setErrors({});
-    setSaving(true);
     const d = parsed.data;
     const row = {
       user_id: userId,
@@ -138,41 +90,39 @@ export function BillingDetailsDialog({
       province: d.province || null,
       country: d.country.toUpperCase(),
     };
-    const { error } = await supabase.from("billing_profiles").upsert(row);
-    setSaving(false);
-    if (error) {
-      toast.error("Impossibile salvare i dati di fatturazione", { description: error.message });
-      return;
+    try {
+      await save.mutateAsync(row);
+      if (embedded) toast.success("Dati fiscali salvati");
+      else onOpenChange(false);
+      onConfirmed({ ...d, country: row.country });
+    } catch {
+      toast.error("Impossibile salvare i dati di fatturazione. Riprova.");
     }
-    onOpenChange(false);
-    onConfirmed({ ...d, country: row.country });
   };
 
   const field = (k: keyof BillingData, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div className="space-y-1">
       <Label htmlFor={`bill-${k}`}>{label}</Label>
-      <Input id={`bill-${k}`} value={data[k]} onChange={set(k)} {...props} />
+      <Input id={`bill-${k}`} value={data[k]} disabled={saving} onChange={set(k)} {...props} />
       {errors[k] && <p className="text-xs text-destructive">{errors[k]}</p>}
     </div>
   );
 
   const az = data.customer_type === "azienda";
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Dati per fattura / ricevuta</DialogTitle>
-          <DialogDescription>
-            Piano {planName}: inserisci i tuoi dati fiscali e l'indirizzo. Li useremo per emettere il documento.
-          </DialogDescription>
-        </DialogHeader>
+  const form = profile.isPending ? (
+    <p role="status" className="py-4 text-sm">Caricamento dati fiscali…</p>
+  ) : profile.isError ? (
+    <div className="space-y-2"><p role="alert">Impossibile caricare i dati fiscali.</p><Button onClick={() => void profile.refetch()}>Riprova</Button></div>
+  ) : (
         <form onSubmit={submit} className="space-y-4">
           <div className="grid grid-cols-2 gap-2">
             {(["privato", "azienda"] as const).map((t) => (
               <Button
                 key={t}
                 type="button"
+                disabled={saving}
+                className="h-auto min-h-10 whitespace-normal"
                 variant={data.customer_type === t ? "default" : "outline"}
                 onClick={() => setData((d) => ({ ...d, customer_type: t }))}
               >
@@ -183,7 +133,7 @@ export function BillingDetailsDialog({
           {field("full_name", "Nome e cognome *", { autoComplete: "name" })}
           {az && field("company_name", "Ragione sociale *", { autoComplete: "organization" })}
           <div className="grid grid-cols-2 gap-3">
-            {field("tax_code", az ? "Codice fiscale" : "Codice fiscale *")}
+            {field("tax_code", data.country.toUpperCase() === "IT" ? "Codice fiscale *" : "Codice fiscale")}
             {az && field("vat_number", "Partita IVA *")}
           </div>
           {az && (
@@ -196,18 +146,34 @@ export function BillingDetailsDialog({
           <div className="grid grid-cols-3 gap-3">
             {field("postal_code", "CAP *", { autoComplete: "postal-code" })}
             {field("city", "Città *", { autoComplete: "address-level2" })}
-            {field("province", "Provincia", { maxLength: 40 })}
+            {field("province", az ? "Provincia / Regione *" : "Provincia", { maxLength: 40 })}
           </div>
           {field("country", "Paese (codice, es. IT) *", { maxLength: 2 })}
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Annulla
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" disabled={saving} variant="ghost" onClick={() => { if (embedded) { setData(billingFromRow(profile.data)); setErrors({}); } else onOpenChange(false); }}>
+              {embedded ? "Ripristina dati salvati" : "Annulla"}
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving && <Loader2 className="size-4 animate-spin" />} Continua al pagamento
+              {saving && <Loader2 className="size-4 animate-spin" />} {embedded ? "Salva dati fiscali" : "Continua al pagamento"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
+  );
+  if (embedded) return <div className="mt-4 space-y-4">
+    <p className="text-sm text-muted-foreground">Inserisci i dati ufficiali del professionista o della società, anche durante la prova gratuita. Puoi aggiornarli prima del prossimo acquisto. Le modifiche non cambiano le fatture già emesse.</p>
+    <p className="text-xs text-muted-foreground">Il salvataggio non certifica la validità fiscale della Partita IVA e non invia fatture tramite SDI.</p>
+    {form}
+  </div>;
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Dati per fattura / ricevuta</DialogTitle>
+          <DialogDescription>
+            Piano {planName}: inserisci i tuoi dati fiscali e l'indirizzo. Li useremo per emettere il documento.
+          </DialogDescription>
+        </DialogHeader>
+        {form}
       </DialogContent>
     </Dialog>
   );

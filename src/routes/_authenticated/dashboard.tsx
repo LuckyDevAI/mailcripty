@@ -14,6 +14,7 @@ import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
 import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
+import { BillingDetailsDialog } from "@/components/billing/BillingDetailsDialog";
 import { InvoicesSection } from "@/components/billing/InvoicesSection";
 import { MouseTipsSettingsSection, ThemeSettingsSection } from "@/components/settings/SettingsDialog";
 import { DataRegionSettingsSection } from "@/components/settings/DataRegionSection";
@@ -567,6 +568,9 @@ function DashboardPage() {
       labelKey: "dash.invoices",
       body: (
         <>
+            <h3 className="font-semibold">Dati fiscali / Partita IVA</h3>
+            {userId && <BillingDetailsDialog embedded open userId={userId} onOpenChange={() => {}} onConfirmed={() => {}} />}
+            <hr className="my-6 border-border" />
             <InvoicesSection bare />
         </>
       ),
