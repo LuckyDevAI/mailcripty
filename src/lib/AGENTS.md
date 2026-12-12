@@ -18,3 +18,4 @@
 ## Scheduled jobs
 - Scheduled HTTP callbacks authenticate only through the generated `authenticateCronRequest` helper and managed schedules, never a bearer written in migrations or app secrets, so the credential can rotate without code changes.
 - Time rules of the mail job live in `mail-cron-rules.ts` and must cover the gap until the next run (night pause included), because the job no longer runs every minute.
+- Mail job timing follows Italian local time through paired winter/summer managed schedules toggled by the daily SQL job `mailcripty-ora-legale`; add or renumber a seasonal schedule only together with that job's id list, and keep every scheduled job inside the 09:10–23:50 Europe/Rome window so the database can sleep at night.
