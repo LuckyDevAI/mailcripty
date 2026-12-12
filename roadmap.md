@@ -106,3 +106,7 @@
 
 - [x] Aggiungere e verificare compilazione e modifica dei dati fiscali in Impostazioni → Fatture: 7 test superati, salvataggio/ricarica/ripristino nel browser con richieste fiscali simulate a 1280 e 429 px; campi Paddle business/address verificati nei test. Nessuna modifica ai dati reali dell’account.
 - [ ] Verificare la fattura PDF emessa da Paddle dopo un pagamento reale con dati aziendali — richiede un acquisto dell’utente.
+
+- [x] Aggiornare le dipendenze alte/critiche correggibili senza aggiungere o rimuovere dipendenze dirette: MCP, DOMPurify, postal-mime, Zod, Electron, Vite e dipendenze indirette cross-spawn, body-parser, undici e ws. Scansione produzione senza alte/critiche; aggiornati entrambi i lockfile.
+- [x] Verificare compilazione di produzione e accesso: build riuscita, 38 test superati, rifiuto credenziali non valide e sessione autorizzata fino alla richiesta Master Password verificati nel browser. OAuth Apple reale e accesso con password valida non esercitati.
+- [ ] Eliminare la vulnerabilità alta residua di tar negli strumenti nativi — bloccata dai vincoli ^7 dei pacchetti Capacitor CLI, app-builder-lib e node-gyp; serve una catena compatibile con tar >=8.0.2, senza forzare override o migrazioni native fuori ambito. Vulnerabilità moderate lasciate fuori dall’intervento richiesto.
