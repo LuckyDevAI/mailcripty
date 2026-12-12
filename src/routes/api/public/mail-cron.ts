@@ -1,21 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+import {
+  autoreplySince,
+  reminderDue,
+  reminderLookaheadMinutes,
+  storageCheckDue,
+} from "@/lib/mail-cron-rules";
 
 // Consegna i messaggi programmati e invia i promemoria del calendario.
-// Chiamato ogni minuto da un'attività pianificata del database con bearer segreto.
+// Chiamato ogni 10 minuti (pausa notturna) da attività pianificate gestite: la credenziale
+// è della piattaforma, mai scritta nel codice o nelle migrazioni.
 export const Route = createFileRoute("/api/public/mail-cron")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secrets = [
-          process.env["CRON_SHARED_SECRET"],
-          process.env["MAIL_CRON_SECRET"],
-          process.env["MAIL_CRON_SECRET_V2"],
-        ].filter(Boolean) as string[];
-        if (secrets.length === 0)
-          return new Response("Server configuration error", { status: 500 });
-        const auth = request.headers.get("authorization") ?? "";
-        if (!secrets.some((s) => auth === `Bearer ${s}`))
-          return new Response("Unauthorized", { status: 401 });
+        const authFailure = await authenticateCronRequest(request);
+        if (authFailure) return authFailure;
+        const lookahead = reminderLookaheadMinutes(await request.json().catch(() => null));
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
@@ -79,8 +80,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           .limit(100);
 
         for (const ev of events ?? []) {
-          const fireAt = new Date(ev.starts_at).getTime() - (ev.reminder_minutes ?? 0) * 60_000;
-          if (Date.now() < fireAt) continue;
+          if (!reminderDue(ev.starts_at, ev.reminder_minutes ?? 0, Date.now(), lookahead)) continue;
           try {
             const { data: moderation } = await supabaseAdmin
               .from("account_moderation")
@@ -171,7 +171,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           if (from && Date.now() < from) continue;
           if (until && Date.now() > until) continue;
 
-          const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+          const since = autoreplySince(Date.now(), s.autoreply_from);
           const { data: incoming } = await supabaseAdmin
             .from("messages")
             .select("id, sender_id, sender_email, recipient_email, is_encrypted")
@@ -241,7 +241,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
 
         // 5. Avviso spazio all'80% (controllo orario, max 1 email a settimana)
         let storageWarnings = 0;
-        if (new Date().getUTCMinutes() === 0) {
+        if (storageCheckDue(new Date())) {
           try {
             const { data: over } = await supabaseAdmin.rpc("users_over_storage_threshold", { _threshold: 0.8 });
             const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
