@@ -26,3 +26,7 @@
 ## Public support
 - Guest support verifies Turnstile fail-closed, binds signed sessions to the caller, rate-limits atomically in Cloud and accepts only signed assistant history; no mailbox data enters the prompt.
 - Support notices load one locale JSON on demand; replies follow the question language and never expose support emails or ask for credentials.
+
+## Server-assigned identity and shared signals
+- Profile email, MailCripty address and creation date, attachment size/path/owner and a message's spam fields are guarded by database triggers: change them only from server code with the admin client, because they decide mail routing, plan access, quota and other users' spam filtering.
+- Shared spam reputation learns only from the recipient of a message, once per message; imported secure-link conversations never carry the original sender's account id, because the server cannot verify re-encrypted content.

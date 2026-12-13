@@ -260,6 +260,13 @@
       "when": 1797157596263,
       "tag": "0036_support_server_only_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797183079278,
+      "tag": "0037_harden_spam_profile_attachment_guards",
+      "breakpoints": true
     }
   ]
 }

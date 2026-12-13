@@ -49,6 +49,12 @@ export const createSecureThread = createServerFn({ method: 'POST' })
       throw new Error('Account sospeso o posta congelata: invio non consentito.')
     }
 
+    // Come per ogni altro invio: serve la prova o un piano attivo.
+    const { data: mailAccess, error: accessError } = await supabase.rpc('my_mail_access')
+    if (accessError || mailAccess !== true) {
+      throw new Error('Prova gratuita non attiva: avvia la prova di 30 giorni o il piano Pro per continuare.')
+    }
+
     const { resolveOwnedSender } = await import('@/lib/sender-addresses.server')
     const senderAddress = await resolveOwnedSender(supabase, userId, data.from)
 
@@ -300,14 +306,36 @@ export const importSecureThreadToInbox = createServerFn({ method: 'POST' })
     // Solo il destinatario del link può importare la conversazione, e una sola volta.
     const recipient = String(thread.recipient_email ?? '').toLowerCase()
     const { data: recipientOwner, error: ownerError } = await supabaseAdmin.rpc('resolve_inbound_recipient', { _address: recipient })
-    if (ownerError || recipientOwner !== userId || (thread.guest_user_id && thread.guest_user_id !== userId)) {
+    if (ownerError || recipientOwner !== userId || thread.guest_user_id) {
+      return { ok: false as const, imported: 0 }
+    }
+
+    // Non si importano più messaggi di quanti ne contiene la cassetta.
+    const { count: stored, error: countError } = await supabaseAdmin
+      .from('secure_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('thread_id', thread.id)
+    if (countError || data.messages.length > (stored ?? 0)) {
+      return { ok: false as const, imported: 0 }
+    }
+
+    // Prenotazione atomica: una seconda importazione trova la cassetta già usata.
+    const { data: claimed, error: claimError } = await supabaseAdmin
+      .from('secure_threads')
+      .update({ guest_user_id: userId })
+      .eq('id', thread.id)
+      .is('guest_user_id', null)
+      .select('id')
+    if (claimError || (claimed ?? []).length !== 1) {
       return { ok: false as const, imported: 0 }
     }
 
     if (data.messages.length > 0) {
+      // Il contenuto è ricifrato da chi importa e il server non può verificarne l'autore:
+      // la copia appartiene solo alla casella di chi importa, mai all'account del mittente.
       const { error } = await supabaseAdmin.from('messages').insert(
         data.messages.map((m) => ({
-          sender_id: thread.sender_id,
+          sender_id: null,
           recipient_id: userId,
           sender_email: thread.sender_address as string,
           recipient_email: address,
@@ -319,13 +347,11 @@ export const importSecureThreadToInbox = createServerFn({ method: 'POST' })
           status: 'sent',
         })),
       )
-      if (error) throw new Error(error.message)
+      if (error) {
+        await supabaseAdmin.from('secure_threads').update({ guest_user_id: null }).eq('id', thread.id)
+        throw new Error(error.message)
+      }
     }
-
-    await supabaseAdmin
-      .from('secure_threads')
-      .update({ guest_user_id: userId })
-      .eq('id', thread.id)
 
     return { ok: true as const, imported: data.messages.length }
   })

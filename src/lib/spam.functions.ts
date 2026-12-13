@@ -17,7 +17,9 @@ export const reportSpam = createServerFn({ method: 'POST' })
       .select('id, sender_email, recipient_id')
       .eq('id', data.messageId)
       .maybeSingle()
-    if (error || !msg) throw new Error('Messaggio non trovato')
+    const reported = msg as { sender_email: string; recipient_id: string | null } | null
+    // Solo chi ha ricevuto il messaggio può segnalarlo: la reputazione è condivisa.
+    if (error || !reported || reported.recipient_id !== userId) throw new Error('Messaggio non trovato')
 
     await supabase
       .from('messages')
@@ -25,6 +27,16 @@ export const reportSpam = createServerFn({ method: 'POST' })
       .eq('id', data.messageId)
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    // Una segnalazione per messaggio: ripeterla non pesa di nuovo sulla reputazione condivisa.
+    const { data: previous, error: previousError } = await supabaseAdmin
+      .from('spam_feedback')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('message_id', data.messageId)
+      .eq('verdict', 'spam')
+      .limit(1)
+    if (previousError || (previous ?? []).length > 0) return { ok: true }
+
     const { data: fb } = await supabaseAdmin
       .from('spam_feedback')
       .insert({

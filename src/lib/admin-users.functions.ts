@@ -46,6 +46,8 @@ export const adminSetPlan = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     const ctx = context as never as Ctx
     const admin = await assertAdmin(ctx)
+    // Un amministratore non può assegnarsi da solo un piano a pagamento.
+    if (data.userId === ctx.userId && data.tier !== 'free') throw new Error('Non puoi assegnare un piano a pagamento a te stesso')
     const expires = data.tier === 'free' ? null : data.expiresAt
     const { error } = await admin.from('user_plans').upsert({ user_id: data.userId, plan: data.tier, expires_at: expires }, { onConflict: 'user_id' })
     if (error) throw new Error(error.message)

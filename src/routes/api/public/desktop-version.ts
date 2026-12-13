@@ -59,6 +59,9 @@ type Pkg = {
   signatures: string[];
 };
 
+// Link di download brevi: una versione ritirata smette di essere scaricabile entro un'ora.
+const SIGNED_URL_SECONDS = 60 * 60;
+
 /** Release pubblicata manualmente dal pannello /admin/versioni (se presente). */
 async function manualRelease(): Promise<{
   version: string;
@@ -86,7 +89,7 @@ async function manualRelease(): Promise<{
     for (const row of rows) {
       const { data: signed } = await supabaseAdmin.storage
         .from("desktop-releases")
-        .createSignedUrl(row.object_path, 60 * 60 * 24 * 7);
+        .createSignedUrl(row.object_path, SIGNED_URL_SECONDS);
       if (!signed?.signedUrl) continue;
       const extra = Array.isArray((row as { signatures?: unknown }).signatures)
         ? ((row as { signatures?: string[] }).signatures ?? [])
