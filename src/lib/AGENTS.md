@@ -1,5 +1,8 @@
 # Lib
 
+## Datacenter preference
+- Require fresh local decryption of the account's encrypted private key before Global consent; discard the key and reset verification on cancellation, so this preference never unlocks the mailbox or claims to move data.
+
 ## Shared aliases
 - Share an alias by assigning its owner row to approved managers; inbound delivery and sent replies are stored as one per-member copy encrypted with each member's key, so sharing never exposes another user's private key.
 - Internal shared-alias delivery discovers exact-address public keys and atomically stores browser-encrypted copies after revalidating membership, keys and sender; inbox-only peer rows avoid duplicate Sent items and carry their own attachments and schedule.

@@ -9,6 +9,8 @@
 
 # Roadmap
 
+- [x] Richiedere Master Password corretta e seconda conferma con spunta + OK per il passaggio Europa → Global: 13 test superati, password errata/annullamento/ricarica/ritorno UE e finestra a 479 px verificati nel browser con chiave cifrata sintetica e sola lettura profilo simulata. Nessuna chiave reale modificata, nessun trasferimento dati.
+
 - [x] Rinominare Datacenter location, impostare UE iniziale e richiedere spunta + OK per Global; chiarire che la preferenza non trasferisce i dati e non elimina automaticamente le tutele GDPR.
 - [x] Verificare annullamento, conferma, riapertura e persistenza nella pagina autenticata: 7 test superati, Annulla/Escape e ritorno UE immediato verificati a 390/627/1280 px, nessun errore; vecchie scelte Global prive di consenso ignorate.
 

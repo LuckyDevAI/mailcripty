@@ -415,7 +415,7 @@ function DashboardPage() {
       id: "dataRegion",
       icon: MapPin,
       labelKey: "dash.dataRegion",
-      body: <DataRegionSettingsSection />,
+      body: <DataRegionSettingsSection userId={userId} />,
     },
     {
       id: "temi",
