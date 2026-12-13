@@ -1,0 +1,9 @@
+{
+  "intro": "Jestem asystentem AI MailCripty. Możesz zadawać mi pytania bez logowania. Nigdy nie udostępniaj tutaj haseł, kodów odzyskiwania ani poufnych wiadomości e-mail.",
+  "contact": "Skontaktuj się z pomocą techniczną",
+  "refundQuestion": "Co się stanie, jeśli usunę konto?",
+  "refundAnswer": "Dobrowolne usunięcie konta powoduje natychmiastowe i nieodwracalne usunięcie Twoich danych oraz utratę dostępu. Nie uprawnia do pełnego ani częściowego zwrotu opłaty za pozostały okres opłaconej subskrypcji. Prawa wynikające z bezwzględnie obowiązujących przepisów pozostają nienaruszone.",
+  "subject": "Temat",
+  "unavailable": "Nie mogę teraz odpowiedzieć. Skorzystaj z formularza pomocy technicznej.",
+  "verify": "Przed wysłaniem przejdź weryfikację potwierdzającą, że nie jesteś robotem."
+}

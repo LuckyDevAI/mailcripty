@@ -113,3 +113,6 @@
 - [x] Verificare compilazione di produzione e accesso: build riuscita, 38 test superati, rifiuto credenziali non valide e sessione autorizzata fino alla richiesta Master Password verificati nel browser. OAuth Apple reale e accesso con password valida non esercitati.
 - [ ] Eliminare la vulnerabilità alta residua di tar — Capacitor CLI portato a 8.7.1 (tar 8); resta tar 7 in electron-builder 26 (app-builder-lib e node-gyp 12): attende electron-builder 27 stabile, oggi solo alpha. Niente override.
 - [x] Configurare Dependabot (.github/dependabot.yml): solo correzioni di sicurezza per npm e Gradle, aggiornamenti settimanali raggruppati per le GitHub Actions. Da attivare su GitHub: Dependabot alerts e security updates.
+
+- [x] Abilitare chatbot visitatori con Turnstile obbligatorio, sessioni firmate, limiti atomici in Cloud, avvisi in 70 lingue caricati su richiesta e modulo ticket integrato; nessun indirizzo di assistenza esposto dal widget.
+- [x] Verificare widget e modulo in tutte le 70 lingue a 533 px, risposte anonime reali IT/EN/AR/LA, salvataggio e rimozione dei ticket di prova, permessi diretti negati, richieste abusive rifiutate; 26 test superati e build OK. Traduzioni automatiche, non riviste da madrelingua; pubblicazione non eseguita.

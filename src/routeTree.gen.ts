@@ -50,6 +50,7 @@ import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authentic
 import { Route as AuthenticatedOrgRouteImport } from './routes/_authenticated/org'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
 import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
+import { Route as ApiSupportTicketRouteImport } from './routes/api/support-ticket'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as SicuroTokenRouteImport } from './routes/sicuro.$token'
@@ -277,6 +278,11 @@ const ApiSupportChatRoute = ApiSupportChatRouteImport.update({
   path: '/api/support-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSupportTicketRoute = ApiSupportTicketRouteImport.update({
+  id: '/api/support-ticket',
+  path: '/api/support-ticket',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -419,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/api/support-ticket': typeof ApiSupportTicketRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/blog/': typeof BlogIndexRoute
@@ -480,6 +487,7 @@ export interface FileRoutesByTo {
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/api/support-ticket': typeof ApiSupportTicketRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/blog': typeof BlogIndexRoute
@@ -543,6 +551,7 @@ export interface FileRoutesById {
   '/_authenticated/org': typeof AuthenticatedOrgRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
   '/api/support-chat': typeof ApiSupportChatRoute
+  '/api/support-ticket': typeof ApiSupportTicketRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/sicuro/$token': typeof SicuroTokenRoute
   '/blog/': typeof BlogIndexRoute
@@ -606,6 +615,7 @@ export interface FileRouteTypes {
     | '/org'
     | '/rubrica'
     | '/api/support-chat'
+    | '/api/support-ticket'
     | '/blog/$slug'
     | '/sicuro/$token'
     | '/blog/'
@@ -667,6 +677,7 @@ export interface FileRouteTypes {
     | '/org'
     | '/rubrica'
     | '/api/support-chat'
+    | '/api/support-ticket'
     | '/blog/$slug'
     | '/sicuro/$token'
     | '/blog'
@@ -729,6 +740,7 @@ export interface FileRouteTypes {
     | '/_authenticated/org'
     | '/_authenticated/rubrica'
     | '/api/support-chat'
+    | '/api/support-ticket'
     | '/blog/$slug'
     | '/sicuro/$token'
     | '/blog/'
@@ -782,6 +794,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute: typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
+  ApiSupportTicketRoute: typeof ApiSupportTicketRoute
   BlogSlugRoute: typeof BlogSlugRoute
   SicuroTokenRoute: typeof SicuroTokenRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -1090,6 +1103,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSupportChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/support-ticket': {
+      id: '/api/support-ticket'
+      path: '/api/support-ticket'
+      fullPath: '/api/support-ticket'
+      preLoaderRoute: typeof ApiSupportTicketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -1293,6 +1313,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
+  ApiSupportTicketRoute: ApiSupportTicketRoute,
   BlogSlugRoute: BlogSlugRoute,
   SicuroTokenRoute: SicuroTokenRoute,
   BlogIndexRoute: BlogIndexRoute,

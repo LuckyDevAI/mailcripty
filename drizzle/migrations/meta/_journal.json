@@ -239,6 +239,27 @@
       "when": 1795864639652,
       "tag": "0033_claim_oauth_mail_address",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797157314783,
+      "tag": "0034_support_guest_limits_and_tickets",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797157385621,
+      "tag": "0035_support_ticket_policy_plan",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797157596263,
+      "tag": "0036_support_server_only_writes",
+      "breakpoints": true
     }
   ]
 }

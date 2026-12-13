@@ -1,0 +1,9 @@
+{
+  "intro": "Sunt asistentul AI MailCripty. Îmi puteți pune întrebări fără să vă autentificați. Nu divulgați niciodată aici parole, coduri de recuperare sau e-mailuri confidențiale.",
+  "contact": "Contactați serviciul de asistență",
+  "refundQuestion": "Ce se întâmplă dacă îmi șterg contul?",
+  "refundAnswer": "Ștergerea voluntară a contului elimină imediat și ireversibil datele dumneavoastră și vă anulează accesul. Aceasta nu vă dă dreptul la o rambursare integrală sau parțială pentru perioada rămasă din abonamentul plătit. Drepturile garantate de dispozițiile legale imperative rămân neafectate.",
+  "subject": "Subiect",
+  "unavailable": "Nu pot răspunde momentan. Vă rugăm să folosiți formularul de asistență.",
+  "verify": "Înainte de trimitere, finalizați verificarea că nu sunteți robot."
+}

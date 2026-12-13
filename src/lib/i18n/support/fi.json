@@ -1,0 +1,9 @@
+{
+  "intro": "Olen MailCriptyn tekoälyavustaja. Voit esittää minulle kysymyksiä kirjautumatta sisään. Älä koskaan jaa täällä salasanoja, palautuskoodeja tai luottamuksellisia sähköposteja.",
+  "contact": "Ota yhteyttä tukeen",
+  "refundQuestion": "Mitä tapahtuu, jos poistan tilini?",
+  "refundAnswer": "Tilin vapaaehtoinen poistaminen poistaa tietosi ja käyttöoikeutesi välittömästi ja peruuttamattomasti. Se ei oikeuta täyteen tai osittaiseen hyvitykseen maksetun tilauskauden jäljellä olevasta ajasta. Pakottavaan lainsäädäntöön perustuvat oikeutesi säilyvät ennallaan.",
+  "subject": "Aihe",
+  "unavailable": "En voi vastata juuri nyt. Käytä tukilomaketta.",
+  "verify": "Vahvista ennen lähettämistä, ettet ole robotti."
+}

@@ -1,0 +1,9 @@
+{
+  "intro": "A MailCripty AI-asszisztense vagyok. Bejelentkezés nélkül is kérdezhet tőlem. Soha ne osszon meg itt jelszavakat, helyreállítási kódokat vagy bizalmas e-maileket.",
+  "contact": "Kapcsolatfelvétel az ügyfélszolgálattal",
+  "refundQuestion": "Mi történik, ha törlöm a fiókomat?",
+  "refundAnswer": "A fiók önkéntes törlése azonnal és visszafordíthatatlanul eltávolítja az adatait, és megszünteti a hozzáférését. Ez nem jogosítja fel teljes vagy részleges visszatérítésre a kifizetett előfizetés hátralévő időszakára. A jogszabályok által kötelezően biztosított jogai változatlanul fennmaradnak.",
+  "subject": "Tárgy",
+  "unavailable": "Jelenleg nem tudok válaszolni. Kérjük, használja az ügyfélszolgálati űrlapot.",
+  "verify": "Küldés előtt végezze el az ellenőrzést, hogy nem robot."
+}

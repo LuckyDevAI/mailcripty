@@ -1,0 +1,9 @@
+{
+  "intro": "Je suis l'assistant IA de MailCripty. Vous pouvez me poser des questions sans vous connecter. Ne partagez jamais de mots de passe, de codes de récupération ou d'e-mails confidentiels ici.",
+  "contact": "Contacter l'assistance",
+  "refundQuestion": "Que se passe-t-il si je supprime mon compte ?",
+  "refundAnswer": "La suppression volontaire de votre compte entraîne immédiatement et irréversiblement la suppression de vos données et la perte de votre accès. Elle ne vous donne pas droit à un remboursement total ou partiel pour la période restante de votre abonnement payé. Les droits impératifs prévus par la loi restent inchangés.",
+  "subject": "Objet",
+  "unavailable": "Je ne peux pas répondre pour le moment. Veuillez utiliser le formulaire d'assistance.",
+  "verify": "Effectuez la vérification anti-robot avant l'envoi."
+}

@@ -10,6 +10,7 @@ import { MID_EAST } from "@/lib/i18n/mid-east";
 import { AFRICA } from "@/lib/i18n/africa";
 import { AMERICAS } from "@/lib/i18n/americas";
 import { CONSTRUCTED } from "@/lib/i18n/constructed";
+import { ensureSupportCopy } from "@/lib/support-copy";
 
 /** Lingue caricate su richiesta, raggruppate per area: ogni lingua è un file scaricato solo quando viene scelta. */
 export const LOCALE_LOADERS: Record<string, LocaleLoader> = {
@@ -22,8 +23,8 @@ const pending: Record<string, Promise<void>> = {};
 /** Scarica i testi della lingua se non sono integrati; se il download fallisce resta l'inglese. */
 export function ensureLocale(lang: string): Promise<void> {
   const loader = LOCALE_LOADERS[lang];
-  if (!loader || getLocale(lang)) return Promise.resolve();
-  return (pending[lang] ??= loader()
+  const core = !loader || getLocale(lang) ? Promise.resolve() : (pending[lang] ??= loader()
     .then((mod) => storeLocale(lang, mod.default))
     .catch(() => { delete pending[lang]; }));
+  return Promise.all([core, ensureSupportCopy(lang)]).then(() => {});
 }

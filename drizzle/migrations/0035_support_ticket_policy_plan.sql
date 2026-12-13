@@ -1,0 +1,1 @@
+ALTER POLICY "Users read own support tickets" ON public.support_tickets USING ((select auth.uid())=user_id); CREATE INDEX support_request_limits_window_idx ON public.support_request_limits(window_start);

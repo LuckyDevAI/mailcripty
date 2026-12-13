@@ -1,0 +1,9 @@
+{
+  "intro": "Ich bin der KI-Assistent von MailCripty. Du kannst mir Fragen stellen, ohne dich anzumelden. Teile hier niemals Passwörter, Wiederherstellungscodes oder vertrauliche E-Mails.",
+  "contact": "Support kontaktieren",
+  "refundQuestion": "Was passiert, wenn ich mein Konto lösche?",
+  "refundAnswer": "Wenn du dein Konto freiwillig löschst, werden deine Daten sofort und unwiderruflich gelöscht und dein Zugang wird dauerhaft entzogen. Dadurch entsteht kein Anspruch auf eine vollständige oder teilweise Rückerstattung für die verbleibende Laufzeit des bezahlten Abonnements. Zwingende gesetzliche Rechte bleiben unberührt.",
+  "subject": "Betreff",
+  "unavailable": "Ich kann gerade nicht antworten. Bitte nutze das Supportformular.",
+  "verify": "Schließe vor dem Absenden die Anti-Robot-Prüfung ab."
+}

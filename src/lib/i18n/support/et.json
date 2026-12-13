@@ -1,0 +1,9 @@
+{
+  "intro": "Olen MailCripty tehisintellektil põhinev assistent. Saad mulle küsimusi esitada ilma sisse logimata. Ära kunagi jaga siin paroole, taastekoode ega konfidentsiaalseid e-kirju.",
+  "contact": "Võta ühendust kasutajatoega",
+  "refundQuestion": "Mis juhtub, kui kustutan oma konto?",
+  "refundAnswer": "Konto vabatahtlik kustutamine eemaldab sinu andmed ja juurdepääsu kohe ning pöördumatult. See ei anna sulle õigust täielikule ega osalisele tagasimaksele tasutud tellimusperioodi järelejäänud aja eest. Seaduse kohustuslikest sätetest tulenevaid õigusi see ei mõjuta.",
+  "subject": "Teema",
+  "unavailable": "Ma ei saa praegu vastata. Palun kasuta kasutajatoe vormi.",
+  "verify": "Enne saatmist kinnita, et sa ei ole robot."
+}

@@ -1,0 +1,9 @@
+{
+  "intro": "I am the MailCripty AI assistant. You can ask me questions without signing in. Never share passwords, recovery codes or confidential emails here.",
+  "contact": "Contact support",
+  "refundQuestion": "What happens if I delete my account?",
+  "refundAnswer": "Voluntary account deletion immediately and irreversibly removes your data and access. It does not entitle you to a full or partial refund for the remaining paid subscription period. Mandatory legal rights remain unaffected.",
+  "subject": "Subject",
+  "unavailable": "I cannot answer right now. Please use the support form.",
+  "verify": "Complete the anti-robot check before sending."
+}

@@ -1,0 +1,9 @@
+{
+  "intro": "Ben MailCripty yapay zekâ asistanıyım. Oturum açmadan bana sorular sorabilirsiniz. Burada asla şifrelerinizi, kurtarma kodlarınızı veya gizli e-postalarınızı paylaşmayın.",
+  "contact": "Destek ekibiyle iletişime geçin",
+  "refundQuestion": "Hesabımı silersem ne olur?",
+  "refundAnswer": "Hesabınızı kendi isteğinizle silmeniz, verilerinizi ve erişiminizi derhâl ve geri alınamaz şekilde ortadan kaldırır. Bu işlem, ücretli aboneliğinizin kalan süresi için tam veya kısmi ücret iadesi hakkı doğurmaz. Kanunun emredici hükümlerinden doğan haklarınız saklıdır.",
+  "subject": "Konu",
+  "unavailable": "Şu anda yanıt veremiyorum. Lütfen destek formunu kullanın.",
+  "verify": "Göndermeden önce robot olmadığınızı doğrulama işlemini tamamlayın."
+}

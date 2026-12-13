@@ -1,0 +1,9 @@
+{
+  "intro": "Jeg er KI-assistenten til MailCripty. Du kan stille meg spørsmål uten å logge inn. Del aldri passord, gjenopprettingskoder eller konfidensielle e-poster her.",
+  "contact": "Kontakt kundestøtte",
+  "refundQuestion": "Hva skjer hvis jeg sletter kontoen min?",
+  "refundAnswer": "Hvis du sletter kontoen din frivillig, fjernes dataene dine og tilgangen din umiddelbart og ugjenkallelig. Dette gir deg ikke rett til hel eller delvis refusjon for den gjenværende betalte abonnementsperioden. Rettigheter etter ufravikelig lovgivning berøres ikke.",
+  "subject": "Emne",
+  "unavailable": "Jeg kan ikke svare akkurat nå. Bruk kontaktskjemaet for kundestøtte.",
+  "verify": "Fullfør kontrollen som bekrefter at du ikke er en robot, før du sender."
+}

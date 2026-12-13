@@ -1,0 +1,9 @@
+{
+  "intro": "Soy el asistente de IA de MailCripty. Puedes hacerme preguntas sin iniciar sesión. Nunca compartas aquí contraseñas, códigos de recuperación ni correos electrónicos confidenciales.",
+  "contact": "Contactar con soporte",
+  "refundQuestion": "¿Qué pasa si elimino mi cuenta?",
+  "refundAnswer": "La eliminación voluntaria de tu cuenta borra tus datos y revoca tu acceso de forma inmediata e irreversible. No te da derecho a un reembolso total ni parcial por el período restante de la suscripción pagada. Los derechos irrenunciables reconocidos por la ley no se ven afectados.",
+  "subject": "Asunto",
+  "unavailable": "No puedo responder en este momento. Utiliza el formulario de soporte.",
+  "verify": "Completa la verificación antirrobots antes de enviar."
+}

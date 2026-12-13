@@ -1,0 +1,9 @@
+{
+  "intro": "Jag är MailCriptys AI-assistent. Du kan ställa frågor till mig utan att logga in. Dela aldrig lösenord, återställningskoder eller konfidentiella mejl här.",
+  "contact": "Kontakta supporten",
+  "refundQuestion": "Vad händer om jag raderar mitt konto?",
+  "refundAnswer": "Om du frivilligt raderar ditt konto tas dina uppgifter och din åtkomst bort omedelbart och oåterkalleligt. Det ger dig inte rätt till fullständig eller delvis återbetalning för den återstående betalda abonnemangsperioden. Dina rättigheter enligt tvingande lag påverkas inte.",
+  "subject": "Ämne",
+  "unavailable": "Jag kan inte svara just nu. Använd supportformuläret.",
+  "verify": "Slutför kontrollen som visar att du inte är en robot innan du skickar."
+}
