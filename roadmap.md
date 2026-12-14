@@ -123,10 +123,10 @@
 - [x] Limitare importazioni di cassette sicure a una copia nella casella di chi importa, senza attribuire contenuti non verificabili al mittente originale; ridurre i link desktop a un’ora.
 - [x] Rafforzare avvisi esterni con prova/piano per le cassette sicure, link legato alla cassetta e dominio ufficiale; destinatari e contenuti consegnati derivano dai record salvati.
 - [x] Verificare le correzioni: 39 test automatici superati, prove transazionali sul solo account temporaneo annullate, credenziali errate rifiutate e accesso temporaneo fino alla generazione delle chiavi verificati nel browser; manifest desktop disponibile e build OK. Il controllo rapido del database non trova problemi; la scansione approfondita del codice non è stata ripetuta.
-- [ ] Chiudere i due avvisi relativi alla possibilità di scegliere destinatari esterni: serve conferma prima di limitare l’invio a indirizzi verificati/consenzienti, perché cambia il funzionamento del servizio email. Non ignorati.
+- [x] Due avvisi sui destinatari esterni: posta mantenuta libera, protezioni sul mittente aggiunte, avvisi accettati dall’utente come comportamento previsto.
 
 ## Posta degli utenti separata dalle notifiche ufficiali
 - [x] Mittente «via MailCripty» per email esterne, risposte automatiche e avvisi delle cassette sicure, con nota bilingue «non è una comunicazione ufficiale»; le notifiche del servizio restano «MailCripty». Destinatari liberi.
 - [x] Reclami spam e indirizzi inesistenti attribuiti all’account che ha spedito; 3 reclami in 30 giorni sospendono il solo invio esterno, riattivabile dall’admin in MailManager (il conteggio riparte). 13 nuovi test superati, invio reale di prova accettato, eventi non firmati rifiutati (401), build OK.
 - [ ] Pubblicare: gli eventi di recapito arrivano solo al sito pubblicato. Non verificati: un reclamo reale di un provider e la colonna «Invio esterno sospeso» nel pannello admin (richiede accesso admin con verifica a due fattori).
-- [ ] Rieseguire la scansione approfondita sui due avvisi dell’invio esterno: restano aperti, né ignorati né dichiarati corretti.
+- [x] Due avvisi dell’invio esterno accettati dall’utente come comportamento previsto del servizio di posta (14/12/2026); nessuna segnalazione attiva.
