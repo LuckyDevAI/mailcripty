@@ -33,3 +33,7 @@
 - Recipient-reencrypted secure-link imports are one-time and attributed to the importing mailbox, with the source address only as external metadata, because the server cannot verify the original authorship.
 - Block paid self-plan assignments in both adminSetPlan and restrictive database policies; service-managed purchases remain allowed.
 - Bind secure-notice links to the stored token fingerprint and canonical domain, and deliver external notifications from persisted records, because caller-provided URLs and mutable payloads must not bypass the validated send flow.
+
+## User-written mail
+- Mail written by a user (external messages, autoreplies, secure-link notices) goes out only through `sendUserMail`, which applies the "via MailCripty" identity and logs the sending account; plain `sendTemplateEmail` is for service notifications, so user mail can never pose as an official one.
+- Bounce and complaint events are attributed to the sending account in `recordDeliveryReport`; the pause rule lives in `external-abuse-rules.ts` and stops only external sending, never recipients, reception or internal encrypted mail.

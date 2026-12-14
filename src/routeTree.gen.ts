@@ -65,6 +65,7 @@ import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-
 import { Route as ApiPublicOauthGmailReturnRouteImport } from './routes/api/public/oauth-gmail-return'
 import { Route as ApiPublicSendRouteImport } from './routes/api/public/send'
 import { Route as ApiPublicSpamRetrainRouteImport } from './routes/api/public/spam-retrain'
+import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as OauthGmailReturnRouteImport } from './routes/oauth/gmail/return'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -356,6 +357,11 @@ const ApiPublicSpamRetrainRoute = ApiPublicSpamRetrainRouteImport.update({
   path: '/api/public/spam-retrain',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
+  id: '/lovable/email/events',
+  path: '/lovable/email/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthGmailReturnRoute = OauthGmailReturnRouteImport.update({
   id: '/oauth/gmail/return',
   path: '/oauth/gmail/return',
@@ -439,6 +445,7 @@ export interface FileRoutesByFullPath {
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
   '/api/public/send': typeof ApiPublicSendRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -501,6 +508,7 @@ export interface FileRoutesByTo {
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
   '/api/public/send': typeof ApiPublicSendRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -565,6 +573,7 @@ export interface FileRoutesById {
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
   '/api/public/send': typeof ApiPublicSendRoute
   '/api/public/spam-retrain': typeof ApiPublicSpamRetrainRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -629,6 +638,7 @@ export interface FileRouteTypes {
     | '/api/public/oauth-gmail-return'
     | '/api/public/send'
     | '/api/public/spam-retrain'
+    | '/lovable/email/events'
     | '/oauth/gmail/return'
     | '/admin/'
     | '/api/public/payments/webhook'
@@ -691,6 +701,7 @@ export interface FileRouteTypes {
     | '/api/public/oauth-gmail-return'
     | '/api/public/send'
     | '/api/public/spam-retrain'
+    | '/lovable/email/events'
     | '/oauth/gmail/return'
     | '/admin'
     | '/api/public/payments/webhook'
@@ -754,6 +765,7 @@ export interface FileRouteTypes {
     | '/api/public/oauth-gmail-return'
     | '/api/public/send'
     | '/api/public/spam-retrain'
+    | '/lovable/email/events'
     | '/oauth/gmail/return'
     | '/_authenticated/admin/'
     | '/api/public/payments/webhook'
@@ -807,6 +819,7 @@ export interface RootRouteChildren {
   ApiPublicOauthGmailReturnRoute: typeof ApiPublicOauthGmailReturnRoute
   ApiPublicSendRoute: typeof ApiPublicSendRoute
   ApiPublicSpamRetrainRoute: typeof ApiPublicSpamRetrainRoute
+  LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   OauthGmailReturnRoute: typeof OauthGmailReturnRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -1208,6 +1221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSpamRetrainRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/events': {
+      id: '/lovable/email/events'
+      path: '/lovable/email/events'
+      fullPath: '/lovable/email/events'
+      preLoaderRoute: typeof LovableEmailEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/gmail/return': {
       id: '/oauth/gmail/return'
       path: '/oauth/gmail/return'
@@ -1327,6 +1347,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicOauthGmailReturnRoute: ApiPublicOauthGmailReturnRoute,
   ApiPublicSendRoute: ApiPublicSendRoute,
   ApiPublicSpamRetrainRoute: ApiPublicSpamRetrainRoute,
+  LovableEmailEventsRoute: LovableEmailEventsRoute,
   OauthGmailReturnRoute: OauthGmailReturnRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

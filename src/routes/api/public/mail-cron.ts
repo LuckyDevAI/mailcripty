@@ -20,6 +20,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        const { externalSendingPaused, sendUserMail } = await import("@/lib/user-mail.server");
         const nowIso = new Date().toISOString();
 
         let delivered = 0;
@@ -48,14 +49,20 @@ export const Route = createFileRoute("/api/public/mail-cron")({
               if (blocked?.length) continue;
             }
             if (!row.is_encrypted && row.external_address) {
-              await sendTemplateEmail("external-message", row.external_address, {
+              // Posta scritta dall'utente: parte a suo nome e solo se l'invio esterno non è sospeso.
+              if (!row.sender_id || (await externalSendingPaused(supabaseAdmin, row.sender_id))) continue;
+              await sendUserMail(supabaseAdmin, {
+                userId: row.sender_id,
+                kind: "message",
+                template: "external-message",
+                to: row.external_address,
+                senderAddress: row.sender_email,
                 templateData: {
                   senderAddress: row.sender_email,
                   subject: row.plain_subject ?? "",
                   body: row.plain_body ?? "",
                 },
                 idempotencyKey: `scheduled-message-${row.id}`,
-                ...(row.sender_email ? { replyTo: row.sender_email } : {}),
               });
             }
             await supabaseAdmin
@@ -162,7 +169,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
         for (const s of activeSettings ?? []) {
           const { data: moderation } = await supabaseAdmin
             .from("account_moderation")
-            .select("suspended, mail_frozen")
+            .select("suspended, mail_frozen, external_send_paused")
             .eq("user_id", s.user_id)
             .maybeSingle();
           if (moderation?.suspended || moderation?.mail_frozen) continue;
@@ -209,14 +216,19 @@ export const Route = createFileRoute("/api/public/mail-cron")({
                   status: "sent",
                 });
               } else {
-                await sendTemplateEmail("external-message", senderAddress, {
+                if (moderation?.external_send_paused) continue;
+                await sendUserMail(supabaseAdmin, {
+                  userId: s.user_id,
+                  kind: "autoreply",
+                  template: "external-message",
+                  to: senderAddress,
+                  senderAddress: msg.recipient_email,
                   templateData: {
                     senderAddress: msg.recipient_email,
                     subject: s.autoreply_subject,
                     body: s.autoreply_body,
                   },
                   idempotencyKey: `autoreply-${s.user_id}-${msg.id}`,
-                  ...(msg.recipient_email ? { replyTo: msg.recipient_email } : {}),
                 });
               }
               await supabaseAdmin
@@ -238,6 +250,14 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           console.error("secure threads purge failed", e);
         }
 
+
+        // Il registro degli invii esterni serve solo ad attribuire rimbalzi e reclami recenti.
+        try {
+          await supabaseAdmin.from("external_send_log").delete()
+            .lt("created_at", new Date(Date.now() - 40 * 24 * 60 * 60 * 1000).toISOString());
+        } catch (e) {
+          console.error("external send log cleanup failed", e);
+        }
 
         // 5. Avviso spazio all'80% (controllo orario, max 1 email a settimana)
         let storageWarnings = 0;

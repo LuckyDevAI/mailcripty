@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
 import { isMailCriptyAddress } from '@/lib/site-edition'
+import { EXTERNAL_SEND_PAUSED_MESSAGE } from '@/lib/external-abuse-rules'
 
 const schema = z.object({
   to: z.string().trim().toLowerCase().email().max(255),
@@ -15,18 +16,18 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
   .inputValidator((data: unknown) => schema.parse(data))
   .handler(async ({ data, context }) => {
-    const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
     const supabase = (context as any).supabase
     const userId = (context as any).userId as string
 
     const { data: mod } = await supabase
       .from('account_moderation')
-      .select('suspended, mail_frozen')
+      .select('suspended, mail_frozen, external_send_paused')
       .eq('user_id', userId)
       .maybeSingle()
     if (mod?.suspended || mod?.mail_frozen) {
       throw new Error('Account sospeso o posta congelata: invio non consentito.')
     }
+    if (mod?.external_send_paused) throw new Error(EXTERNAL_SEND_PAUSED_MESSAGE)
 
     const { resolveOwnedSender } = await import('@/lib/sender-addresses.server')
     const senderAddress = await resolveOwnedSender(supabase, userId, data.from)
@@ -82,10 +83,16 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
     }
 
     // Deliver only the persisted, caller-owned message that passed quota checks.
-    const result = await sendTemplateEmail('external-message', inserted.recipient_email, {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { sendUserMail } = await import('@/lib/user-mail.server')
+    const result = await sendUserMail(supabaseAdmin, {
+      userId,
+      kind: 'message',
+      template: 'external-message',
+      to: inserted.recipient_email,
+      senderAddress: inserted.sender_email,
       templateData: { senderAddress: inserted.sender_email, subject: inserted.plain_subject, body: inserted.plain_body },
       idempotencyKey: `external-message-${inserted.id}`,
-      ...(inserted.sender_email ? { replyTo: inserted.sender_email } : {}),
     })
 
     return {

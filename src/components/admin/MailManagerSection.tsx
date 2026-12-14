@@ -12,12 +12,13 @@ import {
   setAccountModeration,
   exportAccountMetadata,
   type ModerationState,
+  type DeliveryReportCount,
   type OrgMembership,
 } from "@/lib/mailmanager.functions";
 
 type Account = { id: string; email: string };
 
-type Field = "suspended" | "mail_frozen" | "metadata_delivery";
+type Field = "suspended" | "mail_frozen" | "metadata_delivery" | "external_send_paused";
 
 export function MailManagerSection({ accounts }: { accounts: Account[] }) {
   const load = useServerFn(listAccountModeration);
@@ -27,6 +28,7 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
   const loadOrgs = useServerFn(listOrgMemberships);
 
   const [states, setStates] = useState<Record<string, ModerationState>>({});
+  const [reports, setReports] = useState<Record<string, DeliveryReportCount>>({});
   const [aliases, setAliases] = useState<Record<string, string[]>>({});
   const [orgs, setOrgs] = useState<Record<string, OrgMembership[]>>({});
   const [loading, setLoading] = useState(true);
@@ -40,6 +42,7 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
       const map: Record<string, ModerationState> = {};
       for (const s of res.states) map[s.user_id] = s;
       setStates(map);
+      setReports(Object.fromEntries(res.reports.map((r) => [r.user_id, r])));
       const aliasMap: Record<string, string[]> = {};
       for (const a of aliasRes.aliases) {
         (aliasMap[a.user_id] ??= []).push(a.address);
@@ -139,7 +142,8 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
             <Gavel className="size-4 text-primary" /> MailManager
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sospensione account, congelamento della posta e consegna dei metadati. Il
+            Sospensione account, congelamento della posta, consegna dei metadati e sospensione del solo
+            invio verso l’esterno (automatica dopo 3 reclami spam in 30 giorni, riattivabile qui). Il
             contenuto dei messaggi resta cifrato end-to-end e non è accessibile.
           </p>
         </div>
@@ -156,13 +160,14 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
       />
 
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[920px] text-sm">
           <thead>
             <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               <th className="py-2 pr-4">Account</th>
               <th className="py-2 pr-4">Sospensione</th>
               <th className="py-2 pr-4">Congelamento email</th>
               <th className="py-2 pr-4">Consegna metadati</th>
+              <th className="py-2 pr-4">Invio esterno sospeso</th>
               <th className="py-2">Metadati</th>
             </tr>
           </thead>
@@ -173,6 +178,7 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
                 { field: "suspended", checked: Boolean(s?.suspended) },
                 { field: "mail_frozen", checked: Boolean(s?.mail_frozen) },
                 { field: "metadata_delivery", checked: Boolean(s?.metadata_delivery) },
+                { field: "external_send_paused", checked: Boolean(s?.external_send_paused) },
               ];
               return (
                 <tr key={a.id} className="border-b border-border/60">
@@ -206,6 +212,11 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
                           {r.checked ? "attiva" : "disattiva"}
                         </span>
                       </label>
+                      {r.field === "external_send_paused" && reports[a.id] && (
+                        <p className="mt-1 text-[11px] text-destructive">
+                          {reports[a.id]?.complaints ?? 0} reclami spam · {reports[a.id]?.bounces ?? 0} indirizzi inesistenti (30 gg)
+                        </p>
+                      )}
                     </td>
                   ))}
                   <td className="py-2.5">

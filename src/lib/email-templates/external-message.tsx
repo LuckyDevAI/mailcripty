@@ -45,6 +45,16 @@ const Email = ({ senderAddress, subject, body }: Props) => (
           <Linkified text={body || ''} />
         </Text>
         <Hr style={hr} />
+        <Text style={userNotice}>
+          Questo messaggio è stato scritto e inviato da {senderAddress || 'un utente'}, che usa il
+          servizio di posta MailCripty. Non è una comunicazione ufficiale di MailCripty, che non ne
+          ha scritto né verificato il contenuto. Per segnalare un abuso:{' '}
+          <a href="https://mailcripty.com/contatti" style={footerLink}>mailcripty.com/contatti</a>.
+        </Text>
+        <Text style={userNotice}>
+          This message was written and sent by a user of the MailCripty mail service. It is not an
+          official MailCripty communication.
+        </Text>
         <Text style={footer}>
           Inviato con MailCripty. Per scambiare messaggi cifrati end-to-end, crea un account
           gratuito su <a href="https://mailcripty.com" style={footerLink}>mailcripty.com</a> e
@@ -95,6 +105,7 @@ const heading = { fontSize: '20px', color: '#0b1220', margin: '0 0 6px' }
 const meta = { fontSize: '12px', color: '#5b6472', margin: '0 0 12px' }
 const hr = { borderColor: '#e3e8ef', margin: '16px 0' }
 const content = { fontSize: '14px', color: '#0b1220', lineHeight: '22px', whiteSpace: 'pre-wrap' as const }
+const userNotice = { fontSize: '11px', color: '#5b6472', margin: '0 0 8px', lineHeight: '16px' }
 const footer = { fontSize: '11px', color: '#7a8493', margin: 0 }
 const footerLink = { color: '#0b3d91', textDecoration: 'underline' as const }
 

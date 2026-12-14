@@ -15,7 +15,7 @@ const SENDER_DOMAIN = "notify.mailcripty.com"
 const FROM_DOMAIN = "mailcripty.com"
 
 export type SendTemplateEmailResult =
-  | { sent: true }
+  | { sent: true; messageId?: string }
   | { sent: false; reason: 'recipient_suppressed' }
 
 export interface SendTemplateEmailOptions {
@@ -69,11 +69,12 @@ export async function sendTemplateEmail(
       ? template.subject(templateData)
       : template.subject
 
+  let messageId: string | undefined
   try {
-    await sendLovableEmail(
+    const response = await sendLovableEmail(
       {
         to: recipient,
-        from: `${options.fromName || SITE_NAME} <${options.fromAddress || `noreply@${FROM_DOMAIN}`}>`,
+        from: { name: options.fromName || SITE_NAME, address: options.fromAddress || `noreply@${FROM_DOMAIN}` },
         sender_domain: SENDER_DOMAIN,
         subject,
         html,
@@ -83,8 +84,9 @@ export async function sendTemplateEmail(
         idempotency_key: options.idempotencyKey || crypto.randomUUID(),
         ...(options.replyTo ? { reply_to: options.replyTo } : {}),
       },
-      { apiKey, sendUrl: process.env['LOVABLE_SEND_URL'] }
+      { apiKey }
     )
+    messageId = response.message_id ?? response.send_id
   } catch (error) {
     if (error instanceof EmailAPIError && error.code === 'recipient_suppressed') {
       return { sent: false, reason: 'recipient_suppressed' }
@@ -92,5 +94,5 @@ export async function sendTemplateEmail(
     throw error
   }
 
-  return { sent: true }
+  return messageId ? { sent: true, messageId } : { sent: true }
 }

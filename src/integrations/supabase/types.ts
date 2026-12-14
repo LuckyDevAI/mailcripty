@@ -51,6 +51,9 @@ export type Database = {
       account_moderation: {
         Row: {
           created_at: string
+          external_send_paused: boolean
+          external_send_paused_at: string | null
+          external_send_resumed_at: string | null
           mail_frozen: boolean
           metadata_delivery: boolean
           note: string | null
@@ -62,6 +65,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          external_send_paused?: boolean
+          external_send_paused_at?: string | null
+          external_send_resumed_at?: string | null
           mail_frozen?: boolean
           metadata_delivery?: boolean
           note?: string | null
@@ -72,6 +78,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          external_send_paused?: boolean
+          external_send_paused_at?: string | null
+          external_send_resumed_at?: string | null
           mail_frozen?: boolean
           metadata_delivery?: boolean
           note?: string | null
@@ -619,6 +628,50 @@ export type Database = {
           iv?: string | null
           scheduled_at?: string | null
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      external_delivery_reports: {
+        Row: {
+          created_at: string
+          event_id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      external_send_log: {
+        Row: {
+          created_at: string
+          kind: string
+          provider_message_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          kind: string
+          provider_message_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          provider_message_id?: string
           user_id?: string
         }
         Relationships: []

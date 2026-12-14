@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
+import { EXTERNAL_SEND_PAUSED_MESSAGE } from '@/lib/external-abuse-rules'
 
 const blob = z.object({
   iv: z.string().min(1).max(64),
@@ -42,12 +43,13 @@ export const createSecureThread = createServerFn({ method: 'POST' })
 
     const { data: mod } = await supabase
       .from('account_moderation')
-      .select('suspended, mail_frozen')
+      .select('suspended, mail_frozen, external_send_paused')
       .eq('user_id', userId)
       .maybeSingle()
     if (mod?.suspended || mod?.mail_frozen) {
       throw new Error('Account sospeso o posta congelata: invio non consentito.')
     }
+    if (mod?.external_send_paused) throw new Error(EXTERNAL_SEND_PAUSED_MESSAGE)
 
     // Come per ogni altro invio: serve la prova o un piano attivo.
     const { data: mailAccess, error: accessError } = await supabase.rpc('my_mail_access')
@@ -91,15 +93,19 @@ export const createSecureThread = createServerFn({ method: 'POST' })
     if (msgError) throw new Error(msgError.message)
 
 
-    const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
-    const result = await sendTemplateEmail('secure-notice', thread.recipient_email, {
+    const { sendUserMail } = await import('@/lib/user-mail.server')
+    const result = await sendUserMail(supabaseAdmin, {
+      userId,
+      kind: 'secure_notice',
+      template: 'secure-notice',
+      to: thread.recipient_email,
+      senderAddress: thread.sender_address,
       templateData: {
         senderAddress: thread.sender_address,
         link: noticeLink,
         expiresLabel: new Date(expiresAt).toLocaleDateString('it-IT'),
       },
       idempotencyKey: `secure-notice-${thread.id}`,
-      ...(thread.sender_address ? { replyTo: thread.sender_address } : {}),
     })
 
     return { id: thread.id as string, sent: result.sent, expiresAt }

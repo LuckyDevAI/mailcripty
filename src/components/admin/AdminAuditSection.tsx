@@ -11,6 +11,8 @@ const LABELS: Record<string, string> = {
   password_reset: "Reset password inviato",
   invite: "Utente invitato",
   delete: "Account eliminato",
+  external_send_pause: "Invio esterno sospeso",
+  external_send_resume: "Invio esterno riattivato",
 };
 
 export function AdminAuditSection({ refreshKey }: { refreshKey: number }) {

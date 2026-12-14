@@ -1,15 +1,20 @@
 import { createServerFn } from '@tanstack/react-start'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
 import { twinMailAddresses } from '@/lib/site-edition'
+import { COMPLAINT_WINDOW_DAYS } from '@/lib/external-abuse-rules'
 
 export type ModerationState = {
   user_id: string
   suspended: boolean
   mail_frozen: boolean
   metadata_delivery: boolean
+  external_send_paused: boolean
   note: string | null
   updated_at: string
 }
+
+/** Reclami spam e indirizzi inesistenti degli ultimi 30 giorni, per account. */
+export type DeliveryReportCount = { user_id: string; complaints: number; bounces: number }
 
 export type MetadataRecord = {
   id: string
@@ -35,13 +40,24 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
 /** Stato di moderazione di tutti gli account (solo admin). */
 export const listAccountModeration = createServerFn({ method: 'GET' })
   .middleware([requireActiveAccount])
-  .handler(async ({ context }): Promise<{ states: ModerationState[] }> => {
+  .handler(async ({ context }): Promise<{ states: ModerationState[]; reports: DeliveryReportCount[] }> => {
     const admin = await assertAdmin(context as never)
     const { data, error } = await admin
       .from('account_moderation')
-      .select('user_id, suspended, mail_frozen, metadata_delivery, note, updated_at')
+      .select('user_id, suspended, mail_frozen, metadata_delivery, external_send_paused, note, updated_at')
     if (error) throw new Error(error.message)
-    return { states: (data ?? []) as ModerationState[] }
+    const since = new Date(Date.now() - COMPLAINT_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString()
+    const { data: rows, error: reportError } = await admin
+      .from('external_delivery_reports').select('user_id, kind').gte('created_at', since).limit(5000)
+    if (reportError) throw new Error(reportError.message)
+    const counts = new Map<string, DeliveryReportCount>()
+    for (const r of rows ?? []) {
+      const c = counts.get(r.user_id) ?? { user_id: r.user_id, complaints: 0, bounces: 0 }
+      if (r.kind === 'complaint') c.complaints += 1
+      else c.bounces += 1
+      counts.set(r.user_id, c)
+    }
+    return { states: (data ?? []) as ModerationState[], reports: [...counts.values()] }
   })
 
 /** Attiva o disattiva sospensione, congelamento posta o consegna metadati. */
@@ -50,12 +66,12 @@ export const setAccountModeration = createServerFn({ method: 'POST' })
   .inputValidator(
     (input: {
       userId: string
-      field: 'suspended' | 'mail_frozen' | 'metadata_delivery'
+      field: 'suspended' | 'mail_frozen' | 'metadata_delivery' | 'external_send_paused'
       value: boolean
     }) => {
       const userId = String(input.userId ?? '')
       if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error('Utente non valido')
-      const allowed = ['suspended', 'mail_frozen', 'metadata_delivery'] as const
+      const allowed = ['suspended', 'mail_frozen', 'metadata_delivery', 'external_send_paused'] as const
       if (!allowed.includes(input.field)) throw new Error('Opzione non valida')
       return { userId, field: input.field, value: Boolean(input.value) }
     },
@@ -70,15 +86,31 @@ export const setAccountModeration = createServerFn({ method: 'POST' })
     const payload = {
       user_id: data.userId,
       [data.field]: data.value,
+      // La riattivazione azzera il conteggio dei reclami precedenti.
+      ...(data.field === 'external_send_paused'
+        ? { [data.value ? 'external_send_paused_at' : 'external_send_resumed_at']: new Date().toISOString() }
+        : {}),
       updated_by: context.userId,
       updated_at: new Date().toISOString(),
     } as never
     const { data: row, error } = await admin
       .from('account_moderation')
       .upsert(payload, { onConflict: 'user_id' })
-      .select('user_id, suspended, mail_frozen, metadata_delivery, note, updated_at')
+      .select('user_id, suspended, mail_frozen, metadata_delivery, external_send_paused, note, updated_at')
       .single()
     if (error) throw new Error(error.message)
+
+    if (data.field === 'external_send_paused') {
+      const { data: people } = await admin.from('profiles').select('id, email').in('id', [context.userId, data.userId])
+      const emailOf = (id: string) => people?.find((p) => p.id === id)?.email ?? null
+      await admin.from('admin_audit_log').insert({
+        actor_id: context.userId,
+        actor_email: emailOf(context.userId),
+        target_id: data.userId,
+        target_email: emailOf(data.userId),
+        action: data.value ? 'external_send_pause' : 'external_send_resume',
+      })
+    }
 
     if (data.field === 'suspended') {
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server')

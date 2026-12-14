@@ -44,6 +44,15 @@ const Email = ({ senderAddress, link, expiresLabel }: Props) => (
 
         <Text style={meta}>Il link scade il {expiresLabel || 'tra 30 giorni'}.</Text>
         <Hr style={hr} />
+        <Text style={userNotice}>
+          Questo avviso è stato richiesto da {senderAddress || 'un utente'}, che usa il servizio di
+          posta MailCripty. Non è una comunicazione ufficiale di MailCripty. Per segnalare un abuso:{' '}
+          <a href="https://mailcripty.com/contatti" style={footerLink}>mailcripty.com/contatti</a>.
+        </Text>
+        <Text style={userNotice}>
+          This notice was requested by a user of the MailCripty mail service. It is not an official
+          MailCripty communication.
+        </Text>
         <Text style={footer}>
           Se non ti aspettavi questo messaggio, puoi ignorare questa email: senza il codice di
           accesso nessuno può leggerne il contenuto.
@@ -93,4 +102,6 @@ const button = {
   textDecoration: 'none',
 }
 const hr = { borderColor: '#e3e8ef', margin: '18px 0' }
+const userNotice = { fontSize: '11px', color: '#5b6472', margin: '0 0 8px', lineHeight: '16px' }
+const footerLink = { color: '#0b3d91', textDecoration: 'underline' as const }
 const footer = { fontSize: '11px', color: '#7a8493', margin: 0 }
