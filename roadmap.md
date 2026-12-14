@@ -116,3 +116,11 @@
 
 - [x] Abilitare chatbot visitatori con Turnstile obbligatorio, sessioni firmate, limiti atomici in Cloud, avvisi in 70 lingue caricati su richiesta e modulo ticket integrato; nessun indirizzo di assistenza esposto dal widget.
 - [x] Verificare widget e modulo in tutte le 70 lingue a 533 px, risposte anonime reali IT/EN/AR/LA, salvataggio e rimozione dei ticket di prova, permessi diretti negati, richieste abusive rifiutate; 26 test superati e build OK. Traduzioni automatiche, non riviste da madrelingua; pubblicazione non eseguita.
+
+## Correzioni della scansione di sicurezza selezionata
+- [x] Proteggere identità del profilo, classificazione spam del destinatario e dimensione reale degli allegati; prove transazionali annullate sul database hanno bloccato modifiche vietate senza bloccare quelle ammesse.
+- [x] Impedire apprendimento spam ripetuto o simultaneo e assegnazione a se stessi di piani a pagamento, anche tramite accesso diretto ai dati.
+- [x] Limitare importazioni di cassette sicure a una copia nella casella di chi importa, senza attribuire contenuti non verificabili al mittente originale; ridurre i link desktop a un’ora.
+- [x] Rafforzare avvisi esterni con prova/piano per le cassette sicure, link legato alla cassetta e dominio ufficiale; destinatari e contenuti consegnati derivano dai record salvati.
+- [x] Verificare le correzioni: 39 test automatici superati, prove transazionali sul solo account temporaneo annullate, credenziali errate rifiutate e accesso temporaneo fino alla generazione delle chiavi verificati nel browser; manifest desktop disponibile e build OK. Il controllo rapido del database non trova problemi; la scansione approfondita del codice non è stata ripetuta.
+- [ ] Chiudere i due avvisi relativi alla possibilità di scegliere destinatari esterni: serve conferma prima di limitare l’invio a indirizzi verificati/consenzienti, perché cambia il funzionamento del servizio email. Non ignorati.

@@ -57,6 +57,8 @@ export const createSecureThread = createServerFn({ method: 'POST' })
 
     const { resolveOwnedSender } = await import('@/lib/sender-addresses.server')
     const senderAddress = await resolveOwnedSender(supabase, userId, data.from)
+    const { secureNoticeLink } = await import('@/lib/secure-notice-link.server')
+    const noticeLink = await secureNoticeLink(data.link, data.tokenHash)
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
 
@@ -73,7 +75,7 @@ export const createSecureThread = createServerFn({ method: 'POST' })
         salt: data.salt,
         expires_at: expiresAt,
       })
-      .select('id')
+      .select('id, recipient_email, sender_address')
       .single()
 
     if (error) throw new Error(error.message)
@@ -90,14 +92,14 @@ export const createSecureThread = createServerFn({ method: 'POST' })
 
 
     const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
-    const result = await sendTemplateEmail('secure-notice', data.to, {
+    const result = await sendTemplateEmail('secure-notice', thread.recipient_email, {
       templateData: {
-        senderAddress,
-        link: data.link,
+        senderAddress: thread.sender_address,
+        link: noticeLink,
         expiresLabel: new Date(expiresAt).toLocaleDateString('it-IT'),
       },
       idempotencyKey: `secure-notice-${thread.id}`,
-      ...(senderAddress ? { replyTo: senderAddress } : {}),
+      ...(thread.sender_address ? { replyTo: thread.sender_address } : {}),
     })
 
     return { id: thread.id as string, sent: result.sent, expiresAt }
@@ -337,7 +339,8 @@ export const importSecureThreadToInbox = createServerFn({ method: 'POST' })
         data.messages.map((m) => ({
           sender_id: null,
           recipient_id: userId,
-          sender_email: thread.sender_address as string,
+          sender_email: address,
+          external_address: thread.sender_address as string,
           recipient_email: address,
           direction: 'inbound',
           is_encrypted: true,

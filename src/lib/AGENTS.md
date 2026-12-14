@@ -28,5 +28,8 @@
 - Support notices load one locale JSON on demand; replies follow the question language and never expose support emails or ask for credentials.
 
 ## Server-assigned identity and shared signals
-- Profile email, MailCripty address and creation date, attachment size/path/owner and a message's spam fields are guarded by database triggers: change them only from server code with the admin client, because they decide mail routing, plan access, quota and other users' spam filtering.
-- Shared spam reputation learns only from the recipient of a message, once per message; imported secure-link conversations never carry the original sender's account id, because the server cannot verify re-encrypted content.
+- Profile email/address/creation date and attachment size/path/owner have database guards; only a message's recipient may change its spam fields, so senders cannot override recipient filtering.
+- Claim spam feedback learning atomically through the server-only RPC before shared updates, and keep a unique recipient/message/verdict index, so simultaneous actions and retraining cannot count it twice.
+- Recipient-reencrypted secure-link imports are one-time and attributed to the importing mailbox, with the source address only as external metadata, because the server cannot verify the original authorship.
+- Block paid self-plan assignments in both adminSetPlan and restrictive database policies; service-managed purchases remain allowed.
+- Bind secure-notice links to the stored token fingerprint and canonical domain, and deliver external notifications from persisted records, because caller-provided URLs and mutable payloads must not bypass the validated send flow.

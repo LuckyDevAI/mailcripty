@@ -52,7 +52,7 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
         status: scheduled ? 'scheduled' : 'sent',
         scheduled_at: scheduled ? data.scheduledAt : null,
       })
-      .select('id')
+      .select('id, recipient_email, sender_email, plain_subject, plain_body')
       .single()
 
     if (error) throw new Error(error.message)
@@ -81,10 +81,11 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
       return { id: inserted.id as string, sent: false, scheduled: true, reason: null }
     }
 
-    const result = await sendTemplateEmail('external-message', data.to, {
-      templateData: { senderAddress, subject: data.subject, body: data.body },
+    // Deliver only the persisted, caller-owned message that passed quota checks.
+    const result = await sendTemplateEmail('external-message', inserted.recipient_email, {
+      templateData: { senderAddress: inserted.sender_email, subject: inserted.plain_subject, body: inserted.plain_body },
       idempotencyKey: `external-message-${inserted.id}`,
-      ...(senderAddress ? { replyTo: senderAddress } : {}),
+      ...(inserted.sender_email ? { replyTo: inserted.sender_email } : {}),
     })
 
     return {

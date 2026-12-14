@@ -6,6 +6,7 @@ const otherId = '746cb172-e401-44c4-9fee-f85d05faefb9';
 const state = vi.hoisted(() => ({
   message: null as { id: string; sender_email: string; recipient_id: string | null } | null,
   previousReports: [] as { id: string }[],
+  insertFails: false,
   isAdmin: true,
   userUpdates: [] as unknown[],
   adminInserts: [] as { table: string; row: unknown }[],
@@ -32,14 +33,20 @@ const supabase = {
       : chain({ data: null, error: null }),
 };
 const supabaseAdmin = {
-  from: (table: string) =>
-    chain(
+  from: (table: string) => {
+    let inserted = false;
+    const c = chain(
       table === 'spam_feedback' ? { data: state.previousReports, error: null } : { data: null, error: null },
       {
-        insert: (row) => state.adminInserts.push({ table, row }),
+        insert: (row) => { inserted = true; state.adminInserts.push({ table, row }); },
         upsert: (row) => state.adminUpserts.push({ table, row }),
       },
-    ),
+    );
+    c['maybeSingle'] = async () => table === 'spam_feedback' && inserted
+      ? { data: state.insertFails ? null : { id: 'f1' }, error: null }
+      : { data: null, error: null };
+    return c;
+  },
 };
 
 vi.mock('@tanstack/react-start', () => ({
@@ -68,6 +75,7 @@ const call = <T,>(fn: unknown, data: T) => (fn as (i: { data: T }) => Promise<un
 beforeEach(() => {
   state.message = null;
   state.previousReports = [];
+  state.insertFails = false;
   state.isAdmin = true;
   state.userUpdates = [];
   state.adminInserts = [];
@@ -94,6 +102,13 @@ describe('segnalazione spam', () => {
     expect(state.applied).toEqual([]);
     expect(state.adminInserts).toEqual([]);
   });
+});
+
+it('un inserimento rifiutato per duplicazione simultanea non insegna di nuovo', async () => {
+  state.message = { id: 'm1', sender_email: 'a@example.com', recipient_id: callerId };
+  state.insertFails = true;
+  await call(reportSpam, { messageId: 'm1' });
+  expect(state.applied).toEqual([]);
 });
 
 describe('piano assegnato dall’amministratore', () => {

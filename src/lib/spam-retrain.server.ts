@@ -82,6 +82,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
 
     for (const row of rows) {
       const applied = await applyFeedback({
+        feedbackId: row.id,
         messageId: row.message_id,
         senderEmail: row.sender_email,
         verdict: row.verdict,

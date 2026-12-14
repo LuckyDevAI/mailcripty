@@ -9,6 +9,7 @@ export type FeedbackApplied = {
 }
 
 export async function applyFeedback(params: {
+  feedbackId: string
   messageId: string | null
   senderEmail: string
   verdict: 'spam' | 'ham'
@@ -24,6 +25,13 @@ export async function applyFeedback(params: {
     newSignature: false,
     aiDone: true,
   }
+
+  // Prima di ogni effetto condiviso, il database verifica il destinatario e
+  // prenota questo feedback una sola volta, anche fra il job e l'azione immediata.
+  const { data: claimed, error: claimError } = await supabaseAdmin.rpc('claim_spam_feedback_learning', {
+    _feedback_id: params.feedbackId,
+  })
+  if (claimError || claimed !== true) return result
 
   const sender = params.senderEmail.toLowerCase()
   const domain = domainOf(sender)

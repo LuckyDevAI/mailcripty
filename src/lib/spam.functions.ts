@@ -48,15 +48,19 @@ export const reportSpam = createServerFn({ method: 'POST' })
       .select('id')
       .maybeSingle()
 
+    const fbId = (fb as { id: string } | null)?.id
+    // Un inserimento duplicato, anche simultaneo, non avvia un secondo apprendimento.
+    if (!fbId) return { ok: true }
+
     // Apprendimento immediato: reputazione e parole, senza aspettare la notte.
     try {
       const { applyFeedback } = await import('@/lib/spam-feedback.server')
       const applied = await applyFeedback({
+        feedbackId: fbId,
         messageId: data.messageId,
         senderEmail: (msg as { sender_email: string }).sender_email,
         verdict: 'spam',
       })
-      const fbId = (fb as { id: string } | null)?.id
       // Gia imparato: la notte non deve ricontarlo.
       if (fbId && applied.aiDone) {
         await supabaseAdmin

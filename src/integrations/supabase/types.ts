@@ -1229,6 +1229,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          learning_started_at: string | null
           message_id: string | null
           processed_at: string | null
           sender_email: string
@@ -1239,6 +1240,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          learning_started_at?: string | null
           message_id?: string | null
           processed_at?: string | null
           sender_email: string
@@ -1248,6 +1250,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          learning_started_at?: string | null
           message_id?: string | null
           processed_at?: string | null
           sender_email?: string
@@ -1782,6 +1785,10 @@ export type Database = {
       claim_oauth_mail_address: {
         Args: { _handle: string; _user_id: string }
         Returns: string
+      }
+      claim_spam_feedback_learning: {
+        Args: { _feedback_id: string }
+        Returns: boolean
       }
       consume_support_request: {
         Args: { p_caller_hash: string; p_limit: number }

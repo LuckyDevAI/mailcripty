@@ -267,6 +267,20 @@
       "when": 1797183079278,
       "tag": "0037_harden_spam_profile_attachment_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797211361124,
+      "tag": "0038_atomic_spam_feedback_and_strict_attachment_size",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797211394347,
+      "tag": "0039_protect_self_plan_and_atomic_feedback_learning",
+      "breakpoints": true
     }
   ]
 }
