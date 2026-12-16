@@ -137,3 +137,6 @@
 
 ## Email tradotte in formato originale
 - [x] La traduzione locale conserva la grafica HTML (tabelle, colori, pulsanti, link, immagini): si traducono solo i testi visibili; «Originale/Traduzione» e «Solo testo» restano disponibili. 6 nuovi test superati; verificato nel browser con una traduzione reale inglese→italiano a 1280 e 452 px sul lettore isolato, non nella cassetta autenticata. Pubblicazione non eseguita.
+
+## Articolo sul caso Mailbird
+- [x] Articolo bilingue IT/EN sull'attacco alla supply chain di Mailbird Next 4.38.2 (fatti dall'avviso ufficiale del 14/12/2026), con le verifiche dell'app desktop MailCripty e i loro limiti. Pubblicazione non eseguita.
