@@ -44,3 +44,46 @@ export function restoreTranslatedPart(source: string, output: string): string {
   const trailing = source.match(/\s*$/)?.[0] ?? "";
   return leading + output.trim() + trailing;
 }
+/**
+ * Translates independent fragments (e.g. HTML text nodes) one bounded part at a time.
+ * A part whose output fails validation keeps its source text instead of failing the whole mail.
+ */
+export async function translateSegmentsWith(
+  segments: string[],
+  translateOne: (input: string) => Promise<string>,
+): Promise<string[]> {
+  const cache = new Map<string, string | null>();
+  let attempted = 0;
+  let done = 0;
+  const output: string[] = [];
+  for (const segment of segments) {
+    const lines: string[] = [];
+    for (const line of segment.replace(/\r\n?/g, "\n").split("\n")) {
+      let result = "";
+      for (const part of splitTranslationText(line)) {
+        if (!part.translate) {
+          result += part.text;
+          continue;
+        }
+        attempted += 1;
+        const key = part.text.trim();
+        let value = cache.get(key);
+        if (value === undefined) {
+          const candidate = await translateOne(key);
+          value = isUsableTranslation(key, candidate) ? candidate.trim() : null;
+          cache.set(key, value);
+        }
+        if (value === null) {
+          result += part.text;
+          continue;
+        }
+        done += 1;
+        result += (part.text.match(/^\s*/)?.[0] ?? "") + value + (part.text.match(/\s*$/)?.[0] ?? "");
+      }
+      lines.push(result);
+    }
+    output.push(lines.join("\n"));
+  }
+  if (attempted > 0 && done === 0) throw new Error("invalid-local-translation");
+  return output;
+}

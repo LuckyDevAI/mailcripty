@@ -1,6 +1,6 @@
 // Traduttore locale: i modelli girano dentro il browser / app desktop.
 // Nessun testo lascia mai il dispositivo.
-import { splitTranslationText, restoreTranslatedPart } from "./translation-text";
+import { splitTranslationText, restoreTranslatedPart, translateSegmentsWith } from "./translation-text";
 
 export type TranslateLang = "it" | "en" | "es" | "fr" | "de" | "pt" | "ru" | "zh";
 
@@ -161,4 +161,22 @@ export async function translateText(
   }
 
   return parts.map((line) => line.map((part) => part.text).join("")).join("\n");
+}
+
+/** Traduce frammenti indipendenti (nodi di testo HTML); un frammento non valido resta in lingua originale. */
+export async function translateSegments(
+  segments: string[],
+  source: string,
+  target: string,
+  onProgress?: (percent: number) => void,
+): Promise<string[]> {
+  const model = modelFor(source, target);
+  if (!model) throw new Error("unsupported-pair");
+  const translator = await loadModel(model, onProgress);
+  return translateSegmentsWith(segments, async (input) => {
+    const result = await translator([input]);
+    const first = result[0];
+    if (!first) throw new Error("incomplete-local-translation");
+    return first.translation_text;
+  });
 }

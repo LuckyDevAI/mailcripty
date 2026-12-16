@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { MailBodyText } from "@/components/mail/MailBodyText";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { detectLang, modelFor, onModelDownload, translateText } from "@/lib/localTranslate";
+import { detectLang, modelFor, onModelDownload, translateSegments, translateText } from "@/lib/localTranslate";
+import { translateMailHtml } from "@/lib/mail-html-translate";
 
 const NAMES: Record<string, string> = {
   it: "italiano",
@@ -27,6 +28,10 @@ type Ctx = {
   showOriginal: boolean;
   toggle: () => void;
   bodyText: string;
+  /** HTML tradotto da mostrare al posto dell'originale, ancora da sanificare. */
+  translatedHtml: string | null;
+  /** Il lettore HTML dichiara qui il documento mostrato (null in vista «Solo testo»). */
+  setSourceHtml: (html: string | null) => void;
 };
 
 const MailTranslateCtx = createContext<Ctx | null>(null);
@@ -50,7 +55,12 @@ export function MailTranslateProvider({
   const canTranslate = source !== target && !!modelFor(source, target);
 
   const [translatedText, setTranslatedText] = useState<string | null>(null);
+  const [sourceHtml, setSourceHtml] = useState<string | null>(null);
+  const [htmlResult, setHtmlResult] = useState<{ source: string; html: string } | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
+  // La traduzione vale solo per il documento da cui è stata ricavata.
+  const htmlTranslation = htmlResult && htmlResult.source === sourceHtml ? htmlResult.html : null;
+  const translated = sourceHtml ? !!htmlTranslation : !!translatedText;
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -59,7 +69,7 @@ export function MailTranslateProvider({
       toast.info(source === target ? `Questa email è già in ${NAMES[target] ?? "italiano"}.` : "Traduzione locale non disponibile per questa lingua.");
       return;
     }
-    if (translatedText) {
+    if (translated) {
       setShowOriginal((v) => !v);
       return;
     }
@@ -76,9 +86,16 @@ export function MailTranslateProvider({
     );
     void (async () => {
       try {
-        const result = await translateText(text, source, target, setProgress);
+        if (sourceHtml) {
+          // Vista HTML: si traducono solo i testi visibili, la grafica resta quella originale.
+          const html = await translateMailHtml(sourceHtml, (segments) =>
+            translateSegments(segments, source, target, setProgress),
+          );
+          setHtmlResult({ source: sourceHtml, html });
+        } else {
+          setTranslatedText(await translateText(text, source, target, setProgress));
+        }
         onModelDownload(null);
-        setTranslatedText(result);
         setShowOriginal(false);
         toast.success("Email tradotta", { id: toastId, description: undefined });
       } catch (err) {
@@ -103,15 +120,22 @@ export function MailTranslateProvider({
         targetName: NAMES[target] ?? "italiano",
         busy,
         progress,
-        translated: !!translatedText,
+        translated,
         showOriginal,
         toggle,
         bodyText,
+        translatedHtml: htmlTranslation && !showOriginal ? htmlTranslation : null,
+        setSourceHtml,
       }}
     >
       {children}
     </MailTranslateCtx.Provider>
   );
+}
+
+/** Per i componenti usabili anche fuori dal provider (es. il lettore HTML). */
+export function useOptionalMailTranslate(): Ctx | null {
+  return useContext(MailTranslateCtx);
 }
 
 function useMailTranslate() {
@@ -159,15 +183,17 @@ export function MailTranslateButton({ className }: { className?: string }) {
 /** Corpo del messaggio, con la traduzione quando è attiva. */
 export function MailTranslatedBody({ className, original }: { className?: string; original?: ReactNode }) {
   const { bodyText, translated, showOriginal } = useMailTranslate();
-  if (original && (!translated || showOriginal)) return <>{original}</>;
+  const note = translated && !showOriginal && (
+    <p className="mt-2 flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
+      <Lock className="size-3 text-primary" />
+      Tradotto sul tuo dispositivo, nessun dato inviato all'esterno
+    </p>
+  );
+  // Il lettore HTML mostra da sé la traduzione, conservando formato e vista «Solo testo».
+  if (original) return <>{note}{original}</>;
   return (
     <>
-      {translated && !showOriginal && (
-        <p className="mt-2 flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
-          <Lock className="size-3 text-primary" />
-          Tradotto sul tuo dispositivo, nessun dato inviato all'esterno
-        </p>
-      )}
+      {note}
       <MailBodyText text={bodyText} {...(className ? { className } : {})} />
     </>
   );

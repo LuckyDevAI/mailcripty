@@ -10,6 +10,7 @@ import { normalizeImageSender, senderImagesAllowed } from '@/lib/mail-image-poli
 import { useMailViewText } from '@/lib/i18n-mail-view';
 import { Button } from '@/components/ui/button';
 import { MailBodyText } from '@/components/mail/MailBodyText';
+import { useOptionalMailTranslate } from '@/components/mail/MailTranslate';
 
 type ImagePreferences = {
   allowedSenders: string[];
@@ -61,6 +62,16 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
     },
   });
   const html = originalHtml ?? htmlQuery.data ?? null;
+  const translation = useOptionalMailTranslate();
+  const setSourceHtml = translation?.setSourceHtml;
+  // La traduzione sostituisce solo i testi: passa dalla stessa sanificazione dell'originale.
+  const shownHtml = translation?.translatedHtml ?? html;
+  const shownText = translation?.bodyText ?? text;
+  useEffect(() => {
+    if (!setSourceHtml) return;
+    setSourceHtml(mode === 'html' && html ? html : null);
+    return () => setSourceHtml(null);
+  }, [setSourceHtml, html, mode]);
   const alwaysAllowed = senderImagesAllowed(sender, preferences.allowedSenders);
   const allowImages = !locallyBlocked && !preferences.loading && (alwaysAllowed || showOnce);
   // Immagini incorporate (cid:) decifrate in locale dagli allegati del messaggio.
@@ -120,16 +131,16 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
 
   useEffect(() => {
     // No source document is mounted before both sanitization and the privacy decision.
-    if (!html || mode !== 'html') {
+    if (!shownHtml || mode !== 'html') {
       setRendered(null);
       return;
     }
     try {
-      setRendered(mailHtmlDocument(html, allowImages, inlineImages));
+      setRendered(mailHtmlDocument(shownHtml, allowImages, inlineImages));
     } catch {
       setRendered(null);
     }
-  }, [html, allowImages, mode, inlineImages]);
+  }, [shownHtml, allowImages, mode, inlineImages]);
 
   const changePreference = async (allow: boolean) => {
     try {
@@ -186,7 +197,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
             className="mail-document-frame block w-full rounded-md border border-border"
           />
         </>
-      ) : <MailBodyText text={text} {...(className ? { className } : {})} />}
+      ) : <MailBodyText text={shownText} {...(className ? { className } : {})} />}
     </div>
   );
 }

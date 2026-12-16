@@ -134,3 +134,6 @@
 - [x] Reclami spam e indirizzi inesistenti attribuiti all’account che ha spedito; 3 reclami in 30 giorni sospendono il solo invio esterno, riattivabile dall’admin in MailManager (il conteggio riparte). 13 nuovi test superati, invio reale di prova accettato, eventi non firmati rifiutati (401), build OK.
 - [ ] Pubblicare: gli eventi di recapito arrivano solo al sito pubblicato. Non verificati: un reclamo reale di un provider e la colonna «Invio esterno sospeso» nel pannello admin (richiede accesso admin con verifica a due fattori).
 - [x] Due avvisi dell’invio esterno accettati dall’utente come comportamento previsto del servizio di posta (14/12/2026); nessuna segnalazione attiva.
+
+## Email tradotte in formato originale
+- [x] La traduzione locale conserva la grafica HTML (tabelle, colori, pulsanti, link, immagini): si traducono solo i testi visibili; «Originale/Traduzione» e «Solo testo» restano disponibili. 6 nuovi test superati; verificato nel browser con una traduzione reale inglese→italiano a 1280 e 452 px sul lettore isolato, non nella cassetta autenticata. Pubblicazione non eseguita.

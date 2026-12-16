@@ -47,6 +47,7 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Local translation
 - Translate bounded prose segments individually in the browser worker and keep URLs/email addresses outside inference; validate output before displaying it to prevent corrupted links and runaway repetition.
+- Translate HTML mail by replacing text-node data only and render the result through the same sanitizer and sandboxed iframe as the original; a fragment failing validation keeps its source text, so layout survives and model output never becomes markup.
 
 ## App Android
 - The Capacitor Android shell loads the published site (`server.url`) instead of a static bundle, because mail features depend on server functions; `mobile/www` holds only the offline fallback. Signed AABs are built by `.github/workflows/android.yml` from GitHub secrets, never with a committed keystore.
