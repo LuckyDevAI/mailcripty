@@ -21,12 +21,10 @@ export const ComposerMessageField = forwardRef<HTMLTextAreaElement, Props>(
     useLayoutEffect(() => {
       const textarea = textRef.current;
       if (!textarea) return;
-      if (!hasPreview) {
-        textarea.style.removeProperty("height");
-        return;
-      }
+      // Native resizing owns the height without a preview; typing must not reset it.
+      if (!hasPreview) return;
       const fitText = () => {
-        textarea.style.height = "0px";
+        textarea.style.height = "auto";
         textarea.style.height = `${textarea.scrollHeight}px`;
       };
       fitText();
@@ -51,7 +49,7 @@ export const ComposerMessageField = forwardRef<HTMLTextAreaElement, Props>(
           {...props}
           ref={attachRef}
           value={value}
-          rows={hasPreview ? 1 : rows}
+          rows={hasPreview && rows < 30 ? 1 : rows}
           className={cn(
             "rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0",
             hasPreview && "min-h-0 resize-none overflow-hidden",

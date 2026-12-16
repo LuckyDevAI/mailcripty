@@ -9,6 +9,8 @@
 
 # Roadmap
 
+- [x] Mostrare 30 righe iniziali nelle risposte e non annullare l’altezza manuale durante la scrittura; verificati nel browser il campo reale in isolamento, trascinamento, digitazione, allegato e larghezza 452 px. Nuovi messaggi invariati; 6 test delle anteprime superati, build OK. La cassetta autenticata completa non è stata esercitata.
+
 - [x] Richiedere Master Password corretta e seconda conferma con spunta + OK per il passaggio Europa → Global: 13 test superati, password errata/annullamento/ricarica/ritorno UE e finestra a 479 px verificati nel browser con chiave cifrata sintetica e sola lettura profilo simulata. Nessuna chiave reale modificata, nessun trasferimento dati.
 
 - [x] Rinominare Datacenter location, impostare UE iniziale e richiedere spunta + OK per Global; chiarire che la preferenza non trasferisce i dati e non elimina automaticamente le tutele GDPR.

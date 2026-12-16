@@ -1928,7 +1928,7 @@ function MailPage() {
               <ComposerMessageField
                 id="body"
                 ref={bodyRef}
-                rows={7}
+                rows={replyTo ? 30 : 7}
                 files={files}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
