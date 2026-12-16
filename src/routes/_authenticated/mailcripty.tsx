@@ -1876,6 +1876,18 @@ function MailPage() {
             </h2>
             <div className="flex items-center gap-1">
             <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1 px-2 text-xs text-destructive"
+              onClick={resetComposer}
+              aria-label="Elimina bozza"
+              title="Elimina bozza"
+            >
+              <Trash2 className="size-3" />
+              <span className="hidden xl:inline">Elimina bozza</span>
+            </Button>
+            <Button
               variant="ghost"
               size="sm"
               className="hidden h-7 gap-1 px-2 text-xs lg:inline-flex"
