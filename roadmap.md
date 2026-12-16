@@ -9,6 +9,8 @@
 
 # Roadmap
 
+- [x] Correggere l’altezza rimasta piccola dopo rimozione o secondo allegato, preservando 7/30 righe e altezza manuale: 12 test superati, campo reale verificato in isolamento nel browser a 1280/452 px per nuovi messaggi e risposte, trascinamento e digitazione inclusi; build OK. Cassetta autenticata completa non esercitata.
+
 - [x] Mostrare 30 righe iniziali nelle risposte e non annullare l’altezza manuale durante la scrittura; verificati nel browser il campo reale in isolamento, trascinamento, digitazione, allegato e larghezza 452 px. Nuovi messaggi invariati; 6 test delle anteprime superati, build OK. La cassetta autenticata completa non è stata esercitata.
 
 - [x] Richiedere Master Password corretta e seconda conferma con spunta + OK per il passaggio Europa → Global: 13 test superati, password errata/annullamento/ricarica/ritorno UE e finestra a 479 px verificati nel browser con chiave cifrata sintetica e sola lettura profilo simulata. Nessuna chiave reale modificata, nessun trasferimento dati.

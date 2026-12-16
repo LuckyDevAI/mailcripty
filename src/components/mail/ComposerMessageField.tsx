@@ -10,6 +10,7 @@ type Props = ComponentProps<typeof Textarea> & { files: readonly File[] };
 export const ComposerMessageField = forwardRef<HTMLTextAreaElement, Props>(
   ({ files, className, value, rows = 7, ...props }, forwardedRef) => {
     const textRef = useRef<HTMLTextAreaElement | null>(null);
+    const heightBeforePreview = useRef<string | null>(null);
     const file = singleAttachment(files);
     const hasPreview = Boolean(file);
     const attachRef = useCallback((node: HTMLTextAreaElement | null) => {
@@ -21,8 +22,18 @@ export const ComposerMessageField = forwardRef<HTMLTextAreaElement, Props>(
     useLayoutEffect(() => {
       const textarea = textRef.current;
       if (!textarea) return;
-      // Native resizing owns the height without a preview; typing must not reset it.
-      if (!hasPreview) return;
+      // Restore only when leaving preview sizing, never on ordinary text updates.
+      if (!hasPreview) {
+        if (heightBeforePreview.current !== null) {
+          textarea.style.height = heightBeforePreview.current;
+          heightBeforePreview.current = null;
+        }
+        return;
+      }
+      // Preserve the native/manual height across text updates and file replacement.
+      if (heightBeforePreview.current === null) {
+        heightBeforePreview.current = textarea.style.height;
+      }
       const fitText = () => {
         textarea.style.height = "auto";
         textarea.style.height = `${textarea.scrollHeight}px`;
