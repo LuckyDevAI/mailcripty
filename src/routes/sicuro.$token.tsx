@@ -22,7 +22,7 @@ import {
   otpFingerprint,
   tokenFingerprint,
 } from "@/lib/secureShare";
-import { encryptMessage, encryptPrivateKey, exportKey, generateKeyPair } from "@/lib/crypto";
+import { createVault, encryptMessage } from "@/lib/crypto";
 import {
   getSecureThreadMeta,
   getSecureThreadSenderKey,
@@ -239,9 +239,7 @@ function SecureMailbox() {
         return;
       }
 
-      const keyPair = await generateKeyPair();
-      const publicKeyJwk = await exportKey(keyPair.publicKey);
-      const encryptedPrivateKey = await encryptPrivateKey(keyPair.privateKey, master);
+      const { publicKeyJwk, blob: encryptedPrivateKey } = await createVault(master);
       const { error: profileError } = await supabase
         .from("profiles")
         .update({

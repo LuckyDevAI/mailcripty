@@ -17,18 +17,19 @@ import { Label } from "@/components/ui/label";
 import { ComposerMessageField } from "@/components/mail/ComposerMessageField";
 import { toast } from "sonner";
 import {
+  changeVaultPassword,
+  createVault,
   decryptMessage,
   decryptPrivateKey,
   encryptMessage,
-  encryptPrivateKey,
-  exportKey,
-  fingerprint,
-  generateKeyPair,
   generateRecoveryCode,
+  rewrapPrivateKey,
   normalizeRecoveryCode,
   type EncryptedBlob,
   type EncryptedMessage,
 } from "@/lib/crypto";
+import { unlockVaultKey } from "@/lib/vault-unlock";
+import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import {
   Archive,
   CalendarDays,
@@ -212,6 +213,12 @@ function MailPage() {
   const { mailDomain } = useSiteEdition();
   const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const keyFingerprint = useKeyFingerprint(profile?.public_key_jwk);
+  // Master Password appena usata per lo sblocco: serve solo a creare il Kit di ripristino mancante.
+  const unlockSecretRef = useRef<string | null>(null);
+  const applyUpgradedVault = useCallback((blob: EncryptedBlob) => {
+    setProfile((p) => (p ? { ...p, encrypted_private_key: blob } : p));
+  }, []);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [master, setMaster] = useState("");
   const [masterConfirm, setMasterConfirm] = useState("");
@@ -451,13 +458,19 @@ function MailPage() {
 
   const unlockVault = useCallback(
     async (secret: string, remember = true) => {
-      if (!profile?.encrypted_private_key) return false;
-      privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, secret);
+      if (!profile?.encrypted_private_key || !userId) return false;
+      privateKeyRef.current = await unlockVaultKey(
+        userId,
+        profile.encrypted_private_key,
+        secret,
+        applyUpgradedVault,
+      );
+      unlockSecretRef.current = secret;
       setUnlocked(true);
       if (remember && userId) saveVaultSession(userId, secret);
       return true;
     },
-    [profile, userId],
+    [profile, userId, applyUpgradedVault],
   );
 
   // Ripristino automatico della sessione cassetta postale (max 3 ore)
@@ -468,9 +481,15 @@ function MailPage() {
     let cancelled = false;
     void (async () => {
       try {
-        const key = await decryptPrivateKey(profile.encrypted_private_key!, saved.secret);
+        const key = await unlockVaultKey(
+          userId,
+          profile.encrypted_private_key!,
+          saved.secret,
+          applyUpgradedVault,
+        );
         if (cancelled || !readVaultSession(userId)) return;
         privateKeyRef.current = key;
+        unlockSecretRef.current = saved.secret;
         setUnlocked(true);
       } catch {
         clearVaultSession();
@@ -489,6 +508,7 @@ function MailPage() {
       if (!readVaultSession(userId)) {
         clearVaultSession();
         privateKeyRef.current = null;
+        unlockSecretRef.current = null;
         setDecrypted({});
         setUnlocked(false);
         toast.info("Cassetta Postale bloccata", {
@@ -617,9 +637,9 @@ function MailPage() {
     }
     setWorking(true);
     try {
-      const keyPair = await generateKeyPair();
-      const publicKeyJwk = await exportKey(keyPair.publicKey);
-      const encryptedPrivateKey = await encryptPrivateKey(keyPair.privateKey, master);
+      const vault = await createVault(master);
+      const publicKeyJwk = vault.publicKeyJwk;
+      const encryptedPrivateKey = vault.blob;
       const { error } = await supabase
         .from("profiles")
         .update({
@@ -628,7 +648,8 @@ function MailPage() {
         })
         .eq("id", userId!);
       if (error) throw new Error(error.message);
-      privateKeyRef.current = keyPair.privateKey;
+      privateKeyRef.current = vault.privateKey;
+      unlockSecretRef.current = master;
       if (userId) saveVaultSession(userId, master);
       setProfile((p) =>
         p ? { ...p, public_key_jwk: publicKeyJwk, encrypted_private_key: encryptedPrivateKey } : p,
@@ -647,11 +668,17 @@ function MailPage() {
   };
 
   const handleUnlock = async () => {
-    if (!profile?.encrypted_private_key) return;
+    if (!profile?.encrypted_private_key || !userId) return;
     setWorking(true);
     try {
-      privateKeyRef.current = await decryptPrivateKey(profile.encrypted_private_key, master);
-      if (userId) saveVaultSession(userId, master);
+      privateKeyRef.current = await unlockVaultKey(
+        userId,
+        profile.encrypted_private_key,
+        master,
+        applyUpgradedVault,
+      );
+      unlockSecretRef.current = master;
+      saveVaultSession(userId, master);
       setMaster("");
       setUnlocked(true);
     } catch {
@@ -672,11 +699,17 @@ function MailPage() {
       setRecoveryCode(pending);
       return;
     }
-    if (profile.recovery_encrypted_private_key) return;
+    const secret = unlockSecretRef.current;
+    if (profile.recovery_encrypted_private_key) {
+      unlockSecretRef.current = null;
+      return;
+    }
+    if (!secret) return;
+    const vaultBlob = profile.encrypted_private_key;
     void (async () => {
       try {
         const code = generateRecoveryCode();
-        const blob = await encryptPrivateKey(privateKeyRef.current!, normalizeRecoveryCode(code));
+        const blob = await rewrapPrivateKey(vaultBlob, secret, normalizeRecoveryCode(code));
         // Salva prima il codice in locale: se la pagina si chiude, al rientro viene riproposto.
         window.localStorage.setItem(pendingKey, code);
         const { error } = await supabase
@@ -704,8 +737,11 @@ function MailPage() {
     }
     setWorking(true);
     try {
-      const key = await decryptPrivateKey(blob, normalizeRecoveryCode(recoverInput));
-      const encrypted = await encryptPrivateKey(key, master);
+      const { blob: encrypted, privateKey: key } = await changeVaultPassword(
+        blob,
+        normalizeRecoveryCode(recoverInput),
+        master,
+      );
       const { error } = await supabase
         .from("profiles")
         .update({ encrypted_private_key: encrypted as unknown as never })
@@ -731,6 +767,7 @@ function MailPage() {
   const handleLock = () => {
     clearVaultSession();
     privateKeyRef.current = null;
+    unlockSecretRef.current = null;
     setDecrypted({});
     setUnlocked(false);
   };
@@ -1854,7 +1891,7 @@ function MailPage() {
             <p className="text-xs text-muted-foreground">
               {profile?.email} · impronta chiave{" "}
               <span className="font-mono">
-                {profile?.public_key_jwk ? fingerprint(profile.public_key_jwk) : "—"}
+                {keyFingerprint ?? "—"}
               </span>
             </p>
             </div>

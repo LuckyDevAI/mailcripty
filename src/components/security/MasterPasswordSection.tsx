@@ -6,10 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  decryptPrivateKey,
-  encryptPrivateKey,
   generateRecoveryCode,
   normalizeRecoveryCode,
+  rewrapPrivateKey,
   type EncryptedBlob,
 } from "@/lib/crypto";
 import { generatePassword, passwordStrong } from "@/components/auth/PasswordField";
@@ -42,9 +41,8 @@ export function MasterPasswordSection({ userId, bare }: { userId: string | null;
     }
     setRegenerating(true);
     try {
-      const privateKey = await decryptPrivateKey(blob, current);
       const code = generateRecoveryCode();
-      const recoveryBlob = await encryptPrivateKey(privateKey, normalizeRecoveryCode(code));
+      const recoveryBlob = await rewrapPrivateKey(blob, current, normalizeRecoveryCode(code));
       const { error } = await supabase
         .from("profiles")
         .update({ recovery_encrypted_private_key: recoveryBlob as unknown as never })
@@ -90,8 +88,7 @@ export function MasterPasswordSection({ userId, bare }: { userId: string | null;
     }
     setSaving(true);
     try {
-      const privateKey = await decryptPrivateKey(blob, current);
-      const reencrypted = await encryptPrivateKey(privateKey, next);
+      const reencrypted = await rewrapPrivateKey(blob, current, next);
       const { error } = await supabase
         .from("profiles")
         .update({ encrypted_private_key: reencrypted as unknown as never })

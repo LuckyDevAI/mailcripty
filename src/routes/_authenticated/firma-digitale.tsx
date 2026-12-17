@@ -10,12 +10,11 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useSignatures } from "@/hooks/useSignatures";
 import {
-  decryptPrivateKey,
-  encryptPrivateKey,
-  fingerprint,
-  importPrivateKey,
+  encryptPrivateJwk,
+  publicJwkFromVault,
   type EncryptedBlob,
 } from "@/lib/crypto";
+import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import {
   ArrowLeft,
   Check,
@@ -71,6 +70,7 @@ function publicFromPrivateJwk(privateJwk: JsonWebKey): string {
 function DigitalSignaturePage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
+  const keyFingerprint = useKeyFingerprint(profile?.public_key_jwk);
   const [loading, setLoading] = useState(true);
   const [master, setMaster] = useState("");
   const [keyText, setKeyText] = useState("");
@@ -129,13 +129,10 @@ function DigitalSignaturePage() {
       if (parsed["salt"] && parsed["iv"] && parsed["data"]) {
         // Backup già cifrato: verifica che la Master Password lo apra.
         blob = parsed as unknown as EncryptedBlob;
-        const key = await decryptPrivateKey(blob, master);
-        const exported = (await crypto.subtle.exportKey("jwk", key)) as JsonWebKey;
-        publicJwk = publicFromPrivateJwk(exported);
+        publicJwk = await publicJwkFromVault(blob, master);
       } else if (parsed["d"] && parsed["n"]) {
         // Chiave privata in chiaro: viene cifrata qui nel browser.
-        const key = await importPrivateKey(raw);
-        blob = await encryptPrivateKey(key, master);
+        blob = await encryptPrivateJwk(raw, master);
         publicJwk = publicFromPrivateJwk(parsed as JsonWebKey);
       } else {
         throw new Error("Formato non riconosciuto");
@@ -258,7 +255,7 @@ function DigitalSignaturePage() {
             <div className="rounded-lg border border-border p-3">
               <dt className="text-xs text-muted-foreground">Impronta chiave pubblica</dt>
               <dd className="mt-1 font-mono text-sm">
-                {profile?.public_key_jwk ? fingerprint(profile.public_key_jwk) : "nessuna chiave"}
+                {profile?.public_key_jwk ? (keyFingerprint ?? "…") : "nessuna chiave"}
               </dd>
             </div>
             <div className="rounded-lg border border-border p-3">

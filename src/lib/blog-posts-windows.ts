@@ -51,7 +51,7 @@ export const WINDOWS_POST_EN: BlogPost = {
       blocks: [
         { type: "p", text: "Standard IMAP and SMTP with TLS protect messages in transit, not their content on the provider's servers. Once a message reaches a traditional inbox, the provider can usually index or scan it. For documents with financial identifiers, do not rely on server-side security alone." },
         { type: "p", text: "A client with a local cryptographic module encrypts content on your computer before it leaves, and decrypts it only on the authorized device. If the provider stores your password or private keys in readable form, it effectively keeps a spare key to your data." },
-        { type: "p", text: "Keep the Master Password local and check that the software never sends it to the provider. In MailCripty, encryption keys are derived on the device (PBKDF2 with 250,000 iterations) and messages are protected with AES-256-GCM and RSA-OAEP; the service never knows your Master Password. For standard IMAP accounts, OpenPGP or S/MIME through a local module are alternatives." },
+        { type: "p", text: "Keep the Master Password local and check that the software never sends it to the provider. In MailCripty, encryption keys are derived on the device (Argon2id, 64 MiB and 3 passes) and messages are protected with AES-256-GCM and RSA-OAEP; the service never knows your Master Password. For standard IMAP accounts, OpenPGP or S/MIME through a local module are alternatives." },
       ],
     },
     {
@@ -151,7 +151,7 @@ export const WINDOWS_POST_IT: BlogPost = {
       blocks: [
         { type: "p", text: "IMAP e SMTP con TLS proteggono i messaggi durante il trasporto, non il loro contenuto sui server del fornitore. Una volta arrivato in una casella tradizionale, il messaggio di solito può essere indicizzato o analizzato. Per i documenti con dati finanziari non affidarti solo alla sicurezza lato server." },
         { type: "p", text: "Un client con modulo crittografico locale cifra il contenuto sul tuo computer prima che parta e lo decifra solo sul dispositivo autorizzato. Se il fornitore conserva password o chiavi private in forma leggibile, di fatto ha una copia della chiave dei tuoi dati." },
-        { type: "p", text: "Tieni la Master Password in locale e verifica che il software non la invii mai al fornitore. In MailCripty le chiavi vengono derivate sul dispositivo (PBKDF2 a 250.000 iterazioni) e i messaggi sono protetti con AES-256-GCM e RSA-OAEP; il servizio non conosce mai la tua Master Password. Per i normali account IMAP le alternative sono OpenPGP o S/MIME tramite modulo locale." },
+        { type: "p", text: "Tieni la Master Password in locale e verifica che il software non la invii mai al fornitore. In MailCripty le chiavi vengono derivate sul dispositivo (Argon2id, 64 MiB e 3 passate) e i messaggi sono protetti con AES-256-GCM e RSA-OAEP; il servizio non conosce mai la tua Master Password. Per i normali account IMAP le alternative sono OpenPGP o S/MIME tramite modulo locale." },
       ],
     },
     {

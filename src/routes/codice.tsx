@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 
 const TITLE = "Codice del modulo crittografico — MAILCRIPTY";
 const DESC =
-  "Sorgente pubblico e verificabile del modulo di cifratura end-to-end del client MAILCRIPTY: AES-256-GCM, RSA-OAEP 2048 e PBKDF2 250.000 iterazioni.";
+  "Sorgente pubblico e verificabile del modulo di cifratura end-to-end del client MAILCRIPTY: AES-256-GCM, RSA-OAEP 2048 e Argon2id per la Master Password.";
 const URL = "https://mailcripty.com/codice";
 const GITHUB_REPO = "https://github.com/toptickets/mailcripty.com";
 
@@ -68,7 +68,7 @@ function CodePage() {
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
           Questo è il codice che cifra e decifra i messaggi nel browser: generazione della coppia di
           chiavi RSA-OAEP 2048, cifratura ibrida AES-256-GCM, protezione della chiave privata con
-          PBKDF2 a 250.000 iterazioni e cifratura degli allegati. La pagina serve direttamente il
+          Argon2id (64 MiB, 3 passate) e cifratura degli allegati. La pagina serve direttamente il
           file usato in produzione, quindi non può divergere dalla versione in esecuzione: chiunque
           può verificare che nessuna chiave e nessun testo in chiaro venga inviato al server.
         </p>

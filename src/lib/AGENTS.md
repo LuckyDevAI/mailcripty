@@ -37,3 +37,8 @@
 ## User-written mail
 - Mail written by a user (external messages, autoreplies, secure-link notices) goes out only through `sendUserMail`, which applies the "via MailCripty" identity and logs the sending account; plain `sendTemplateEmail` is for service notifications, so user mail can never pose as an official one.
 - Bounce and complaint events are attributed to the sending account in `recordDeliveryReport`; the pause rule lives in `external-abuse-rules.ts` and stops only external sending, never recipients, reception or internal encrypted mail.
+
+## Master Password protection
+- Vault blobs carry their KDF version and parameters, validated in the client and bound as AAD; unlock sites pass the stored blob whole and re-wrap through `rewrapPrivateKey`/`changeVaultPassword`, because the unlocked private key is non-extractable.
+- Old-format blobs migrate only through `unlockVaultKey`, which verifies the new blob and replaces only the one it just opened, so a concurrent password change is never overwritten.
+- Message envelopes keep the three-field format until every table and validator stores `v` and `keyId`; a v2 envelope saved without them is unreadable.

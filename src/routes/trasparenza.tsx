@@ -72,7 +72,9 @@ function TransparencyPage() {
         <p>
           <strong>Custodia.</strong> La chiave privata viene esportata in JWK e cifrata con
           AES-256-GCM (IV casuale a 96 bit) usando una chiave derivata dalla Master Password con
-          PBKDF2-HMAC-SHA-256, 250.000 iterazioni e salt casuale a 128 bit. Sul server finisce solo
+          Argon2id (64 MiB di memoria, 3 passate, salt casuale a 128 bit); i parametri sono legati
+          al dato cifrato, quindi non possono essere abbassati dal server. Le chiavi protette con il
+          metodo precedente (PBKDF2, 250.000 iterazioni) vengono convertite al primo sblocco. Sul server finisce solo
           questo blob cifrato: senza la Master Password è inutilizzabile anche per noi. L'accesso al
           conto identifica la persona; la Master Password o la PassKey sbloccano le chiavi.
         </p>

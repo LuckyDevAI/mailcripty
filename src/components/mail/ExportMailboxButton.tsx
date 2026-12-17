@@ -71,7 +71,7 @@ export function ExportMailboxButton<T extends ExportableMessage>({
               {
                 format: "mailcripty-key-backup/1",
                 exportedAt: new Date().toISOString(),
-                algorithm: "RSA-OAEP-2048 + AES-256-GCM (PBKDF2 250000, SHA-256)",
+                algorithm: "RSA-OAEP-2048 + AES-256-GCM (KDF e parametri indicati in encryptedPrivateKey)",
                 publicKeyJwk: keyBackup.publicKeyJwk,
                 encryptedPrivateKey: keyBackup.encryptedPrivateKey,
                 note: "La chiave privata è cifrata con la tua Master Password. Senza quella password è inutilizzabile.",

@@ -79,7 +79,7 @@ export const PROVIDER_POST_EN: BlogPost = {
       title: "Master Password management is the single point of failure",
       blocks: [
         { type: "p", text: "In a zero-knowledge service the provider never sees your password in plain text and does not store the private keys: the Master Password is the only trigger for decryption. Create a high-entropy password and keep it in a password manager or a physical safe." },
-        { type: "p", text: "Leading providers run PBKDF2 with at least 250,000 iterations to turn the Master Password into a key: this key stretching makes every brute-force guess expensive. MailCripty uses exactly 250,000 iterations." },
+        { type: "p", text: "Leading providers turn the Master Password into a key with a deliberately slow function, so every brute-force guess is expensive. MailCripty uses Argon2id with 64 MiB of memory and 3 passes, which also makes guessing on graphics cards costly." },
         { type: "p", text: "Total privacy means total responsibility: no traditional \"forgot password\" recovery exists. If you lose your Master Password without a recovery kit, the data cannot be recovered. MailCripty lets you generate a personal Recovery Kit to store offline." },
       ],
     },
@@ -190,7 +190,7 @@ export const PROVIDER_POST_IT: BlogPost = {
       title: "La Master Password è il punto critico",
       blocks: [
         { type: "p", text: "In un servizio zero-knowledge il fornitore non vede mai la password in chiaro e non conserva le chiavi private: la Master Password è l'unico modo per decifrare la casella. Creane una robusta e conservala in un gestore di password o in una cassaforte fisica." },
-        { type: "p", text: "I fornitori migliori usano PBKDF2 con almeno 250.000 iterazioni per trasformare la Master Password in una chiave: rendono costoso ogni tentativo di forza bruta. MailCripty usa proprio 250.000 iterazioni." },
+        { type: "p", text: "I fornitori migliori trasformano la Master Password in una chiave con una funzione volutamente lenta, così ogni tentativo di forza bruta costa caro. MailCripty usa Argon2id con 64 MiB di memoria e 3 passate, che rende costosi anche i tentativi con schede grafiche." },
         { type: "p", text: "Privacy totale significa responsabilità totale: non esiste il classico «password dimenticata». Se perdi la Master Password senza un kit di recupero, i dati non sono recuperabili. MailCripty ti fa generare un Recovery Kit personale da conservare offline." },
       ],
     },

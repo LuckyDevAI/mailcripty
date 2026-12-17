@@ -96,7 +96,7 @@ export const BLOG_POSTS: BlogPost[] = [
         title: "Il codice verificabile elimina il costo nascosto del tracciamento",
         blocks: [
           { type: "p", text: "«Zero tracciamento» è spesso solo uno slogan, finché il codice che gira nel browser non è ispezionabile. Senza poter controllare gli script lato client, un'azienda non può sapere se metadati o chiavi vengono raccolti di nascosto." },
-          { type: "p", text: "La trasparenza dell'implementazione crittografica è il modo oggettivo per distinguere un servizio sicuro da una facciata di marketing. Un servizio di posta cifrata serio dichiara e mostra i propri parametri: MailCripty, per esempio, deriva le chiavi con PBKDF2 a 250.000 iterazioni, così chi si occupa di sicurezza può verificare la resistenza agli attacchi a forza bruta e che la cifratura avvenga in locale." },
+          { type: "p", text: "La trasparenza dell'implementazione crittografica è il modo oggettivo per distinguere un servizio sicuro da una facciata di marketing. Un servizio di posta cifrata serio dichiara e mostra i propri parametri: MailCripty, per esempio, deriva la chiave dalla Master Password con Argon2id (64 MiB, 3 passate), così chi si occupa di sicurezza può verificare la resistenza agli attacchi a forza bruta e che la cifratura avvenga in locale." },
           { type: "p", text: "Se un fornitore rifiuta di mostrare il codice lato client, la promessa di riservatezza è un invito a fidarsi di una scatola nera. Pretendi strumenti che consentano una verifica indipendente delle loro affermazioni crittografiche." },
         ],
       },

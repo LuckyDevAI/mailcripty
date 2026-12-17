@@ -39,7 +39,8 @@ import { useI18n } from "@/lib/i18n";
 import { MAIL_DOMAINS, twinMailAddresses } from "@/lib/site-edition";
 import { useSiteEdition } from "@/lib/site-edition-context";
 
-import { decryptMessage, decryptPrivateKey, fingerprint, type EncryptedBlob } from "@/lib/crypto";
+import { decryptMessage, decryptPrivateKey, type EncryptedBlob } from "@/lib/crypto";
+import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import { readVaultSession } from "@/lib/vaultSession";
 import { formatBytes } from "@/lib/plans";
 import {
@@ -181,6 +182,7 @@ function DashboardPage() {
   const isManager = useIsManager(userId);
   const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
+  const keyFingerprint = useKeyFingerprint(profile?.public_key_jwk);
   const [aliases, setAliases] = useState<AliasRow[]>([]);
   const [messages, setMessages] = useState<DashboardMessage[]>([]);
   const [exportLoading, setExportLoading] = useState(false);
@@ -670,7 +672,7 @@ function DashboardPage() {
               <div className="rounded-lg border border-border p-2">
                 <dt className="text-xs text-muted-foreground">Impronta chiave pubblica</dt>
                 <dd className="mt-0.5 font-mono text-sm">
-                  {profile?.public_key_jwk ? fingerprint(profile.public_key_jwk) : "chiavi non ancora generate"}
+                  {profile?.public_key_jwk ? (keyFingerprint ?? "…") : "chiavi non ancora generate"}
                 </dd>
               </div>
               <div className="rounded-lg border border-border p-2">

@@ -53,7 +53,7 @@ export const SECURITY_POST_EN: BlogPost = {
       title: "Verifiable code eliminates the hidden cost of tracking",
       blocks: [
         { type: "p", text: "«Zero tracking» is often just a slogan, until the code running in the browser is inspectable. Without being able to check the client-side scripts, a company cannot know whether metadata or keys are being collected secretly." },
-        { type: "p", text: "Transparency of the cryptographic implementation is the objective way to tell a secure service from a marketing facade. A serious encrypted email service declares and shows its parameters: MailCripty, for example, derives keys with PBKDF2 at 250,000 iterations, so security professionals can verify resistance to brute-force attacks and that encryption happens locally." },
+        { type: "p", text: "Transparency of the cryptographic implementation is the objective way to tell a secure service from a marketing facade. A serious encrypted email service declares and shows its parameters: MailCripty, for example, derives the key from the Master Password with Argon2id (64 MiB, 3 passes), so security professionals can verify resistance to brute-force attacks and that encryption happens locally." },
         { type: "p", text: "If a provider refuses to show its client-side code, the promise of confidentiality is an invitation to trust a black box. Demand tools that allow independent verification of their cryptographic claims." },
       ],
     },

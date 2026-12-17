@@ -35,7 +35,7 @@ export function SiteFooter() {
     },
     {
       title: t("footer.security"),
-      items: ["AES-256-GCM", "RSA-OAEP 2048", "PBKDF2 · 250k", t("footer.s4")],
+      items: ["AES-256-GCM", "RSA-OAEP 2048", "Argon2id · 64 MiB", t("footer.s4")],
     },
     {
       title: t("footer.plans"),

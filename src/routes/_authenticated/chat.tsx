@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { ArrowLeft, Copy, Inbox, Loader2, Lock, MessageSquarePlus, Send, Timer, Trash2 } from "lucide-react";
-import { decryptPrivateKey } from "@/lib/crypto";
+import { unlockVaultKey } from "@/lib/vault-unlock";
 import { readVaultSession, saveVaultSession } from "@/lib/vaultSession";
 import { CHAT_TIMERS, decryptChat, encryptChat, isChatId } from "@/lib/chat-crypto";
 
@@ -62,7 +62,7 @@ function ChatPage() {
       const saved = readVaultSession(uid);
       if (saved && p?.encrypted_private_key) {
         try {
-          keyRef.current = await decryptPrivateKey(p.encrypted_private_key as never, saved.secret);
+          keyRef.current = await unlockVaultKey(uid, p.encrypted_private_key as never, saved.secret);
           setUnlocked(true);
         } catch { /* richiede Master Password */ }
       }
@@ -73,7 +73,7 @@ function ChatPage() {
     if (!userId || !profile?.encrypted_private_key) return;
     setBusy(true);
     try {
-      keyRef.current = await decryptPrivateKey(profile.encrypted_private_key as never, master);
+      keyRef.current = await unlockVaultKey(userId, profile.encrypted_private_key as never, master);
       saveVaultSession(userId, master);
       setMaster("");
       setUnlocked(true);
