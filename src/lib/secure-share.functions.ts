@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { envelopeKeyId } from '@/lib/message-envelope'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
 import { EXTERNAL_SEND_PAUSED_MESSAGE } from '@/lib/external-abuse-rules'
 
@@ -228,6 +229,7 @@ const replySchema = z.object({
     iv: z.string().min(1).max(64),
     ciphertext: z.string().min(1).max(200_000),
     encryptedAesKey: z.string().min(1).max(4000),
+    keyId: envelopeKeyId,
     subject: z.string().trim().max(200),
   }),
   /** Copia cifrata con la chiave derivata dall'OTP, per la cassetta dell'ospite. */
@@ -259,6 +261,7 @@ export const replySecureThread = createServerFn({ method: 'POST' })
       iv: data.forSender.iv,
       ciphertext: data.forSender.ciphertext,
       encrypted_aes_key: data.forSender.encryptedAesKey,
+      key_id: data.forSender.keyId ?? null,
       status: 'sent',
     })
     if (error) throw new Error(error.message)
@@ -282,6 +285,7 @@ const importSchema = z.object({
         iv: z.string().min(1).max(64),
         ciphertext: z.string().min(1).max(200_000),
         encryptedAesKey: z.string().min(1).max(4000),
+        keyId: envelopeKeyId,
       }),
     )
     .max(50),
@@ -353,6 +357,7 @@ export const importSecureThreadToInbox = createServerFn({ method: 'POST' })
           iv: m.iv,
           ciphertext: m.ciphertext,
           encrypted_aes_key: m.encryptedAesKey,
+          key_id: m.keyId ?? null,
           status: 'sent',
         })),
       )

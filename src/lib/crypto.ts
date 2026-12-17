@@ -350,19 +350,42 @@ export async function publicJwkFromVault(blob: EncryptedBlob, password: string):
   return publicFromPrivate(await unwrapJwk(blob, password));
 }
 
-/** Cifratura ibrida: AES-GCM per il testo, RSA-OAEP per la chiave AES. */
+const KEY_ID_RE = /^[0-9a-f]{64}$/;
+const msgAad = (id: string): ArrayBuffer => str2buf(`mailcripty/msg/v2/${id}`);
+
+/**
+ * Ricompone la busta dalle colonne salvate: con `keyId` è una busta v2,
+ * senza (righe precedenti) resta la busta a tre campi.
+ */
+export function messageEnvelope(
+  iv: string,
+  ciphertext: string,
+  encryptedAesKey: string,
+  storedKeyId?: string | null,
+): EncryptedMessage {
+  return storedKeyId
+    ? { v: 2, keyId: storedKeyId, iv, ciphertext, encryptedAesKey }
+    : { iv, ciphertext, encryptedAesKey };
+}
+
+/**
+ * Cifratura ibrida: AES-GCM per il testo, RSA-OAEP per la chiave AES.
+ * Busta v2: il keyId della chiave del destinatario è legato al testo cifrato come AAD
+ * e va salvato accanto agli altri tre campi (colonna `key_id`), altrimenti il messaggio non si apre.
+ */
 export async function encryptMessage(
   plaintext: string,
   recipientPublicKeyJwk: string,
 ): Promise<EncryptedMessage> {
   const recipientPublicKey = await importPublicKey(recipientPublicKeyJwk);
+  const id = await keyId(recipientPublicKeyJwk);
   const aesKey = await subtle().generateKey({ name: "AES-GCM", length: 256 }, true, [
     "encrypt",
     "decrypt",
   ]);
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = await subtle().encrypt(
-    { name: "AES-GCM", iv: iv },
+    { name: "AES-GCM", iv: iv, additionalData: msgAad(id) },
     aesKey,
     str2buf(plaintext),
   );
@@ -373,18 +396,17 @@ export async function encryptMessage(
     exportedAesKey,
   );
   return {
+    v: 2,
+    keyId: id,
     iv: buf2b64(iv),
     ciphertext: buf2b64(ciphertext),
     encryptedAesKey: buf2b64(encryptedAesKey),
   };
 }
 
-const msgAad = (id: string): ArrayBuffer => str2buf(`mailcripty/msg/v2/${id}`);
-
 /**
- * Decifra i messaggi attuali e quelli v2 (keyId del destinatario legato come AAD).
- * La scrittura resta nel formato attuale finché le tabelle non conservano `v` e `keyId`:
- * un messaggio v2 salvato senza quei campi non sarebbe più leggibile.
+ * Decifra le buste v2 (keyId del destinatario legato come AAD) e quelle a tre campi
+ * dei messaggi salvati prima del nuovo formato.
  */
 export async function decryptMessage(
   message: EncryptedMessage,
@@ -393,7 +415,9 @@ export async function decryptMessage(
 ): Promise<string> {
   const params: AesGcmParams = { name: "AES-GCM", iv: b642buf(message.iv) };
   if (message.v === 2) {
-    if (typeof message.keyId !== "string") throw new Error("Messaggio non valido: keyId mancante");
+    if (typeof message.keyId !== "string" || !KEY_ID_RE.test(message.keyId)) {
+      throw new Error("Messaggio non valido: keyId mancante");
+    }
     if (expectedKeyId && expectedKeyId !== message.keyId) {
       throw new Error("Messaggio cifrato per un'altra chiave");
     }

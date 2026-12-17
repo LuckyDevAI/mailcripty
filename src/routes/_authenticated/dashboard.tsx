@@ -39,7 +39,7 @@ import { useI18n } from "@/lib/i18n";
 import { MAIL_DOMAINS, twinMailAddresses } from "@/lib/site-edition";
 import { useSiteEdition } from "@/lib/site-edition-context";
 
-import { decryptMessage, decryptPrivateKey, type EncryptedBlob } from "@/lib/crypto";
+import { decryptMessage, decryptPrivateKey, messageEnvelope, type EncryptedBlob } from "@/lib/crypto";
 import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import { readVaultSession } from "@/lib/vaultSession";
 import { formatBytes } from "@/lib/plans";
@@ -123,11 +123,13 @@ type DashboardMessage = ExportableMessage & {
   sender_iv: string | null;
   sender_ciphertext: string | null;
   sender_encrypted_aes_key: string | null;
+  key_id: string | null;
+  sender_key_id: string | null;
 };
 
 // Only the columns the .eml exporter needs; never pull the whole row on page load.
 const EXPORT_COLUMNS =
-  "id, sender_email, recipient_email, sender_id, recipient_id, is_encrypted, plain_subject, plain_body, created_at, iv, ciphertext, encrypted_aes_key, sender_iv, sender_ciphertext, sender_encrypted_aes_key";
+  "id, sender_email, recipient_email, sender_id, recipient_id, is_encrypted, plain_subject, plain_body, created_at, iv, ciphertext, encrypted_aes_key, sender_iv, sender_ciphertext, sender_encrypted_aes_key, key_id, sender_key_id";
 
 
 type SectionDef = {
@@ -288,10 +290,10 @@ function DashboardPage() {
       const sentExternally = row.sender_id === userId && row.recipient_id !== userId;
       const envelope = sentExternally
         ? row.sender_iv && row.sender_ciphertext && row.sender_encrypted_aes_key
-          ? { iv: row.sender_iv, ciphertext: row.sender_ciphertext, encryptedAesKey: row.sender_encrypted_aes_key }
+          ? messageEnvelope(row.sender_iv, row.sender_ciphertext, row.sender_encrypted_aes_key, row.sender_key_id)
           : null
         : row.iv && row.ciphertext && row.encrypted_aes_key
-          ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
+          ? messageEnvelope(row.iv, row.ciphertext, row.encrypted_aes_key, row.key_id)
           : null;
       if (!envelope) return null;
       try {

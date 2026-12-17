@@ -20,6 +20,7 @@ import {
   changeVaultPassword,
   createVault,
   decryptMessage,
+  messageEnvelope,
   decryptPrivateKey,
   encryptMessage,
   generateRecoveryCode,
@@ -191,6 +192,8 @@ type MessageRow = {
   sender_iv: string | null;
   sender_ciphertext: string | null;
   sender_encrypted_aes_key: string | null;
+  key_id: string | null;
+  sender_key_id: string | null;
   read_at: string | null;
   created_at: string;
   folder_id: string | null;
@@ -420,7 +423,7 @@ function MailPage() {
   const loadMessages = useCallback(async () => {
     const { data, error } = await supabase
       .from("messages")
-      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason")
+      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, key_id, sender_key_id, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason")
       .order("created_at", { ascending: false });
     if (error) {
       toast.error("Messaggi non caricati", { description: error.message });
@@ -1059,9 +1062,11 @@ function MailPage() {
           iv: forRecipient.iv,
           ciphertext: forRecipient.ciphertext,
           encrypted_aes_key: forRecipient.encryptedAesKey,
+          key_id: forRecipient.keyId ?? null,
           sender_iv: forSender?.iv ?? null,
           sender_ciphertext: forSender?.ciphertext ?? null,
           sender_encrypted_aes_key: forSender?.encryptedAesKey ?? null,
+          sender_key_id: forSender?.keyId ?? null,
           status: scheduleIso ? "scheduled" : "sent",
           scheduled_at: scheduleIso,
           in_reply_to: replyTo?.id ?? null,
@@ -1131,14 +1136,10 @@ function MailPage() {
       const isMine = row.sender_id === userId && row.recipient_id !== userId;
       const envelope: EncryptedMessage | null = isMine
         ? row.sender_ciphertext && row.sender_iv && row.sender_encrypted_aes_key
-          ? {
-              iv: row.sender_iv,
-              ciphertext: row.sender_ciphertext,
-              encryptedAesKey: row.sender_encrypted_aes_key,
-            }
+          ? messageEnvelope(row.sender_iv, row.sender_ciphertext, row.sender_encrypted_aes_key, row.sender_key_id)
           : null
         : row.iv && row.ciphertext && row.encrypted_aes_key
-          ? { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key }
+          ? messageEnvelope(row.iv, row.ciphertext, row.encrypted_aes_key, row.key_id)
           : null;
       if (!envelope) return null;
       try {
@@ -1339,7 +1340,7 @@ function MailPage() {
     try {
       const plain = JSON.parse(
         await decryptMessage(
-          { iv: row.iv, ciphertext: row.ciphertext, encryptedAesKey: row.encrypted_aes_key },
+          messageEnvelope(row.iv, row.ciphertext, row.encrypted_aes_key, row.key_id),
           privateKeyRef.current,
         ),
       ) as { to: string; subject: string; body: string };

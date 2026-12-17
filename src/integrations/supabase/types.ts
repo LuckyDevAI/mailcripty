@@ -605,6 +605,7 @@ export type Database = {
           encrypted_aes_key: string | null
           id: string
           iv: string | null
+          key_id: string | null
           scheduled_at: string | null
           updated_at: string
           user_id: string
@@ -616,6 +617,7 @@ export type Database = {
           encrypted_aes_key?: string | null
           id?: string
           iv?: string | null
+          key_id?: string | null
           scheduled_at?: string | null
           updated_at?: string
           user_id: string
@@ -626,6 +628,7 @@ export type Database = {
           encrypted_aes_key?: string | null
           id?: string
           iv?: string | null
+          key_id?: string | null
           scheduled_at?: string | null
           updated_at?: string
           user_id?: string
@@ -902,6 +905,7 @@ export type Database = {
           is_spam: boolean
           is_starred: boolean
           iv: string | null
+          key_id: string | null
           plain_body: string | null
           plain_subject: string | null
           read_at: string | null
@@ -913,6 +917,7 @@ export type Database = {
           sender_encrypted_aes_key: string | null
           sender_id: string | null
           sender_iv: string | null
+          sender_key_id: string | null
           snoozed_until: string | null
           spam_reason: string | null
           spam_score: number | null
@@ -937,6 +942,7 @@ export type Database = {
           is_spam?: boolean
           is_starred?: boolean
           iv?: string | null
+          key_id?: string | null
           plain_body?: string | null
           plain_subject?: string | null
           read_at?: string | null
@@ -948,6 +954,7 @@ export type Database = {
           sender_encrypted_aes_key?: string | null
           sender_id?: string | null
           sender_iv?: string | null
+          sender_key_id?: string | null
           snoozed_until?: string | null
           spam_reason?: string | null
           spam_score?: number | null
@@ -971,6 +978,7 @@ export type Database = {
           is_spam?: boolean
           is_starred?: boolean
           iv?: string | null
+          key_id?: string | null
           plain_body?: string | null
           plain_subject?: string | null
           read_at?: string | null
@@ -982,6 +990,7 @@ export type Database = {
           sender_encrypted_aes_key?: string | null
           sender_id?: string | null
           sender_iv?: string | null
+          sender_key_id?: string | null
           snoozed_until?: string | null
           spam_reason?: string | null
           spam_score?: number | null

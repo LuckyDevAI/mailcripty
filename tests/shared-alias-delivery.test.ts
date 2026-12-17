@@ -50,7 +50,7 @@ vi.mock('../src/integrations/supabase/client.server', () => ({ supabaseAdmin: {
 } }))
 
 import { getSharedAliasDeliveryTargets, sendSharedAliasEncryptedMessage } from '../src/lib/shared-aliases.functions'
-import { decryptMessage, encryptMessage, exportKey, generateKeyPair } from '../src/lib/crypto'
+import { decryptMessage, encryptMessage, exportKey, generateKeyPair, messageEnvelope } from '../src/lib/crypto'
 
 const address = 'support@mailcripty.eu'
 const payload = JSON.stringify({ subject: 'Risposta interna', body: 'Messaggio privato al gruppo' })
@@ -108,7 +108,8 @@ describe('shared alias internal encrypted delivery', () => {
     for (const [id, key] of [[state.owner, ownerKey], [state.manager, managerKey]] as const) {
       const row = state.rows.find((r) => r['recipient_id'] === id)
       if (!row) throw new Error('Missing recipient copy')
-      const encrypted = { iv: String(row['iv']), ciphertext: String(row['ciphertext']), encryptedAesKey: String(row['encrypted_aes_key']) }
+      expect(row['key_id']).toMatch(/^[0-9a-f]{64}$/)
+      const encrypted = messageEnvelope(String(row['iv']), String(row['ciphertext']), String(row['encrypted_aes_key']), String(row['key_id']))
       expect(await decryptMessage(encrypted, key.privateKey)).toBe(payload)
       await expect(decryptMessage(encrypted, senderKey.privateKey)).rejects.toThrow()
       expect(row['is_encrypted']).toBe(true)

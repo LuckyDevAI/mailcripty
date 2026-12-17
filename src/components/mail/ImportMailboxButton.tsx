@@ -53,6 +53,7 @@ export function ImportMailboxButton({ userId, email, publicKeyJwk }: Props) {
           iv: encrypted.iv,
           ciphertext: encrypted.ciphertext,
           encrypted_aes_key: encrypted.encryptedAesKey,
+          key_id: encrypted.keyId ?? null,
           status: "sent",
           ...(createdAt ? { created_at: createdAt } : {}),
         } as never);

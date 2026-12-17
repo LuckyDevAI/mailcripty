@@ -7,6 +7,7 @@ export type DraftRow = {
   iv: string | null;
   ciphertext: string | null;
   encrypted_aes_key: string | null;
+  key_id: string | null;
   scheduled_at: string | null;
   updated_at: string;
 };
@@ -20,7 +21,7 @@ export function useDrafts(userId: string | null) {
     if (!userId) return;
     const { data } = await supabase
       .from("drafts")
-      .select("id, iv, ciphertext, encrypted_aes_key, scheduled_at, updated_at")
+      .select("id, iv, ciphertext, encrypted_aes_key, key_id, scheduled_at, updated_at")
       .order("updated_at", { ascending: false });
     setDrafts((data as DraftRow[] | null) ?? []);
   }, [userId]);
@@ -44,6 +45,7 @@ export function useDrafts(userId: string | null) {
         iv: env.iv,
         ciphertext: env.ciphertext,
         encrypted_aes_key: env.encryptedAesKey,
+        key_id: env.keyId ?? null,
         scheduled_at: scheduledAt,
         updated_at: new Date().toISOString(),
       };

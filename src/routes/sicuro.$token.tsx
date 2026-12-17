@@ -259,6 +259,7 @@ function SecureMailbox() {
           iv: enc.iv,
           ciphertext: enc.ciphertext,
           encryptedAesKey: enc.encryptedAesKey,
+          ...(enc.keyId ? { keyId: enc.keyId } : {}),
         });
       }
       await importFn({ data: { ...hashesRef.current, messages: reencrypted } });

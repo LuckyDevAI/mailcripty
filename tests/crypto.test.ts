@@ -142,9 +142,27 @@ describe("Chiavi pubbliche e impronta", () => {
 });
 
 describe("Messaggi e allegati", () => {
-  it("scrive messaggi nel formato che le tabelle conservano per intero", async () => {
+  it("scrive buste v2 legate al keyId del destinatario", async () => {
+    const priv = await m.decryptPrivateKey(legacy, pw);
     const em = await m.encryptMessage(text, pubJwk);
-    expect(Object.keys(em).sort()).toEqual(["ciphertext", "encryptedAesKey", "iv"]);
+    expect(em.v).toBe(2);
+    expect(em.keyId).toBe(await m.keyId(pubJwk));
+    // Andata e ritorno attraverso le colonne del database.
+    const stored = m.messageEnvelope(em.iv, em.ciphertext, em.encryptedAesKey, em.keyId);
+    expect(await m.decryptMessage(stored, priv)).toBe(text);
+    // Senza il keyId salvato, o con uno diverso, la busta non si apre.
+    await expect(m.decryptMessage(m.messageEnvelope(em.iv, em.ciphertext, em.encryptedAesKey, null), priv)).rejects.toThrow();
+    await expect(m.decryptMessage({ ...em, keyId: "00".repeat(32) }, priv)).rejects.toThrow();
+    await expect(m.decryptMessage({ ...em, keyId: "non-valido" }, priv)).rejects.toThrow(/keyId/);
+  });
+
+  it("apre ancora le buste a tre campi dei messaggi precedenti", async () => {
+    const priv = await m.decryptPrivateKey(legacy, pw);
+    const aes = await subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+    const iv = webcrypto.getRandomValues(new Uint8Array(12));
+    const ct = await subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(text));
+    const wrapped = await subtle.encrypt({ name: "RSA-OAEP" }, pair.publicKey, await subtle.exportKey("raw", aes));
+    expect(await m.decryptMessage(m.messageEnvelope(b64(iv), b64(ct), b64(wrapped), null), priv)).toBe(text);
   });
 
   it("legge i messaggi v2 e rifiuta un keyId alterato", async () => {

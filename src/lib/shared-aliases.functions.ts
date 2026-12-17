@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { envelopeKeyId } from '@/lib/message-envelope'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 type Ctx = { supabase: any; userId: string }
@@ -100,7 +101,7 @@ export const getSharedAliasPeers = createServerFn({ method: 'POST' })
     return { peers: ((rows ?? []) as any[]).filter((r) => r.public_key_jwk) }
   })
 
-const blob = z.object({ iv: z.string().max(100), ciphertext: z.string().max(2_000_000), encryptedAesKey: z.string().max(5000) })
+const blob = z.object({ iv: z.string().max(100), ciphertext: z.string().max(2_000_000), encryptedAesKey: z.string().max(5000), keyId: envelopeKeyId })
 
 /** Only public encryption keys for the exact shared destination; no private profiles. */
 export const getSharedAliasDeliveryTargets = createServerFn({ method: 'POST' })
@@ -154,9 +155,11 @@ export const sendSharedAliasEncryptedMessage = createServerFn({ method: 'POST' }
         iv: c.blob.iv,
         ciphertext: c.blob.ciphertext,
         encrypted_aes_key: c.blob.encryptedAesKey,
+        key_id: c.blob.keyId ?? null,
         sender_iv: primary ? data.senderBlob?.iv ?? null : null,
         sender_ciphertext: primary ? data.senderBlob?.ciphertext ?? null : null,
         sender_encrypted_aes_key: primary ? data.senderBlob?.encryptedAesKey ?? null : null,
+        sender_key_id: primary ? data.senderBlob?.keyId ?? null : null,
         status: data.scheduledAt ? 'scheduled' : 'sent',
         scheduled_at: data.scheduledAt,
         in_reply_to: data.inReplyTo,
@@ -220,6 +223,7 @@ export const storeSharedSentCopies = createServerFn({ method: 'POST' })
         sender_iv: c.blob.iv,
         sender_ciphertext: c.blob.ciphertext,
         sender_encrypted_aes_key: c.blob.encryptedAesKey,
+        sender_key_id: c.blob.keyId ?? null,
         status: 'sent',
         thread_id: srcThread,
         read_at: new Date().toISOString(),

@@ -141,4 +141,5 @@
 ## Articolo sul caso Mailbird
 - [x] Articolo bilingue IT/EN sull'attacco alla supply chain di Mailbird Next 4.38.2 (fatti dall'avviso ufficiale del 14/12/2026), con le verifiche dell'app desktop MailCripty e i loro limiti. Pubblicazione non eseguita.
 - [x] Master Password con Argon2id (64 MiB, 3 passate) in Web Worker, migrazione automatica al primo sblocco, chiave di sessione non esportabile, impronta SHA-256, validazione chiavi pubbliche.
-- [ ] Messaggi v2 con `keyId` come AAD: richiede prima colonne `v`/`key_id` in tutte le tabelle e nei validatori (posta, bozze, alias condivisi, cassette sicure, envelope HTML). In attesa di conferma dell'utente.
+- [x] Messaggi v2 con `keyId` come AAD: campi `key_id`/`sender_key_id` su posta e `key_id` su bozze; scrittura attiva per posta, bozze, importazione .eml, alias condivisi (consegna e copie inviate), risposta e importazione delle cassette sicure. Messaggi precedenti leggibili. 31 test superati, build OK; invio e lettura reali in una cassetta sbloccata non esercitati.
+- [ ] Pubblicare il nuovo formato: il sito pubblicato non apre ancora i messaggi v2 scritti dall'anteprima. Restano nel formato precedente l'HTML originale della posta esterna (cifrato dal server in ricezione) e i contenuti delle cassette sicure protetti dal codice.

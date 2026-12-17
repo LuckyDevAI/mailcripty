@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FileText, Code, Image, ImageOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { decryptMessage, type EncryptedMessage } from '@/lib/crypto';
+import { decryptMessage, messageEnvelope, type EncryptedMessage } from '@/lib/crypto';
 import { mailHtmlDocument, normalizeContentId } from '@/lib/mail-html';
 import { decryptAttachmentDataUrl, type AttachmentRow } from '@/lib/attachments';
 import { normalizeImageSender, senderImagesAllowed } from '@/lib/mail-image-policy';
@@ -35,7 +35,8 @@ function readEnvelope(value: unknown): EncryptedMessage | null {
   if (!value || typeof value !== 'object') return null;
   if (!('iv' in value) || !('ciphertext' in value) || !('encryptedAesKey' in value)) return null;
   if (typeof value.iv !== 'string' || typeof value.ciphertext !== 'string' || typeof value.encryptedAesKey !== 'string') return null;
-  return { iv: value.iv, ciphertext: value.ciphertext, encryptedAesKey: value.encryptedAesKey };
+  const keyId = 'keyId' in value && typeof value.keyId === 'string' ? value.keyId : null;
+  return messageEnvelope(value.iv, value.ciphertext, value.encryptedAesKey, keyId);
 }
 
 export function MailHtmlBody({ messageId, userId, sender, text, privateKey, preferences, originalHtml, canLoadHtml = true, className, inlineAttachments }: MailHtmlBodyProps) {
