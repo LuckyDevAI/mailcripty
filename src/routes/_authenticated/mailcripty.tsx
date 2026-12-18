@@ -2816,6 +2816,11 @@ function MailPage() {
                       <time className="min-w-0 font-mono text-xs leading-5 text-muted-foreground">
                         {new Date(m.created_at).toLocaleString("it-IT")}
                       </time>
+                      {!m.is_encrypted && (
+                        <p className="min-w-0 text-xs font-bold text-destructive">
+                          Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
+                        </p>
+                      )}
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
                       <Button
@@ -2901,11 +2906,6 @@ function MailPage() {
                           {open.subject}
                         </h3>
                       </div>
-                      {!m.is_encrypted && (
-                        <p className="mt-2 text-xs font-bold text-destructive">
-                          Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
-                        </p>
-                      )}
                       <div className="mt-2">{actionsRow}</div>
                       <MailTranslatedBody
                         className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
