@@ -155,38 +155,43 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
     }
   };
 
+  const showImageControls = !!html && mode === 'html' && !!rendered && (rendered.imageCount > 0 || alwaysAllowed);
+
   return (
     <div className="mt-3 min-w-0">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div role="group" aria-label={tr.frame} className="inline-flex items-center gap-1">
-          <Button size="sm" variant={mode === 'html' && html ? 'secondary' : 'ghost'} disabled={!html} aria-pressed={mode === 'html' && !!html} onClick={() => setMode('html')}>
-            <Code className="size-4" /> {tr.html}
-          </Button>
-          <Button size="sm" variant={mode === 'text' || !html ? 'secondary' : 'ghost'} aria-pressed={mode === 'text' || !html} onClick={() => setMode('text')}>
-            <FileText className="size-4" /> {tr.text}
-          </Button>
+      {/* Consenso immagini a sinistra, scelta HTML / Solo testo a destra sulla stessa riga. */}
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+        {showImageControls && (
+          <div data-testid="mail-image-controls" className="min-w-0 flex-1 basis-56 space-y-2">
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
+              {allowImages ? (alwaysAllowed ? tr.allowed : tr.once) : tr.blocked}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {!allowImages && <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving} onClick={() => { setLocallyBlocked(false); setShowOnce(true); }}><Image className="size-4" /> {tr.once}</Button>}
+              <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving || !validSender} onClick={() => void changePreference(!alwaysAllowed)} className="h-auto min-h-8 max-w-full whitespace-normal text-left">
+                {preferences.saving ? <Loader2 className="size-4 shrink-0 animate-spin" /> : alwaysAllowed ? <ImageOff className="size-4 shrink-0" /> : <Image className="size-4 shrink-0" />}
+                {alwaysAllowed ? tr.block : tr.always}
+              </Button>
+            </div>
+            {!allowImages && <p className="text-xs text-muted-foreground">{tr.privacy}</p>}
+          </div>
+        )}
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+          {htmlQuery.isFetching && !html && <span role="status" className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> {tr.loading}</span>}
+          {!html && !htmlQuery.isFetching && <span className="text-xs text-muted-foreground">{tr.unavailable}</span>}
+          <div role="group" aria-label={tr.frame} data-testid="mail-format-toggle" className="inline-flex items-center gap-1">
+            <Button size="sm" variant={mode === 'html' && html ? 'secondary' : 'ghost'} disabled={!html} aria-pressed={mode === 'html' && !!html} onClick={() => setMode('html')}>
+              <Code className="size-4" /> {tr.html}
+            </Button>
+            <Button size="sm" variant={mode === 'text' || !html ? 'secondary' : 'ghost'} aria-pressed={mode === 'text' || !html} onClick={() => setMode('text')}>
+              <FileText className="size-4" /> {tr.text}
+            </Button>
+          </div>
         </div>
-        {htmlQuery.isFetching && !html && <span role="status" className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> {tr.loading}</span>}
-        {!html && !htmlQuery.isFetching && <span className="text-xs text-muted-foreground">{tr.unavailable}</span>}
       </div>
       {html && mode === 'html' && rendered ? (
         <>
-          {(rendered.imageCount > 0 || alwaysAllowed) && (
-            <div className="mb-3 space-y-2 border-y border-border py-2">
-              <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
-                {allowImages ? (alwaysAllowed ? tr.allowed : tr.once) : tr.blocked}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {!allowImages && <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving} onClick={() => { setLocallyBlocked(false); setShowOnce(true); }}><Image className="size-4" /> {tr.once}</Button>}
-                <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving || !validSender} onClick={() => void changePreference(!alwaysAllowed)} className="h-auto min-h-8 max-w-full whitespace-normal text-left">
-                  {preferences.saving ? <Loader2 className="size-4 shrink-0 animate-spin" /> : alwaysAllowed ? <ImageOff className="size-4 shrink-0" /> : <Image className="size-4 shrink-0" />}
-                  {alwaysAllowed ? tr.block : tr.always}
-                </Button>
-              </div>
-              {!allowImages && <p className="text-xs text-muted-foreground">{tr.privacy}</p>}
-            </div>
-          )}
           <iframe
             title={tr.frame}
             sandbox="allow-popups allow-popups-to-escape-sandbox"

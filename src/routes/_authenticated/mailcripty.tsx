@@ -2656,6 +2656,90 @@ function MailPage() {
 
                 ? decrypted[m.id]
                 : readableMailContent(m.plain_subject, m.plain_body);
+              // Azioni del messaggio: una sola riga, sotto l'avviso di cifratura.
+              const actionsRow = (
+                    <div
+                      data-testid="message-actions-row"
+                      className="@container flex min-w-0 flex-nowrap items-center gap-0.5 overflow-x-auto [&>*]:shrink-0 [&_button]:whitespace-nowrap [&_button]:px-1.5"
+                    >
+                      {m.recipient_id === userId && !m.deleted_at && (
+                        <>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => void handleSetRead(m, true)}
+                            disabled={!!m.read_at}
+                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary disabled:opacity-40 [&_svg]:size-3.5"
+                          >
+                            <MailOpen />
+                            <span className="@max-[700px]:hidden">Segna già letta</span>
+                            <span className="hidden @max-[700px]:inline" title="Segna già letta">Già letta</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => void handleSetRead(m, false)}
+                            disabled={!m.read_at}
+                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary disabled:opacity-40 [&_svg]:size-3.5"
+                          >
+                            <Mail />
+                            <span className="@max-[700px]:hidden">Segna da leggere</span>
+                            <span className="hidden @max-[700px]:inline" title="Segna da leggere">Da leggere</span>
+                          </Button>
+                          <MessageActionsMenu
+                            mode="snooze"
+                            isRead={!!m.read_at}
+                            snoozedUntil={m.snoozed_until}
+                            onSetRead={(read) => void handleSetRead(m, read)}
+                            onSnooze={(iso) => void handleSnooze(m, iso)}
+                          />
+                        </>
+                      )}
+                      <MailTranslateButton />
+                      {!m.deleted_at && (
+                        <>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => void handleDelete(m.id)}
+                            aria-label="Sposta nel cestino"
+                            title="Sposta nel cestino"
+                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:border-destructive hover:text-destructive [&_svg]:size-3.5"
+                          >
+                            <Trash2 />
+                            Cestina
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => void handleArchive(m, !m.archived_at)}
+                            title={m.archived_at ? "Togli dall'archivio" : "Archivia e segna come letta"}
+                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary [&_svg]:size-3.5"
+                          >
+                            <Archive />
+                            {m.archived_at ? "Disarchivia" : "Archivia"}
+                          </Button>
+                          {m.is_spam && m.recipient_id === userId && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void handleReportSpam(m, false)}
+                              title="Riporta il messaggio nella posta normale"
+                              className="gap-1.5 px-2 text-xs text-primary [&_svg]:size-3.5"
+                            >
+                              <ShieldCheck />
+                              Non è spam
+                            </Button>
+                          )}
+                        </>
+                      )}
+                    </div>
+              );
               return (
                 <article key={m.id} className="min-w-0 rounded-xl border border-border bg-surface p-3 sm:p-4">
                   <MailTranslateProvider text={open?.body ?? ""}>
@@ -2704,38 +2788,6 @@ function MailPage() {
                     </div>
 
 
-                    {m.recipient_id === userId && !m.deleted_at && (
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => void handleSetRead(m, true)}
-                          disabled={!!m.read_at}
-                          className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary disabled:opacity-40 [&_svg]:size-3.5"
-                        >
-                          <MailOpen /> Segna già letta
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => void handleSetRead(m, false)}
-                          disabled={!m.read_at}
-                          className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary disabled:opacity-40 [&_svg]:size-3.5"
-                        >
-                          <Mail /> Segna da leggere
-                        </Button>
-                          <MessageActionsMenu
-                            mode="snooze"
-                            isRead={!!m.read_at}
-                            snoozedUntil={m.snoozed_until}
-                            onSetRead={(read) => void handleSetRead(m, read)}
-                            onSnooze={(iso) => void handleSnooze(m, iso)}
-                          />
-                          <MailTranslateButton />
-                      </div>
-                    )}
                     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       {m.status === "scheduled" && m.scheduled_at && (
@@ -2791,7 +2843,6 @@ function MailPage() {
                       </div>
                     </div>
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                      {!(m.recipient_id === userId && !m.deleted_at) && <MailTranslateButton />}
                       {m.snoozed_until && new Date(m.snoozed_until).getTime() > Date.now() && (
                         <span className="flex max-w-full items-center gap-1 rounded-md border border-gold px-2 py-1 text-[11px] font-bold text-gold [overflow-wrap:anywhere]">
                           <Clock className="size-3 shrink-0" />
@@ -2813,7 +2864,7 @@ function MailPage() {
                           ))}
                         </select>
                       )}
-                      {m.deleted_at ? (
+                      {m.deleted_at && (
                         <>
                           <Button
                             type="button"
@@ -2838,45 +2889,6 @@ function MailPage() {
                             <Trash2 />
                           </Button>
                         </>
-                      ) : (
-                        <>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void handleDelete(m.id)}
-                            aria-label="Sposta nel cestino"
-                            title="Sposta nel cestino"
-                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:border-destructive hover:text-destructive [&_svg]:size-3.5"
-                          >
-                            <Trash2 />
-                            Cestina
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void handleArchive(m, !m.archived_at)}
-                            title={m.archived_at ? "Togli dall'archivio" : "Archivia e segna come letta"}
-                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary [&_svg]:size-3.5"
-                          >
-                            <Archive />
-                            {m.archived_at ? "Disarchivia" : "Archivia"}
-                          </Button>
-                          {m.is_spam && m.recipient_id === userId && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => void handleReportSpam(m, false)}
-                              title="Riporta il messaggio nella posta normale"
-                              className="gap-1.5 px-2 text-xs text-primary [&_svg]:size-3.5"
-                            >
-                              <ShieldCheck />
-                              Non è spam
-                            </Button>
-                          )}
-                        </>
                       )}
                     </div>
                   </div>
@@ -2894,6 +2906,7 @@ function MailPage() {
                           Questa email NON è criptata: è stata inviata o ricevuta in chiaro.
                         </p>
                       )}
+                      <div className="mt-2">{actionsRow}</div>
                       <MailTranslatedBody
                         className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground"
                         original={!m.is_encrypted ? (
@@ -2956,6 +2969,7 @@ function MailPage() {
                     </div>
                   ) : (
                     <div className="mt-3 rounded-lg border border-border bg-background/60 p-4">
+                      <div className="mb-3">{actionsRow}</div>
                       <p className="truncate font-mono text-xs text-muted-foreground">
                         {(m.ciphertext ?? "").slice(0, 96)}…
                       </p>
