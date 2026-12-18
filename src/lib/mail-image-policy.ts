@@ -18,3 +18,8 @@ export function safeMailWebUrl(value: string): string | null {
     return null;
   }
 }
+/** HTML is the default; plain text only for the exact senders the account chose. */
+export function senderMailFormat(sender: string, textSenders: readonly string[]): 'html' | 'text' {
+  const address = normalizeImageSender(sender);
+  return address !== null && textSenders.includes(address) ? 'text' : 'html';
+}

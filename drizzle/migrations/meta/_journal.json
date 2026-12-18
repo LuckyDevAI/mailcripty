@@ -302,6 +302,13 @@
       "when": 1797514155441,
       "tag": "0042_message_envelope_key_id",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797600559390,
+      "tag": "0043_mail_text_sender_preferences",
+      "breakpoints": true
     }
   ]
 }

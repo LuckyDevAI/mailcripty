@@ -79,3 +79,17 @@ describe('impaginazione email HTML', () => {
     expect(result.css).toContain('td,th{word-break:break-word}');
   });
 });
+
+describe('preferenze per mittente', () => {
+  it('un mittente nuovo non scarica immagini e si apre in HTML', async () => {
+    const { senderMailFormat } = await import('../src/lib/mail-image-policy');
+    expect(senderImagesAllowed('new@shop.example', [])).toBe(false);
+    expect(senderMailFormat('new@shop.example', [])).toBe('html');
+  });
+  it('la scelta salvata vale solo per quel mittente esatto', async () => {
+    const { senderMailFormat } = await import('../src/lib/mail-image-policy');
+    expect(senderImagesAllowed('News <News@Shop.example>', ['news@shop.example'])).toBe(true);
+    expect(senderMailFormat('News <News@Shop.example>', ['news@shop.example'])).toBe('text');
+    expect(senderMailFormat('other@shop.example', ['news@shop.example'])).toBe('html');
+  });
+});

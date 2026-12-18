@@ -1,22 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, Code, Image, ImageOff, Loader2 } from 'lucide-react';
+import { Image, ImageOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { decryptMessage, messageEnvelope, type EncryptedMessage } from '@/lib/crypto';
 import { mailHtmlDocument, normalizeContentId } from '@/lib/mail-html';
 import { decryptAttachmentDataUrl, type AttachmentRow } from '@/lib/attachments';
-import { normalizeImageSender, senderImagesAllowed } from '@/lib/mail-image-policy';
+import { normalizeImageSender, senderImagesAllowed, senderMailFormat } from '@/lib/mail-image-policy';
 import { useMailViewText } from '@/lib/i18n-mail-view';
-import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { MailBodyText } from '@/components/mail/MailBodyText';
 import { useOptionalMailTranslate } from '@/components/mail/MailTranslate';
 
 type ImagePreferences = {
   allowedSenders: string[];
+  textSenders: string[];
   loading: boolean;
   saving: boolean;
   setAllowed: (sender: string, allow: boolean) => Promise<unknown>;
+  setTextOnly: (sender: string, textOnly: boolean) => Promise<unknown>;
 };
 export type MailHtmlBodyProps = {
   messageId: string;
@@ -41,7 +43,9 @@ function readEnvelope(value: unknown): EncryptedMessage | null {
 
 export function MailHtmlBody({ messageId, userId, sender, text, privateKey, preferences, originalHtml, canLoadHtml = true, className, inlineAttachments }: MailHtmlBodyProps) {
   const tr = useMailViewText();
-  const [mode, setMode] = useState<'html' | 'text'>('html');
+  // Formato scelto in questa lettura; altrimenti vale la scelta salvata per il mittente (HTML di default).
+  const [modeChoice, setModeChoice] = useState<'html' | 'text' | null>(null);
+  const mode = modeChoice ?? senderMailFormat(sender, preferences.textSenders);
   const [showOnce, setShowOnce] = useState(false);
   const [locallyBlocked, setLocallyBlocked] = useState(false);
   const [rendered, setRendered] = useState<{ document: string; imageCount: number; body: string; css: string } | null>(null);
@@ -143,12 +147,27 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
     }
   }, [shownHtml, allowImages, mode, inlineImages]);
 
-  const changePreference = async (allow: boolean) => {
+  const changeImages = async (allow: boolean) => {
+    // Revoking immediately replaces the iframe with its no-network version.
+    setShowOnce(allow);
+    setLocallyBlocked(!allow);
+    // Senza un indirizzo mittente valido la scelta vale solo per questa lettura.
+    if (!validSender) return;
     try {
-      // Revoking immediately replaces the iframe with its no-network version.
-      setShowOnce(false);
-      setLocallyBlocked(!allow);
       await preferences.setAllowed(sender, allow);
+      toast.success(tr.saved);
+    } catch {
+      setShowOnce(false);
+      setLocallyBlocked(true);
+      toast.error(tr.error);
+    }
+  };
+
+  const changeFormat = async (useHtml: boolean) => {
+    setModeChoice(useHtml ? 'html' : 'text');
+    if (!validSender) return;
+    try {
+      await preferences.setTextOnly(sender, !useHtml);
       toast.success(tr.saved);
     } catch {
       toast.error(tr.error);
@@ -156,38 +175,28 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
   };
 
   const showImageControls = !!html && mode === 'html' && !!rendered && (rendered.imageCount > 0 || alwaysAllowed);
+  const htmlOn = mode === 'html' && !!html;
+  const busy = preferences.loading || preferences.saving;
 
   return (
     <div className="mt-3 min-w-0">
-      {/* Consenso immagini a sinistra, scelta HTML / Solo testo a destra sulla stessa riga. */}
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+      {/* Una sola riga: switch immagini a sinistra, switch HTML / Solo testo a destra. */}
+      <div className="mb-3 flex min-w-0 items-center justify-between gap-3">
         {showImageControls && (
-          <div data-testid="mail-image-controls" className="min-w-0 flex-1 basis-56 space-y-2">
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
-              {allowImages ? (alwaysAllowed ? tr.allowed : tr.once) : tr.blocked}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {!allowImages && <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving} onClick={() => { setLocallyBlocked(false); setShowOnce(true); }}><Image className="size-4" /> {tr.once}</Button>}
-              <Button size="sm" variant="outline" disabled={preferences.loading || preferences.saving || !validSender} onClick={() => void changePreference(!alwaysAllowed)} className="h-auto min-h-8 max-w-full whitespace-normal text-left">
-                {preferences.saving ? <Loader2 className="size-4 shrink-0 animate-spin" /> : alwaysAllowed ? <ImageOff className="size-4 shrink-0" /> : <Image className="size-4 shrink-0" />}
-                {alwaysAllowed ? tr.block : tr.always}
-              </Button>
-            </div>
-            {!allowImages && <p className="text-xs text-muted-foreground">{tr.privacy}</p>}
-          </div>
+          <label data-testid="mail-image-controls" title={tr.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
+            <span className={`min-w-0 truncate ${allowImages ? 'font-medium text-foreground' : ''}`}>{tr.download}</span>
+            <Switch className="shrink-0" checked={allowImages} disabled={busy} onCheckedChange={(value) => void changeImages(value)} aria-label={tr.download} />
+          </label>
         )}
-        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
           {htmlQuery.isFetching && !html && <span role="status" className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> {tr.loading}</span>}
           {!html && !htmlQuery.isFetching && <span className="text-xs text-muted-foreground">{tr.unavailable}</span>}
-          <div role="group" aria-label={tr.frame} data-testid="mail-format-toggle" className="inline-flex items-center gap-1">
-            <Button size="sm" variant={mode === 'html' && html ? 'secondary' : 'ghost'} disabled={!html} aria-pressed={mode === 'html' && !!html} onClick={() => setMode('html')}>
-              <Code className="size-4" /> {tr.html}
-            </Button>
-            <Button size="sm" variant={mode === 'text' || !html ? 'secondary' : 'ghost'} aria-pressed={mode === 'text' || !html} onClick={() => setMode('text')}>
-              <FileText className="size-4" /> {tr.text}
-            </Button>
-          </div>
+          <label data-testid="mail-format-toggle" className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            <span className={htmlOn ? '' : 'font-medium text-foreground'}>{tr.text}</span>
+            <Switch className="shrink-0" checked={htmlOn} disabled={!html || busy} onCheckedChange={(value) => void changeFormat(value)} aria-label={tr.html} />
+            <span className={htmlOn ? 'font-medium text-foreground' : ''}>{tr.html}</span>
+          </label>
         </div>
       </div>
       {html && mode === 'html' && rendered ? (

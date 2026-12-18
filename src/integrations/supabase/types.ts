@@ -887,6 +887,25 @@ export type Database = {
         }
         Relationships: []
       }
+      mail_text_senders: {
+        Row: {
+          created_at: string
+          sender_email: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          sender_email: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          sender_email?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           archived_at: string | null
