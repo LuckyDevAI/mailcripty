@@ -211,6 +211,8 @@ export const storeSharedSentCopies = createServerFn({ method: 'POST' })
       .neq('sender_id', ctx.userId)
       .gte('created_at', src.created_at)
     if ((count ?? 0) > 0) throw new Error('Copie già salvate')
+    // Una sola copia per partecipante, sempre legata all'invio reale da cui proviene.
+    if (new Set(data.copies.map((c) => c.userId)).size !== data.copies.length) throw new Error('Forbidden')
     const rows = data.copies
       .filter((c) => c.userId !== ctx.userId && members.includes(c.userId))
       .map((c) => ({
@@ -226,6 +228,7 @@ export const storeSharedSentCopies = createServerFn({ method: 'POST' })
         sender_key_id: c.blob.keyId ?? null,
         status: 'sent',
         thread_id: srcThread,
+        copied_from_message_id: src.id,
         read_at: new Date().toISOString(),
       }))
     if (rows.length === 0) return { stored: 0 }

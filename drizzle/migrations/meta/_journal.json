@@ -309,6 +309,13 @@
       "when": 1797600559390,
       "tag": "0043_mail_text_sender_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797670028758,
+      "tag": "0044_sender_identity_and_access_hardening",
+      "breakpoints": true
     }
   ]
 }

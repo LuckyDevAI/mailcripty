@@ -2,7 +2,7 @@ import { useIsManager } from "@/hooks/use-is-manager";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { checkHandleAvailable } from "@/lib/directory.functions";
+import { checkCompanyHandleAvailable, checkHandleAvailable } from "@/lib/directory.functions";
 import { syncAliasContacts } from "@/lib/aliasContacts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -319,7 +319,9 @@ function DashboardPage() {
     let active = true;
     const domain = aliasDomain || MAIL_DOMAIN;
     const timer = setTimeout(async () => {
-      const res = await checkHandleAvailable({ data: { handle, domain } });
+      const res = MAIL_DOMAINS.some((d) => d === domain)
+        ? await checkHandleAvailable({ data: { handle: handle, domain: domain } })
+        : await checkCompanyHandleAvailable({ data: { handle: handle, domain: domain } });
       if (!active) return;
       setStatus(!res.ok ? "invalid" : res.available ? "free" : "taken");
     }, 400);

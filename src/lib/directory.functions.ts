@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
 import { MAIL_DOMAINS, isMailCriptyAddress } from '@/lib/site-edition'
+import { resetOrigin } from '@/lib/reset-origin'
 
 /**
  * Verifica disponibilità di un nome utente.
@@ -37,8 +38,31 @@ export const checkHandleAvailable = createServerFn({ method: 'POST' })
       return { ok: true as const, available: Boolean(available) }
     }
 
-    // Domini aziendali: verifica che l'indirizzo completo non sia già assegnato.
-    const address = `${data.handle}${domain}`
+    // I domini aziendali rispondono solo ai membri dell'azienda (checkCompanyHandleAvailable).
+    return { ok: false as const, available: false }
+  })
+
+/**
+ * Disponibilità di un indirizzo su un dominio aziendale: risponde solo a chi
+ * appartiene all'azienda che possiede quel dominio, mai a visitatori o estranei.
+ */
+export const checkCompanyHandleAvailable = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((data: unknown) =>
+    z
+      .object({
+        handle: z.string().trim().toLowerCase().min(1).max(32),
+        domain: z.string().trim().toLowerCase().max(255).regex(/^@[a-z0-9.-]+\.[a-z]{2,}$/),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    // Lettura con i permessi del chiamante: il dominio è visibile solo ai membri.
+    const { data: owned, error } = await context.supabase
+      .from('org_domains').select('id').eq('domain', data.domain.slice(1)).eq('status', 'active').maybeSingle()
+    if (error || !owned) return { ok: false as const, available: false }
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const address = `${data.handle}${data.domain}`
     const [aliasRes, memberRes, profileRes] = await Promise.all([
       supabaseAdmin.from('user_aliases').select('id').eq('address', address).maybeSingle(),
       supabaseAdmin.from('org_members').select('id').eq('address', address).maybeSingle(),
@@ -50,7 +74,6 @@ export const checkHandleAvailable = createServerFn({ method: 'POST' })
     const taken = Boolean(aliasRes.data || memberRes.data || profileRes.data)
     return { ok: true as const, available: !taken }
   })
-
 
 /**
  * Accesso con indirizzo @mailcripty.com (i punti non contano, regole stile Gmail).
@@ -111,13 +134,6 @@ export const lookupRecipientAddress = createServerFn({ method: 'POST' })
     }
   })
 
-const RESET_ORIGINS = [
-  'https://mailcripty.com', 'https://www.mailcripty.com',
-  'https://mailcripty.eu', 'https://www.mailcripty.eu',
-  'https://mailcripty.app', 'https://www.mailcripty.app',
-  'https://mailcripty.lovable.app',
-]
-
 /**
  * Invia il link per creare/modificare la password. Risponde sempre "ok",
  * così non rivela se un indirizzo è registrato.
@@ -140,9 +156,7 @@ export const requestPasswordReset = createServerFn({ method: 'POST' })
       } as never)
       if (typeof resolved === 'string' && resolved) email = resolved
     }
-    const origin = RESET_ORIGINS.includes(data.origin) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(data.origin) || /^http:\/\/localhost(:\d+)?$/.test(data.origin)
-      ? data.origin
-      : 'https://mailcripty.com'
+    const origin = resetOrigin(data.origin)
     const { createClient } = await import('@supabase/supabase-js')
     const client = createClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!, {
       auth: { storage: undefined, persistSession: false, autoRefreshToken: false },

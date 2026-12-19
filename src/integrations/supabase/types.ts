@@ -910,6 +910,7 @@ export type Database = {
         Row: {
           archived_at: string | null
           ciphertext: string | null
+          copied_from_message_id: string | null
           created_at: string
           deleted_at: string | null
           direction: string
@@ -947,6 +948,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           ciphertext?: string | null
+          copied_from_message_id?: string | null
           created_at?: string
           deleted_at?: string | null
           direction?: string
@@ -983,6 +985,7 @@ export type Database = {
         Update: {
           archived_at?: string | null
           ciphertext?: string | null
+          copied_from_message_id?: string | null
           created_at?: string
           deleted_at?: string | null
           direction?: string

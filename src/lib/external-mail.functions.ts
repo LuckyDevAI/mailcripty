@@ -69,6 +69,7 @@ export const sendExternalMail = createServerFn({ method: 'POST' })
             sender_id: m, recipient_id: null, sender_email: senderAddress, recipient_email: data.to,
             external_address: data.to, direction: 'outbound', is_encrypted: false,
             plain_subject: data.subject, plain_body: data.body, status: 'sent',
+            copied_from_message_id: inserted.id,
             read_at: new Date().toISOString(),
           }))
           if (copies.length) await (supabaseAdmin as any).from('messages').insert(copies)

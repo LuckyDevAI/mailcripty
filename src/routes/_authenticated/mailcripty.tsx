@@ -209,6 +209,7 @@ type MessageRow = {
   is_spam: boolean;
   spam_score: number | null;
   spam_reason: string | null;
+  copied_from_message_id: string | null;
 };
 
 function MailPage() {
@@ -423,7 +424,7 @@ function MailPage() {
   const loadMessages = useCallback(async () => {
     const { data, error } = await supabase
       .from("messages")
-      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, key_id, sender_key_id, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason")
+      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, key_id, sender_key_id, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason, copied_from_message_id")
       .order("created_at", { ascending: false });
     if (error) {
       toast.error("Messaggi non caricati", { description: error.message });
@@ -2799,6 +2800,11 @@ function MailPage() {
                       {!m.is_encrypted && (
                         <span className="flex items-center gap-1 rounded-md border border-destructive px-2 py-1 text-[11px] font-bold uppercase text-destructive">
                           <AlertTriangle className="size-3 shrink-0" /> Non cifrata
+                        </span>
+                      )}
+                      {m.copied_from_message_id && (
+                        <span className="flex max-w-full items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-bold text-muted-foreground [overflow-wrap:anywhere]">
+                          Copia dell'alias condiviso: inviata da un altro partecipante
                         </span>
                       )}
                       {m.is_spam && (

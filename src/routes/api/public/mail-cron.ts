@@ -21,6 +21,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
         const { externalSendingPaused, sendUserMail } = await import("@/lib/user-mail.server");
+        const { resolveOwnedSender } = await import("@/lib/sender-addresses.server");
         const nowIso = new Date().toISOString();
 
         let delivered = 0;
@@ -51,6 +52,14 @@ export const Route = createFileRoute("/api/public/mail-cron")({
             if (!row.is_encrypted && row.external_address) {
               // Posta scritta dall'utente: parte a suo nome e solo se l'invio esterno non è sospeso.
               if (!row.sender_id || (await externalSendingPaused(supabaseAdmin, row.sender_id))) continue;
+              // Il mittente deve appartenere ancora a chi ha programmato l'invio: altrimenti non parte.
+              try {
+                await resolveOwnedSender(supabaseAdmin, row.sender_id, row.sender_email);
+              } catch {
+                await supabaseAdmin.from("messages").update({ status: "blocked" }).eq("id", row.id);
+                console.error("scheduled message blocked: sender not owned", row.id);
+                continue;
+              }
               await sendUserMail(supabaseAdmin, {
                 userId: row.sender_id,
                 kind: "message",

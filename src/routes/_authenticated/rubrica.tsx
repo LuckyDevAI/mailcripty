@@ -2,7 +2,7 @@ import { useIsManager } from "@/hooks/use-is-manager";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { checkHandleAvailable } from "@/lib/directory.functions";
+import { checkCompanyHandleAvailable, checkHandleAvailable } from "@/lib/directory.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -155,7 +155,9 @@ function ContactsPage() {
     setAliasStatus("checking");
     let active = true;
     const timer = setTimeout(async () => {
-      const res = await checkHandleAvailable({ data: { handle: aliasHandle, domain: aliasDomain } });
+      const res = MAIL_DOMAINS.some((d) => d === aliasDomain)
+        ? await checkHandleAvailable({ data: { handle: aliasHandle, domain: aliasDomain } })
+        : await checkCompanyHandleAvailable({ data: { handle: aliasHandle, domain: aliasDomain } });
       if (!active) return;
       setAliasStatus(!res.ok ? "invalid" : res.available ? "free" : "taken");
     }, 400);
