@@ -10,7 +10,7 @@ import { hideSupportEmails, useSupportCopy } from '@/lib/support-copy'
 import { SupportTicketForm } from './SupportTicketForm'
 export const SUPPORT_CHAT_EVENT = 'mailcripty:open-support'
 type Msg = { role: 'user' | 'assistant'; content: string; sig?: string }
-const FAQ_KEYS = ['support.faq1', 'support.faq2', 'support.faq3', 'support.faq4']
+const FAQ_KEYS = ['support.faq1', 'support.faq2', 'support.faq3', 'support.faq4', 'support.faq5']
 export function SupportChat() {
   const { t, lang } = useI18n(); const copy = useSupportCopy(lang)
   const [open, setOpen] = useState(false); const [messages, setMessages] = useState<Msg[]>([])

@@ -316,6 +316,13 @@
       "when": 1797670028758,
       "tag": "0044_sender_identity_and_access_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797877111814,
+      "tag": "0045_calendar_import_source_uid",
+      "breakpoints": true
     }
   ]
 }

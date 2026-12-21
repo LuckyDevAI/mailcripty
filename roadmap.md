@@ -146,3 +146,6 @@
 
 - [x] Lettore email: tasti Segna già letta/da leggere, Posticipa, Traduci, Cestina e Archivia su una sola riga sotto l'avviso «Questa email NON è criptata»; HTML/Solo testo a destra del consenso immagini. Disposizione verificata in isolamento a 1280 e 642 px (una riga, senza scorrimento); a 390 px la riga scorre in orizzontale. Cassetta autenticata non esercitata.
 - [ ] Pubblicare le app desktop 1.0.3 (Windows, macOS, Linux x64 già impacchettate nei File, cartella desktop-1.0.3): attende la chiave di firma DESKTOP_UPDATE_PRIVATE_KEY dall'utente; poi firmare, caricare i pacchetti, aggiornare versione, impronte e firme.
+
+## Calendario importabile ed esportabile
+- [x] Importazione .ics manuale con anteprima, duplicati saltati, ricorrenze per 12 mesi ed eventi passati senza promemoria; esportazione .ics manuale; nessuna sincronizzazione automatica. 7 test dedicati superati; prova browser simulata con importazione, reimportazione senza duplicati, download e schermo stretto riuscita. Nessun dato reale modificato.

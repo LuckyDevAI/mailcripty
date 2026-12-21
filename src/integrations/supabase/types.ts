@@ -300,6 +300,7 @@ export type Database = {
           location: string | null
           reminder_minutes: number | null
           reminder_sent_at: string | null
+          source_uid: string | null
           starts_at: string
           title: string
           updated_at: string
@@ -315,6 +316,7 @@ export type Database = {
           location?: string | null
           reminder_minutes?: number | null
           reminder_sent_at?: string | null
+          source_uid?: string | null
           starts_at: string
           title: string
           updated_at?: string
@@ -329,6 +331,7 @@ export type Database = {
           location?: string | null
           reminder_minutes?: number | null
           reminder_sent_at?: string | null
+          source_uid?: string | null
           starts_at?: string
           title?: string
           updated_at?: string
