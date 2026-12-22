@@ -81,3 +81,6 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Infrastruttura posta
 - Keep self-hosted mail gateways under `infra/` as standalone packages outside the web app's dependencies and build; they hand raw MIME to the existing inbound API and confirm to the sender only after the API does, so encryption and recipient rules stay in one place and no mail is queued on disk.
+
+## Attachment storage
+- New encrypted attachments use versioned Hetzner references; all readers resolve legacy Cloud paths, and server uploads derive owner and actual size after authorizing the message, so S3 credentials and unverified sizes never reach clients.

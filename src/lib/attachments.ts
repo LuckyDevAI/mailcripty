@@ -1,5 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { decryptBytes, encryptBytes } from "@/lib/crypto";
+import { uploadS3Attachment } from "@/lib/attachments.functions";
+import { attachmentObjectKey } from "@/lib/attachment-storage";
 
 export const MAX_ATTACHMENTS_BYTES = 30 * 1024 * 1024;
 export const MAX_ATTACHMENT_COUNT = 10;
@@ -36,31 +38,31 @@ export async function uploadEncryptedAttachment(params: {
 
   const raw = await file.arrayBuffer();
   const { bytes, iv, wrappedKeys } = await encryptBytes(raw, jwks);
-  const path = `${userId}/${crypto.randomUUID()}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from("attachments")
-    .upload(path, new Blob([bytes]), { contentType: "application/octet-stream" });
-  if (uploadError) return { error: uploadError.message };
-
   const keyForRecipient = recipientPublicKeyJwk ? (wrappedKeys[0] ?? null) : null;
   const keyForSender = senderPublicKeyJwk
     ? (recipientPublicKeyJwk ? (wrappedKeys[1] ?? null) : (wrappedKeys[0] ?? null))
     : null;
 
-  const { error } = await supabase.from("attachments").insert({
-    message_id: messageId,
-    owner_id: userId,
-    recipient_id: recipientId,
-    storage_path: path,
-    filename: file.name,
-    mime_type: file.type || "application/octet-stream",
-    size_bytes: bytes.byteLength,
-    iv,
-    key_for_recipient: keyForRecipient,
-    key_for_sender: keyForSender,
-  });
-  return { error: error?.message ?? null };
+  const form = new FormData();
+  form.set("file", new Blob([bytes]));
+  form.set("metadata", JSON.stringify({ messageId, recipientId, filename: file.name, mime: file.type || "application/octet-stream", iv, keyForRecipient, keyForSender }));
+  try { return await uploadS3Attachment({ data: form }); }
+  catch { return { error: "Impossibile salvare l’allegato. Riprova." }; }
+
+}
+
+/** Shared reader for preview, save, forward and embedded images. */
+async function fetchAttachmentBlob(row: AttachmentRow): Promise<Blob> {
+  if (attachmentObjectKey(row.storage_path)) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error("Accesso richiesto");
+    const response = await fetch(`/api/attachment?id=${encodeURIComponent(row.id)}`, { headers: { Authorization: `Bearer ${session.access_token}` } });
+    if (!response.ok) throw new Error("Allegato non disponibile");
+    return response.blob();
+  }
+  const { data, error } = await supabase.storage.from("attachments").download(row.storage_path);
+  if (error || !data) throw new Error("Allegato non disponibile");
+  return data;
 }
 
 /** Decifra un allegato e restituisce un object URL utilizzabile per l'anteprima. */
@@ -69,8 +71,7 @@ export async function decryptAttachmentUrl(
   userId: string,
   privateKey: CryptoKey,
 ): Promise<string> {
-  const { data, error } = await supabase.storage.from("attachments").download(row.storage_path);
-  if (error || !data) throw new Error(error?.message ?? "File non disponibile");
+  const data = await fetchAttachmentBlob(row);
   const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
   const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
@@ -83,8 +84,7 @@ export async function downloadAttachment(
   userId: string,
   privateKey: CryptoKey,
 ): Promise<void> {
-  const { data, error } = await supabase.storage.from("attachments").download(row.storage_path);
-  if (error || !data) throw new Error(error?.message ?? "File non disponibile");
+  const data = await fetchAttachmentBlob(row);
 
   const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
@@ -110,8 +110,7 @@ export async function decryptAttachmentFile(
   userId: string,
   privateKey: CryptoKey,
 ): Promise<File> {
-  const { data, error } = await supabase.storage.from("attachments").download(row.storage_path);
-  if (error || !data) throw new Error(error?.message ?? "File non disponibile");
+  const data = await fetchAttachmentBlob(row);
   const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
   const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);

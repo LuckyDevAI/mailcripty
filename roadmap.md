@@ -152,3 +152,9 @@
 
 - [x] Preparare il nodo MX di prova (`infra/mx-gateway`, guida in `docs/mx-proprietari.md`): 7 test superati; gateway avviato nel sandbox con API simulata e invii SMTP reali (consegna, STARTTLS, relay negato, utente inesistente, API in errore/spenta, due destinatari, messaggio troppo grande, DMARC reject).
 - [ ] Installare il nodo su un server europeo e provarlo con posta reale su `mxtest.mailcripty.com` — attende il server, il record DNS e il reverse DNS dell'utente. Docker, certificato e `setup.sh` non sono stati eseguiti nel sandbox.
+
+## Allegati Hetzner
+- [x] Collegare nuovi allegati in uscita e in ingresso, con lettura compatibile dei precedenti e verifica autorizzazioni; alias condivisi legati allo stesso invio e alle assegnazioni correnti.
+- [x] Verificare test, compilazione e collegamento reale al bucket: 36 test superati, caricamento/lettura/cancellazione reale di un file cifrato senza dati personali; download anonimo negato nel browser, build OK.
+- [ ] Verificare invio/apertura/download nella cassetta sbloccata: richiede interazione dell’utente; nessuna Master Password richiesta in chat.
+- [ ] Pulizia automatica degli oggetti dopo cancellazione definitiva manuale o programmata: attende approvazione della coda di pulizia condivisa (problema preesistente; nessuna migrazione dei file storici).

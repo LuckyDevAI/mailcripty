@@ -49,6 +49,7 @@ import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/m
 import { Route as AuthenticatedMailcriptyRouteImport } from './routes/_authenticated/mailcripty'
 import { Route as AuthenticatedOrgRouteImport } from './routes/_authenticated/org'
 import { Route as AuthenticatedRubricaRouteImport } from './routes/_authenticated/rubrica'
+import { Route as ApiAttachmentRouteImport } from './routes/api/attachment'
 import { Route as ApiSupportChatRouteImport } from './routes/api/support-chat'
 import { Route as ApiSupportTicketRouteImport } from './routes/api/support-ticket'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -274,6 +275,11 @@ const AuthenticatedRubricaRoute = AuthenticatedRubricaRouteImport.update({
   path: '/rubrica',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiAttachmentRoute = ApiAttachmentRouteImport.update({
+  id: '/api/attachment',
+  path: '/api/attachment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSupportChatRoute = ApiSupportChatRouteImport.update({
   id: '/api/support-chat',
   path: '/api/support-chat',
@@ -430,6 +436,7 @@ export interface FileRoutesByFullPath {
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/attachment': typeof ApiAttachmentRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/api/support-ticket': typeof ApiSupportTicketRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -493,6 +500,7 @@ export interface FileRoutesByTo {
   '/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/org': typeof AuthenticatedOrgRoute
   '/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/attachment': typeof ApiAttachmentRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/api/support-ticket': typeof ApiSupportTicketRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -558,6 +566,7 @@ export interface FileRoutesById {
   '/_authenticated/mailcripty': typeof AuthenticatedMailcriptyRoute
   '/_authenticated/org': typeof AuthenticatedOrgRoute
   '/_authenticated/rubrica': typeof AuthenticatedRubricaRoute
+  '/api/attachment': typeof ApiAttachmentRoute
   '/api/support-chat': typeof ApiSupportChatRoute
   '/api/support-ticket': typeof ApiSupportTicketRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -623,6 +632,7 @@ export interface FileRouteTypes {
     | '/mailcripty'
     | '/org'
     | '/rubrica'
+    | '/api/attachment'
     | '/api/support-chat'
     | '/api/support-ticket'
     | '/blog/$slug'
@@ -686,6 +696,7 @@ export interface FileRouteTypes {
     | '/mailcripty'
     | '/org'
     | '/rubrica'
+    | '/api/attachment'
     | '/api/support-chat'
     | '/api/support-ticket'
     | '/blog/$slug'
@@ -750,6 +761,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mailcripty'
     | '/_authenticated/org'
     | '/_authenticated/rubrica'
+    | '/api/attachment'
     | '/api/support-chat'
     | '/api/support-ticket'
     | '/blog/$slug'
@@ -805,6 +817,7 @@ export interface RootRouteChildren {
   WarrantCanaryRoute: typeof WarrantCanaryRoute
   Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute: typeof Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  ApiAttachmentRoute: typeof ApiAttachmentRoute
   ApiSupportChatRoute: typeof ApiSupportChatRoute
   ApiSupportTicketRoute: typeof ApiSupportTicketRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -1109,6 +1122,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRubricaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/attachment': {
+      id: '/api/attachment'
+      path: '/api/attachment'
+      fullPath: '/api/attachment'
+      preLoaderRoute: typeof ApiAttachmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/support-chat': {
       id: '/api/support-chat'
       path: '/api/support-chat'
@@ -1332,6 +1352,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93MtaStsChar91DotChar93txtRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  ApiAttachmentRoute: ApiAttachmentRoute,
   ApiSupportChatRoute: ApiSupportChatRoute,
   ApiSupportTicketRoute: ApiSupportTicketRoute,
   BlogSlugRoute: BlogSlugRoute,

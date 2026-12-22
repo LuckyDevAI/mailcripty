@@ -359,18 +359,13 @@ export const Route = createFileRoute('/api/public/inbound-email')({
                 if (total > 25 * 1024 * 1024) break
                 const enc = await encryptForRecipient(bytes, jwk)
                 const path = `${targetId}/${crypto.randomUUID()}`
-                const { error: upErr } = await supabaseAdmin.storage
-                  .from('attachments')
-                  .upload(path, new Blob([enc.cipher as unknown as ArrayBuffer]), { contentType: 'application/octet-stream' })
-                if (upErr) {
-                  console.error('inbound attachment upload failed', upErr.message)
-                  continue
-                }
+                const { s3Request } = await import('@/lib/hetzner-s3.server')
+                await s3Request('PUT', path, enc.cipher)
                 const { error: attachmentError } = await supabaseAdmin.from('attachments').insert({
                   message_id: (inserted as { id: string }).id,
                   owner_id: targetId,
                   recipient_id: targetId,
-                  storage_path: path,
+                  storage_path: `hetzner:${path}`,
                   filename: att.filename || 'allegato',
                   mime_type: att.mime || 'application/octet-stream',
                   size_bytes: enc.cipher.byteLength,
@@ -380,7 +375,8 @@ export const Route = createFileRoute('/api/public/inbound-email')({
                   content_id: ('contentId' in att ? att.contentId : undefined) ?? null,
                 } as never)
                 if (attachmentError) {
-                  console.error('inbound attachment metadata failed', attachmentError.message)
+                  await s3Request('DELETE', path)
+                  console.error('inbound attachment metadata failed')
                 }
               } catch (e) {
                 console.error('inbound attachment failed', e)
