@@ -1,0 +1,28 @@
+services:
+  gateway:
+    build: .
+    container_name: mailcripty-mx
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "2525"
+      TLS_KEY_FILE: /certs/privkey.pem
+      TLS_CERT_FILE: /certs/fullchain.pem
+    ports:
+      - "25:2525"
+    volumes:
+      - ./certs:/certs:ro
+    # Nessun volume dati: i messaggi vivono solo in memoria.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

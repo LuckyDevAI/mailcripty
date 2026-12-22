@@ -78,3 +78,6 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 - Keep recipient lookup inclusive of the sender's own resolved account and aliases; directory ownership resolution, not caller inequality, determines internal encrypted delivery.
 - Serve WKD as exact-address validated binary OpenPGP certificates through a single-hash public lookup, never reinterpret internal JWKs or advertise keys before PGP/MIME reception exists, because incompatible key publication makes incoming mail unreadable.
 - Keep MTA-STS policies tied to each domain's actual MX records and start in testing mode; publish the discovery TXT only after HTTPS verification, because twin account identities do not imply identical mail transport infrastructure.
+
+## Infrastruttura posta
+- Keep self-hosted mail gateways under `infra/` as standalone packages outside the web app's dependencies and build; they hand raw MIME to the existing inbound API and confirm to the sender only after the API does, so encryption and recipient rules stay in one place and no mail is queued on disk.

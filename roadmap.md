@@ -149,3 +149,6 @@
 
 ## Calendario importabile ed esportabile
 - [x] Importazione .ics manuale con anteprima, duplicati saltati, ricorrenze per 12 mesi ed eventi passati senza promemoria; esportazione .ics manuale; nessuna sincronizzazione automatica. 7 test dedicati superati; prova browser simulata con importazione, reimportazione senza duplicati, download e schermo stretto riuscita. Nessun dato reale modificato.
+
+- [x] Preparare il nodo MX di prova (`infra/mx-gateway`, guida in `docs/mx-proprietari.md`): 7 test superati; gateway avviato nel sandbox con API simulata e invii SMTP reali (consegna, STARTTLS, relay negato, utente inesistente, API in errore/spenta, due destinatari, messaggio troppo grande, DMARC reject).
+- [ ] Installare il nodo su un server europeo e provarlo con posta reale su `mxtest.mailcripty.com` — attende il server, il record DNS e il reverse DNS dell'utente. Docker, certificato e `setup.sh` non sono stati eseguiti nel sandbox.

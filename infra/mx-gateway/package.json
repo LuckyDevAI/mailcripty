@@ -1,0 +1,18 @@
+{
+  "name": "mailcripty-mx-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gateway SMTP in ingresso per MailCripty: riceve sulla porta 25 e consegna all'API via HTTPS, senza scrivere i messaggi su disco.",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "mailauth": "^8.2.2",
+    "smtp-server": "^3.23.0"
+  }
+}
