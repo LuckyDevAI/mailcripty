@@ -9,7 +9,7 @@
 
 # Roadmap
 
-- [ ] Pubblicare il 23 dicembre l’articolo IT/EN sul gateway di prova e gli allegati cifrati a Norimberga, distinguendo MX principali ancora Cloudflare e invio gestito; verificare apertura, cambio lingua, link e metadati prima e dopo pubblicazione.
+- [x] Pubblicato il 23 dicembre l’articolo IT/EN sul gateway di prova e gli allegati cifrati a Norimberga, distinguendo MX principali ancora Cloudflare e invio gestito. Build OK; catalogo, cambio lingua, link, FAQ, metadati e sitemap verificati in anteprima e sul sito pubblicato; entrambe le pagine aperte con HTTP 200 nel browser su mailcripty.com.
 
 - [x] Correggere l’altezza rimasta piccola dopo rimozione o secondo allegato, preservando 7/30 righe e altezza manuale: 12 test superati, campo reale verificato in isolamento nel browser a 1280/452 px per nuovi messaggi e risposte, trascinamento e digitazione inclusi; build OK. Cassetta autenticata completa non esercitata.
 
