@@ -91,6 +91,16 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function Block({ b }: { b: BlogBlock }) {
   if (b.type === "p") return <p>{b.text}</p>;
+  if (b.type === "articles")
+    return (
+      <ul className="list-disc space-y-2 pl-5">
+        {b.items.map((item) => (
+          <li key={item.slug}>
+            <Link to="/blog/$slug" params={{ slug: item.slug }} className="text-primary underline">{item.text}</Link>
+          </li>
+        ))}
+      </ul>
+    );
   if (b.type === "image")
     return (
       <figure>

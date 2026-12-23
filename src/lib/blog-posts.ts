@@ -1,3 +1,4 @@
+import { GERMANY_INFRASTRUCTURE_POST_EN, GERMANY_INFRASTRUCTURE_POST_IT } from "./blog-posts-germany-infrastructure";
 import { SECURITY_ARCHITECTURE_POST_EN, SECURITY_ARCHITECTURE_POST_IT } from "./blog-posts-security-architecture";
 import { MAILBIRD_POST_EN, MAILBIRD_POST_IT } from "./blog-posts-mailbird";
 import { AI_ACT_POST_EN, AI_ACT_POST_IT } from "./blog-posts-ai-act";
@@ -11,6 +12,7 @@ export type BlogBlock =
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "image"; src: string; alt: string }
+  | { type: "articles"; items: { slug: string; text: string }[] }
   | { type: "table"; head: string[]; rows: string[][] };
 
 export type BlogPost = {
@@ -31,6 +33,8 @@ export type BlogPost = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  GERMANY_INFRASTRUCTURE_POST_IT,
+  GERMANY_INFRASTRUCTURE_POST_EN,
   SECURITY_ARCHITECTURE_POST_IT,
   SECURITY_ARCHITECTURE_POST_EN,
   MAILBIRD_POST_IT,
