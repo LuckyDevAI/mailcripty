@@ -172,20 +172,17 @@
   }
 }
 
-html:not(.dark) {
-  --apple-sign-in-background: #000000;
-  --apple-sign-in-foreground: #ffffff;
-}
-
 /* Pulsante ufficiale Apple: logo originale, altezza 44 px e testo al 43%. */
-.apple-sign-in-button {
+.apple-sign-in-button,
+.google-sign-in-button {
   min-width: 140px;
   height: 44px;
-  padding: 0 32px;
+  padding: 0 12px;
   gap: 8px;
-  border: 0;
-  background-color: var(--apple-sign-in-background);
-  color: var(--apple-sign-in-foreground);
+  border: 1px solid #747775;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #1f1f1f;
   box-shadow: none;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   font-size: 19px;
@@ -193,18 +190,20 @@ html:not(.dark) {
   line-height: 1;
 }
 .apple-sign-in-button:hover,
-.apple-sign-in-button:focus-visible {
-  background-color: var(--apple-sign-in-background);
-  color: var(--apple-sign-in-foreground);
+.apple-sign-in-button:focus-visible,
+.google-sign-in-button:hover,
+.google-sign-in-button:focus-visible {
+  background-color: #ffffff;
+  color: #1f1f1f;
 }
+.apple-sign-in-button { color: #000000; }
+.google-sign-in-button { font-size: 14px; font-weight: 500; line-height: 20px; gap: 10px; }
+.google-sign-in-button svg { width: 18px; height: 18px; }
 .apple-sign-in-button img {
   width: 31px;
   height: 44px;
   flex: none;
 }
-.apple-sign-in-logo-white { display: none; }
-html:not(.dark) .apple-sign-in-logo-black { display: none; }
-html:not(.dark) .apple-sign-in-logo-white { display: block; }
 
 @utility panel {
   background: linear-gradient(

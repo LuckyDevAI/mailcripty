@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Fingerprint } from "lucide-react";
 import { RevealPasswordInput } from "@/components/auth/RevealPasswordInput";
 import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Logo } from "@/components/brand/Logo";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -84,10 +85,10 @@ function LoginPage() {
     navigate({ to: destinationAfterOAuth(pending), replace: true });
   };
 
-  const onApple = async () => {
+  const onOAuth = async (provider: "apple" | "google") => {
     setLoading(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("apple", {
+      const result = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: oauthRedirectUri(window.location.origin),
       });
       if (result.error) {
@@ -100,7 +101,7 @@ function LoginPage() {
     } catch (error) {
       setLoading(false);
       toast.error(t("err.signin"), {
-        description: error instanceof Error ? error.message : "Accesso Apple non riuscito",
+            description: error instanceof Error ? error.message : t("err.signin"),
       });
     }
   };
@@ -167,7 +168,10 @@ function LoginPage() {
         </div>
         <div className="mb-4 flex justify-center"><EditionMark /></div>
         <h1 className="mb-6 text-center text-2xl font-semibold">{t("auth.signinTitle")}</h1>
-        <AppleSignInButton disabled={loading} onClick={() => void onApple()} />
+        <div className="grid gap-3">
+          <AppleSignInButton disabled={loading} onClick={() => void onOAuth("apple")} />
+          <GoogleSignInButton disabled={loading} onClick={() => void onOAuth("google")} />
+        </div>
         <div className="my-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
           <span className="h-px flex-1 bg-border" /> {t("auth.or")} <span className="h-px flex-1 bg-border" />
         </div>

@@ -29,6 +29,7 @@ import { HandleField, type HandleStatus } from "@/components/auth/HandleField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { ForgotPasswordBox } from "@/components/auth/ForgotPasswordBox";
 import { AppleSignInButton } from "@/components/auth/AppleSignInButton";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { isIOSApp } from "@/lib/platform";
 import { rememberNext } from "@/lib/mcp-return";
 import {
@@ -317,14 +318,7 @@ function Landing() {
 
               <div className="mt-6 grid gap-3">
                 <AppleSignInButton disabled={loading} onClick={() => void handleOAuth("apple")} />
-                <Button
-                  variant="secondary"
-                  className="h-11 w-full text-base"
-                  disabled={loading}
-                  onClick={() => void handleOAuth("google")}
-                >
-                  Continue with Google
-                </Button>
+                <GoogleSignInButton disabled={loading} onClick={() => void handleOAuth("google")} />
               </div>
               <div className="my-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
                 <span className="h-px flex-1 bg-border" /> {t("auth.or")} <span className="h-px flex-1 bg-border" />
