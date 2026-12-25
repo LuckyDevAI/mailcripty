@@ -1206,6 +1206,36 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduled_send_holds: {
+        Row: {
+          author_id: string
+          created_at: string
+          message_id: string
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          created_at?: string
+          message_id: string
+          reason: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          message_id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduled_send_holds_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       secure_messages: {
         Row: {
           ciphertext: string

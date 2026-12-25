@@ -34,26 +34,38 @@ export const Route = createFileRoute("/api/public/mail-cron")({
         const { data: due } = await supabaseAdmin
           .from("messages")
           .select(
-            "id, sender_id, recipient_id, is_encrypted, external_address, sender_email, recipient_email, plain_subject, plain_body, scheduled_at, send_hold_reason",
+            "id, sender_id, recipient_id, is_encrypted, external_address, sender_email, recipient_email, plain_subject, plain_body, scheduled_at",
           )
           .eq("status", "scheduled")
           .lte("scheduled_at", nowIso)
           .limit(100);
 
         // Un messaggio che non può partire non resta in coda in silenzio: il motivo viene
-        // registrato sul messaggio (visibile all'autore) e l'autore riceve un solo avviso.
+        // registrato in una tabella che solo l'autore può leggere (mai il destinatario)
+        // e l'autore riceve un solo avviso per motivo.
+        const storedHolds = new Map<string, string>();
+        if (due && due.length > 0) {
+          const { data: holds, error: holdsError } = await supabaseAdmin
+            .from("scheduled_send_holds")
+            .select("message_id, reason")
+            .in("message_id", due.map((row) => row.id));
+          if (holdsError) console.error("scheduled holds lookup failed");
+          for (const hold of holds ?? []) storedHolds.set(hold.message_id, hold.reason);
+        }
         const holdScheduled = async (
-          row: { id: string; sender_id: string | null; scheduled_at: string | null; send_hold_reason: string | null },
+          row: { id: string; sender_id: string | null; scheduled_at: string | null },
           reason: ScheduledHoldReason,
           status: "scheduled" | "blocked",
         ) => {
-          if (!holdNeedsNotice(row.send_hold_reason, reason)) return;
-          const { error } = await supabaseAdmin
-            .from("messages")
-            .update({ send_hold_reason: reason, status })
-            .eq("id", row.id);
-          if (error) throw new Error(error.message);
-          if (!row.sender_id) return;
+          if (status === "blocked") {
+            const { error } = await supabaseAdmin.from("messages").update({ status }).eq("id", row.id);
+            if (error) throw new Error(error.message);
+          }
+          if (!row.sender_id || !holdNeedsNotice(storedHolds.get(row.id), reason)) return;
+          const { error: holdError } = await supabaseAdmin
+            .from("scheduled_send_holds")
+            .upsert({ message_id: row.id, author_id: row.sender_id, reason });
+          if (holdError) throw new Error(holdError.message);
           try {
             const { data: author } = await supabaseAdmin
               .from("profiles").select("email").eq("id", row.sender_id).maybeSingle();
@@ -130,8 +142,11 @@ export const Route = createFileRoute("/api/public/mail-cron")({
             }
             await supabaseAdmin
               .from("messages")
-              .update({ status: "sent", created_at: new Date().toISOString(), send_hold_reason: null })
+              .update({ status: "sent", created_at: new Date().toISOString() })
               .eq("id", row.id);
+            if (storedHolds.has(row.id)) {
+              await supabaseAdmin.from("scheduled_send_holds").delete().eq("message_id", row.id);
+            }
             delivered += 1;
           } catch (e) {
             console.error("scheduled message failed", row.id, e);
