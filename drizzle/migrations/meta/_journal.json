@@ -337,6 +337,13 @@
       "when": 1798237811058,
       "tag": "0047_inbound_completed_at",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798238550757,
+      "tag": "0048_scheduled_send_hold_reason",
+      "breakpoints": true
     }
   ]
 }

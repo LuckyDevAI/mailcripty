@@ -1,4 +1,5 @@
 import { getSharedAliasPeers, storeSharedSentCopies, getSharedAliasDeliveryTargets, sendSharedAliasEncryptedMessage } from "@/lib/shared-aliases.functions";
+import { scheduledHoldLabel } from "@/lib/mail-cron-rules";
 import { TrialGateBanner } from "@/components/mail/TrialGateBanner";
 import { RecipientInput } from "@/components/mail/RecipientInput";
 import { openSearchIndex, type SearchIndex } from "@/lib/searchIndex";
@@ -210,6 +211,7 @@ type MessageRow = {
   spam_score: number | null;
   spam_reason: string | null;
   copied_from_message_id: string | null;
+  send_hold_reason: string | null;
 };
 
 function MailPage() {
@@ -424,7 +426,7 @@ function MailPage() {
   const loadMessages = useCallback(async () => {
     const { data, error } = await supabase
       .from("messages")
-      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, key_id, sender_key_id, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason, copied_from_message_id")
+      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, key_id, sender_key_id, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason, copied_from_message_id, send_hold_reason")
       .order("created_at", { ascending: false });
     if (error) {
       toast.error("Messaggi non caricati", { description: error.message });
@@ -2795,6 +2797,11 @@ function MailPage() {
                         <span className="flex max-w-full items-center gap-1 rounded-md border border-primary px-2 py-1 text-[11px] font-bold text-primary [overflow-wrap:anywhere]">
                           <Clock className="size-3 shrink-0" />
                           {new Date(m.scheduled_at).toLocaleString("it-IT")}
+                        </span>
+                      )}
+                      {scheduledHoldLabel(m.send_hold_reason) && (
+                        <span className="flex max-w-full items-center gap-1 rounded-md border border-destructive px-2 py-1 text-[11px] font-bold text-destructive [overflow-wrap:anywhere]">
+                          <AlertTriangle className="size-3 shrink-0" /> {scheduledHoldLabel(m.send_hold_reason)}
                         </span>
                       )}
                       {!m.is_encrypted && (

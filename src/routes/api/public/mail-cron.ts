@@ -2,9 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 import {
   autoreplySince,
+  holdNeedsNotice,
   reminderDue,
   reminderLookaheadMinutes,
+  scheduledHoldReason,
   storageCheckDue,
+  type ScheduledHoldReason,
 } from "@/lib/mail-cron-rules";
 
 // Consegna i messaggi programmati e invia i promemoria del calendario.
@@ -31,37 +34,88 @@ export const Route = createFileRoute("/api/public/mail-cron")({
         const { data: due } = await supabaseAdmin
           .from("messages")
           .select(
-            "id, sender_id, recipient_id, is_encrypted, external_address, sender_email, recipient_email, plain_subject, plain_body",
+            "id, sender_id, recipient_id, is_encrypted, external_address, sender_email, recipient_email, plain_subject, plain_body, scheduled_at, send_hold_reason",
           )
           .eq("status", "scheduled")
           .lte("scheduled_at", nowIso)
           .limit(100);
 
+        // Un messaggio che non può partire non resta in coda in silenzio: il motivo viene
+        // registrato sul messaggio (visibile all'autore) e l'autore riceve un solo avviso.
+        const holdScheduled = async (
+          row: { id: string; sender_id: string | null; scheduled_at: string | null; send_hold_reason: string | null },
+          reason: ScheduledHoldReason,
+          status: "scheduled" | "blocked",
+        ) => {
+          if (!holdNeedsNotice(row.send_hold_reason, reason)) return;
+          const { error } = await supabaseAdmin
+            .from("messages")
+            .update({ send_hold_reason: reason, status })
+            .eq("id", row.id);
+          if (error) throw new Error(error.message);
+          if (!row.sender_id) return;
+          try {
+            const { data: author } = await supabaseAdmin
+              .from("profiles").select("email").eq("id", row.sender_id).maybeSingle();
+            if (!author?.email) return;
+            await sendTemplateEmail("scheduled-hold", author.email, {
+              templateData: {
+                reason,
+                scheduledFor: row.scheduled_at
+                  ? new Date(row.scheduled_at).toLocaleString("it-IT", { timeZone: "Europe/Rome" })
+                  : "",
+              },
+              idempotencyKey: `scheduled-hold-${row.id}-${reason}`,
+            });
+          } catch (e) {
+            console.error("scheduled hold notice failed", row.id, e);
+          }
+        };
+
         for (const row of due ?? []) {
           try {
             const participantIds = [row.sender_id, row.recipient_id].filter(Boolean) as string[];
+            const blockedIds = new Set<string>();
             if (participantIds.length > 0) {
-              const { data: blocked } = await supabaseAdmin
+              const { data: flags, error: flagsError } = await supabaseAdmin
                 .from("account_moderation")
-                .select("user_id")
-                .in("user_id", participantIds)
-                .or("suspended.eq.true,mail_frozen.eq.true")
-                .limit(1);
-              if (blocked?.length) continue;
+                .select("user_id, suspended, mail_frozen")
+                .in("user_id", participantIds);
+              if (flagsError) throw new Error(flagsError.message);
+              for (const flag of flags ?? []) {
+                if (flag.suspended || flag.mail_frozen) blockedIds.add(flag.user_id);
+              }
             }
-            if (!row.is_encrypted && row.external_address) {
+            const external = !row.is_encrypted && Boolean(row.external_address);
+            const hold = scheduledHoldReason({
+              authorBlocked: Boolean(row.sender_id) && blockedIds.has(row.sender_id as string),
+              recipientBlocked:
+                Boolean(row.recipient_id) && row.recipient_id !== row.sender_id && blockedIds.has(row.recipient_id as string),
+              external,
               // Posta scritta dall'utente: parte a suo nome e solo se l'invio esterno non è sospeso.
-              if (!row.sender_id || (await externalSendingPaused(supabaseAdmin, row.sender_id))) continue;
+              externalPaused:
+                external && Boolean(row.sender_id) && (await externalSendingPaused(supabaseAdmin, row.sender_id as string)),
+            });
+            if (hold) {
+              await holdScheduled(row, hold, "scheduled");
+              continue;
+            }
+            if (external && row.external_address) {
               // Il mittente deve appartenere ancora a chi ha programmato l'invio: altrimenti non parte.
+              let ownedSenderId: string | null = row.sender_id;
               try {
-                await resolveOwnedSender(supabaseAdmin, row.sender_id, row.sender_email);
+                if (!ownedSenderId) throw new Error("no author");
+                await resolveOwnedSender(supabaseAdmin, ownedSenderId, row.sender_email);
               } catch {
-                await supabaseAdmin.from("messages").update({ status: "blocked" }).eq("id", row.id);
+                ownedSenderId = null;
+              }
+              if (!ownedSenderId) {
+                await holdScheduled(row, "sender_not_owned", "blocked");
                 console.error("scheduled message blocked: sender not owned", row.id);
                 continue;
               }
               await sendUserMail(supabaseAdmin, {
-                userId: row.sender_id,
+                userId: ownedSenderId,
                 kind: "message",
                 template: "external-message",
                 to: row.external_address,
@@ -76,7 +130,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
             }
             await supabaseAdmin
               .from("messages")
-              .update({ status: "sent", created_at: new Date().toISOString() })
+              .update({ status: "sent", created_at: new Date().toISOString(), send_hold_reason: null })
               .eq("id", row.id);
             delivered += 1;
           } catch (e) {

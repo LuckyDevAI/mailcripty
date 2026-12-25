@@ -937,6 +937,7 @@ export type Database = {
           recipient_email: string
           recipient_id: string | null
           scheduled_at: string | null
+          send_hold_reason: string | null
           sender_ciphertext: string | null
           sender_email: string
           sender_encrypted_aes_key: string | null
@@ -977,6 +978,7 @@ export type Database = {
           recipient_email: string
           recipient_id?: string | null
           scheduled_at?: string | null
+          send_hold_reason?: string | null
           sender_ciphertext?: string | null
           sender_email: string
           sender_encrypted_aes_key?: string | null
@@ -1016,6 +1018,7 @@ export type Database = {
           recipient_email?: string
           recipient_id?: string | null
           scheduled_at?: string | null
+          send_hold_reason?: string | null
           sender_ciphertext?: string | null
           sender_email?: string
           sender_encrypted_aes_key?: string | null

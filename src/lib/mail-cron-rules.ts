@@ -39,3 +39,66 @@ export function autoreplySince(nowMs: number, autoreplyFrom: string | null): str
 export function storageCheckDue(now: Date): boolean {
   return now.getUTCMinutes() < 10;
 }
+
+/** Perché un messaggio programmato non parte: chi l'ha scritto deve sempre saperlo. */
+export type ScheduledHoldReason = "account_suspended" | "recipient_unavailable" | "external_paused" | "sender_not_owned";
+
+/**
+ * Decide se un messaggio programmato arrivato a scadenza deve restare in attesa.
+ * Null: può partire. L'account di chi scrive viene prima di ogni altro motivo.
+ */
+export function scheduledHoldReason(input: {
+  authorBlocked: boolean;
+  recipientBlocked: boolean;
+  external: boolean;
+  externalPaused: boolean;
+}): Exclude<ScheduledHoldReason, "sender_not_owned"> | null {
+  if (input.authorBlocked) return "account_suspended";
+  if (input.recipientBlocked) return "recipient_unavailable";
+  if (input.external && input.externalPaused) return "external_paused";
+  return null;
+}
+
+/** L'autore si avvisa una sola volta per motivo, non a ogni giro del job. */
+export function holdNeedsNotice(stored: string | null | undefined, reason: ScheduledHoldReason): boolean {
+  return stored !== reason;
+}
+
+/** Testi mostrati all'autore (elenco dei messaggi ed email di avviso). */
+export const SCHEDULED_HOLD_TEXT: Record<
+  ScheduledHoldReason,
+  { label: string; it: string; nextIt: string; en: string; nextEn: string }
+> = {
+  account_suspended: {
+    label: "In sospeso: account sospeso",
+    it: "il tuo account è sospeso o la posta è temporaneamente bloccata.",
+    nextIt: "Il messaggio resta in attesa e partirà da solo quando il blocco sarà rimosso.",
+    en: "your account is suspended or its mail is temporarily frozen.",
+    nextEn: "The message stays queued and will be sent automatically once the restriction is lifted.",
+  },
+  recipient_unavailable: {
+    label: "In sospeso: destinatario non disponibile",
+    it: "la casella del destinatario non è al momento disponibile.",
+    nextIt: "Il messaggio resta in attesa e partirà da solo quando la casella tornerà disponibile. Puoi anche eliminarlo dalla cartella «Programmati».",
+    en: "the recipient's mailbox is currently unavailable.",
+    nextEn: "The message stays queued and will be sent automatically when the mailbox is available again. You can also delete it from the Scheduled folder.",
+  },
+  external_paused: {
+    label: "In sospeso: invio esterno in pausa",
+    it: "l'invio verso indirizzi esterni è in pausa per il tuo account.",
+    nextIt: "Il messaggio resta in attesa e partirà da solo quando l'invio esterno sarà riattivato.",
+    en: "sending to external addresses is paused for your account.",
+    nextEn: "The message stays queued and will be sent automatically once external sending is re-enabled.",
+  },
+  sender_not_owned: {
+    label: "Non inviata: mittente non più tuo",
+    it: "l'indirizzo mittente scelto non appartiene più al tuo account.",
+    nextIt: "Il messaggio non partirà: riscrivilo scegliendo un mittente attivo.",
+    en: "the chosen sender address no longer belongs to your account.",
+    nextEn: "The message will not be sent: please write it again with an active sender address.",
+  },
+};
+
+export function scheduledHoldLabel(reason: string | null | undefined): string | null {
+  return reason && reason in SCHEDULED_HOLD_TEXT ? SCHEDULED_HOLD_TEXT[reason as ScheduledHoldReason].label : null;
+}

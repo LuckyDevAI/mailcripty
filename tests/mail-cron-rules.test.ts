@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   autoreplySince,
+  holdNeedsNotice,
+  scheduledHoldLabel,
+  scheduledHoldReason,
+  SCHEDULED_HOLD_TEXT,
   reminderDue,
   reminderLookaheadMinutes,
   storageCheckDue,
@@ -42,5 +46,33 @@ describe("regole di tempo del job della posta", () => {
   it("l'avviso spazio si controlla al primo giro di ogni ora", () => {
     expect(storageCheckDue(new Date("2026-12-12T10:02:07Z"))).toBe(true);
     expect(storageCheckDue(new Date("2026-12-12T10:12:07Z"))).toBe(false);
+  });
+});
+
+describe("invii programmati in sospeso", () => {
+  const free = { authorBlocked: false, recipientBlocked: false, external: false, externalPaused: false };
+  it("senza blocchi il messaggio parte", () => {
+    expect(scheduledHoldReason(free)).toBeNull();
+    expect(scheduledHoldReason({ ...free, external: true })).toBeNull();
+  });
+  it("account dell'autore sospeso: resta in attesa con il motivo, prima di ogni altro", () => {
+    expect(scheduledHoldReason({ authorBlocked: true, recipientBlocked: true, external: true, externalPaused: true })).toBe("account_suspended");
+  });
+  it("destinatario interno non disponibile: in attesa con motivo proprio", () => {
+    expect(scheduledHoldReason({ ...free, recipientBlocked: true })).toBe("recipient_unavailable");
+  });
+  it("invio esterno in pausa: ferma solo i messaggi verso l'esterno", () => {
+    expect(scheduledHoldReason({ ...free, external: true, externalPaused: true })).toBe("external_paused");
+    expect(scheduledHoldReason({ ...free, external: false, externalPaused: true })).toBeNull();
+  });
+  it("l'autore è avvisato una volta per motivo, non a ogni giro", () => {
+    expect(holdNeedsNotice(null, "external_paused")).toBe(true);
+    expect(holdNeedsNotice("external_paused", "external_paused")).toBe(false);
+    expect(holdNeedsNotice("external_paused", "account_suspended")).toBe(true);
+  });
+  it("ogni motivo ha un testo visibile all'autore", () => {
+    for (const reason of Object.keys(SCHEDULED_HOLD_TEXT)) expect(scheduledHoldLabel(reason)).toBeTruthy();
+    expect(scheduledHoldLabel(null)).toBeNull();
+    expect(scheduledHoldLabel("altro")).toBeNull();
   });
 });
