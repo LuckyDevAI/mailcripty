@@ -61,6 +61,9 @@ I record MX di `mailcripty.com` restano quelli di oggi.
    openssl s_client -starttls smtp -connect mx1.mailcripty.com:25 -servername mx1.mailcripty.com
    ```
 
+Per abilitare `mailcripty.eu` prima del cambio MX, dalla cartella `mx-gateway` esegui:
+`sudo bash abilita-eu.sh`.
+
 ## Fase 2 — secondo nodo
 
 Ripeti la fase 1 su un secondo server in un altro datacenter con `MX_HOSTNAME=mx2.mailcripty.com`
