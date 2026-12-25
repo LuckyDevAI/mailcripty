@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error modulo JavaScript del gateway, senza dichiarazioni di tipo
-import { buildPayload, parseRewrites, resolveRecipient, shouldRejectForDmarc, smtpReplyForStatus } from "../infra/mx-gateway/lib.mjs";
+import { buildPayload, parseList, parseRewrites, resolveRecipient, shouldRejectForDmarc, smtpReplyForStatus } from "../infra/mx-gateway/lib.mjs";
 
 const config = { acceptDomains: ["mailcripty.com"], rewrites: parseRewrites("mxtest.mailcripty.com=mailcripty.com") };
+const euBeforeMxConfig = { acceptDomains: parseList("mailcripty.eu"), rewrites: parseRewrites("mxtest.mailcripty.com=mailcripty.com") };
 
 describe("gateway MX: destinatari", () => {
   it("accetta solo i domini configurati e non fa mai da relay", () => {
@@ -13,6 +14,21 @@ describe("gateway MX: destinatari", () => {
 
   it("consegna la posta del dominio di prova alla casella reale", () => {
     expect(resolveRecipient("luca@mxtest.mailcripty.com", config)).toEqual({ ok: true, address: "luca@mailcripty.com" });
+  });
+});
+
+describe("gateway MX: preparazione .eu prima del cambio MX", () => {
+  it("accetta @mailcripty.eu, anche con maiuscole, senza riscrittura", () => {
+    expect(resolveRecipient("luca@mailcripty.eu", euBeforeMxConfig)).toEqual({ ok: true, address: "luca@mailcripty.eu" });
+    expect(resolveRecipient("Luca@MailCripty.EU", euBeforeMxConfig)).toEqual({ ok: true, address: "luca@mailcripty.eu" });
+  });
+
+  it("continua a riscrivere mxtest su mailcripty.com", () => {
+    expect(resolveRecipient("luca@mxtest.mailcripty.com", euBeforeMxConfig)).toEqual({ ok: true, address: "luca@mailcripty.com" });
+  });
+
+  it.each(["luca@mailcripty.com", "luca@sub.mailcripty.eu", "luca@gmail.com"])("rifiuta con 550 il destinatario non autorizzato %s", (address) => {
+    expect(resolveRecipient(address, euBeforeMxConfig)).toMatchObject({ ok: false, code: 550 });
   });
 });
 
