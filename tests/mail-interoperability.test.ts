@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateKey } from "openpgp";
-import { asMailDomain, bytesToBase64, mtaStsPolicy, parseWkdRequest, wkdHash, wkdLocalPart, wkdResponse } from "../src/lib/mail-interoperability";
+import { asMailDomain, bytesToBase64, MTA_STS_POLICY_ID, mtaStsPolicy, parseWkdRequest, wkdHash, wkdLocalPart, wkdResponse } from "../src/lib/mail-interoperability";
 import { validateWkdKey } from "../src/lib/openpgp-validation";
 
 describe("WKD standard condiviso tra le due edizioni", () => {
@@ -64,10 +64,13 @@ describe("WKD standard condiviso tra le due edizioni", () => {
 });
 
 describe("MTA-STS senza alterare i server MX attuali", () => {
+  it("usa il nuovo identificativo di policy", () => {
+    expect(MTA_STS_POLICY_ID).toBe("2026122502");
+  });
   it(".com consente il nodo proprietario mx1 e i tre MX Cloudflare", () => {
     expect(mtaStsPolicy("mailcripty.com")).toBe("version: STSv1\nmode: testing\nmx: mx1.mailcripty.com\nmx: route1.mx.cloudflare.net\nmx: route2.mx.cloudflare.net\nmx: route3.mx.cloudflare.net\nmax_age: 86400\n");
   });
-  it(".eu consente soltanto i tre MX Cloudflare dopo la migrazione da IONOS", () => {
-    expect(mtaStsPolicy("mailcripty.eu")).toBe("version: STSv1\nmode: testing\nmx: route1.mx.cloudflare.net\nmx: route2.mx.cloudflare.net\nmx: route3.mx.cloudflare.net\nmax_age: 86400\n");
+  it(".eu consente mx1 e i tre MX Cloudflare senza cambiare i record MX", () => {
+    expect(mtaStsPolicy("mailcripty.eu")).toBe("version: STSv1\nmode: testing\nmx: mx1.mailcripty.com\nmx: route1.mx.cloudflare.net\nmx: route2.mx.cloudflare.net\nmx: route3.mx.cloudflare.net\nmax_age: 86400\n");
   });
 });
