@@ -166,6 +166,8 @@
 ## Posta in arrivo affidabile
 - [x] Consegna tutto-o-niente: se un allegato non si archivia non resta alcuna email incompleta e chi consegna riprova; doppioni riconosciuti per casella (anche negli alias condivisi); casella piena o sospesa rifiutata subito. Worker Cloudflare pubblicato con due ritentativi. 18 nuovi test superati; prova reale ripetuta su una casella di prova (una sola email salvata, dati di prova rimossi).
 - [x] Policy MTA-STS di mailcripty.com: aggiunto in anticipo mx1.mailcripty.com, modalità testing invariata.
+- [x] Nessuna perdita silenziosa in ricezione: allegati oltre i limiti rifiutati (413), chiave mancante o cifratura fallita fanno riprovare (503), allegati bloccati o illeggibili segnalati con avviso, consegna «completata» solo a salvataggio finito, errori di ricerca del destinatario e MIME illeggibile fanno riprovare, doppioni riconosciuti dal contenuto anche senza Message-ID. Una prova per ogni punto.
+- [ ] Ripubblicare il Worker Cloudflare (decisione del proprietario): la versione nel codice rifiuta i messaggi illeggibili e tratta il 413 come definitivo; quella pubblicata è ancora la precedente.
 - [ ] Pubblicare il sito: finché non è pubblicato, mailcripty.com usa ancora la consegna precedente (il Worker già riprova, ma i doppioni non vengono riconosciuti).
 - [ ] Spostare i record MX di mailcripty.com su mx1: attende la decisione dell'utente e, consigliato, un secondo nodo e un monitoraggio.
 

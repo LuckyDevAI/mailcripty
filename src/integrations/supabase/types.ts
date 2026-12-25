@@ -924,6 +924,7 @@ export type Database = {
           html_envelope: Json | null
           id: string
           in_reply_to: string | null
+          inbound_completed_at: string | null
           inbound_dedup_key: string | null
           is_encrypted: boolean
           is_spam: boolean
@@ -963,6 +964,7 @@ export type Database = {
           html_envelope?: Json | null
           id?: string
           in_reply_to?: string | null
+          inbound_completed_at?: string | null
           inbound_dedup_key?: string | null
           is_encrypted?: boolean
           is_spam?: boolean
@@ -1001,6 +1003,7 @@ export type Database = {
           html_envelope?: Json | null
           id?: string
           in_reply_to?: string | null
+          inbound_completed_at?: string | null
           inbound_dedup_key?: string | null
           is_encrypted?: boolean
           is_spam?: boolean

@@ -81,7 +81,7 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Infrastruttura posta
 - Keep self-hosted mail gateways under `infra/` as standalone packages outside the web app's dependencies and build; they hand raw MIME to the existing inbound API and confirm to the sender only after the API does, so encryption and recipient rules stay in one place and no mail is queued on disk.
-- Inbound delivery is all-or-nothing and idempotent per mailbox: attachments are stored before the message row, a failure rolls everything back and answers 503 (507 when mailbox rules refuse), and `inbound_dedup_key` makes retries safe; every caller (Worker, MX gateway) must retry on 503 instead of dropping mail.
+- Inbound delivery is all-or-nothing and idempotent per mailbox: nothing is dropped silently — 503 for anything a retry can fix (lookup/MIME/key/encryption/storage failures), 413 for over-limit attachments, 507 when mailbox rules refuse, a visible notice for blocked or unreadable attachments; only a row with `inbound_completed_at` is a duplicate (content-based `inbound_dedup_key`), and every caller (Worker, MX gateway) retries on 503 and treats 404/413/507 as final.
 
 ## Attachment storage
 - New encrypted attachments use versioned Hetzner references; all readers resolve legacy Cloud paths, and server uploads derive owner and actual size after authorizing the message, so S3 credentials and unverified sizes never reach clients.

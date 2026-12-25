@@ -180,7 +180,8 @@ function decodeFilename(value) {
 
 /** Raccoglie ricorsivamente gli allegati (base64) di una sezione MIME. */
 function collectAttachments(headers, body, out, depth = 0) {
-  if (depth > 8 || out.length >= 20) return;
+  // Uno oltre il limite di 20: il server vede il superamento e rifiuta (413) invece di ricevere un elenco tagliato.
+  if (depth > 8 || out.length > 20) return;
   const unfolded = headers.replace(/\n[ \t]+/g, " ");
   const contentType = (unfolded.match(/content-type:\s*([^;\n]+)/i)?.[1] || "text/plain").trim().toLowerCase();
   if (contentType.startsWith("multipart/")) {
@@ -278,7 +279,7 @@ const isRetryable = (status) => status === 429 || (status >= 500 && status !== 5
 
 /**
  * Consegna all'API riprovando sui guasti temporanei. L'API riconosce i doppioni
- * dal Message-ID, quindi ripetere la stessa consegna non crea copie.
+ * dall'impronta del messaggio, quindi ripetere la stessa consegna non crea copie.
  */
 async function postWithRetry(endpoint, secret, body) {
   let status = 0;
@@ -309,19 +310,37 @@ export default {
     const endpoint =
       env.INBOUND_ENDPOINT || "https://mailcripty.com/api/public/inbound-email";
 
+    // Se il messaggio non si riesce a leggere, lo si rifiuta: non si invia mai
+    // all'API un contenuto vuoto che diventerebbe un'email vuota in casella.
+    let rawBytes;
+    try {
+      rawBytes = await readStreamBytes(message.raw);
+    } catch (e) {
+      console.error("lettura messaggio fallita", e);
+      message.setReject(
+        e instanceof Error && e.message.includes("oltre il limite")
+          ? "Messaggio troppo grande (oltre 36 MB)"
+          : "Messaggio non leggibile",
+      );
+      return;
+    }
+    if (rawBytes.length === 0) {
+      message.setReject("Messaggio non leggibile");
+      return;
+    }
+    // Il server rianalizza il MIME completo con un parser dedicato. Questo
+    // evita di perdere allegati con boundary, nomi o codifiche non standard.
+    const rawMime = bytesToBase64(rawBytes);
+    // Testo e allegati qui sotto sono solo un ripiego: se questa lettura
+    // semplificata fallisce, il MIME completo arriva comunque al server.
     let text = "";
     let attachments = [];
-    let rawMime = "";
     try {
-      const rawBytes = await readStreamBytes(message.raw);
       const raw = new TextDecoder().decode(rawBytes);
       text = extractText(raw).slice(0, 200000);
       attachments = extractAttachments(raw);
-      // Il server rianalizza il MIME completo con un parser dedicato. Questo
-      // evita di perdere allegati con boundary, nomi o codifiche non standard.
-      rawMime = bytesToBase64(rawBytes);
     } catch (e) {
-      console.error("lettura messaggio fallita", e);
+      console.error("lettura semplificata fallita", e);
     }
 
     const payload = {
@@ -342,7 +361,9 @@ export default {
       message.setReject(
         res.status === 507
           ? "Casella del destinatario non disponibile (507)"
-          : `Consegna non riuscita (${res.status})`,
+          : res.status === 413
+            ? "Messaggio rifiutato: allegati oltre 25 MB o piu di 20 file (413)"
+            : `Consegna non riuscita (${res.status})`,
       );
       return;
     }
