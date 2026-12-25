@@ -25,6 +25,7 @@ describe("gateway MX: risposta al mittente", () => {
     expect(smtpReplyForStatus(404).code).toBe(550);
     expect(smtpReplyForStatus(400).code).toBe(554);
     expect(smtpReplyForStatus(413).code).toBe(552);
+    expect(smtpReplyForStatus(507)).toMatchObject({ ok: false, code: 552, message: "5.2.2 Mailbox unavailable" });
   });
 
   it("chiede di riprovare per ogni esito incerto, così nulla va perso", () => {

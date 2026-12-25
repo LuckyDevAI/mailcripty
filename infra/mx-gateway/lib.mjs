@@ -45,6 +45,8 @@ export function smtpReplyForStatus(status) {
   if (status === 404) return { ok: false, code: 550, message: "5.1.1 Recipient address rejected: user unknown" };
   if (status === 400) return { ok: false, code: 554, message: "5.6.0 Message format not accepted" };
   if (status === 413) return { ok: false, code: 552, message: "5.3.4 Message too large" };
+  // Casella piena, sospesa o senza piano attivo: rifiuto definitivo, non una coda infinita.
+  if (status === 507) return { ok: false, code: 552, message: "5.2.2 Mailbox unavailable" };
   return { ok: false, code: 451, message: "4.3.0 Temporary delivery failure, please retry later" };
 }
 

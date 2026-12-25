@@ -162,3 +162,10 @@
 - [x] Verificare test, compilazione e collegamento reale al bucket: 36 test superati, caricamento/lettura/cancellazione reale di un file cifrato senza dati personali; download anonimo negato nel browser, build OK.
 - [ ] Verificare invio/apertura/download nella cassetta sbloccata: richiede interazione dell’utente; nessuna Master Password richiesta in chat.
 - [ ] Pulizia automatica degli oggetti dopo cancellazione definitiva manuale o programmata: attende approvazione della coda di pulizia condivisa (problema preesistente; nessuna migrazione dei file storici).
+
+## Posta in arrivo affidabile
+- [x] Consegna tutto-o-niente: se un allegato non si archivia non resta alcuna email incompleta e chi consegna riprova; doppioni riconosciuti per casella (anche negli alias condivisi); casella piena o sospesa rifiutata subito. Worker Cloudflare pubblicato con due ritentativi. 18 nuovi test superati; prova reale ripetuta su una casella di prova (una sola email salvata, dati di prova rimossi).
+- [x] Policy MTA-STS di mailcripty.com: aggiunto in anticipo mx1.mailcripty.com, modalità testing invariata.
+- [ ] Pubblicare il sito: finché non è pubblicato, mailcripty.com usa ancora la consegna precedente (il Worker già riprova, ma i doppioni non vengono riconosciuti).
+- [ ] Spostare i record MX di mailcripty.com su mx1: attende la decisione dell'utente e, consigliato, un secondo nodo e un monitoraggio.
+

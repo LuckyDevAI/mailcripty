@@ -72,7 +72,8 @@ entri da mx2.
 1. In `.env` di entrambi i nodi: `ACCEPT_DOMAINS=mailcripty.com,mailcripty.eu` (più gli
    eventuali domini aziendali) e `docker compose up -d`.
 2. Sostituisci i record MX dei domini con `mx1` (10) e `mx2` (20) e disattiva Email Routing.
-3. Aggiorna insieme: `MTA_STS_MX` in `src/lib/mail-interoperability.ts` (e il suo test), i
+3. `MTA_STS_MX` elenca già `mx1.mailcripty.com` per mailcripty.com (aggiunto in anticipo, modalità
+   testing): al passaggio togli i nodi Cloudflare e aggiorna `.eu`. Aggiorna insieme anche i
    record mostrati in `/azienda`, il controllo MX in `src/lib/org.functions.ts`, SPF,
    `docs/mail-interoperability.md` e i testi della pagina Trasparenza.
 4. Tieni il Worker Cloudflare attivo finché i vecchi MX non sono scaduti nelle cache DNS.

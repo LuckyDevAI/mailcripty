@@ -15,7 +15,7 @@ La policy va servita da `https://mta-sts.<dominio>/.well-known/mta-sts.txt` con 
 
 | Dominio | MX verificati il 16 novembre 2026 | Gestore DNS |
 | --- | --- | --- |
-| mailcripty.com | route1.mx.cloudflare.net, route2.mx.cloudflare.net, route3.mx.cloudflare.net | Cloudflare |
+| mailcripty.com | route1.mx.cloudflare.net, route2.mx.cloudflare.net, route3.mx.cloudflare.net (la policy elenca in anticipo anche mx1.mailcripty.com, nodo proprietario non ancora nei record MX) | Cloudflare |
 | mailcripty.eu | route1.mx.cloudflare.net, route2.mx.cloudflare.net, route3.mx.cloudflare.net | Cloudflare |
 
 I due sottodomini MTA-STS sono stati collegati tramite la procedura Lovable, con record di instradamento verificati e stato connesso. Il codice nuovo resta nell'anteprima finché non viene pubblicato. La zona europea è delegata a Cloudflare e usa la cifratura SSL/TLS «Completo»; il registrar resta IONOS.
@@ -25,7 +25,7 @@ Solo dopo pubblicazione e verifica HTTPS del file corretto si può aggiungere, p
 ```text
 Tipo: TXT
 Nome: _mta-sts
-Valore: v=STSv1; id=2026111601
+Valore: v=STSv1; id=2026122501
 ```
 
 La modalità `testing` non impone ancora TLS e non blocca il trasporto insicuro. Prima di `enforce`, verificare STARTTLS e catena/nomi dei certificati di tutti gli MX, predisporre una destinazione TLS-RPT monitorata e verificare i rapporti. Incrementare l'ID a ogni variazione del file.

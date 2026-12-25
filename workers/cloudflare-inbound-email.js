@@ -270,6 +270,40 @@ function isAutoLoop(message) {
   );
 }
 
+/** Attese tra un tentativo e il successivo: due ritentativi dopo il primo invio. */
+const RETRY_WAITS_MS = [1500, 4000];
+
+/** Guasti temporanei dell'API: 429 e 5xx, tranne 507 (casella non disponibile). */
+const isRetryable = (status) => status === 429 || (status >= 500 && status !== 507);
+
+/**
+ * Consegna all'API riprovando sui guasti temporanei. L'API riconosce i doppioni
+ * dal Message-ID, quindi ripetere la stessa consegna non crea copie.
+ */
+async function postWithRetry(endpoint, secret, body) {
+  let status = 0;
+  let detail = "";
+  for (let attempt = 0; attempt <= RETRY_WAITS_MS.length; attempt++) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, RETRY_WAITS_MS[attempt - 1]));
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-mailcripty-secret": secret },
+        body,
+        signal: AbortSignal.timeout(90_000),
+      });
+      status = res.status;
+      detail = res.ok ? "" : await res.text().catch(() => "");
+      if (res.ok || !isRetryable(status)) break;
+    } catch (e) {
+      status = 0;
+      detail = e instanceof Error ? e.name : "errore di rete";
+    }
+    console.error("tentativo di consegna fallito", attempt + 1, status);
+  }
+  return { ok: status >= 200 && status < 300, status, detail };
+}
+
 export default {
   async email(message, env) {
     const endpoint =
@@ -297,22 +331,19 @@ export default {
       text,
       attachments,
       rawMime,
+      messageId: (message.headers.get("message-id") || "").slice(0, 998),
     };
 
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-mailcripty-secret": env.INBOUND_EMAIL_SECRET,
-      },
-      body: JSON.stringify(payload),
-    });
+    const res = await postWithRetry(endpoint, env.INBOUND_EMAIL_SECRET, JSON.stringify(payload));
 
     if (!res.ok) {
-      // Rifiuta il messaggio: il mittente riceve un bounce e nulla va perso.
-      const detail = await res.text().catch(() => "");
-      console.error("consegna fallita", res.status, detail);
-      message.setReject(`Consegna non riuscita (${res.status})`);
+      // Guasto persistente o rifiuto definitivo: il mittente riceve un bounce e nulla va perso in silenzio.
+      console.error("consegna fallita", res.status, res.detail);
+      message.setReject(
+        res.status === 507
+          ? "Casella del destinatario non disponibile (507)"
+          : `Consegna non riuscita (${res.status})`,
+      );
       return;
     }
 
