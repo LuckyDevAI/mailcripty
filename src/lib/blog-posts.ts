@@ -1,4 +1,5 @@
 import { GERMANY_INFRASTRUCTURE_POST_EN, GERMANY_INFRASTRUCTURE_POST_IT } from "./blog-posts-germany-infrastructure";
+import { JURISDICTION_POST_EN, JURISDICTION_POST_IT } from "./blog-posts-jurisdiction";
 import { SECURITY_ARCHITECTURE_POST_EN, SECURITY_ARCHITECTURE_POST_IT } from "./blog-posts-security-architecture";
 import { MAILBIRD_POST_EN, MAILBIRD_POST_IT } from "./blog-posts-mailbird";
 import { AI_ACT_POST_EN, AI_ACT_POST_IT } from "./blog-posts-ai-act";
@@ -33,6 +34,8 @@ export type BlogPost = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  JURISDICTION_POST_IT,
+  JURISDICTION_POST_EN,
   GERMANY_INFRASTRUCTURE_POST_IT,
   GERMANY_INFRASTRUCTURE_POST_EN,
   SECURITY_ARCHITECTURE_POST_IT,
@@ -155,6 +158,15 @@ export const BLOG_POSTS: BlogPost[] = [
   },
 ];
 
-export function getPost(slug: string) {
-  return BLOG_POSTS.find((p) => p.slug === slug);
+export function isBlogPostPublished(post: BlogPost, now = new Date()) {
+  return post.date <= now.toISOString().slice(0, 10);
+}
+
+export function getPublishedPosts(now = new Date()) {
+  return BLOG_POSTS.filter((post) => isBlogPostPublished(post, now));
+}
+
+export function getPost(slug: string, now = new Date()) {
+  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  return post && isBlogPostPublished(post, now) ? post : undefined;
 }

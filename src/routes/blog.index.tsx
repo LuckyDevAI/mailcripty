@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BlogShell } from "@/components/blog/BlogShell";
-import { BLOG_POSTS } from "@/lib/blog-posts";
+import { getPublishedPosts } from "@/lib/blog-posts";
 
 const TITLE = "Blog MailCripty — Email cifrata, privacy e sicurezza dei dati";
 const DESC =
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/blog/")({
           "@type": "Blog",
           name: "Blog MailCripty",
           url: URL,
-          blogPost: BLOG_POSTS.map((p) => ({
+          blogPost: getPublishedPosts().map((p) => ({
             "@type": "BlogPosting",
             headline: p.title,
             datePublished: p.date,
@@ -47,7 +47,7 @@ function BlogIndex() {
       <h1 className="mt-2 text-3xl font-semibold">Email cifrata, privacy e sicurezza dei dati</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{DESC}</p>
       <div className="mt-10 space-y-6">
-        {BLOG_POSTS.map((p) => (
+        {getPublishedPosts().map((p) => (
           <Link
             key={p.slug}
             to="/blog/$slug"
