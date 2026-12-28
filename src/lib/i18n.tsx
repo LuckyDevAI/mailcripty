@@ -106,6 +106,20 @@ const en: Dict = {
   "desktop.linux": "Extract and run ./MailCripty",
   "desktop.unsigned": "Unsigned packages: your system may ask for confirmation on first launch.",
   "desktop.verify": "Verify the download: compare the SHA-256 above with the hash of the downloaded file before installing.",
+  "download.kicker": "Downloads",
+  "download.title": "Get MailCripty for Windows, macOS and Linux",
+  "download.desc":
+    "Every installer is published on GitHub Releases: pick your system, download the package and check its SHA-256 before installing.",
+  "download.cta": "Open GitHub Releases",
+  "download.open": "Download",
+  "download.win": "Windows x64 installer",
+  "download.mac": "macOS package (Intel and Apple Silicon)",
+  "download.linux": "Linux package (.AppImage and .deb)",
+  "download.verifyTitle": "Verify the file",
+  "download.verifyDesc":
+    "Compare the SHA-256 of the downloaded file with the checksum published next to the release, then install.",
+  "download.note": "Packages are built automatically on GitHub and published in the Releases page of the MailCripty repository.",
+  "download.desktopPage": "See the desktop app page",
   "footer.desc":
     "End-to-end encrypted email. Keys are generated and stay on your device: the server only keeps unreadable blobs.",
   "footer.localKeys": "Local keys",
@@ -272,6 +286,20 @@ const it: Dict = {
   "desktop.linux": "Estrai ed esegui ./MailCripty",
   "desktop.unsigned": "Pacchetti non firmati: al primo avvio il sistema può chiedere conferma.",
   "desktop.verify": "Verifica il download: confronta lo SHA-256 qui sopra con l'impronta del file scaricato prima di installare.",
+  "download.kicker": "Download",
+  "download.title": "Scarica MailCripty per Windows, macOS e Linux",
+  "download.desc":
+    "Tutti i pacchetti sono pubblicati su GitHub Releases: scegli il tuo sistema, scarica il file e verificane l'impronta SHA-256 prima di installare.",
+  "download.cta": "Apri GitHub Releases",
+  "download.open": "Scarica",
+  "download.win": "Installatore Windows x64",
+  "download.mac": "Pacchetto macOS (Intel e Apple Silicon)",
+  "download.linux": "Pacchetto Linux (.AppImage e .deb)",
+  "download.verifyTitle": "Verifica il file",
+  "download.verifyDesc":
+    "Confronta lo SHA-256 del file scaricato con l'impronta pubblicata accanto alla release, poi installa.",
+  "download.note": "I pacchetti si compilano automaticamente su GitHub e si pubblicano nella pagina Releases del repository MailCripty.",
+  "download.desktopPage": "Vedi la pagina dell'app desktop",
   "footer.desc":
     "Posta elettronica cifrata end-to-end. Le chiavi si generano e restano nel tuo dispositivo: il server conserva soltanto blob illeggibili.",
   "footer.localKeys": "Chiavi locali",

@@ -18,6 +18,7 @@ import { Route as CondizioniRouteImport } from './routes/condizioni'
 import { Route as ContattiRouteImport } from './routes/contatti'
 import { Route as CookieRouteImport } from './routes/cookie'
 import { Route as DesktopRouteImport } from './routes/desktop'
+import { Route as DownloadRouteImport } from './routes/download'
 import { Route as EulaRouteImport } from './routes/eula'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as HomeRouteImport } from './routes/home'
@@ -115,6 +116,11 @@ const CookieRoute = CookieRouteImport.update({
 const DesktopRoute = DesktopRouteImport.update({
   id: '/desktop',
   path: '/desktop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadRoute = DownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EulaRoute = EulaRouteImport.update({
@@ -405,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
+  '/download': typeof DownloadRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
@@ -469,6 +476,7 @@ export interface FileRoutesByTo {
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
+  '/download': typeof DownloadRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
@@ -535,6 +543,7 @@ export interface FileRoutesById {
   '/contatti': typeof ContattiRoute
   '/cookie': typeof CookieRoute
   '/desktop': typeof DesktopRoute
+  '/download': typeof DownloadRoute
   '/eula': typeof EulaRoute
   '/gdpr': typeof GdprRoute
   '/home': typeof HomeRoute
@@ -601,6 +610,7 @@ export interface FileRouteTypes {
     | '/contatti'
     | '/cookie'
     | '/desktop'
+    | '/download'
     | '/eula'
     | '/gdpr'
     | '/home'
@@ -665,6 +675,7 @@ export interface FileRouteTypes {
     | '/contatti'
     | '/cookie'
     | '/desktop'
+    | '/download'
     | '/eula'
     | '/gdpr'
     | '/home'
@@ -730,6 +741,7 @@ export interface FileRouteTypes {
     | '/contatti'
     | '/cookie'
     | '/desktop'
+    | '/download'
     | '/eula'
     | '/gdpr'
     | '/home'
@@ -796,6 +808,7 @@ export interface RootRouteChildren {
   ContattiRoute: typeof ContattiRoute
   CookieRoute: typeof CookieRoute
   DesktopRoute: typeof DesktopRoute
+  DownloadRoute: typeof DownloadRoute
   EulaRoute: typeof EulaRoute
   GdprRoute: typeof GdprRoute
   HomeRoute: typeof HomeRoute
@@ -903,6 +916,13 @@ declare module '@tanstack/react-router' {
       path: '/desktop'
       fullPath: '/desktop'
       preLoaderRoute: typeof DesktopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/download': {
+      id: '/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof DownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/eula': {
@@ -1329,6 +1349,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContattiRoute: ContattiRoute,
   CookieRoute: CookieRoute,
   DesktopRoute: DesktopRoute,
+  DownloadRoute: DownloadRoute,
   EulaRoute: EulaRoute,
   GdprRoute: GdprRoute,
   HomeRoute: HomeRoute,

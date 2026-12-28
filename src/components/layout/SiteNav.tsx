@@ -13,7 +13,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
         <Tag className="size-3.5" />
         {t("nav.pricing")}
       </Link>
-      <Link to="/desktop" className={linkClass}>
+      <Link to="/download" className={linkClass}>
         <Download className="size-3.5" />
         {t("nav.download")}
       </Link>
