@@ -69,6 +69,10 @@ linux:
     - deb
   icon: build/icon.png
   category: Network;Email
+  # Obbligatorio per il pacchetto .deb (responsabile del pacchetto).
+  maintainer: MailCripty <admin.dev.ai@mailcripty.com>
+  # Allinea il nome del file .desktop alla finestra dell'app.
+  syncDesktopName: true
   desktop:
     entry:
       Name: MailCripty

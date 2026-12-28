@@ -6,6 +6,8 @@
   "version": "10.10.0",
   "main": "electron/main.cjs",
   "productName": "MailCripty",
+  "desktopName": "mailcripty.desktop",
+  "homepage": "https://mailcripty.com",
   "scripts": {
     "version:bump": "node scripts/bump-version.mjs",
     "dev": "vite dev",
