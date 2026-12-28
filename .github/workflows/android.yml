@@ -25,7 +25,13 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci --ignore-scripts
-      - run: npx cap sync android
+      - name: Prepara il dominio mailcripty.com
+        run: node scripts/prepare-mobile-domain.mjs android
+      - name: Sincronizza il progetto Android
+        env:
+          CAPACITOR_SERVER_URL: https://mailcripty.com
+          CAPACITOR_WEB_DIR: mobile/www-android
+        run: npx cap sync android
       - name: Ripristina keystore
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

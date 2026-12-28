@@ -1,5 +1,6 @@
 import { GERMANY_INFRASTRUCTURE_POST_EN, GERMANY_INFRASTRUCTURE_POST_IT } from "./blog-posts-germany-infrastructure";
 import { JURISDICTION_POST_EN, JURISDICTION_POST_IT } from "./blog-posts-jurisdiction";
+import { ENCRYPTION_CHAIN_POST_EN, ENCRYPTION_CHAIN_POST_IT } from "./blog-posts-encryption-chain";
 import { SECURITY_ARCHITECTURE_POST_EN, SECURITY_ARCHITECTURE_POST_IT } from "./blog-posts-security-architecture";
 import { MAILBIRD_POST_EN, MAILBIRD_POST_IT } from "./blog-posts-mailbird";
 import { AI_ACT_POST_EN, AI_ACT_POST_IT } from "./blog-posts-ai-act";
@@ -34,6 +35,8 @@ export type BlogPost = {
 };
 
 export const BLOG_POSTS: BlogPost[] = [
+  ENCRYPTION_CHAIN_POST_IT,
+  ENCRYPTION_CHAIN_POST_EN,
   JURISDICTION_POST_IT,
   JURISDICTION_POST_EN,
   GERMANY_INFRASTRUCTURE_POST_IT,

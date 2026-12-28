@@ -26,7 +26,12 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
+      - name: Prepara il dominio mailcripty.app
+        run: node scripts/prepare-mobile-domain.mjs ios
       - name: Genera progetto iOS
+        env:
+          CAPACITOR_SERVER_URL: https://mailcripty.app
+          CAPACITOR_WEB_DIR: mobile/www-ios
         run: |
           [ -d ios ] || npx cap add ios
           npx cap sync ios
