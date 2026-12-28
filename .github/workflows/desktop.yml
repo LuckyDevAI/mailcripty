@@ -87,9 +87,10 @@ jobs:
       - name: Genera icone desktop
         run: node scripts/make-store-assets.mjs
       - name: Compila installatori Windows (.exe)
+        shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --win nsis --config electron-builder.yml --publish never -c.extraMetadata.version=${{ needs.resolve-version.outputs.version }}
+        run: npx electron-builder --win nsis --config electron-builder.yml --publish never "-c.extraMetadata.version=${{ needs.resolve-version.outputs.version }}"
       - name: Salva artifact Windows
         uses: actions/upload-artifact@v4
         with:
