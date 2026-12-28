@@ -330,7 +330,7 @@ export async function classifyIncoming(params: {
     if (e instanceof AiBlockedError) {
       await pauseJob(`AI non disponibile (${e.status})`)
     } else {
-      console.error('spam ai failed', e)
+      console.error('spam filter failed', e)
     }
   }
 

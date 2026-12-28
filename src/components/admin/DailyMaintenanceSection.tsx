@@ -15,7 +15,7 @@ function fmt(iso: string | null) {
   return iso ? new Date(iso).toLocaleString("it-IT") : "mai";
 }
 
-/** Stato e comandi dell'aggiornamento giornaliero (filtro Spam AI + versione app). */
+/** Stato e comandi dell'aggiornamento giornaliero (filtro Spam + versione app). */
 export function DailyMaintenanceSection() {
   const load = useServerFn(getDailyMaintenanceStatus);
   const runNow = useServerFn(runDailyMaintenanceNow);
@@ -76,7 +76,7 @@ export function DailyMaintenanceSection() {
             <ShieldCheck className="size-5 text-primary" /> Aggiornamento giornaliero
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ogni notte alle 03:20 (UTC) il filtro Spam AI rilegge le segnalazioni, ricalcola la
+            Ogni notte alle 03:20 (UTC) il filtro Spam rilegge le segnalazioni, ricalcola la
             reputazione dei mittenti, aggiunge le nuove impronte e ripulisce spam e impronte
             scadute. Le app desktop controllano gli aggiornamenti all'avvio e poi ogni 6 ore.
           </p>

@@ -1507,7 +1507,7 @@ function MailPage() {
       }
       toast.success(
         spam
-          ? "Spostata in Spam AI: il filtro impara dal tuo feedback"
+          ? "Spostata in Spam: il filtro impara dal tuo feedback"
           : "Non è spam: mittente aggiunto alla rubrica",
       );
     } catch (e) {
@@ -2317,7 +2317,7 @@ function MailPage() {
                   starred: "Speciali",
                   scheduled: "Programmati",
                   snoozed: "Posticipati",
-                  spam: "Spam AI",
+                  spam: "Spam",
                   trash: "Cestino",
                   archive: "Archivio",
                 } as const;
