@@ -15,14 +15,14 @@ jobs:
   build-ios:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Seleziona Xcode 26 o successivo
         run: |
           XC=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
           if [ -z "$XC" ]; then echo "Nessun Xcode 26+ disponibile"; ls /Applications; exit 1; fi
           sudo xcode-select -s "$XC/Contents/Developer"
           xcodebuild -version
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
