@@ -39,11 +39,16 @@ function convert(args) {
       execFileSync("magick", ["-version"], { stdio: "ignore" });
       magick = "magick";
     } catch {
-      magick = "nix";
+      try {
+        execFileSync("convert", ["-version"], { stdio: "ignore" });
+        magick = "convert";
+      } catch {
+        magick = "nix";
+      }
     }
   }
-  if (magick === "magick") {
-    execFileSync("magick", args, { stdio: "inherit" });
+  if (magick === "magick" || magick === "convert") {
+    execFileSync(magick, args, { stdio: "inherit" });
   } else {
     execFileSync("nix", ["run", "nixpkgs#imagemagick", "--", "magick", ...args], {
       stdio: "inherit",

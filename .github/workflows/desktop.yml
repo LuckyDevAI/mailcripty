@@ -1,0 +1,200 @@
+name: Desktop (Windows, macOS, Linux)
+
+# Compila gli installatori desktop di MailCripty sui runner GitHub
+# e li pubblica nella pagina Releases del repository.
+# - Windows: NSIS (.exe x64 e arm64) — l'MSIX resta in msix.yml
+# - macOS:   DMG (Intel x64 e Apple Silicon arm64)
+# - Linux:   AppImage e .deb
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versione da compilare (es. 10.10.0). Vuoto = quella di package.json"
+        required: false
+        type: string
+      platforms:
+        description: "Sistemi da compilare"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - windows
+          - macos
+          - linux
+      publish_release:
+        description: "Pubblica i file nella pagina Releases di GitHub"
+        required: true
+        default: true
+        type: boolean
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  resolve-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+      run_win: ${{ steps.meta.outputs.run_win }}
+      run_mac: ${{ steps.meta.outputs.run_mac }}
+      run_linux: ${{ steps.meta.outputs.run_linux }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Determina versione e piattaforme
+        id: meta
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION="$(node -p "require('./package.json').version")"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]] || [ "${{ inputs.publish_release }}" = "true" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          PLATFORMS="${{ inputs.platforms || 'all' }}"
+          [ "$PLATFORMS" = "all" ] || [ "$PLATFORMS" = "windows" ] && echo "run_win=true" >> "$GITHUB_OUTPUT" || echo "run_win=false" >> "$GITHUB_OUTPUT"
+          [ "$PLATFORMS" = "all" ] || [ "$PLATFORMS" = "macos" ] && echo "run_mac=true" >> "$GITHUB_OUTPUT" || echo "run_mac=false" >> "$GITHUB_OUTPUT"
+          [ "$PLATFORMS" = "all" ] || [ "$PLATFORMS" = "linux" ] && echo "run_linux=true" >> "$GITHUB_OUTPUT" || echo "run_linux=false" >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.run_win == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installa dipendenze
+        run: npm install --no-audit --no-fund
+      - name: Genera icone desktop
+        run: node scripts/make-store-assets.mjs
+      - name: Compila installatori Windows (.exe)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win nsis --config electron-builder.yml --publish never -c.extraMetadata.version=${{ needs.resolve-version.outputs.version }}
+      - name: Salva artifact Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: MailCripty-Desktop-Windows-${{ needs.resolve-version.outputs.version }}
+          path: electron-release/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  build-macos:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.run_mac == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installa ImageMagick se assente
+        run: command -v magick >/dev/null || brew install imagemagick
+      - name: Installa dipendenze
+        run: npm install --no-audit --no-fund
+      - name: Genera icone desktop
+        run: node scripts/make-store-assets.mjs
+      - name: Compila pacchetti macOS (.dmg)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --mac dmg --config electron-builder.yml --publish never -c.extraMetadata.version=${{ needs.resolve-version.outputs.version }} -c.mac.identity=null
+      - name: Salva artifact macOS
+        uses: actions/upload-artifact@v4
+        with:
+          name: MailCripty-Desktop-macOS-${{ needs.resolve-version.outputs.version }}
+          path: electron-release/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+  build-linux:
+    needs: resolve-version
+    if: needs.resolve-version.outputs.run_linux == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installa ImageMagick se assente
+        run: command -v magick >/dev/null || command -v convert >/dev/null || (sudo apt-get update && sudo apt-get install -y imagemagick)
+      - name: Installa dipendenze
+        run: npm install --no-audit --no-fund
+      - name: Genera icone desktop
+        run: node scripts/make-store-assets.mjs
+      - name: Compila pacchetti Linux (AppImage e .deb)
+        run: npx electron-builder --linux --config electron-builder.yml --publish never -c.extraMetadata.version=${{ needs.resolve-version.outputs.version }}
+      - name: Salva artifact Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: MailCripty-Desktop-Linux-${{ needs.resolve-version.outputs.version }}
+          path: |
+            electron-release/*.AppImage
+            electron-release/*.deb
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    needs:
+      - resolve-version
+      - build-windows
+      - build-macos
+      - build-linux
+    if: >-
+      always() &&
+      needs.resolve-version.outputs.should_release == 'true' &&
+      (needs.build-windows.result == 'success' || needs.build-macos.result == 'success' || needs.build-linux.result == 'success') &&
+      needs.build-windows.result != 'failure' &&
+      needs.build-macos.result != 'failure' &&
+      needs.build-linux.result != 'failure' &&
+      needs.build-windows.result != 'cancelled' &&
+      needs.build-macos.result != 'cancelled' &&
+      needs.build-linux.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica i pacchetti compilati
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: Calcola impronte SHA-256
+        shell: bash
+        run: |
+          cd release-files
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Pubblica o aggiorna la Release su GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+          VERSION: ${{ needs.resolve-version.outputs.version }}
+        shell: bash
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-files/* --repo "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" release-files/* \
+              --repo "${{ github.repository }}" \
+              --title "MailCripty ${VERSION}" \
+              --generate-notes
+          fi
