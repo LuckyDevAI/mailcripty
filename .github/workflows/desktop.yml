@@ -178,13 +178,12 @@ jobs:
         with:
           path: release-files
           merge-multiple: true
-      - name: Calcola impronte SHA-256
+      - name: Calcola impronte SHA-256 dei nuovi pacchetti
         shell: bash
         run: |
-          cd release-files
-          sha256sum * > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-      - name: Pubblica o aggiorna la Release su GitHub
+          (cd release-files && sha256sum -- *) > local-sums.txt
+          cat local-sums.txt
+      - name: Pubblica o aggiorna i pacchetti nella Release su GitHub
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.resolve-version.outputs.tag }}
@@ -199,3 +198,37 @@ jobs:
               --title "MailCripty ${VERSION}" \
               --generate-notes
           fi
+      - name: Unisci e carica SHA256SUMS.txt per tutta la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+        shell: bash
+        run: |
+          gh api "repos/${{ github.repository }}/releases/tags/${TAG}" | node -e '
+            const fs = require("fs");
+            const release = JSON.parse(fs.readFileSync(0, "utf8"));
+            const sums = new Map();
+            for (const asset of release.assets || []) {
+              if (!asset?.name || asset.name === "SHA256SUMS.txt") continue;
+              if (typeof asset.digest === "string" && asset.digest.startsWith("sha256:")) {
+                sums.set(asset.name, asset.digest.slice("sha256:".length).toLowerCase());
+              }
+            }
+            const local = fs.readFileSync("local-sums.txt", "utf8").split(/\r?\n/);
+            for (const line of local) {
+              const m = line.match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
+              if (!m || m[2] === "SHA256SUMS.txt") continue;
+              sums.set(m[2], m[1].toLowerCase());
+            }
+            if (sums.size === 0) {
+              console.error("Nessuna impronta SHA-256 trovata.");
+              process.exit(1);
+            }
+            const out = [...sums.entries()]
+              .sort((a, b) => a[0].localeCompare(b[0], "en"))
+              .map(([name, hash]) => `${hash}  ${name}`)
+              .join("\n") + "\n";
+            fs.writeFileSync("SHA256SUMS.txt", out, "utf8");
+          '
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --repo "${{ github.repository }}" --clobber
