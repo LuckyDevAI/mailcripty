@@ -53,7 +53,7 @@ export const PRIVACY_POST_EN: BlogPost = {
           ["Legal requests", "Readable content may be available", "Ciphertext and available metadata may still be disclosed"],
           ["Compromised device", "Can expose readable messages", "Can also expose messages after decryption"],
         ] },
-        { type: "p", text: "MailCripty offers a 30-day free trial with 500 MB and a payment card required at the start. A reminder is sent on day 20; Pro starts after the trial unless cancelled. Review the current plans and terms before moving a long-term archive, and test the service with non-sensitive messages first." },
+        { type: "p", text: "MailCripty offers a 30-day free trial with 10 GB and a payment card required at the start. A reminder is sent on day 20; Pro starts after the trial unless cancelled. Review the current plans and terms before moving a long-term archive, and test the service with non-sensitive messages first." },
       ],
     },
     {
@@ -175,7 +175,7 @@ export const PRIVACY_POST_IT: BlogPost = {
           ["Richieste legali", "Possono essere disponibili contenuti leggibili", "Possono essere consegnati dati cifrati e metadati disponibili"],
           ["Dispositivo compromesso", "Può esporre messaggi leggibili", "Può esporre anche i messaggi dopo la decifratura"],
         ] },
-        { type: "p", text: "MailCripty offre una prova gratuita di 30 giorni con 500 MB e carta richiesta all’inizio. Al 20° giorno viene inviata un’email di promemoria; dopo la prova parte Pro, salvo disdetta. Prima di spostare un archivio di lungo periodo, controlla piani e condizioni aggiornati e prova il servizio con messaggi non riservati." },
+        { type: "p", text: "MailCripty offre una prova gratuita di 30 giorni con 10 GB e carta richiesta all’inizio. Al 20° giorno viene inviata un’email di promemoria; dopo la prova parte Pro, salvo disdetta. Prima di spostare un archivio di lungo periodo, controlla piani e condizioni aggiornati e prova il servizio con messaggi non riservati." },
       ],
     },
     {

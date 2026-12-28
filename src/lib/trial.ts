@@ -1,7 +1,7 @@
 // Regole della prova gratuita: unica fonte per testi, promemoria e test.
 export const TRIAL_DAYS = 30;
 export const TRIAL_REMINDER_DAY = 20;
-export const TRIAL_QUOTA_LABEL = "500 MB";
+export const TRIAL_QUOTA_LABEL = "10 GB";
 export const TRIAL_PRICE_ID = "mailcripty_pro_trial";
 
 const DAY = 24 * 60 * 60 * 1000;

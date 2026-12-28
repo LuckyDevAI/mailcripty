@@ -3,14 +3,14 @@ import { Link } from "@tanstack/react-router";
 export type FaqItem = { q: string; a: string };
 
 export const DESKTOP_FAQ: FaqItem[] = [
-  { q: "L'app desktop di MailCripty è gratuita?", a: "Sì, il client desktop si scarica gratis per Windows, macOS e Linux. Usa lo stesso account del sito: prova gratuita di 30 giorni con 500 MB, poi Pro (salvo disdetta), oppure Top." },
+  { q: "L'app desktop di MailCripty è gratuita?", a: "Sì, il client desktop si scarica gratis per Windows, macOS e Linux. Usa lo stesso account del sito: prova gratuita di 30 giorni con 10 GB, poi Pro (salvo disdetta), oppure Top." },
   { q: "Le email restano cifrate anche sul computer?", a: "Sì. La cifratura end-to-end (AES-256-GCM e RSA-OAEP) avviene sul tuo dispositivo e le chiavi private restano protette dalla Master Password: il server non può leggere i messaggi." },
   { q: "Che differenza c'è tra app desktop e versione web?", a: "Le funzioni sono le stesse. L'app desktop si apre come un programma dedicato, senza schede del browser, ed è comoda per chi lavora tutto il giorno con la posta." },
   { q: "Perché il sistema avvisa che il pacchetto non è firmato?", a: "Alcuni pacchetti non hanno ancora un certificato del produttore. Controlla il codice SHA-256 indicato nella pagina prima di installare." },
 ];
 
 export const PLANS_FAQ: FaqItem[] = [
-  { q: "MailCripty è gratis per sempre?", a: "No. Puoi iniziare con una prova gratuita di 30 giorni (500 MB). Al 20° giorno ti mandiamo un'email: dopo 10 giorni parte il piano Pro (15 GB) a 19,99 € all'anno, salvo disdetta." },
+  { q: "MailCripty è gratis per sempre?", a: "No. Puoi iniziare con una prova gratuita di 30 giorni (10 GB). Al 20° giorno ti mandiamo un'email: dopo 10 giorni parte il piano Pro (15 GB) a 19,99 € all'anno, salvo disdetta." },
   { q: "Quanto costano Pro e Top?", a: "Pro costa 19,99 € all'anno (15 GB) e Top 39,99 € all'anno (40 GB), con rinnovo annuale salvo disdetta. Enterprise per aziende e studi è su preventivo." },
   { q: "Posso disdire quando voglio?", a: "Sì. Gestisci l'abbonamento dal tuo account e i pagamenti passano da Paddle, il rivenditore autorizzato. Le condizioni di rimborso sono nella pagina dedicata." },
   { q: "Tutti i piani hanno la cifratura end-to-end?", a: "Sì, anche il piano Free. Cambia lo spazio disponibile e le funzioni avanzate, non il livello di protezione." },

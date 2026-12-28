@@ -105,7 +105,7 @@ export const WINDOWS_POST_EN: BlogPost = {
       title: "What is the real cost of free email software?",
       blocks: [
         { type: "p", text: "Free licenses are often entry points to paid plans. eM Client allows free non-commercial home use on one device with up to two accounts; Mailbird's free plan is limited to one account. Verify current terms on the official sites." },
-        { type: "p", text: "Professionals usually need more accounts and devices, so calculate the total cost of ownership per seat and account. MailCripty offers a 30-day free trial with 500 MB, with a payment card required at the start: a reminder arrives on day 20, then Pro starts unless you cancel." },
+        { type: "p", text: "Professionals usually need more accounts and devices, so calculate the total cost of ownership per seat and account. MailCripty offers a 30-day free trial with 10 GB, with a payment card required at the start: a reminder arrives on day 20, then Pro starts unless you cancel." },
       ],
     },
   ],
@@ -205,7 +205,7 @@ export const WINDOWS_POST_IT: BlogPost = {
       title: "Qual è il costo reale dei software email gratuiti?",
       blocks: [
         { type: "p", text: "Le licenze gratuite sono spesso la porta d'ingresso ai piani a pagamento. eM Client consente l'uso domestico non commerciale gratuito su un dispositivo con al massimo due account; il piano gratuito di Mailbird è limitato a un account. Verifica le condizioni aggiornate sui siti ufficiali." },
-        { type: "p", text: "I professionisti di solito hanno bisogno di più account e dispositivi: calcola il costo totale per postazione e per account. MailCripty offre una prova gratuita di 30 giorni con 500 MB e carta richiesta all'avvio: al 20° giorno arriva un promemoria, poi parte Pro salvo disdetta." },
+        { type: "p", text: "I professionisti di solito hanno bisogno di più account e dispositivi: calcola il costo totale per postazione e per account. MailCripty offre una prova gratuita di 30 giorni con 10 GB e carta richiesta all'avvio: al 20° giorno arriva un promemoria, poi parte Pro salvo disdetta." },
       ],
     },
   ],

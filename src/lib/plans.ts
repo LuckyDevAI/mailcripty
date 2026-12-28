@@ -19,15 +19,15 @@ export const PLANS: Record<PlanTier, PlanDef> = {
   free: {
     tier: "free",
     name: "Prova gratuita 30 giorni",
-    quotaBytes: 512 * 1024 * 1024,
-    quotaLabel: "500 MB",
+    quotaBytes: 10 * GB,
+    quotaLabel: "10 GB",
     priceLabel: "0 €",
     priceEurYear: 0,
     // Prova di 30 giorni con carta: poi parte Pro salvo disdetta.
     priceId: "mailcripty_pro_trial",
     tagline: "Prova di 30 giorni, poi Pro (salvo disdetta)",
     features: [
-      "500 MB di spazio cifrato",
+      "10 GB di spazio cifrato",
       "Cifratura E2EE AES-256-GCM",
       "Chiavi RSA-2048 nel browser",
       "Posta in arrivo realtime",
