@@ -290,7 +290,7 @@ export function SpamFilterSection({ userId, bare, showLearningTools = false }: S
     <Shell
       bare={bare}
       icon={<ShieldAlert className="size-4 text-primary" />}
-      title="Filtro antispam A.I."
+      title="Filtro antispam"
       description="I messaggi tra account MailCripty restano cifrati."
     >
       <div className="space-y-4">

@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Huch poQmeH ghItlhmey",
   "dash.export": "Emailmey yIngeH",
   "dash.spam": "spam QaghlI'",
-  "dash.antispam": "spam botmeH A.I. QaghlI'",
+  "dash.antispam": "spam QaghlI'",
   "dash.rules": "QaghlI'mey chutmey je",
   "dash.dsign": "digital signature",
   "dash.signature": "signaturewIj",

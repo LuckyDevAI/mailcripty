@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Rationes solvendae",
   "dash.export": "Exporta epistulas electronicas",
   "dash.spam": "Filtrum epistularum invisarum",
-  "dash.antispam": "Filtrum intellegentiae artificialis contra epistulas invisas",
+  "dash.antispam": "Filtrum epistularum invisarum",
   "dash.rules": "Filtra et regulae",
   "dash.dsign": "Subscriptio digitalis",
   "dash.signature": "Subscriptio propria",

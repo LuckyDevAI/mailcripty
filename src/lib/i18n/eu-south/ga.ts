@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Sonraisc",
   "dash.export": "Easpórtáil ríomhphoist",
   "dash.spam": "Scagaire turscair",
-  "dash.antispam": "Scagaire IS in aghaidh turscair",
+  "dash.antispam": "Scagaire turscair",
   "dash.rules": "Scagairí agus rialacha",
   "dash.dsign": "Síniú digiteach",
   "dash.signature": "Síniú pearsanta",

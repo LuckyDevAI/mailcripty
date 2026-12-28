@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Rēķini",
   "dash.export": "Eksportēt e-pasta vēstules",
   "dash.spam": "Surogātpasta filtrs",
-  "dash.antispam": "MI surogātpasta filtrs",
+  "dash.antispam": "Surogātpasta filtrs",
   "dash.rules": "Filtri un noteikumi",
   "dash.dsign": "Digitālais paraksts",
   "dash.signature": "Personiskais paraksts",

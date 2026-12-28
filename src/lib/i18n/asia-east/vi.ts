@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Hóa đơn",
   "dash.export": "Xuất email",
   "dash.spam": "Bộ lọc thư rác",
-  "dash.antispam": "Bộ lọc chống thư rác bằng AI",
+  "dash.antispam": "Bộ lọc thư rác",
   "dash.rules": "Bộ lọc và quy tắc",
   "dash.dsign": "Chữ ký số",
   "dash.signature": "Chữ ký cá nhân",

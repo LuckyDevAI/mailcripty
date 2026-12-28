@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Faktury",
   "dash.export": "Exportovat e-maily",
   "dash.spam": "Spamový filtr",
-  "dash.antispam": "Antispamový filtr s umělou inteligencí",
+  "dash.antispam": "Spamový filtr",
   "dash.rules": "Filtry a pravidla",
   "dash.dsign": "Digitální podpis",
   "dash.signature": "Osobní podpis",

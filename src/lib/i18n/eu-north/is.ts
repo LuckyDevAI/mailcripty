@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Reikningar",
   "dash.export": "Flytja út tölvupóst",
   "dash.spam": "Ruslpóstsía",
-  "dash.antispam": "Gervigreindarsía fyrir ruslpóst",
+  "dash.antispam": "Ruslpóstsía",
   "dash.rules": "Síur og reglur",
   "dash.dsign": "Stafræn undirskrift",
   "dash.signature": "Persónuleg undirskrift",

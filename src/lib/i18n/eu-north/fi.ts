@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Laskut",
   "dash.export": "Vie sähköpostit",
   "dash.spam": "Roskapostisuodatin",
-  "dash.antispam": "Tekoälypohjainen roskapostisuodatin",
+  "dash.antispam": "Roskapostisuodatin",
   "dash.rules": "Suodattimet ja säännöt",
   "dash.dsign": "Digitaalinen allekirjoitus",
   "dash.signature": "Henkilökohtainen allekirjoitus",

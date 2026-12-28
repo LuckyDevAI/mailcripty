@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "صورت‌حساب‌ها",
   "dash.export": "خروجی گرفتن از ایمیل‌ها",
   "dash.spam": "فیلتر هرزنامه",
-  "dash.antispam": "فیلتر هوش مصنوعی ضد هرزنامه",
+  "dash.antispam": "فیلتر هرزنامه",
   "dash.rules": "فیلترها و قوانین",
   "dash.dsign": "امضای دیجیتال",
   "dash.signature": "امضای شخصی",

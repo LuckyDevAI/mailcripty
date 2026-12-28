@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "የክፍያ መጠየቂያዎች",
   "dash.export": "ኢሜይሎችን ወደ ውጭ ላክ",
   "dash.spam": "የአይፈለጌ መልዕክት ማጣሪያ",
-  "dash.antispam": "በሰው ሠራሽ አእምሮ የሚሠራ የአይፈለጌ መልዕክት ማጣሪያ",
+  "dash.antispam": "የአይፈለጌ መልዕክት ማጣሪያ",
   "dash.rules": "ማጣሪያዎች እና ደንቦች",
   "dash.dsign": "ዲጂታል ፊርማ",
   "dash.signature": "የግል ፊርማ",

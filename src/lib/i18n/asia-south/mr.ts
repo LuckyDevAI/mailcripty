@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "चलने",
   "dash.export": "ईमेल निर्यात करा",
   "dash.spam": "स्पॅम फिल्टर",
-  "dash.antispam": "स्पॅमविरोधी A.I. फिल्टर",
+  "dash.antispam": "स्पॅम फिल्टर",
   "dash.rules": "फिल्टर आणि नियम",
   "dash.dsign": "डिजिटल स्वाक्षरी",
   "dash.signature": "वैयक्तिक स्वाक्षरी",

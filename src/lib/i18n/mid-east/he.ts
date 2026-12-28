@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "חשבוניות",
   "dash.export": "ייצוא הודעות דוא״ל",
   "dash.spam": "מסנן דואר זבל",
-  "dash.antispam": "מסנן דואר זבל מבוסס בינה מלאכותית",
+  "dash.antispam": "מסנן דואר זבל",
   "dash.rules": "מסננים וכללים",
   "dash.dsign": "חתימה דיגיטלית",
   "dash.signature": "חתימה אישית",

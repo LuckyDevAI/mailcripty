@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Τιμολόγια",
   "dash.export": "Εξαγωγή μηνυμάτων",
   "dash.spam": "Φίλτρο ανεπιθύμητων μηνυμάτων",
-  "dash.antispam": "Φίλτρο ανεπιθύμητων με τεχνητή νοημοσύνη",
+  "dash.antispam": "Φίλτρο ανεπιθύμητων μηνυμάτων",
   "dash.rules": "Φίλτρα και κανόνες",
   "dash.dsign": "Ψηφιακή υπογραφή",
   "dash.signature": "Προσωπική υπογραφή",

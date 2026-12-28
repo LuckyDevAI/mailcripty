@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Számlák",
   "dash.export": "E-mailek exportálása",
   "dash.spam": "Spamszűrő",
-  "dash.antispam": "MI-alapú spamszűrő",
+  "dash.antispam": "Spamszűrő",
   "dash.rules": "Szűrők és szabályok",
   "dash.dsign": "Digitális aláírás",
   "dash.signature": "Személyes aláírás",

@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Faturalar",
   "dash.export": "E-postaları dışa aktar",
   "dash.spam": "Spam filtresi",
-  "dash.antispam": "Yapay zekâ destekli spam filtresi",
+  "dash.antispam": "Spam filtresi",
   "dash.rules": "Filtreler ve kurallar",
   "dash.dsign": "Dijital imza",
   "dash.signature": "Kişisel imza",

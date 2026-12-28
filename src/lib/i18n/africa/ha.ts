@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Takardun biyan kuɗi",
   "dash.export": "Fitar da imel",
   "dash.spam": "Tace saƙonnin banza",
-  "dash.antispam": "Tace saƙonnin banza ta A.I.",
+  "dash.antispam": "Tace saƙonnin banza",
   "dash.rules": "Matata da ƙa'idoji",
   "dash.dsign": "Sa hannun dijital",
   "dash.signature": "Sa hannu na kanka",

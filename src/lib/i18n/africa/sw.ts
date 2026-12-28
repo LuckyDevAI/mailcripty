@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Ankara",
   "dash.export": "Hamisha barua pepe",
   "dash.spam": "Kichujio cha barua taka",
-  "dash.antispam": "Kichujio cha kuzuia barua taka cha A.I.",
+  "dash.antispam": "Kichujio cha barua taka",
   "dash.rules": "Vichujio na kanuni",
   "dash.dsign": "Sahihi ya kidijitali",
   "dash.signature": "Sahihi binafsi",

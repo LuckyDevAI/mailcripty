@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Sąskaitos faktūros",
   "dash.export": "Eksportuoti laiškus",
   "dash.spam": "Brukalo filtras",
-  "dash.antispam": "DI brukalo filtras",
+  "dash.antispam": "Brukalo filtras",
   "dash.rules": "Filtrai ir taisyklės",
   "dash.dsign": "Skaitmeninis parašas",
   "dash.signature": "Asmeninis parašas",

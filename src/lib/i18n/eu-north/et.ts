@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Arved",
   "dash.export": "Ekspordi kirjad",
   "dash.spam": "Rämpspostifilter",
-  "dash.antispam": "Tehisintellektil põhinev rämpspostifilter",
+  "dash.antispam": "Rämpspostifilter",
   "dash.rules": "Filtrid ja reeglid",
   "dash.dsign": "Digiallkiri",
   "dash.signature": "Isiklik allkiri",

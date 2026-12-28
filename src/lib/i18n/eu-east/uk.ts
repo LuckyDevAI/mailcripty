@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "Рахунки",
   "dash.export": "Експортувати листи",
   "dash.spam": "Фільтр спаму",
-  "dash.antispam": "Фільтр спаму зі штучним інтелектом",
+  "dash.antispam": "Фільтр спаму",
   "dash.rules": "Фільтри та правила",
   "dash.dsign": "Цифровий підпис",
   "dash.signature": "Особистий підпис",

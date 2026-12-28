@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "청구서",
   "dash.export": "이메일 내보내기",
   "dash.spam": "스팸 필터",
-  "dash.antispam": "AI 스팸 차단 필터",
+  "dash.antispam": "스팸 필터",
   "dash.rules": "필터 및 규칙",
   "dash.dsign": "디지털 서명",
   "dash.signature": "개인 서명",

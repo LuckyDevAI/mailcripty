@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "ใบแจ้งหนี้",
   "dash.export": "ส่งออกอีเมล",
   "dash.spam": "ตัวกรองสแปม",
-  "dash.antispam": "ตัวกรองป้องกันสแปมด้วย A.I.",
+  "dash.antispam": "ตัวกรองสแปม",
   "dash.rules": "ตัวกรองและกฎ",
   "dash.dsign": "ลายเซ็นดิจิทัล",
   "dash.signature": "ลายเซ็นส่วนตัว",

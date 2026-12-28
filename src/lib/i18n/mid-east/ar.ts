@@ -293,7 +293,7 @@ const bundle: LocaleBundle = {
   "dash.invoices": "الفواتير",
   "dash.export": "تصدير رسائل البريد الإلكتروني",
   "dash.spam": "مرشح البريد المزعج",
-  "dash.antispam": "مرشح البريد المزعج بالذكاء الاصطناعي A.I.",
+  "dash.antispam": "مرشح البريد المزعج",
   "dash.rules": "المرشحات والقواعد",
   "dash.dsign": "التوقيع الرقمي",
   "dash.signature": "التوقيع الشخصي",
