@@ -319,7 +319,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           const since = autoreplySince(Date.now(), s.autoreply_from);
           const { data: incoming } = await supabaseAdmin
             .from("messages")
-            .select("id, sender_id, sender_email, recipient_email, is_encrypted")
+            .select("id, sender_id, sender_email, recipient_email, is_encrypted, direction")
             .eq("recipient_id", s.user_id)
             .eq("status", "sent")
             .is("deleted_at", null)
@@ -354,6 +354,12 @@ export const Route = createFileRoute("/api/public/mail-cron")({
                   status: "sent",
                 });
               } else {
+                if (msg.direction === "internal") {
+                  // Mittente interno che ha eliminato l'account: non c'è più nessuno a cui rispondere.
+                  const { data: owner, error: ownerError } = await supabaseAdmin.rpc("resolve_inbound_recipient", { _address: senderAddress });
+                  if (ownerError) throw new Error(ownerError.message);
+                  if (!owner) continue;
+                }
                 if (moderation?.external_send_paused) continue;
                 await sendUserMail(supabaseAdmin, {
                   userId: s.user_id,

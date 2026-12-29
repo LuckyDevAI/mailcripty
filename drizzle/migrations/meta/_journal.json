@@ -435,6 +435,13 @@
       "when": 1798582765006,
       "tag": "0061_separate_sender_and_recipient_mail_state",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798583820749,
+      "tag": "0062_keep_recipient_mail_on_sender_deletion",
+      "breakpoints": true
     }
   ]
 }

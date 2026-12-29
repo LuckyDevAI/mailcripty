@@ -57,3 +57,4 @@
 
 ## Shared message rows
 - An internal message is one row for both parties: base state columns belong to the recipient, `sender_*` to the sender, always accessed through `mail-state.ts` and enforced by triggers; a client delete only hides the caller's copy until both have deleted, so nobody can remove the other's mail.
+- Deleting an account detaches delivered internal mail through the `auth.users` trigger (attachments pass to the recipient, `sender_id` becomes null), because the foreign keys alone would cascade into the recipient's copy.

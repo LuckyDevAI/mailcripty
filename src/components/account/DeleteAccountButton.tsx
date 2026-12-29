@@ -118,6 +118,10 @@ export function DeleteAccountButton({ className }: { className?: string }) {
                     alias, rubrica, calendario e impostazioni.
                   </li>
                   <li>
+                    • Le email interne che hai già inviato <strong>restano ai destinatari</strong>,
+                    con i relativi allegati.
+                  </li>
+                  <li>
                     • <strong>Nessun rimborso</strong> sarà riconosciuto per il periodo di
                     abbonamento residuo.
                   </li>

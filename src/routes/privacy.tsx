@@ -65,8 +65,16 @@ function PrivacyPage() {
       <LegalSection title="4. Conservazione">
         <p>
           I dati di account e i messaggi cifrati restano finché l'account è attivo. Alla
-          cancellazione dell'account i messaggi e le chiavi associate vengono eliminati; i log
-          tecnici di sicurezza sono conservati per un periodo limitato.
+          cancellazione dell'account la tua casella di posta e le chiavi associate vengono
+          eliminate; i log tecnici di sicurezza sono conservati per un periodo limitato.
+        </p>
+        <p>
+          <strong>Email interne già consegnate:</strong> se elimini l'account, le email che hai
+          inviato ad altri utenti MailCripty restano nella casella di chi le ha ricevute, con gli
+          allegati, il tuo indirizzo, la data e il contenuto, finché il destinatario non le elimina.
+          La tua copia e il collegamento al tuo account vengono rimossi. La base giuridica è il
+          legittimo interesse del destinatario a conservare la propria corrispondenza; puoi opporti
+          come indicato nella sezione 6. Le email non ancora partite vengono eliminate.
         </p>
       </LegalSection>
 
