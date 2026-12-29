@@ -428,6 +428,13 @@
       "when": 1798582348624,
       "tag": "0060_block_suspended_accounts_everywhere",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798582765006,
+      "tag": "0061_separate_sender_and_recipient_mail_state",
+      "breakpoints": true
     }
   ]
 }

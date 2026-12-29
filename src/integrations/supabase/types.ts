@@ -995,14 +995,20 @@ export type Database = {
           read_at: string | null
           recipient_email: string
           recipient_id: string | null
+          recipient_purged_at: string | null
           scheduled_at: string | null
           send_hold_reason: string | null
+          sender_archived_at: string | null
           sender_ciphertext: string | null
+          sender_deleted_at: string | null
           sender_email: string
           sender_encrypted_aes_key: string | null
+          sender_folder_id: string | null
           sender_id: string | null
+          sender_is_starred: boolean
           sender_iv: string | null
           sender_key_id: string | null
+          sender_purged_at: string | null
           snoozed_until: string | null
           spam_reason: string | null
           spam_score: number | null
@@ -1036,14 +1042,20 @@ export type Database = {
           read_at?: string | null
           recipient_email: string
           recipient_id?: string | null
+          recipient_purged_at?: string | null
           scheduled_at?: string | null
           send_hold_reason?: string | null
+          sender_archived_at?: string | null
           sender_ciphertext?: string | null
+          sender_deleted_at?: string | null
           sender_email: string
           sender_encrypted_aes_key?: string | null
+          sender_folder_id?: string | null
           sender_id?: string | null
+          sender_is_starred?: boolean
           sender_iv?: string | null
           sender_key_id?: string | null
+          sender_purged_at?: string | null
           snoozed_until?: string | null
           spam_reason?: string | null
           spam_score?: number | null
@@ -1076,14 +1088,20 @@ export type Database = {
           read_at?: string | null
           recipient_email?: string
           recipient_id?: string | null
+          recipient_purged_at?: string | null
           scheduled_at?: string | null
           send_hold_reason?: string | null
+          sender_archived_at?: string | null
           sender_ciphertext?: string | null
+          sender_deleted_at?: string | null
           sender_email?: string
           sender_encrypted_aes_key?: string | null
+          sender_folder_id?: string | null
           sender_id?: string | null
+          sender_is_starred?: boolean
           sender_iv?: string | null
           sender_key_id?: string | null
+          sender_purged_at?: string | null
           snoozed_until?: string | null
           spam_reason?: string | null
           spam_score?: number | null
@@ -1094,6 +1112,13 @@ export type Database = {
           {
             foreignKeyName: "messages_folder_id_fkey"
             columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "mail_folders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_folder_id_fkey"
+            columns: ["sender_folder_id"]
             isOneToOne: false
             referencedRelation: "mail_folders"
             referencedColumns: ["id"]

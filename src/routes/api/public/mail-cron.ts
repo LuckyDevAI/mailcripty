@@ -38,10 +38,12 @@ export const Route = createFileRoute("/api/public/mail-cron")({
         const { data: due } = await supabaseAdmin
           .from("messages")
           .select(
-            "id, sender_id, recipient_id, is_encrypted, external_address, sender_email, recipient_email, plain_subject, plain_body, scheduled_at",
+            "id, sender_id, recipient_id, is_encrypted, external_address, sender_email, recipient_email, plain_subject, plain_body, scheduled_at, direction, thread_id, deleted_at",
           )
           .eq("status", "scheduled")
           .lte("scheduled_at", nowIso)
+          // Un invio programmato messo nel cestino dal suo autore non deve partire.
+          .is("sender_deleted_at", null)
           .limit(100);
 
         // Un messaggio che non può partire non resta in coda in silenzio: il motivo viene
@@ -90,6 +92,26 @@ export const Route = createFileRoute("/api/public/mail-cron")({
 
         for (const row of due ?? []) {
           try {
+            // Posta esterna o a se stessi: il cestino è quello dell'autore.
+            if (row.deleted_at && (!row.recipient_id || row.recipient_id === row.sender_id)) continue;
+            // Alias condiviso: se l'autore ha annullato l'invio, non partono nemmeno le copie dei colleghi.
+            if (!row.sender_id && row.direction === "internal" && row.thread_id) {
+              const { data: original, error: originalError } = await supabaseAdmin
+                .from("messages")
+                .select("id, status, sender_deleted_at")
+                .eq("thread_id", row.thread_id)
+                .eq("sender_email", row.sender_email)
+                .eq("recipient_email", row.recipient_email)
+                .eq("scheduled_at", row.scheduled_at as string)
+                .not("sender_id", "is", null);
+              if (originalError) throw new Error(originalError.message);
+              if (!original?.length) {
+                // Originale eliminato prima della partenza: la copia, mai consegnata, non serve più.
+                await supabaseAdmin.from("messages").delete().eq("id", row.id).eq("status", "scheduled");
+                continue;
+              }
+              if (!original.some((m) => m.status === "sent" || !m.sender_deleted_at)) continue;
+            }
             const participantIds = [row.sender_id, row.recipient_id].filter(Boolean) as string[];
             const blockedIds = new Set<string>();
             if (participantIds.length > 0) {

@@ -11,6 +11,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lookupRecipientAddress } from "@/lib/directory.functions";
+import { ownMailStatePatch, withOwnMailState, type MailState } from "@/lib/mail-state";
 import { canonicalMailAddress, isMailCriptyAddress } from "@/lib/site-edition";
 import { useSiteEdition } from "@/lib/site-edition-context";
 import { Button } from "@/components/ui/button";
@@ -204,6 +205,10 @@ type MessageRow = {
   folder_id: string | null;
   is_starred: boolean;
   deleted_at: string | null;
+  sender_deleted_at: string | null;
+  sender_archived_at: string | null;
+  sender_folder_id: string | null;
+  sender_is_starred: boolean;
   archived_at: string | null;
   status: string;
   scheduled_at: string | null;
@@ -442,17 +447,17 @@ function MailPage() {
   const loadMessages = useCallback(async () => {
     const { data, error } = await supabase
       .from("messages")
-      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, key_id, sender_key_id, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason, copied_from_message_id")
+      .select("id, sender_id, recipient_id, sender_email, recipient_email, iv, ciphertext, encrypted_aes_key, is_encrypted, direction, plain_subject, plain_body, external_address, sender_iv, sender_ciphertext, sender_encrypted_aes_key, key_id, sender_key_id, read_at, created_at, folder_id, is_starred, deleted_at, archived_at, status, scheduled_at, in_reply_to, thread_id, has_attachments, snoozed_until, is_spam, spam_score, spam_reason, copied_from_message_id, sender_deleted_at, sender_archived_at, sender_folder_id, sender_is_starred")
       .order("created_at", { ascending: false });
     if (error) {
       toast.error("Messaggi non caricati", { description: error.message });
       return;
     }
-    setMessages((data as MessageRow[]) ?? []);
+    setMessages(((data as MessageRow[]) ?? []).map((row) => withOwnMailState(row, userId)));
     // Motivi degli invii programmati in sospeso: leggibili solo dall'autore.
     const { data: holds } = await supabase.from("scheduled_send_holds").select("message_id, reason");
     setSendHolds(Object.fromEntries((holds ?? []).map((hold) => [hold.message_id, hold.reason])));
-  }, []);
+  }, [userId]);
 
   const loadAttachments = useCallback(async () => {
     const { data } = await supabase
@@ -1399,11 +1404,15 @@ function MailPage() {
     });
   };
 
+  /** Cestino, archivio, cartella e stella valgono solo per chi li usa, mai per l'altro partecipante. */
+  const updateOwnState = async (id: string, patch: Partial<MailState>) => {
+    const row = messages.find((m) => m.id === id);
+    if (!row) return { error: { message: "Messaggio non disponibile" } };
+    return supabase.from("messages").update(ownMailStatePatch(row, userId, patch)).eq("id", id);
+  };
+
   const handleDelete = async (id: string) => {
-    const { error } = await supabase
-      .from("messages")
-      .update({ deleted_at: new Date().toISOString() })
-      .eq("id", id);
+    const { error } = await updateOwnState(id, { deleted_at: new Date().toISOString() });
     if (error) {
       toast.error("Spostamento nel cestino non riuscito", { description: error.message });
       return;
@@ -1416,7 +1425,11 @@ function MailPage() {
 
 
   const handleRestore = async (id: string) => {
-    await supabase.from("messages").update({ deleted_at: null }).eq("id", id);
+    const { error } = await updateOwnState(id, { deleted_at: null });
+    if (error) {
+      toast.error("Ripristino non riuscito", { description: error.message });
+      return;
+    }
     advanceSelection(id);
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted_at: null } : m)));
   };
@@ -1427,7 +1440,11 @@ function MailPage() {
       archived_at: archive ? now : null,
     };
     if (archive && row.recipient_id === userId && !row.read_at) patch.read_at = now;
-    const { error } = await supabase.from("messages").update(patch).eq("id", row.id);
+    const { read_at, ...state } = patch;
+    const { error } = await supabase
+      .from("messages")
+      .update({ ...ownMailStatePatch(row, userId, state), ...(read_at ? { read_at } : {}) })
+      .eq("id", row.id);
     if (error) {
       toast.error("Archiviazione non riuscita", { description: error.message });
       return;
@@ -1454,7 +1471,11 @@ function MailPage() {
 
   const handleToggleStar = async (row: MessageRow) => {
     const next = !row.is_starred;
-    await supabase.from("messages").update({ is_starred: next }).eq("id", row.id);
+    const { error } = await updateOwnState(row.id, { is_starred: next });
+    if (error) {
+      toast.error("Modifica non riuscita", { description: error.message });
+      return;
+    }
     setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, is_starred: next } : m)));
   };
 
@@ -1551,7 +1572,11 @@ function MailPage() {
   };
 
   const handleMoveToFolder = async (id: string, folderId: string | null) => {
-    await supabase.from("messages").update({ folder_id: folderId }).eq("id", id);
+    const { error } = await updateOwnState(id, { folder_id: folderId });
+    if (error) {
+      toast.error("Spostamento non riuscito", { description: error.message });
+      return;
+    }
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, folder_id: folderId } : m)));
   };
 

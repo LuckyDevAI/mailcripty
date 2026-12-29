@@ -54,3 +54,6 @@
 - Unassigning a shared alias records a revocation that hides, never deletes, mail and attachments received through it, so removed managers lose access and reassignment restores it.
 - Attachment type rules live in `attachment-policy.ts` for both directions and are mirrored by a database trigger; content is checked in the browser before encryption, because the server only receives ciphertext.
 - Desktop packages are handed out only through the download route that rechecks publication, so a withdrawn release stops at once.
+
+## Shared message rows
+- An internal message is one row for both parties: base state columns belong to the recipient, `sender_*` to the sender, always accessed through `mail-state.ts` and enforced by triggers; a client delete only hides the caller's copy until both have deleted, so nobody can remove the other's mail.
