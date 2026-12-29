@@ -372,6 +372,20 @@
       "when": 1798540717699,
       "tag": "0052_calendar_multiple_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798544292791,
+      "tag": "0053_ccc_weekly_monitor",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798544344026,
+      "tag": "0054_ccc_monitor_policy_initplans",
+      "breakpoints": true
     }
   ]
 }

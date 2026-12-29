@@ -85,3 +85,6 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## Attachment storage
 - New encrypted attachments use versioned Hetzner references; all readers resolve legacy Cloud paths, and server uploads derive owner and actual size after authorizing the message, so S3 credentials and unverified sizes never reach clients.
+
+## CCC monitoring
+- CCC uses a managed weekly route and Cloud baseline/news with admin/MFA reads; app emails never carry news digests.

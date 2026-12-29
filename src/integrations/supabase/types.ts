@@ -345,6 +345,59 @@ export type Database = {
         }
         Relationships: []
       }
+      ccc_monitor_state: {
+        Row: {
+          id: boolean
+          initialized_at: string | null
+          last_checked_at: string | null
+          last_error: string | null
+          last_new_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          initialized_at?: string | null
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_new_count?: number
+        }
+        Update: {
+          id?: boolean
+          initialized_at?: string | null
+          last_checked_at?: string | null
+          last_error?: string | null
+          last_new_count?: number
+        }
+        Relationships: []
+      }
+      ccc_news: {
+        Row: {
+          description: string
+          discovered_at: string
+          is_new: boolean
+          published_at: string | null
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          description?: string
+          discovered_at?: string
+          is_new?: boolean
+          published_at?: string | null
+          title: string
+          url: string
+        }
+        Update: {
+          description?: string
+          discovered_at?: string
+          is_new?: boolean
+          published_at?: string | null
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
       chat_conversations: {
         Row: {
           created_at: string

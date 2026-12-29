@@ -1,0 +1,10 @@
+CREATE TABLE public.ccc_monitor_state (id boolean PRIMARY KEY DEFAULT true CHECK (id), initialized_at timestamptz, last_checked_at timestamptz, last_new_count integer NOT NULL DEFAULT 0, last_error text);
+CREATE TABLE public.ccc_news (url text PRIMARY KEY CHECK (url LIKE 'https://www.ccc.de/%'), title text NOT NULL, description text NOT NULL DEFAULT '', published_at timestamptz, discovered_at timestamptz NOT NULL DEFAULT now(), is_new boolean NOT NULL DEFAULT true);
+CREATE INDEX ccc_news_recent_idx ON public.ccc_news (is_new, discovered_at DESC, url);
+GRANT SELECT ON public.ccc_monitor_state, public.ccc_news TO authenticated;
+GRANT ALL ON public.ccc_monitor_state, public.ccc_news TO service_role;
+ALTER TABLE public.ccc_monitor_state ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ccc_news ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Active admins read CCC status" ON public.ccc_monitor_state FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin') AND public.is_mfa_session_verified());
+CREATE POLICY "Active admins read CCC news" ON public.ccc_news FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin') AND public.is_mfa_session_verified());
+INSERT INTO public.ccc_monitor_state (id) VALUES (true);

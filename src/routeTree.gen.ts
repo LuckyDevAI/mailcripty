@@ -60,6 +60,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.
 import { Route as Char91DotwellKnownChar93OpenpgpkeySplatRouteImport } from './routes/[.well-known]/openpgpkey.$'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
+import { Route as ApiPublicCccMonitorRouteImport } from './routes/api/public/ccc-monitor'
 import { Route as ApiPublicCryptoSourceRouteImport } from './routes/api/public/crypto-source'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
@@ -333,6 +334,11 @@ const AuthenticatedAdminVersioniRoute =
     path: '/admin/versioni',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicCccMonitorRoute = ApiPublicCccMonitorRouteImport.update({
+  id: '/api/public/ccc-monitor',
+  path: '/api/public/ccc-monitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCryptoSourceRoute = ApiPublicCryptoSourceRouteImport.update({
   id: '/api/public/crypto-source',
   path: '/api/public/crypto-source',
@@ -452,6 +458,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -517,6 +524,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -584,6 +592,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
@@ -651,6 +660,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.well-known/openpgpkey/$'
     | '/admin/versioni'
+    | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -716,6 +726,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.well-known/openpgpkey/$'
     | '/admin/versioni'
+    | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -782,6 +793,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.well-known/openpgpkey/$'
     | '/_authenticated/admin/versioni'
+    | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
@@ -838,6 +850,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotwellKnownChar93OpenpgpkeySplatRoute: typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
+  ApiPublicCccMonitorRoute: typeof ApiPublicCccMonitorRoute
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
@@ -1212,6 +1225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVersioniRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/ccc-monitor': {
+      id: '/api/public/ccc-monitor'
+      path: '/api/public/ccc-monitor'
+      fullPath: '/api/public/ccc-monitor'
+      preLoaderRoute: typeof ApiPublicCccMonitorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/crypto-source': {
       id: '/api/public/crypto-source'
       path: '/api/public/crypto-source'
@@ -1382,6 +1402,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotwellKnownChar93OpenpgpkeySplatRoute:
     Char91DotwellKnownChar93OpenpgpkeySplatRoute,
+  ApiPublicCccMonitorRoute: ApiPublicCccMonitorRoute,
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,

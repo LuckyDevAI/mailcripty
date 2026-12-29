@@ -1,0 +1,2 @@
+ALTER POLICY "Active admins read CCC status" ON public.ccc_monitor_state USING ((select public.has_role((select auth.uid()), 'admin')) AND (select public.is_mfa_session_verified()));
+ALTER POLICY "Active admins read CCC news" ON public.ccc_news USING ((select public.has_role((select auth.uid()), 'admin')) AND (select public.is_mfa_session_verified()));

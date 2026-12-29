@@ -175,3 +175,8 @@
 - [ ] Pubblicare il sito: finché non è pubblicato, mailcripty.com usa ancora la consegna precedente (il Worker già riprova, ma i doppioni non vengono riconosciuti).
 - [ ] Spostare i record MX di mailcripty.com su mx1: attende la decisione dell'utente e, consigliato, un secondo nodo e un monitoraggio.
 
+
+## Monitoraggio CCC
+- [x] Controllo CCC ogni giovedì alle 08:15 UTC (09:15 Italia in inverno, 10:15 in estate), archivio delle sole novità e riepilogo riservato nel pannello amministratore.
+- [x] Feed reale verificato: 20 notizie iniziali escluse, controlli ripetuti senza duplicati; accessi anonimi rifiutati, riepilogo e aggiornamento verificati nell’account amministratore a 1280/449 px, revisione senza rilievi.
+- [ ] Pubblicare il sito per rendere disponibile il nuovo controllo settimanale al pianificatore; prima esecuzione automatica del giovedì non ancora osservata.
