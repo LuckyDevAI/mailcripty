@@ -18,12 +18,12 @@ import { localSpamThreshold, normalizeSpamMode, spamModeFromSwitch, type SpamMod
 const SPAM_AI_TEXT = {
   it: {
     label: "Controllo aggiuntivo con AI",
-    body: "Spento finché non lo attivi. Se lo attivi, mittente, oggetto e testo delle email esterne che il filtro interno non riconosce già come spam vengono inviati ai modelli di OpenAI e Google tramite Lovable. Le email cifrate tra account MailCripty non vengono mai inviate. Negli alias condivisi serve il consenso di tutti i partecipanti. Puoi spegnerlo quando vuoi. Premi «Salva impostazioni» per confermare.",
+    body: "Spento finché non lo attivi. Se lo attivi, mittente, oggetto e testo delle email esterne che il filtro interno non riconosce già come spam, e il testo di quelle che segnali come spam, vengono inviati ai modelli di OpenAI e Google tramite Lovable. Delle email classificate come spam conserviamo un estratto per riconoscerne di simili. Le email cifrate tra account MailCripty non vengono mai inviate. Negli alias condivisi serve il consenso di tutti i partecipanti. Puoi spegnerlo quando vuoi. Premi «Salva impostazioni» per confermare.",
     link: "Informativa sulla privacy",
   },
   en: {
     label: "Additional AI check",
-    body: "Off until you turn it on. When on, the sender, subject and text of external emails that the internal filter has not already recognised as spam are sent to OpenAI and Google models through Lovable. Encrypted emails between MailCripty accounts are never sent. Shared aliases need the consent of every participant. You can turn it off at any time. Press “Salva impostazioni” (Save settings) to confirm.",
+    body: "Off until you turn it on. When on, the sender, subject and text of external emails that the internal filter has not already recognised as spam, and the text of those you report as spam, are sent to OpenAI and Google models through Lovable. We keep an excerpt of emails classified as spam to recognise similar ones. Encrypted emails between MailCripty accounts are never sent. Shared aliases need the consent of every participant. You can turn it off at any time. Press “Salva impostazioni” (Save settings) to confirm.",
     link: "Privacy policy",
   },
 };
