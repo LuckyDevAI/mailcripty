@@ -15,7 +15,7 @@ export type CalendarEventDraft = {
   sourceUid: string | null;
 };
 
-export type CalendarEventRecord = CalendarEventDraft & { id: string };
+export type CalendarEventRecord = CalendarEventDraft & { id: string; reminderMinutesList?: number[] };
 
 export type CalendarImportResult = {
   events: CalendarEventDraft[];
@@ -222,11 +222,12 @@ export function exportCalendarIcs(events: CalendarEventRecord[], now = new Date(
     }
     if (item.description) component.addPropertyWithValue("description", item.description);
     if (item.location) component.addPropertyWithValue("location", item.location);
-    if (item.reminderMinutes !== null && item.reminderMinutes >= 0) {
+    const reminders = item.reminderMinutesList ?? (item.reminderMinutes === null ? [] : [item.reminderMinutes]);
+    for (const minutes of [...new Set(reminders)].filter((value) => value >= 0)) {
       const alarm = new ICAL.Component("valarm");
       alarm.addPropertyWithValue("action", "DISPLAY");
       alarm.addPropertyWithValue("description", item.title);
-      alarm.addPropertyWithValue("trigger", ICAL.Duration.fromSeconds(-item.reminderMinutes * 60));
+      alarm.addPropertyWithValue("trigger", ICAL.Duration.fromSeconds(-minutes * 60));
       component.addSubcomponent(alarm);
     }
     calendar.addSubcomponent(component);

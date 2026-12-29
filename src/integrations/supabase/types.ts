@@ -299,7 +299,9 @@ export type Database = {
           id: string
           location: string | null
           reminder_minutes: number | null
+          reminder_offsets_minutes: number[] | null
           reminder_sent_at: string | null
+          reminder_sent_offsets_minutes: number[]
           source_uid: string | null
           starts_at: string
           title: string
@@ -315,7 +317,9 @@ export type Database = {
           id?: string
           location?: string | null
           reminder_minutes?: number | null
+          reminder_offsets_minutes?: number[] | null
           reminder_sent_at?: string | null
+          reminder_sent_offsets_minutes?: number[]
           source_uid?: string | null
           starts_at: string
           title: string
@@ -330,7 +334,9 @@ export type Database = {
           id?: string
           location?: string | null
           reminder_minutes?: number | null
+          reminder_offsets_minutes?: number[] | null
           reminder_sent_at?: string | null
+          reminder_sent_offsets_minutes?: number[]
           source_uid?: string | null
           starts_at?: string
           title?: string

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   autoreplySince,
+  DEFAULT_CALENDAR_REMINDER_MINUTES,
   holdNeedsNotice,
+  normalizeCalendarReminderOffsets,
+  pendingEventReminderOffsets,
   scheduledHoldLabel,
   scheduledHoldReason,
   SCHEDULED_HOLD_TEXT,
@@ -74,5 +77,35 @@ describe("invii programmati in sospeso", () => {
     for (const reason of Object.keys(SCHEDULED_HOLD_TEXT)) expect(scheduledHoldLabel(reason)).toBeTruthy();
     expect(scheduledHoldLabel(null)).toBeNull();
     expect(scheduledHoldLabel("altro")).toBeNull();
+  });
+});
+
+
+describe("promemoria multipli del calendario", () => {
+  const base = {
+    reminder_minutes: null,
+    reminder_sent_at: null,
+    reminder_offsets_minutes: [...DEFAULT_CALENDAR_REMINDER_MINUTES],
+    reminder_sent_offsets_minutes: [] as number[],
+  };
+
+  it("pre-seleziona tre giorni, un giorno e tre ore", () => {
+    expect(DEFAULT_CALENDAR_REMINDER_MINUTES).toEqual([4320, 1440, 180]);
+    expect(pendingEventReminderOffsets(base)).toEqual([4320, 1440, 180]);
+  });
+
+  it("non ripete un avviso già inviato e lascia attivi gli altri", () => {
+    expect(pendingEventReminderOffsets({ ...base, reminder_sent_offsets_minutes: [1440] })).toEqual([4320, 180]);
+    expect(pendingEventReminderOffsets({ ...base, reminder_sent_offsets_minutes: [4320, 1440, 180] })).toEqual([]);
+  });
+
+  it("mantiene il promemoria singolo degli eventi precedenti", () => {
+    const legacy = { reminder_minutes: 30, reminder_sent_at: null, reminder_offsets_minutes: null, reminder_sent_offsets_minutes: [] };
+    expect(pendingEventReminderOffsets(legacy)).toEqual([30]);
+    expect(pendingEventReminderOffsets({ ...legacy, reminder_sent_at: "2026-12-29T10:00:00Z" })).toEqual([]);
+  });
+
+  it("deduplica e ordina gli anticipi", () => {
+    expect(normalizeCalendarReminderOffsets([180, 4320, 180, 1440])).toEqual([4320, 1440, 180]);
   });
 });

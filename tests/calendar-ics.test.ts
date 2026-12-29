@@ -70,6 +70,25 @@ describe("importazione ed esportazione iCalendar", () => {
     expect(partitionCalendarDuplicates(imported.events, [original])).toEqual({ fresh: [], duplicates: 1 });
   });
 
+  it("esporta tutti i promemoria multipli di un evento", () => {
+    const exported = exportCalendarIcs([{
+      id: "22222222-2222-2222-2222-222222222222",
+      title: "Appuntamento",
+      description: null,
+      location: null,
+      startsAt: "2027-01-20T09:00:00.000Z",
+      endsAt: null,
+      allDay: false,
+      reminderMinutes: null,
+      reminderMinutesList: [4320, 1440, 180],
+      sourceUid: null,
+    }], NOW);
+    expect(exported.match(/BEGIN:VALARM/g)).toHaveLength(3);
+    expect(exported).toContain("TRIGGER:-P3D");
+    expect(exported).toContain("TRIGGER:-P1D");
+    expect(exported).toContain("TRIGGER:-PT3H");
+  });
+
   it("riconosce un duplicato anche senza identificativo esterno", () => {
     const event = { title: "Stesso", startsAt: "2026-12-20T09:00:00.000Z", endsAt: null, allDay: false };
     expect(partitionCalendarDuplicates([{ ...event, sourceUid: null }], [{ ...event, sourceUid: null }]).duplicates).toBe(1);

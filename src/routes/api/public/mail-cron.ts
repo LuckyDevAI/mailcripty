@@ -1,8 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+import { calendarCopy, formatCalendarReminder } from "@/lib/i18n-calendar";
 import {
   autoreplySince,
+  CALENDAR_REMINDER_HORIZON_DAYS,
   holdNeedsNotice,
+  normalizeCalendarReminderOffsets,
+  pendingEventReminderOffsets,
   reminderDue,
   reminderLookaheadMinutes,
   scheduledHoldReason,
@@ -153,19 +157,27 @@ export const Route = createFileRoute("/api/public/mail-cron")({
           }
         }
 
-        // 2. Promemoria eventi
-        const horizon = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-        const { data: events } = await supabaseAdmin
+        // 2. Promemoria eventi: ogni anticipo ha stato e chiave di invio separati.
+        const horizon = new Date(
+          Date.now() + CALENDAR_REMINDER_HORIZON_DAYS * 24 * 60 * 60 * 1000,
+        ).toISOString();
+        const { data: events, error: eventsError } = await supabaseAdmin
           .from("calendar_events")
-          .select("id, user_id, title, description, location, starts_at, reminder_minutes")
-          .is("reminder_sent_at", null)
-          .not("reminder_minutes", "is", null)
+          .select("id, user_id, title, description, location, starts_at, reminder_minutes, reminder_sent_at, reminder_offsets_minutes, reminder_sent_offsets_minutes")
           .gte("starts_at", nowIso)
           .lte("starts_at", horizon)
+          .or("reminder_minutes.not.is.null,reminder_offsets_minutes.not.is.null")
+          .order("starts_at", { ascending: true })
           .limit(100);
+        if (eventsError) console.error("calendar reminders lookup failed", eventsError);
 
         for (const ev of events ?? []) {
-          if (!reminderDue(ev.starts_at, ev.reminder_minutes ?? 0, Date.now(), lookahead)) continue;
+          const dueOffsets = pendingEventReminderOffsets(ev).filter((minutes) => (
+            reminderDue(ev.starts_at, minutes, Date.now(), lookahead)
+          ));
+          if (dueOffsets.length === 0) continue;
+
+          let recipientEmail: string | null = null;
           try {
             const { data: moderation } = await supabaseAdmin
               .from("account_moderation")
@@ -178,24 +190,50 @@ export const Route = createFileRoute("/api/public/mail-cron")({
               .select("email")
               .eq("id", ev.user_id)
               .maybeSingle();
-            if (profile?.email) {
-              await sendTemplateEmail("event-reminder", profile.email, {
-                templateData: {
-                  title: ev.title,
-                  when: new Date(ev.starts_at).toLocaleString("it-IT"),
-                  location: ev.location ?? "",
-                  description: ev.description ?? "",
-                },
-                idempotencyKey: `event-reminder-${ev.id}`,
-              });
-            }
-            await supabaseAdmin
-              .from("calendar_events")
-              .update({ reminder_sent_at: new Date().toISOString() })
-              .eq("id", ev.id);
-            reminders += 1;
+            recipientEmail = profile?.email ?? null;
           } catch (e) {
-            console.error("reminder failed", ev.id, e);
+            console.error("reminder recipient lookup failed", ev.id, e);
+            continue;
+          }
+
+          for (const minutes of dueOffsets) {
+            try {
+              if (recipientEmail) {
+                await sendTemplateEmail("event-reminder", recipientEmail, {
+                  templateData: {
+                    title: ev.title,
+                    when: new Date(ev.starts_at).toLocaleString("it-IT", { timeZone: "Europe/Rome" }),
+                    location: ev.location ?? "",
+                    description: ev.description ?? "",
+                    reminder: `Avviso ${formatCalendarReminder(minutes, calendarCopy("it"))} prima dell'evento.`,
+                  },
+                  idempotencyKey: `event-reminder-${ev.id}-${minutes}`,
+                });
+              }
+              if (ev.reminder_offsets_minutes && ev.reminder_offsets_minutes.length > 0) {
+                const sentOffsets = normalizeCalendarReminderOffsets([
+                  ...(ev.reminder_sent_offsets_minutes ?? []),
+                  minutes,
+                ]);
+                const { error } = await supabaseAdmin
+                  .from("calendar_events")
+                  .update({ reminder_sent_offsets_minutes: sentOffsets })
+                  .eq("id", ev.id);
+                if (error) throw new Error(error.message);
+                ev.reminder_sent_offsets_minutes = sentOffsets;
+              } else {
+                const sentAt = new Date().toISOString();
+                const { error } = await supabaseAdmin
+                  .from("calendar_events")
+                  .update({ reminder_sent_at: sentAt })
+                  .eq("id", ev.id);
+                if (error) throw new Error(error.message);
+                ev.reminder_sent_at = sentAt;
+              }
+              reminders += 1;
+            } catch (e) {
+              console.error("reminder failed", ev.id, minutes, e);
+            }
           }
         }
 

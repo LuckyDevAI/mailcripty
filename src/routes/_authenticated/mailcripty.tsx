@@ -35,6 +35,7 @@ import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import {
   Archive,
   CalendarDays,
+  CalendarPlus,
   MessageCircle,
   ChevronDown,
   Clock,
@@ -96,6 +97,7 @@ import {
 import { cn } from "@/lib/utils";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
+import { EmailToCalendarDialog } from "@/components/mail/EmailToCalendarDialog";
 import { MailRulesSection } from "@/components/mail/MailRulesSection";
 import { MailHtmlBody } from "@/components/mail/MailHtmlBody";
 import { useMailImageSenders } from "@/hooks/useMailImageSenders";
@@ -255,6 +257,7 @@ function MailPage() {
   const [newFolder, setNewFolder] = useState("");
   const [folderDialogOpen, setFolderDialogOpen] = useState(false);
   const [rulesFor, setRulesFor] = useState<MessageRow | null>(null);
+  const [calendarMessage, setCalendarMessage] = useState<MessageRow | null>(null);
   const rulesTr = useRulesText();
 
   const folders = useFolders(userId);
@@ -2254,8 +2257,8 @@ function MailPage() {
         </section>
         ) : null}
 
-        <section className={`panel order-2 min-w-0 p-6 lg:order-1 ${composeOpen && composeFull ? "lg:hidden" : ""}`}>
-          <div className="flex flex-wrap items-center gap-4">
+        <section className={`panel order-2 min-w-0 p-4 lg:order-1 ${composeOpen && composeFull ? "lg:hidden" : ""}`}>
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 text-base font-semibold">
               <Inbox className="size-4 text-primary" /> Messaggi
             </h2>
@@ -2394,7 +2397,7 @@ function MailPage() {
           </Dialog>
 
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {folders.folders.map((f) => (
               <span
                 key={f.id}
@@ -2420,7 +2423,7 @@ function MailPage() {
 
 
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {senderAddresses.length > 0 ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -2662,11 +2665,11 @@ function MailPage() {
 
                 ? decrypted[m.id]
                 : readableMailContent(m.plain_subject, m.plain_body);
-              // Azioni del messaggio: una sola riga, sotto l'avviso di cifratura.
+              // Azioni del messaggio: due righe compatte, sotto l'avviso di cifratura.
               const actionsRow = (
                     <div
                       data-testid="message-actions-row"
-                      className="@container flex min-w-0 flex-nowrap items-center gap-0.5 overflow-x-auto [&>*]:shrink-0 [&_button]:whitespace-nowrap [&_button]:px-1.5"
+                      className="@container flex min-w-0 flex-wrap items-center gap-x-0.5 gap-y-1 [&>*]:shrink-0 [&_button]:whitespace-nowrap [&_button]:px-1.5"
                     >
                       {m.recipient_id === userId && !m.deleted_at && (
                         <>
@@ -2703,6 +2706,25 @@ function MailPage() {
                           />
                         </>
                       )}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        aria-label="Aggiungi al calendario"
+                        title={open ? "Aggiungi al mio calendario MailCripty" : "Decifra prima il messaggio"}
+                        onClick={() => {
+                          if (!open) {
+                            toast.error("Decifra prima il messaggio per aggiungerlo al calendario");
+                            return;
+                          }
+                          setCalendarMessage(m);
+                        }}
+                        className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary [&_svg]:size-3.5"
+                      >
+                        <CalendarPlus />
+                        <span className="@max-[700px]:hidden">Aggiungi al calendario</span>
+                        <span className="hidden @max-[700px]:inline">Calendario</span>
+                      </Button>
                       <MailTranslateButton />
                       {!m.deleted_at && (
                         <>
@@ -3010,6 +3032,21 @@ function MailPage() {
 
         </section>
       </div>
+
+      <EmailToCalendarDialog
+        userId={userId}
+        message={calendarMessage ? (() => {
+          const content = calendarMessage.is_encrypted
+            ? decrypted[calendarMessage.id]
+            : readableMailContent(calendarMessage.plain_subject, calendarMessage.plain_body);
+          return {
+            id: calendarMessage.id,
+            subject: content?.subject ?? "",
+            body: content?.body ?? "",
+          };
+        })() : null}
+        onClose={() => setCalendarMessage(null)}
+      />
 
       <Dialog open={rulesFor !== null} onOpenChange={(o) => { if (!o) setRulesFor(null); }}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">

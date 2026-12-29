@@ -3,6 +3,12 @@
 
 const MINUTE_MS = 60_000;
 
+/** Avvisi predefiniti per gli eventi creati a mano o da un'email. */
+export const DEFAULT_CALENDAR_REMINDER_MINUTES = [3 * 24 * 60, 24 * 60, 3 * 60] as const;
+
+/** La ricerca copre il promemoria dei tre giorni e la pausa notturna. */
+export const CALENDAR_REMINDER_HORIZON_DAYS = 4;
+
 /** Anticipo massimo accettato per i promemoria (12 ore). */
 export const MAX_REMINDER_LOOKAHEAD_MINUTES = 720;
 
@@ -26,6 +32,41 @@ export function reminderDue(
 ): boolean {
   const fireAt = new Date(startsAt).getTime() - reminderMinutes * MINUTE_MS;
   return nowMs + lookaheadMinutes * MINUTE_MS >= fireAt;
+}
+
+export type CalendarReminderRow = {
+  reminder_minutes: number | null;
+  reminder_sent_at: string | null;
+  reminder_offsets_minutes: number[] | null;
+  reminder_sent_offsets_minutes: number[] | null;
+};
+
+/** Ordina, limita e deduplica gli anticipi dei promemoria. */
+export function normalizeCalendarReminderOffsets(offsets: number[]): number[] {
+  return [...new Set(offsets.filter((minutes) => (
+    Number.isInteger(minutes) && minutes >= 0 && minutes <= 365 * 24 * 60
+  )))].sort((a, b) => b - a).slice(0, 10);
+}
+
+/** Tutti gli avvisi di un evento, compreso il formato singolo degli eventi precedenti. */
+export function eventReminderOffsets(
+  event: Pick<CalendarReminderRow, "reminder_minutes" | "reminder_offsets_minutes">,
+): number[] {
+  if (event.reminder_offsets_minutes && event.reminder_offsets_minutes.length > 0) {
+    return normalizeCalendarReminderOffsets(event.reminder_offsets_minutes);
+  }
+  return event.reminder_minutes === null ? [] : normalizeCalendarReminderOffsets([event.reminder_minutes]);
+}
+
+/** Avvisi non ancora inviati: ogni anticipo multiplo ha il proprio stato. */
+export function pendingEventReminderOffsets(event: CalendarReminderRow): number[] {
+  if (event.reminder_offsets_minutes && event.reminder_offsets_minutes.length > 0) {
+    const sent = new Set(event.reminder_sent_offsets_minutes ?? []);
+    return eventReminderOffsets(event).filter((minutes) => !sent.has(minutes));
+  }
+  return event.reminder_minutes !== null && !event.reminder_sent_at
+    ? normalizeCalendarReminderOffsets([event.reminder_minutes])
+    : [];
 }
 
 /** Inizio della finestra dei messaggi da considerare: mai prima dell'attivazione della risposta automatica. */

@@ -19,6 +19,12 @@ import {
   partitionCalendarDuplicates, type CalendarEventDraft, type CalendarEventRecord,
 } from "@/lib/calendar-ics";
 import { calendarCopy, formatCalendarReminder } from "@/lib/i18n-calendar";
+import { CalendarReminderFields } from "@/components/calendar/CalendarReminderFields";
+import {
+  DEFAULT_CALENDAR_REMINDER_MINUTES,
+  eventReminderOffsets,
+  normalizeCalendarReminderOffsets,
+} from "@/lib/mail-cron-rules";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/calendario")({
@@ -41,11 +47,13 @@ export const Route = createFileRoute("/_authenticated/calendario")({
   component: CalendarPage,
 });
 
-type EventRow = Omit<CalendarEventRecord, "startsAt" | "endsAt" | "allDay" | "reminderMinutes" | "sourceUid"> & {
+type EventRow = Omit<CalendarEventRecord, "startsAt" | "endsAt" | "allDay" | "reminderMinutes" | "reminderMinutesList" | "sourceUid"> & {
   starts_at: string;
   ends_at: string | null;
   all_day: boolean;
   reminder_minutes: number | null;
+  reminder_offsets_minutes: number[] | null;
+  reminder_sent_offsets_minutes: number[];
   source_uid: string | null;
 };
 
@@ -92,9 +100,10 @@ function CalendarPage() {
   const [startsAt, setStartsAt] = useState("");
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
+  const [reminderOffsets, setReminderOffsets] = useState<number[]>([...DEFAULT_CALENDAR_REMINDER_MINUTES]);
   const [reminder, setReminder] = useState("30");
   const [reminderUnit, setReminderUnit] = useState(1);
-  const [reminderOn, setReminderOn] = useState(true);
+  const [reminderOn, setReminderOn] = useState(false);
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [importing, setImporting] = useState(false);
@@ -112,7 +121,7 @@ function CalendarPage() {
     while (true) {
       const { data, error } = await supabase
         .from("calendar_events")
-        .select("id, title, description, location, starts_at, ends_at, all_day, reminder_minutes, source_uid")
+        .select("id, title, description, location, starts_at, ends_at, all_day, reminder_minutes, reminder_offsets_minutes, reminder_sent_offsets_minutes, source_uid")
         .order("starts_at", { ascending: true })
         .order("id", { ascending: true })
         .range(from, from + 999);
@@ -151,9 +160,13 @@ function CalendarPage() {
       return;
     }
     if (!userId) return;
-    const reminderMinutes = reminderOn && reminder && Number(reminder) > 0
+    const customReminder = reminderOn && reminder && Number(reminder) > 0
       ? Math.round(Number(reminder) * reminderUnit)
       : null;
+    const reminderOffsetsToSave = normalizeCalendarReminderOffsets([
+      ...reminderOffsets,
+      ...(customReminder === null ? [] : [customReminder]),
+    ]);
     setSaving(true);
     const { error } = await supabase.from("calendar_events").insert({
       user_id: userId,
@@ -161,7 +174,8 @@ function CalendarPage() {
       description: description.trim() || null,
       location: location.trim() || null,
       starts_at: new Date(startsAt).toISOString(),
-      reminder_minutes: reminderMinutes,
+      reminder_minutes: null,
+      reminder_offsets_minutes: reminderOffsetsToSave.length > 0 ? reminderOffsetsToSave : null,
     });
     setSaving(false);
     if (error) {
@@ -172,9 +186,14 @@ function CalendarPage() {
     setStartsAt("");
     setLocation("");
     setDescription("");
+    setReminderOffsets([...DEFAULT_CALENDAR_REMINDER_MINUTES]);
+    setReminderOn(false);
     toast.success(copy.created, {
-      description: reminderMinutes
-        ? copy.reminderEmailBefore.replace("{reminder}", formatCalendarReminder(reminderMinutes, copy))
+      description: reminderOffsetsToSave.length > 0
+        ? copy.remindersSelected.replace(
+            "{reminders}",
+            reminderOffsetsToSave.map((minutes) => formatCalendarReminder(minutes, copy)).join(", "),
+          )
         : undefined,
     });
     void load();
@@ -230,7 +249,8 @@ function CalendarPage() {
         starts_at: event.startsAt,
         ends_at: event.endsAt,
         all_day: event.allDay,
-        reminder_minutes: event.reminderMinutes,
+        reminder_minutes: null,
+        reminder_offsets_minutes: event.reminderMinutes === null ? null : [event.reminderMinutes],
         source_uid: event.sourceUid,
       }));
       const { error } = await supabase.from("calendar_events").insert(batch);
@@ -268,6 +288,8 @@ function CalendarPage() {
       endsAt: event.ends_at,
       allDay: event.all_day,
       reminderMinutes: event.reminder_minutes,
+      reminderMinutesList: event.reminder_offsets_minutes
+        ?? (event.reminder_minutes === null ? [] : [event.reminder_minutes]),
       sourceUid: event.source_uid,
     }));
     const blob = new Blob([exportCalendarIcs(records)], { type: "text/calendar;charset=utf-8" });
@@ -408,8 +430,8 @@ function CalendarPage() {
                       hour: "2-digit", minute: "2-digit",
                     })}
                     {event.location ? ` · ${event.location}` : ""}
-                    {event.reminder_minutes
-                      ? ` · ${copy.reminderWord} ${formatCalendarReminder(event.reminder_minutes, copy)} ${copy.before}`
+                    {eventReminderOffsets(event).length > 0
+                      ? ` · ${copy.reminderWord} ${eventReminderOffsets(event).map((minutes) => formatCalendarReminder(minutes, copy)).join(", ")} ${copy.before}`
                       : ""}
                   </p>
                   {event.description && (
@@ -449,8 +471,9 @@ function CalendarPage() {
               <Label htmlFor="e-desc">{copy.notes}</Label>
               <Textarea id="e-desc" rows={4} value={description} onChange={(event) => setDescription(event.target.value)} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="e-rem">{copy.reminderBefore}</Label>
+            <CalendarReminderFields value={reminderOffsets} onChange={setReminderOffsets} copy={copy} disabled={saving} />
+            <div className="space-y-2 border-t border-border pt-3">
+              <Label htmlFor="e-rem" className="block">{copy.customReminder}</Label>
               {reminderOn ? (
                 <div className="flex items-center gap-2">
                   <select
