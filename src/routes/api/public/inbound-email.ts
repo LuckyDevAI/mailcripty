@@ -334,6 +334,7 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           const { classifyIncoming } = await import('@/lib/spam.server')
           verdict = await classifyIncoming({
             userId: profile.id,
+            recipient: parsed.to,
             sender: visibleFrom,
             subject,
             body: bodyText,

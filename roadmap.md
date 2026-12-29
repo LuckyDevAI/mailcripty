@@ -184,5 +184,5 @@
 ## Correzioni dal documento di sicurezza
 - [x] Policy del sito pubblico ristretta, caratteri e bandiere locali, segnalazioni CSP senza dati personali, anti-robot su recupero password e attivazione dal link protetto; provati nel browser con la policy pubblica, traduttore incluso.
 - [x] Attivazione dei domini aziendali solo dopo verifica DNS e accesso alla posta solo con abbonamenti reali.
-- [ ] Filtro antispam: decidere se il testo delle email esterne può passare dal servizio AI — attende la risposta dell'utente.
+- [x] Filtro antispam: controllo AI spento all'inizio, attivo solo con il consenso di chi riceve; dichiarato nella pagina Privacy.
 - [ ] Pubblicare il sito per attivare le correzioni online; azioni DNS (DMARC, TLS-RPT) a cura dell'utente.

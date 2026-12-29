@@ -11,6 +11,8 @@ export type MailSettings = {
   autoreply_to: string | null;
   spam_filter_enabled: boolean;
   spam_severity: "permissive" | "normal" | "strict";
+  /** Data del consenso al controllo AI; null = spento. */
+  spam_ai_consent_at: string | null;
   spam_blocklist: string[];
   spam_safelist: string[];
   reading_pane: ReadingPane;
@@ -30,6 +32,7 @@ const EMPTY: MailSettings = {
   autoreply_to: null,
   spam_filter_enabled: true,
   spam_severity: "normal",
+  spam_ai_consent_at: null,
   spam_blocklist: [],
   spam_safelist: [],
   reading_pane: "right",
@@ -45,7 +48,7 @@ export function useMailSettings(userId: string | null) {
     const { data } = await supabase
       .from("user_settings")
       .select(
-        "signature, signature_enabled, autoreply_enabled, autoreply_subject, autoreply_body, autoreply_from, autoreply_to, spam_filter_enabled, spam_severity, spam_blocklist, spam_safelist, reading_pane, trash_retention_days",
+        "signature, signature_enabled, autoreply_enabled, autoreply_subject, autoreply_body, autoreply_from, autoreply_to, spam_filter_enabled, spam_severity, spam_ai_consent_at, spam_blocklist, spam_safelist, reading_pane, trash_retention_days",
       )
       .eq("user_id", userId)
       .maybeSingle();
@@ -60,14 +63,14 @@ export function useMailSettings(userId: string | null) {
   const save = useCallback(
     async (patch: Partial<MailSettings>) => {
       if (!userId) return { error: "Utente non autenticato" };
-      const next = { ...settings, ...patch };
-      setSettings(next);
+      setSettings((current) => ({ ...current, ...patch }));
+      // Solo i campi cambiati: un'altra sezione non deve ripristinare un consenso revocato.
       const { error } = await supabase
         .from("user_settings")
-        .upsert({ user_id: userId, ...next }, { onConflict: "user_id" });
+        .upsert({ user_id: userId, ...patch }, { onConflict: "user_id" });
       return { error: error?.message ?? null };
     },
-    [userId, settings],
+    [userId],
   );
 
   return { settings, loading, save, refresh };

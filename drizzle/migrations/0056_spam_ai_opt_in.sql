@@ -1,0 +1,2 @@
+ALTER TABLE public.user_settings ADD COLUMN IF NOT EXISTS spam_ai_consent_at timestamptz;
+COMMENT ON COLUMN public.user_settings.spam_ai_consent_at IS 'Consenso al controllo AI delle email esterne; NULL = spento';

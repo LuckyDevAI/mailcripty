@@ -82,7 +82,7 @@ export async function applyFeedback(params: {
 
   const { data: msg } = await supabaseAdmin
     .from('messages')
-    .select('plain_subject, plain_body')
+    .select('plain_subject, plain_body, recipient_id, recipient_email')
     .eq('id', params.messageId)
     .maybeSingle()
   const text = `${(msg as { plain_subject?: string } | null)?.plain_subject ?? ''}\n${
@@ -102,6 +102,8 @@ export async function applyFeedback(params: {
 
   // 3) Impronta semantica dello spam confermato (richiede l'AI)
   if (params.verdict !== 'spam' || text.length <= 20) return result
+  const { spamAiAllowed } = await import('@/lib/spam-ai-consent.server')
+  if (!msg?.recipient_id || !(await spamAiAllowed(msg.recipient_id, msg.recipient_email))) return result
   try {
     const embedding = await embedText(text)
     const { data: near } = await supabaseAdmin.rpc('match_spam_signatures', {

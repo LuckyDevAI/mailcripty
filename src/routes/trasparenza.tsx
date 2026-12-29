@@ -222,8 +222,10 @@ function TransparencyPage() {
           </li>
           <li>
             <strong>Filtro antispam:</strong> la posta ordinaria in arrivo da provider esterni, che
-            non è cifrata end-to-end (punto 7), viene controllata in automatico, anche con modelli
-            di IA, al solo scopo di stabilire se è spam. Le segnalazioni «spam» e «non è spam»
+            non è cifrata end-to-end (punto 7), viene controllata da un filtro interno. Il controllo
+            aggiuntivo con modelli di IA di OpenAI e Google, tramite Lovable, è spento all'inizio e
+            parte solo se lo attivi nel Filtro antispam, al solo scopo di stabilire se
+            un'email è spam. Le segnalazioni «spam» e «non è spam»
             insegnano al filtro a riconoscere campagne simili.
           </li>
         </ul>

@@ -204,6 +204,8 @@ async function isTrustedSender(userId: string, sender: string) {
 
 export async function classifyIncoming(params: {
   userId: string
+  /** Indirizzo a cui è arrivata l'email: può essere un alias condiviso. */
+  recipient: string
   sender: string
   subject: string
   body: string
@@ -299,8 +301,10 @@ export async function classifyIncoming(params: {
   }
 
   // Livelli 3 e 4 — AI. Se il gateway è bloccato si degrada ai livelli precedenti.
+  // Solo con il consenso esplicito di chi riceve l'email.
   let embedding: number[] | null = null
-  try {
+  const { spamAiAllowed } = await import('@/lib/spam-ai-consent.server')
+  if (await spamAiAllowed(userId, params.recipient)) try {
     embedding = await embedText(`${subject}\n${body}`)
     const { data: matches } = await supabaseAdmin.rpc('match_spam_signatures', {
       query_embedding: embedding as unknown as string,

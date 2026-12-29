@@ -1889,6 +1889,7 @@ export type Database = {
           reading_pane: string
           signature: string
           signature_enabled: boolean
+          spam_ai_consent_at: string | null
           spam_blocklist: string[]
           spam_filter_enabled: boolean
           spam_safelist: string[]
@@ -1911,6 +1912,7 @@ export type Database = {
           reading_pane?: string
           signature?: string
           signature_enabled?: boolean
+          spam_ai_consent_at?: string | null
           spam_blocklist?: string[]
           spam_filter_enabled?: boolean
           spam_safelist?: string[]
@@ -1932,6 +1934,7 @@ export type Database = {
           reading_pane?: string
           signature?: string
           signature_enabled?: boolean
+          spam_ai_consent_at?: string | null
           spam_blocklist?: string[]
           spam_filter_enabled?: boolean
           spam_safelist?: string[]

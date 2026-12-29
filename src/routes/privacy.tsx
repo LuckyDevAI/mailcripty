@@ -27,6 +27,7 @@ function PrivacyPage() {
     <LegalPage pageKey="privacy"
       eyebrow="Legale"
       title="Informativa sulla privacy"
+      updated="29 dicembre 2026"
       intro="MAILCRIPTY è progettata per sapere il meno possibile su di te: i messaggi vengono cifrati sul tuo dispositivo prima di raggiungere i nostri server."
     >
       <LegalSection title="1. Titolare del trattamento">
@@ -73,6 +74,9 @@ function PrivacyPage() {
         <p>
           I dati sono ospitati presso fornitori di infrastruttura cloud che agiscono come
           responsabili del trattamento. Non vendiamo né cediamo dati personali a terzi.
+        </p>
+        <p>
+          <strong>Controllo AI dello spam (facoltativo):</strong> è spento finché non lo attivi nelle impostazioni del Filtro antispam. Se dai il consenso, mittente, oggetto e testo delle email esterne in arrivo non già riconosciute come spam, e il testo di quelle che segnali come spam, vengono inviati a modelli di <strong>OpenAI</strong> e <strong>Google</strong> tramite <strong>Lovable</strong>. Per riconoscere campagne simili conserviamo un estratto delle email classificate come spam, cancellato dopo 180 giorni senza nuovi riscontri. Le email cifrate tra account MailCripty sono escluse. Negli alias condivisi serve il consenso di tutti i partecipanti. La base giuridica è il tuo consenso, che puoi revocare in ogni momento dalle stesse impostazioni.
         </p>
         <p>
           Per la vendita degli abbonamenti a pagamento ci avvaliamo di{" "}

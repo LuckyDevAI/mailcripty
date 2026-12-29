@@ -1,17 +1,32 @@
 import { useEffect, useState } from "react";
 import { PenLine, Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { useI18n } from "@/lib/i18n";
 import { useMailSettings } from "@/hooks/useMailSettings";
 import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
 import { MailBodyText } from "@/components/mail/MailBodyText";
 import { SpamFilterPanel } from "@/spam-filter/SpamFilterPanel";
 import { useSpamFilter } from "@/spam-filter/useSpamFilter";
 import { localSpamThreshold, normalizeSpamMode, spamModeFromSwitch, type SpamMode } from "@/spam-filter/mode";
+
+const SPAM_AI_TEXT = {
+  it: {
+    label: "Controllo aggiuntivo con AI",
+    body: "Spento finché non lo attivi. Se lo attivi, mittente, oggetto e testo delle email esterne che il filtro interno non riconosce già come spam vengono inviati ai modelli di OpenAI e Google tramite Lovable. Le email cifrate tra account MailCripty non vengono mai inviate. Negli alias condivisi serve il consenso di tutti i partecipanti. Puoi spegnerlo quando vuoi. Premi «Salva impostazioni» per confermare.",
+    link: "Informativa sulla privacy",
+  },
+  en: {
+    label: "Additional AI check",
+    body: "Off until you turn it on. When on, the sender, subject and text of external emails that the internal filter has not already recognised as spam are sent to OpenAI and Google models through Lovable. Encrypted emails between MailCripty accounts are never sent. Shared aliases need the consent of every participant. You can turn it off at any time. Press “Salva impostazioni” (Save settings) to confirm.",
+    link: "Privacy policy",
+  },
+};
 
 function toList(text: string) {
   return Array.from(
@@ -250,6 +265,9 @@ export function AutoreplySection({ userId, bare }: SectionProps) {
 export function SpamFilterSection({ userId, bare, showLearningTools = false }: SectionProps & { showLearningTools?: boolean }) {
   const { settings, loading, save } = useMailSettings(userId);
   const filter = useSpamFilter(userId);
+  const { lang } = useI18n();
+  const aiText = lang === "it" ? SPAM_AI_TEXT.it : SPAM_AI_TEXT.en;
+  const [spamAi, setSpamAi] = useState(false);
   const [spamEnabled, setSpamEnabled] = useState(true);
   const [spamSeverity, setSpamSeverity] = useState<SpamMode>("normal");
   const [blocklist, setBlocklist] = useState("");
@@ -260,6 +278,7 @@ export function SpamFilterSection({ userId, bare, showLearningTools = false }: S
     if (loading) return;
     setSpamEnabled(settings.spam_filter_enabled);
     setSpamSeverity(normalizeSpamMode(settings.spam_severity));
+    setSpamAi(settings.spam_ai_consent_at !== null);
     setBlocklist((settings.spam_blocklist ?? []).join("\n"));
     setSafelist((settings.spam_safelist ?? []).join("\n"));
   }, [loading, settings]);
@@ -270,6 +289,7 @@ export function SpamFilterSection({ userId, bare, showLearningTools = false }: S
       const { error } = await save({
         spam_filter_enabled: spamEnabled,
         spam_severity: spamSeverity,
+        spam_ai_consent_at: spamAi ? (settings.spam_ai_consent_at ?? new Date().toISOString()) : null,
         spam_blocklist: toList(blocklist),
         spam_safelist: toList(safelist),
       });
@@ -299,8 +319,8 @@ export function SpamFilterSection({ userId, bare, showLearningTools = false }: S
             <Switch id="spam-enabled" checked={spamEnabled} disabled={loading || saving} onCheckedChange={setSpamEnabled} />
             <Label htmlFor="spam-enabled">Attiva il filtro antispam</Label>
           </div>
-          <div className="flex items-center gap-3" role="group" aria-label="Modalità A.I.">
-            <span className="text-sm font-medium">Modalità A.I.</span>
+          <div className="flex items-center gap-3" role="group" aria-label="Sensibilità">
+            <span className="text-sm font-medium">Sensibilità</span>
             <span className={`text-sm ${spamSeverity === "normal" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>Normale</span>
             <Switch
               id="spam-strong"
@@ -310,6 +330,23 @@ export function SpamFilterSection({ userId, bare, showLearningTools = false }: S
               onCheckedChange={(strong) => setSpamSeverity(spamModeFromSwitch(strong))}
             />
             <Label htmlFor="spam-strong" className={spamSeverity === "strict" ? "font-semibold text-foreground" : "text-muted-foreground"}>Forte</Label>
+          </div>
+        </div>
+        <div className="flex items-start gap-3 border-b border-border pb-4">
+          <Switch
+            id="spam-ai"
+            className="shrink-0"
+            aria-describedby="spam-ai-info"
+            checked={spamAi}
+            disabled={loading || saving || !spamEnabled}
+            onCheckedChange={setSpamAi}
+          />
+          <div className="min-w-0 space-y-1">
+            <Label htmlFor="spam-ai">{aiText.label}</Label>
+            <p id="spam-ai-info" className="text-xs leading-relaxed text-muted-foreground">
+              {aiText.body}{" "}
+              <Link to="/privacy" className="underline">{aiText.link}</Link>
+            </p>
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
