@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useFolders } from "@/hooks/useFolders";
 import { useRulesText } from "@/lib/i18n-rules";
-import { applyRules, effectToUpdate, ruleHasCondition, type MailRule, type MailRuleAction } from "@/lib/mail-rules";
+import { applyRules, effectToUpdate, ruleHasCondition, rulesForOwnedFolders, type MailRule, type MailRuleAction } from "@/lib/mail-rules";
 
 const EMPTY: Omit<MailRule, "id"> = {
   name: "", enabled: true, from_contains: "", to_contains: "", subject_contains: "", body_contains: "",
@@ -65,7 +65,7 @@ export function MailRulesSection({
     const now = new Date().toISOString();
     let count = 0;
     for (const m of data ?? []) {
-      const effect = applyRules([rule], {
+      const effect = applyRules(rulesForOwnedFolders([rule], new Set(folders.map(f => f.id))), {
         from: m.sender_email ?? "", to: m.recipient_email ?? "", subject: m.plain_subject ?? "",
         body: m.plain_body ?? "", hasAttachments: m.has_attachments,
       });

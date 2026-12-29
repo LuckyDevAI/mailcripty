@@ -186,3 +186,12 @@
 - [x] Attivazione dei domini aziendali solo dopo verifica DNS e accesso alla posta solo con abbonamenti reali.
 - [x] Filtro antispam: controllo AI spento all'inizio, attivo solo con il consenso di chi riceve; dichiarato nella pagina Privacy.
 - [ ] Pubblicare il sito per attivare le correzioni online; azioni DNS (DMARC, TLS-RPT) a cura dell'utente.
+
+## Scansione selezionata del 29 dicembre: accessi alla posta
+- [x] Proteggere allegati, quote, posta programmata, appartenenza e proprietà aziendale, chiavi personali, motivazioni di eliminazione e cartelle delle regole; 8 problemi raggruppati risolti, nessun altro rilievo modificato o ignorato.
+- [x] Verificare caricamento/download/anteprima/inoltro/immagini incorporate tramite lettori condivisi, regole in ricezione e applicazione manuale, elenco admin e MailManager, ricerca membri e chiavi dei link sicuri; controllati i percorsi interessati senza cambiare messaggi già inviati.
+- [x] 20 test automatici superati; prove transazionali sul database annullate (divieti e operazioni ammesse, copia del destinatario intatta), pannello admin verificato nel browser con account temporaneo e dopo ricarica; ruolo temporaneo rimosso. Build OK, revisione indipendente senza rilievi critici/alti.
+- [ ] Decidere l'assegnazione di nuovi indirizzi aziendali: riservarla agli amministratori della piattaforma oppure mantenere il potere degli amministratori aziendali; attende conferma prima di limitare una funzione esistente.
+- [ ] Decidere l'approvazione delle segnalazioni prima dell'apprendimento antispam condiviso; attende conferma, nessuna cancellazione delle 51 impronte esistenti.
+- [ ] Decidere una protezione aggiuntiva verificabile dello sblocco per lettura/esportazione della posta non cifrata e invio chat; attende conferma per un cambiamento del modello di accesso, senza inviare Master Password o chiavi private al server.
+- [ ] Pubblicare le modifiche applicative: le restrizioni dei dati sono già attive in Lovable Cloud, il nuovo elenco amministrativo e i controlli applicativi attendono pubblicazione.

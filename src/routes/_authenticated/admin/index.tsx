@@ -19,7 +19,7 @@ import { SharedAliasesSection } from "@/components/admin/SharedAliasesSection";
 import { UserAdminActions } from "@/components/admin/UserAdminActions";
 import { AdminAuditSection } from "@/components/admin/AdminAuditSection";
 import { useServerFn } from "@tanstack/react-start";
-import { adminInviteUser, adminSetPlan, adminSetRole, adminSuspendedIds } from "@/lib/admin-users.functions";
+import { adminInviteUser, adminSetPlan, adminSetRole, adminSuspendedIds, adminProfileDirectory } from "@/lib/admin-users.functions";
 import { Download, UserPlus } from "lucide-react";
 
 type RoleKind = "user" | "manager" | "admin";
@@ -86,6 +86,7 @@ function AdminPage() {
   const setRoleFn = useServerFn(adminSetRole);
   const inviteFn = useServerFn(adminInviteUser);
   const suspendedFn = useServerFn(adminSuspendedIds);
+  const directoryFn = useServerFn(adminProfileDirectory);
 
   const load = useCallback(async () => {
     const { data: sess } = await supabase.auth.getSession();
@@ -104,9 +105,17 @@ function AdminPage() {
       return;
     }
 
-    const [{ data: profiles }, { data: plans }, { data: roles }, { data: logs }] =
+    const profiles: { id: string; email: string; created_at: string }[] = [];
+    let after: string | null = null;
+    while (true) {
+      const page = await directoryFn({ data: { after } });
+      if (!page.profiles.length) break;
+      profiles.push(...page.profiles);
+      after = page.profiles[page.profiles.length - 1]!.id;
+    }
+    profiles.sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const [{ data: plans }, { data: roles }, { data: logs }] =
       await Promise.all([
-        supabase.from("profiles").select("id, email, created_at").order("created_at"),
         supabase.from("user_plans").select("user_id, plan, expires_at"),
         supabase.from("user_roles").select("user_id, role"),
         supabase
@@ -148,7 +157,7 @@ function AdminPage() {
       }),
     );
     setLoading(false);
-  }, [suspendedFn]);
+  }, [suspendedFn, directoryFn]);
 
   useEffect(() => {
     void load();

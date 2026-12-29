@@ -354,8 +354,11 @@ export const Route = createFileRoute('/api/public/inbound-email')({
             .eq('enabled', true)
             .order('created_at', { ascending: true })
           if (rules && rules.length > 0) {
-            const { applyRules, effectToUpdate } = await import('@/lib/mail-rules')
-            const effect = applyRules(rules as never, {
+            const { applyRules, effectToUpdate, rulesForOwnedFolders } = await import('@/lib/mail-rules')
+            const { data: folders, error: foldersError } = await supabaseAdmin.from('mail_folders').select('id').eq('user_id', profile.id)
+            if (foldersError) throw new Error('Cartelle non disponibili')
+            const safeRules = rulesForOwnedFolders(rules as never, new Set((folders ?? []).map(f => f.id)))
+            const effect = applyRules(safeRules, {
               from: visibleFrom,
               to: parsed.to,
               subject,

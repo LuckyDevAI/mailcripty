@@ -85,7 +85,9 @@ export const getMyOrganizations = createServerFn({ method: 'GET' })
 
     const emails = new Map<string, string>()
     if (members?.length) {
-      const { data: profiles } = await supabase
+      // Memberships and visible colleagues above were checked with caller RLS.
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const { data: profiles } = await supabaseAdmin
         .from('profiles')
         .select('id, email')
         .in('id', members.map((m: { user_id: string }) => m.user_id))
@@ -148,7 +150,8 @@ export const addOrgMember = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     await assertOrgAdmin(context as never as Ctx, data.orgId)
     const supabase = (context as never as Ctx).supabase
-    const { data: profile } = await supabase
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: profile } = await supabaseAdmin
       .from('profiles')
       .select('id')
       .eq('email', data.email)

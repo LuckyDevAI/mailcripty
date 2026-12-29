@@ -29,6 +29,19 @@ async function audit(admin: any, ctx: Ctx, targetId: string | null, action: stri
 
 const uid = z.string().uuid()
 
+/** Administrative directory: never return private key material. */
+export const adminProfileDirectory = createServerFn({ method: 'GET' })
+  .middleware([requireActiveAccount])
+  .inputValidator((d: unknown) => z.object({ after: z.string().uuid().nullable() }).parse(d))
+  .handler(async ({ data, context }): Promise<{ profiles: { id: string; email: string; created_at: string }[] }> => {
+    const admin = await assertAdmin(context as never)
+    let query = admin.from('profiles').select('id, email, created_at').order('id').limit(500)
+    if (data.after) query = query.gt('id', data.after)
+    const { data: profiles, error } = await query
+    if (error) throw new Error('Elenco utenti non disponibile')
+    return { profiles: profiles ?? [] }
+  })
+
 /** Stato di sospensione di tutti gli account (solo admin). */
 export const adminSuspendedIds = createServerFn({ method: 'GET' })
   .middleware([requireActiveAccount])

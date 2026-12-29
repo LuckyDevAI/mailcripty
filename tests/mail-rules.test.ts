@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyRules, type MailRule } from "../src/lib/mail-rules";
+import { applyRules, rulesForOwnedFolders, type MailRule } from "../src/lib/mail-rules";
 
 const base: MailRule = {
   id: "r", name: "", enabled: true, from_contains: "", to_contains: "", subject_contains: "",
@@ -9,6 +9,14 @@ const base: MailRule = {
 const mail = { from: "noreply-dmarc@google.com", to: "me@mailcripty.com", subject: "Report domain: x", body: "Fattura n. 12", hasAttachments: true };
 
 describe("regole automatiche", () => {
+  it("non sposta la posta nelle cartelle altrui, ma conserva le altre azioni", () => {
+    const rule = { ...base, from_contains: "google.com", action: "folder" as const, folder_id: "foreign", mark_read: true };
+    expect(applyRules(rulesForOwnedFolders([rule], new Set(["own"])), mail)).toMatchObject({ folderId: null, markRead: true });
+  });
+  it("conserva gli spostamenti nelle cartelle del titolare", () => {
+    const rule = { ...base, from_contains: "google.com", action: "folder" as const, folder_id: "own" };
+    expect(applyRules(rulesForOwnedFolders([rule], new Set(["own"])), mail)?.folderId).toBe("own");
+  });
   it("mittente contiene -> archivia", () => {
     expect(applyRules([{ ...base, from_contains: "google.com" }], mail)?.archived).toBe(true);
   });

@@ -442,6 +442,20 @@
       "when": 1798583820749,
       "tag": "0062_keep_recipient_mail_on_sender_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798588320860,
+      "tag": "0063_restrict_selected_mail_and_organization_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798588428190,
+      "tag": "0064_order_attachment_authorization_checks",
+      "breakpoints": true
     }
   ]
 }

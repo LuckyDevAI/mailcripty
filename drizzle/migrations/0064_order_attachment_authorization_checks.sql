@@ -1,0 +1,2 @@
+ALTER TRIGGER attachments_validate_message ON public.attachments RENAME TO attachments_a_validate_message;
+ALTER POLICY hide_unsent_recipient_mail ON public.messages USING (sender_id=(SELECT auth.uid()) OR status='sent');

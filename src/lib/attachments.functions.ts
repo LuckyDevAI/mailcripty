@@ -19,8 +19,8 @@ export const uploadS3Attachment = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     const m = data.metadata
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: message, error } = await supabaseAdmin.from('messages').select('sender_id,recipient_id,status,thread_id,sender_email,recipient_email,created_at').eq('id', m.messageId).single()
-    if (error || !message || message.recipient_id !== m.recipientId || !['sent','scheduled','draft'].includes(message.status)) throw new Error('Messaggio non autorizzato')
+    const { data: message, error } = await supabaseAdmin.from('messages').select('sender_id,recipient_id,status,thread_id,sender_email,recipient_email,created_at,sender_purged_at').eq('id', m.messageId).single()
+    if (error || !message || message.sender_purged_at || message.recipient_id !== m.recipientId || !['sent','scheduled','draft'].includes(message.status)) throw new Error('Messaggio non autorizzato')
     if (message.sender_id !== context.userId) throw new Error('Messaggio non autorizzato')
     const { count, error: countError } = await supabaseAdmin.from('attachments').select('id', { count: 'exact', head: true }).eq('message_id', m.messageId)
     if (countError || (count ?? 0) >= 10) throw new Error('Limite allegati raggiunto')

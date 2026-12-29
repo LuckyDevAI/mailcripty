@@ -25,6 +25,13 @@ export type RuleMail = {
   hasAttachments: boolean;
 };
 
+/** Old rules may reference a foreign/deleted folder: retain only safe actions. */
+export function rulesForOwnedFolders(rules: MailRule[], folderIds: ReadonlySet<string>): MailRule[] {
+  return rules.map((rule) => rule.folder_id && !folderIds.has(rule.folder_id)
+    ? { ...rule, folder_id: null, action: rule.action === "folder" ? "none" : rule.action }
+    : rule);
+}
+
 /** Più termini separati da virgola valgono come "uno qualsiasi". */
 function containsAny(haystack: string, needle: string) {
   const terms = needle
