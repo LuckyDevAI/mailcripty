@@ -8,10 +8,13 @@ import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 const securityHeadersMiddleware = createMiddleware().server(async ({ next, request }) => {
   const response = await next();
   if (new URL(request.url).pathname.startsWith("/lovable/")) return response;
-  const isDev = process.env["NODE_ENV"] !== "production";
+  const context = {
+    isDev: process.env["NODE_ENV"] !== "production",
+    host: request.headers.get("x-forwarded-host") ?? new URL(request.url).host,
+  };
   const res = response as unknown as { response?: Response };
-  if (res.response instanceof Response) applySecurityHeaders(res.response, isDev);
-  else if (response instanceof Response) applySecurityHeaders(response, isDev);
+  if (res.response instanceof Response) applySecurityHeaders(res.response, context);
+  else if (response instanceof Response) applySecurityHeaders(response, context);
   return response;
 });
 

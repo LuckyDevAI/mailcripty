@@ -144,10 +144,17 @@ export const requestPasswordReset = createServerFn({ method: 'POST' })
       .object({
         address: z.string().trim().toLowerCase().email().max(255),
         origin: z.string().url().max(255),
+        token: z.string().max(4096).optional(),
       })
       .parse(data),
   )
   .handler(async ({ data }) => {
+    // Anti-robot prima di ogni ricerca: l'esito non dipende dall'indirizzo.
+    const { verifyTurnstile, clientIpFrom } = await import('@/lib/turnstile.server')
+    const { getRequest } = await import('@tanstack/react-start/server')
+    const request = getRequest()
+    const verdict = await verifyTurnstile(data.token, clientIpFrom(request), request.headers.get('host'))
+    if (!verdict.ok) return { ok: false as const }
     let email = data.address
     if (isMailCriptyAddress(email)) {
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server')

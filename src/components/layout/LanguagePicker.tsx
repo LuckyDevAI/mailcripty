@@ -26,7 +26,7 @@ function Flag({ code, className = "h-3 w-5" }: { code: string; className?: strin
   }
   return (
     <img
-      src={`https://flagcdn.com/w40/${country}.png`}
+      src={`/flags/${country}.svg`}
       alt=""
       aria-hidden
       loading="lazy"

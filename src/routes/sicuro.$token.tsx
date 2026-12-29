@@ -13,6 +13,9 @@ import { MailBodyText } from "@/components/mail/MailBodyText";
 import { HandleField, type HandleStatus } from "@/components/auth/HandleField";
 import { useSiteEdition } from "@/lib/site-edition-context";
 import { PasswordField } from "@/components/auth/PasswordField";
+import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
+import { verifySignupChallenge } from "@/lib/signup-guard.functions";
+import { TURNSTILE_ENABLED, resetTurnstile } from "@/lib/turnstile";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -89,6 +92,8 @@ function SecureMailbox() {
   // Attivazione dashboard ospite
   const [showActivate, setShowActivate] = useState(false);
   const [handle, setHandle] = useState("");
+  const [humanToken, setHumanToken] = useState("");
+  const humanWidget = useRef<string | null>(null);
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [password, setPassword] = useState("");
   const [master, setMaster] = useState("");
@@ -227,6 +232,14 @@ function SecureMailbox() {
     }
     setBusy(true);
     try {
+      const check = await verifySignupChallenge({ data: { token: humanToken } }).catch(() => null);
+      // Ogni gettone vale una volta sola.
+      setHumanToken("");
+      resetTurnstile(humanWidget.current);
+      if (!check?.ok) {
+        toast.error(t("contact.captcha"));
+        return;
+      }
       const email = handle + SIGNUP_MAIL_DOMAIN;
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -405,7 +418,8 @@ function SecureMailbox() {
                       />
                       <p className="mt-1 text-xs text-muted-foreground">{t("secure.masterHint")}</p>
                     </div>
-                    <Button variant="gold" onClick={handleActivate} disabled={busy}>
+                    <TurnstileWidget onToken={setHumanToken} onWidget={(id) => (humanWidget.current = id)} />
+                    <Button variant="gold" onClick={handleActivate} disabled={busy || (TURNSTILE_ENABLED && !humanToken)}>
                       {t("secure.activateConfirmCta")}
                     </Button>
                   </div>

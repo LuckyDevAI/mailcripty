@@ -62,6 +62,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
 import { Route as ApiPublicCccMonitorRouteImport } from './routes/api/public/ccc-monitor'
 import { Route as ApiPublicCryptoSourceRouteImport } from './routes/api/public/crypto-source'
+import { Route as ApiPublicCspReportRouteImport } from './routes/api/public/csp-report'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
@@ -344,6 +345,11 @@ const ApiPublicCryptoSourceRoute = ApiPublicCryptoSourceRouteImport.update({
   path: '/api/public/crypto-source',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCspReportRoute = ApiPublicCspReportRouteImport.update({
+  id: '/api/public/csp-report',
+  path: '/api/public/csp-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
   id: '/api/public/desktop-version',
   path: '/api/public/desktop-version',
@@ -460,6 +466,7 @@ export interface FileRoutesByFullPath {
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
+  '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -526,6 +533,7 @@ export interface FileRoutesByTo {
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
+  '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -594,6 +602,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
   '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
+  '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
@@ -662,6 +671,7 @@ export interface FileRouteTypes {
     | '/admin/versioni'
     | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
+    | '/api/public/csp-report'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -728,6 +738,7 @@ export interface FileRouteTypes {
     | '/admin/versioni'
     | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
+    | '/api/public/csp-report'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -795,6 +806,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/versioni'
     | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
+    | '/api/public/csp-report'
     | '/api/public/desktop-version'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
@@ -852,6 +864,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OpenpgpkeySplatRoute: typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   ApiPublicCccMonitorRoute: typeof ApiPublicCccMonitorRoute
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
+  ApiPublicCspReportRoute: typeof ApiPublicCspReportRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
@@ -1239,6 +1252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCryptoSourceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/csp-report': {
+      id: '/api/public/csp-report'
+      path: '/api/public/csp-report'
+      fullPath: '/api/public/csp-report'
+      preLoaderRoute: typeof ApiPublicCspReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/desktop-version': {
       id: '/api/public/desktop-version'
       path: '/api/public/desktop-version'
@@ -1404,6 +1424,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OpenpgpkeySplatRoute,
   ApiPublicCccMonitorRoute: ApiPublicCccMonitorRoute,
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
+  ApiPublicCspReportRoute: ApiPublicCspReportRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,

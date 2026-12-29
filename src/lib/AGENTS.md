@@ -42,3 +42,6 @@
 - Vault blobs carry their KDF version and parameters, validated in the client and bound as AAD; unlock sites pass the stored blob whole and re-wrap through `rewrapPrivateKey`/`changeVaultPassword`, because the unlocked private key is non-extractable.
 - Old-format blobs migrate only through `unlockVaultKey`, which verifies the new blob and replaces only the one it just opened, so a concurrent password change is never overwritten.
 - Message envelopes are written as v2 with the recipient `keyId` bound as AAD; every writer stores it (`key_id`/`sender_key_id`) and every reader rebuilds the envelope through `messageEnvelope`, because a v2 envelope without its keyId is unreadable while rows without one stay three-field.
+
+## Browser security policy
+- Build the CSP per request host in `src/lib/security-headers.ts`: public sites allow only the exact backend, payments, Turnstile and the pinned translation engine, while editor origins stay on previews only; serve fonts and flags from the app and keep `img-src https:` because the consent-gated mail iframe inherits it.

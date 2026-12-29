@@ -180,3 +180,9 @@
 - [x] Controllo CCC ogni giovedì alle 08:15 UTC (09:15 Italia in inverno, 10:15 in estate), archivio delle sole novità e riepilogo riservato nel pannello amministratore.
 - [x] Feed reale verificato: 20 notizie iniziali escluse, controlli ripetuti senza duplicati; accessi anonimi rifiutati, riepilogo e aggiornamento verificati nell’account amministratore a 1280/449 px, revisione senza rilievi.
 - [ ] Pubblicare il sito per rendere disponibile il nuovo controllo settimanale al pianificatore; prima esecuzione automatica del giovedì non ancora osservata.
+
+## Correzioni dal documento di sicurezza
+- [x] Policy del sito pubblico ristretta, caratteri e bandiere locali, segnalazioni CSP senza dati personali, anti-robot su recupero password e attivazione dal link protetto; provati nel browser con la policy pubblica, traduttore incluso.
+- [x] Attivazione dei domini aziendali solo dopo verifica DNS e accesso alla posta solo con abbonamenti reali.
+- [ ] Filtro antispam: decidere se il testo delle email esterne può passare dal servizio AI — attende la risposta dell'utente.
+- [ ] Pubblicare il sito per attivare le correzioni online; azioni DNS (DMARC, TLS-RPT) a cura dell'utente.
