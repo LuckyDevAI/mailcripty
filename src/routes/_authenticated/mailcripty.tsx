@@ -1,5 +1,5 @@
 import { BLOCKED_ATTACHMENT_MESSAGE, isBlockedAttachment } from "@/lib/attachment-policy";
-import { getSharedAliasPeers, storeSharedSentCopies, getSharedAliasDeliveryTargets, sendSharedAliasEncryptedMessage } from "@/lib/shared-aliases.functions";
+import { getSharedAliasPeers, storeSharedSentCopies, getSharedAliasDeliveryKey, sendSharedAliasEncryptedMessage } from "@/lib/shared-aliases.functions";
 import { scheduledHoldLabel } from "@/lib/mail-cron-rules";
 import { TrialGateBanner } from "@/components/mail/TrialGateBanner";
 import { RecipientInput } from "@/components/mail/RecipientInput";
@@ -32,6 +32,7 @@ import {
   type EncryptedMessage,
 } from "@/lib/crypto";
 import { unlockVaultKey } from "@/lib/vault-unlock";
+import { ensureSharedAliasKeys, withSharedKeys } from "@/lib/shared-alias-keys";
 import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import {
   Archive,
@@ -321,7 +322,7 @@ function MailPage() {
   const listSenders = useServerFn(listMySenderAddresses);
   const sharedPeers = useServerFn(getSharedAliasPeers);
   const storeSharedCopies = useServerFn(storeSharedSentCopies);
-  const sharedDeliveryTargets = useServerFn(getSharedAliasDeliveryTargets);
+  const sharedDeliveryKey = useServerFn(getSharedAliasDeliveryKey);
   const sendSharedEncrypted = useServerFn(sendSharedAliasEncryptedMessage);
   const isExternalRecipient = Boolean(
     to.trim() && to.includes("@") && !isMailCriptyAddress(to),
@@ -392,6 +393,13 @@ function MailPage() {
     setProfile((data as Profile | null) ?? null);
     setLoadingProfile(false);
   }, [refreshSenders]);
+
+  // Il titolare di alias condivisi prepara le chiavi mancanti o superate all'apertura della posta.
+  const hasKeys = Boolean(profile?.public_key_jwk);
+  useEffect(() => {
+    if (!userId || !hasKeys) return;
+    ensureSharedAliasKeys().catch((e) => console.warn("Chiavi degli alias condivisi non aggiornate", e));
+  }, [userId, hasKeys]);
 
   // Reindicizza gli indirizzi: al rientro nella pagina, ogni giorno e quando
   // viene aggiunto un alias (evento "mailcripty:addresses-changed").
@@ -1040,21 +1048,23 @@ function MailPage() {
       if (!userId) throw new Error("Accedi prima di inviare");
 
       const payload = JSON.stringify({ subject, body: finalBody });
-      const { targets } = await sharedDeliveryTargets({ data: { address: recipientAddress } });
-      const forRecipient = await encryptMessage(payload, recipient.public_key_jwk);
+      const alias = await sharedDeliveryKey({ data: { address: recipientAddress } });
+      if (alias.shared && !alias.publicKeyJwk) {
+        throw new Error("L'alias non è ancora pronto a ricevere messaggi cifrati. Riprova più tardi.");
+      }
+      // Per un alias condiviso si cifra una sola volta, con la chiave dell'alias.
+      const recipientKeyJwk = alias.publicKeyJwk ?? recipient.public_key_jwk;
+      const forRecipient = await encryptMessage(payload, recipientKeyJwk);
       const forSender = profile?.public_key_jwk
         ? await encryptMessage(payload, profile.public_key_jwk)
         : null;
 
-      const sharedResult = targets.length > 0
+      const sharedResult = alias.shared
         ? await sendSharedEncrypted({ data: {
             address: recipientAddress,
             ...(fromAddress ? { from: fromAddress } : {}),
             senderBlob: forSender,
-            copies: await Promise.all(targets.map(async (t) => ({
-              userId: t.id, publicKeyJwk: t.public_key_jwk,
-              blob: await encryptMessage(payload, t.public_key_jwk),
-            }))),
+            aliasBlob: forRecipient,
             scheduledAt: scheduleIso,
             inReplyTo: replyTo?.id ?? null,
             threadId: replyTo?.threadId ?? null,
@@ -1116,16 +1126,12 @@ function MailPage() {
       }
 
       for (const file of files) {
-        const deliveries = sharedResult?.deliveries ?? [{ messageId, recipientId: recipient.id }];
-        for (const delivery of deliveries) {
-          const key = targets.find((t) => t.id === delivery.recipientId)?.public_key_jwk ?? recipient.public_key_jwk;
-          const { error: upError } = await uploadEncryptedAttachment({
-            file, userId, messageId: delivery.messageId,
-            recipientId: delivery.recipientId, recipientPublicKeyJwk: key,
-            senderPublicKeyJwk: profile?.public_key_jwk ?? null,
-          });
-          if (upError) toast.error(`Allegato "${file.name}" non caricato`, { description: upError });
-        }
+        const { error: upError } = await uploadEncryptedAttachment({
+          file, userId, messageId,
+          recipientId: recipient.id, recipientPublicKeyJwk: recipientKeyJwk,
+          senderPublicKeyJwk: profile?.public_key_jwk ?? null,
+        });
+        if (upError) toast.error(`Allegato "${file.name}" non caricato`, { description: upError });
       }
 
       resetComposer();
@@ -1146,7 +1152,8 @@ function MailPage() {
 
   const decryptRow = useCallback(
     async (row: MessageRow): Promise<{ subject: string; body: string } | null> => {
-      if (!privateKeyRef.current) return null;
+      const pk = privateKeyRef.current;
+      if (!pk) return null;
       const isMine = row.sender_id === userId && row.recipient_id !== userId;
       const envelope: EncryptedMessage | null = isMine
         ? row.sender_ciphertext && row.sender_iv && row.sender_encrypted_aes_key
@@ -1157,7 +1164,7 @@ function MailPage() {
           : null;
       if (!envelope) return null;
       try {
-        return JSON.parse(await decryptMessage(envelope, privateKeyRef.current)) as {
+        return JSON.parse(await withSharedKeys(pk, () => decryptMessage(envelope, pk))) as {
           subject: string;
           body: string;
         };

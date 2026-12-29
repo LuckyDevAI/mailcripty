@@ -5,7 +5,8 @@
 
 ## Shared aliases
 - Share an alias by assigning its owner row to approved managers; inbound delivery and sent replies are stored as one per-member copy encrypted with each member's key, so sharing never exposes another user's private key.
-- Internal shared-alias delivery discovers exact-address public keys and atomically stores browser-encrypted copies after revalidating membership, keys and sender; inbox-only peer rows avoid duplicate Sent items and carry their own attachments and schedule.
+- Internal mail to a shared alias is encrypted once with a per-alias key; senders get only that public key, the server fans out the copies, and peer attachment rows belong to the recipient, so membership never reaches senders.
+- The owner's browser generates a new alias key whenever members or their keys change and wraps it per member; old keys are never deleted, and readers go through `withSharedKeys`, so past mail stays readable without the server ever holding a private key.
 
 ## Admin actions
 - Route privileged admin user changes through admin-users server functions that verify the admin role and write admin_audit_log, so every change is traceable.

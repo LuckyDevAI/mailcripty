@@ -1,3 +1,4 @@
+import { parsePublicJwk } from '@/lib/crypto'
 import { canonicalMailAddress } from '@/lib/site-edition'
 
 export type SharedAliasGroup = { aliasId: string; address: string; ownerId: string; managerIds: string[] }
@@ -27,21 +28,48 @@ export function groupMembers(g: SharedAliasGroup): string[] {
   return [...new Set([g.ownerId, ...g.managerIds])]
 }
 
-/** Exact-address delivery discovery is available to senders, not only alias members. */
-export async function sharedDeliveryTargets(admin: any, address: string) {
+/** Impronta RFC 7638 della chiave, uguale a `keyId` calcolato nel browser. */
+export async function publicKeyId(publicKeyJwk: string): Promise<string> {
+  const { e, n } = parsePublicJwk(publicKeyJwk)
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ e, kty: 'RSA', n })))
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Chiavi pubbliche dei partecipanti: solo per uso interno e per il titolare, mai per chi scrive. */
+export async function groupMemberKeys(admin: any, group: SharedAliasGroup) {
+  const { data, error } = await admin.from('profiles').select('id, public_key_jwk').in('id', groupMembers(group))
+  if (error) throw new Error('Chiavi dell’alias non disponibili')
+  return (data ?? []) as { id: string; public_key_jwk: string | null }[]
+}
+
+/**
+ * Chiave attuale di un alias condiviso, valida solo se le copie corrispondono esattamente ai
+ * partecipanti di oggi e alle loro chiavi personali; altrimenti null (il titolare la rigenera).
+ */
+export async function currentAliasKey(admin: any, group: SharedAliasGroup): Promise<{ publicKeyJwk: string; keyId: string } | null> {
+  const { data: key, error } = await admin.from('shared_alias_keys').select('id, key_id, public_key_jwk')
+    .eq('alias_id', group.aliasId).order('created_at', { ascending: false }).limit(1).maybeSingle()
+  if (error) throw new Error('Chiave dell’alias non disponibile')
+  if (!key) return null
+  const { data: wraps, error: wrapError } = await admin.from('shared_alias_key_wraps').select('user_id, member_key_id').eq('alias_key_id', key.id)
+  if (wrapError) throw new Error('Chiave dell’alias non disponibile')
+  const byUser = new Map(((wraps ?? []) as { user_id: string; member_key_id: string }[]).map((w) => [w.user_id, w.member_key_id]))
+  const members = groupMembers(group)
+  const profiles = await groupMemberKeys(admin, group)
+  if (byUser.size !== members.length || profiles.length !== members.length) return null
+  for (const p of profiles) {
+    if (!p.public_key_jwk || byUser.get(p.id) !== (await publicKeyId(p.public_key_jwk))) return null
+  }
+  return { publicKeyJwk: key.public_key_jwk, keyId: key.key_id }
+}
+
+/** Gruppo e chiave per la consegna a un indirizzo esatto; il gruppo resta sul server. */
+export async function sharedDelivery(admin: any, address: string) {
   const group = await sharedAliasGroup(admin, address)
   if (!group) return null
-  const { data: resolved, error: lookupError } = await admin.rpc('lookup_recipient', { _address: address })
-  if (lookupError || resolved?.[0]?.id !== group.ownerId) throw new Error('Destinatario condiviso non disponibile')
-  const members = groupMembers(group)
-  const { data: profiles, error } = await admin.from('profiles').select('id, public_key_jwk').in('id', members)
-  if (error) throw new Error('Chiavi dei destinatari non disponibili')
-  const targets = members.map((id) => {
-    const profile = (profiles as { id: string; public_key_jwk: string | null }[] | null)?.find((p) => p.id === id)
-    if (!profile?.public_key_jwk) throw new Error('Un partecipante dell’alias non ha ancora generato le chiavi')
-    return { id, public_key_jwk: profile.public_key_jwk }
-  })
-  return { group, targets }
+  const { data: resolved, error } = await admin.rpc('lookup_recipient', { _address: address })
+  if (error || resolved?.[0]?.id !== group.ownerId) throw new Error('Destinatario condiviso non disponibile')
+  return { group, key: await currentAliasKey(admin, group) }
 }
 
 /** Alias condivisi con un manager. */

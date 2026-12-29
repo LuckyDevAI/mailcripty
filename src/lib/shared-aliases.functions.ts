@@ -103,25 +103,85 @@ export const getSharedAliasPeers = createServerFn({ method: 'POST' })
 
 const blob = z.object({ iv: z.string().max(100), ciphertext: z.string().max(2_000_000), encryptedAesKey: z.string().max(5000), keyId: envelopeKeyId })
 
-/** Only public encryption keys for the exact shared destination; no private profiles. */
-export const getSharedAliasDeliveryTargets = createServerFn({ method: 'POST' })
+/** Per chi scrive: solo la chiave pubblica dell'alias, mai chi lo legge né quanti sono. */
+export const getSharedAliasDeliveryKey = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
   .inputValidator((d: unknown) => z.object({ address: z.string().trim().toLowerCase().email() }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<{ shared: boolean; publicKeyJwk: string | null }> => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { sharedDeliveryTargets } = await import('@/lib/shared-aliases.server')
-    const delivery = await sharedDeliveryTargets(supabaseAdmin, data.address)
-    return { targets: delivery?.targets ?? [] }
+    const { sharedDelivery } = await import('@/lib/shared-aliases.server')
+    const delivery = await sharedDelivery(supabaseAdmin, data.address)
+    return { shared: Boolean(delivery), publicKeyJwk: delivery?.key?.publicKeyJwk ?? null }
   })
 
-/** Persist all encrypted inbox copies atomically; recheck recipients and sender server-side. */
+/** Alias del chiamante la cui chiave va creata o rigenerata, con i partecipanti (solo il titolare). */
+export const getSharedAliasKeyWork = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .handler(async ({ context }): Promise<{ aliases: { aliasId: string; members: { id: string; public_key_jwk: string }[] }[] }> => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { currentAliasKey, groupMemberKeys, groupMembers, sharedAliasGroup } = await import('@/lib/shared-aliases.server')
+    const { data: owned, error } = await (supabaseAdmin as any).from('shared_alias_assignments')
+      .select('user_aliases!inner(address, user_id)').eq('user_aliases.user_id', context.userId)
+    if (error) throw new Error('Condivisioni alias non disponibili')
+    const addresses = new Set(((owned ?? []) as any[]).map((r) => String(r.user_aliases.address)))
+    const aliases: { aliasId: string; members: { id: string; public_key_jwk: string }[] }[] = []
+    for (const address of addresses) {
+      const group = await sharedAliasGroup(supabaseAdmin, address)
+      if (!group || group.ownerId !== context.userId || (await currentAliasKey(supabaseAdmin, group))) continue
+      const members = (await groupMemberKeys(supabaseAdmin, group))
+        .flatMap((p) => (p.public_key_jwk ? [{ id: p.id, public_key_jwk: p.public_key_jwk }] : []))
+      // Finché un partecipante non ha creato le proprie chiavi non potrebbe leggere: si riprova dopo.
+      if (members.length === groupMembers(group).length) aliases.push({ aliasId: group.aliasId, members })
+    }
+    return { aliases }
+  })
+
+/** Salva la nuova chiave di un alias: pubblica in chiaro, privata solo cifrata per ogni partecipante. */
+export const saveSharedAliasKey = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((d: unknown) => z.object({
+    aliasId: z.string().uuid(),
+    publicKeyJwk: z.string().max(10000),
+    wraps: z.array(z.object({ userId: z.string().uuid(), blob: blob.extend({ ciphertext: z.string().max(20_000) }) })).min(2).max(100),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { groupMemberKeys, groupMembers, publicKeyId, sharedAliasGroup } = await import('@/lib/shared-aliases.server')
+    const admin = supabaseAdmin as any
+    const { data: alias } = await admin.from('user_aliases').select('address').eq('id', data.aliasId).eq('user_id', context.userId).maybeSingle()
+    const group = alias ? await sharedAliasGroup(admin, alias.address) : null
+    if (!group || group.aliasId !== data.aliasId || group.ownerId !== context.userId) throw new Error('Alias non trovato')
+    const keyId = await publicKeyId(data.publicKeyJwk)
+    const wraps = new Map(data.wraps.map((w) => [w.userId, w.blob]))
+    const profiles = await groupMemberKeys(admin, group)
+    const members = groupMembers(group)
+    let valid = data.wraps.length === members.length && wraps.size === members.length && profiles.length === members.length
+    for (const p of profiles) {
+      if (!p.public_key_jwk || wraps.get(p.id)?.keyId !== (await publicKeyId(p.public_key_jwk))) valid = false
+    }
+    if (!valid) throw new Error('I partecipanti dell’alias sono cambiati: riprova')
+    const { data: key, error } = await admin.from('shared_alias_keys')
+      .insert({ alias_id: data.aliasId, key_id: keyId, public_key_jwk: data.publicKeyJwk }).select('id').single()
+    if (error) throw new Error('Chiave dell’alias non salvata')
+    const { error: wrapError } = await admin.from('shared_alias_key_wraps').insert(data.wraps.map((w) => ({
+      alias_key_id: key.id, user_id: w.userId, member_key_id: w.blob.keyId,
+      iv: w.blob.iv, ciphertext: w.blob.ciphertext, encrypted_aes_key: w.blob.encryptedAesKey,
+    })))
+    if (wrapError) {
+      await admin.from('shared_alias_keys').delete().eq('id', key.id)
+      throw new Error('Chiave dell’alias non salvata')
+    }
+    return { ok: true }
+  })
+
+/** Salva in un'unica operazione le copie per i partecipanti; destinatari e mittente si ricontrollano qui. */
 export const sendSharedAliasEncryptedMessage = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
   .inputValidator((d: unknown) => z.object({
     address: z.string().trim().toLowerCase().email(),
     from: z.string().trim().toLowerCase().email().optional(),
     senderBlob: blob.nullable(),
-    copies: z.array(z.object({ userId: z.string().uuid(), publicKeyJwk: z.string().max(10000), blob })).min(1).max(100),
+    aliasBlob: blob,
     scheduledAt: z.string().datetime().nullable(),
     inReplyTo: z.string().uuid().nullable(),
     threadId: z.string().uuid().nullable(),
@@ -131,31 +191,28 @@ export const sendSharedAliasEncryptedMessage = createServerFn({ method: 'POST' }
     const { resolveOwnedSender } = await import('@/lib/sender-addresses.server')
     const sender = await resolveOwnedSender(context.supabase, context.userId, data.from)
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { sharedDeliveryTargets } = await import('@/lib/shared-aliases.server')
-    const delivery = await sharedDeliveryTargets(supabaseAdmin, data.address)
-    if (!delivery) throw new Error('Le condivisioni dell’alias sono cambiate: riprova')
-    const ids = new Set(data.copies.map((c) => c.userId))
-    if (ids.size !== data.copies.length || ids.size !== delivery.targets.length ||
-      delivery.targets.some((t) => !data.copies.some((c) => c.userId === t.id && c.publicKeyJwk === t.public_key_jwk))) {
-      throw new Error('I destinatari o le chiavi dell’alias sono cambiati: riprova')
+    const { groupMembers, sharedDelivery } = await import('@/lib/shared-aliases.server')
+    const delivery = await sharedDelivery(supabaseAdmin, data.address)
+    if (!delivery?.key || delivery.key.keyId !== data.aliasBlob.keyId) {
+      throw new Error('La condivisione dell’alias è cambiata: riprova')
     }
     const primaryId = crypto.randomUUID()
     const threadId = data.threadId ?? primaryId
-    const rows = data.copies.map((c) => {
-      const primary = c.userId === delivery.group.ownerId
+    const rows = groupMembers(delivery.group).map((userId) => {
+      const primary = userId === delivery.group.ownerId
       return {
         id: primary ? primaryId : crypto.randomUUID(),
-        // Only the primary row belongs in the sender's Sent folder. Peers get inbox-only rows.
+        // Solo la riga principale è nella posta inviata di chi scrive: le altre non le può vedere.
         sender_id: primary ? context.userId : null,
-        recipient_id: c.userId,
+        recipient_id: userId,
         sender_email: sender,
         recipient_email: data.address,
         direction: 'internal',
         is_encrypted: true,
-        iv: c.blob.iv,
-        ciphertext: c.blob.ciphertext,
-        encrypted_aes_key: c.blob.encryptedAesKey,
-        key_id: c.blob.keyId ?? null,
+        iv: data.aliasBlob.iv,
+        ciphertext: data.aliasBlob.ciphertext,
+        encrypted_aes_key: data.aliasBlob.encryptedAesKey,
+        key_id: data.aliasBlob.keyId,
         sender_iv: primary ? data.senderBlob?.iv ?? null : null,
         sender_ciphertext: primary ? data.senderBlob?.ciphertext ?? null : null,
         sender_encrypted_aes_key: primary ? data.senderBlob?.encryptedAesKey ?? null : null,
@@ -168,8 +225,12 @@ export const sendSharedAliasEncryptedMessage = createServerFn({ method: 'POST' }
       }
     })
     const { error } = await (supabaseAdmin as any).from('messages').insert(rows)
-    if (error) throw new Error(error.message)
-    return { id: primaryId, thread_id: threadId, deliveries: rows.map((r) => ({ messageId: r.id, recipientId: r.recipient_id })) }
+    if (error) {
+      // Il motivo può riguardare la casella di un partecipante: chi scrive non deve saperlo.
+      console.error('shared alias delivery refused', error.message)
+      throw new Error('Invio all’alias non riuscito: controlla il tuo spazio disponibile o riprova più tardi')
+    }
+    return { id: primaryId, thread_id: threadId }
   })
 
 /** Salva nella posta inviata degli altri partecipanti una copia cifrata con la loro chiave. */

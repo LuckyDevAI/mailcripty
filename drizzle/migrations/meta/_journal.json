@@ -414,6 +414,13 @@
       "when": 1798581467757,
       "tag": "0058_chat_messages_update_read_state_only",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798581633068,
+      "tag": "0059_shared_alias_delivery_keys",
+      "breakpoints": true
     }
   ]
 }

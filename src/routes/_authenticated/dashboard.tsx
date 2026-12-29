@@ -40,6 +40,7 @@ import { MAIL_DOMAINS, twinMailAddresses } from "@/lib/site-edition";
 import { useSiteEdition } from "@/lib/site-edition-context";
 
 import { decryptMessage, decryptPrivateKey, messageEnvelope, type EncryptedBlob } from "@/lib/crypto";
+import { withSharedKeys } from "@/lib/shared-alias-keys";
 import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import { readVaultSession } from "@/lib/vaultSession";
 import { formatBytes } from "@/lib/plans";
@@ -297,7 +298,7 @@ function DashboardPage() {
           : null;
       if (!envelope) return null;
       try {
-        return JSON.parse(await decryptMessage(envelope, exportKey)) as { subject: string; body: string };
+        return JSON.parse(await withSharedKeys(exportKey, () => decryptMessage(envelope, exportKey))) as { subject: string; body: string };
       } catch {
         return null;
       }

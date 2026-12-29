@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { decryptBytes, encryptBytes } from "@/lib/crypto";
 import { uploadS3Attachment } from "@/lib/attachments.functions";
+import { withSharedKeys } from "@/lib/shared-alias-keys";
 import { attachmentObjectKey } from "@/lib/attachment-storage";
 import { BLOCKED_ATTACHMENT_MESSAGE, isBlockedAttachment, looksExecutable, safeAttachmentMime } from "@/lib/attachment-policy";
 
@@ -77,7 +78,8 @@ export async function decryptAttachmentUrl(
   const data = await fetchAttachmentBlob(row);
   const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
-  const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
+  const bytes = await data.arrayBuffer();
+  const plain = await withSharedKeys(privateKey, () => decryptBytes(bytes, row.iv, wrapped, privateKey));
   return URL.createObjectURL(new Blob([plain], { type: safeAttachmentMime(row.mime_type) }));
 }
 
@@ -92,7 +94,8 @@ export async function downloadAttachment(
   const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
 
-  const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
+  const bytes = await data.arrayBuffer();
+  const plain = await withSharedKeys(privateKey, () => decryptBytes(bytes, row.iv, wrapped, privateKey));
   const url = URL.createObjectURL(new Blob([plain], { type: safeAttachmentMime(row.mime_type) }));
   const a = document.createElement("a");
   a.href = url;
@@ -116,7 +119,8 @@ export async function decryptAttachmentFile(
   const data = await fetchAttachmentBlob(row);
   const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
-  const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
+  const bytes = await data.arrayBuffer();
+  const plain = await withSharedKeys(privateKey, () => decryptBytes(bytes, row.iv, wrapped, privateKey));
   return new File([plain], row.filename, { type: safeAttachmentMime(row.mime_type) });
 }
 

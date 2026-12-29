@@ -404,6 +404,20 @@ export async function encryptMessage(
   };
 }
 
+/* Chiavi degli alias condivisi, collegate alla chiave personale che le ha aperte. */
+const linkedKeys = new WeakMap<CryptoKey, Map<string, CryptoKey>>();
+
+export const linkedKeyCount = (personalKey: CryptoKey): number => linkedKeys.get(personalKey)?.size ?? 0;
+
+/** Apre la chiave privata di un alias condiviso con quella personale e la rende usabile in lettura. */
+export async function linkSharedKey(wrapped: EncryptedMessage, personalKey: CryptoKey): Promise<void> {
+  const jwk = await decryptMessage(wrapped, personalKey);
+  const id = await keyId(publicFromPrivate(jwk));
+  const keys = linkedKeys.get(personalKey) ?? new Map<string, CryptoKey>();
+  keys.set(id, await importPrivateKey(jwk));
+  linkedKeys.set(personalKey, keys);
+}
+
 /**
  * Decifra le buste v2 (keyId del destinatario legato come AAD) e quelle a tre campi
  * dei messaggi salvati prima del nuovo formato.
@@ -425,7 +439,7 @@ export async function decryptMessage(
   }
   const rawAesKey = await subtle().decrypt(
     { name: "RSA-OAEP" },
-    privateKey,
+    (message.keyId && linkedKeys.get(privateKey)?.get(message.keyId)) || privateKey,
     b642buf(message.encryptedAesKey),
   );
   const aesKey = await subtle().importKey("raw", rawAesKey, { name: "AES-GCM" }, false, [
@@ -460,7 +474,15 @@ export async function decryptBytes(
   wrappedKey: string,
   privateKey: CryptoKey,
 ): Promise<ArrayBuffer> {
-  const rawAes = await subtle().decrypt({ name: "RSA-OAEP" }, privateKey, b642buf(wrappedKey));
+  // Gli allegati non riportano la chiave usata: prima quella personale, poi quelle degli alias.
+  let rawAes: ArrayBuffer | null = null;
+  for (const key of [privateKey, ...(linkedKeys.get(privateKey)?.values() ?? [])]) {
+    rawAes = await subtle()
+      .decrypt({ name: "RSA-OAEP" }, key, b642buf(wrappedKey))
+      .catch(() => null);
+    if (rawAes) break;
+  }
+  if (!rawAes) throw new Error("Allegato cifrato per un'altra chiave");
   const aesKey = await subtle().importKey("raw", rawAes, { name: "AES-GCM" }, false, ["decrypt"]);
   return subtle().decrypt({ name: "AES-GCM", iv: b642buf(iv) }, aesKey, bytes);
 }

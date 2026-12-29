@@ -1410,6 +1410,85 @@ export type Database = {
           },
         ]
       }
+      shared_alias_key_wraps: {
+        Row: {
+          alias_key_id: string
+          ciphertext: string
+          created_at: string
+          encrypted_aes_key: string
+          iv: string
+          member_key_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alias_key_id: string
+          ciphertext: string
+          created_at?: string
+          encrypted_aes_key: string
+          iv: string
+          member_key_id: string
+          user_id: string
+        }
+        Update: {
+          alias_key_id?: string
+          ciphertext?: string
+          created_at?: string
+          encrypted_aes_key?: string
+          iv?: string
+          member_key_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_alias_key_wraps_alias_key_id_fkey"
+            columns: ["alias_key_id"]
+            isOneToOne: false
+            referencedRelation: "shared_alias_keys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shared_alias_key_wraps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shared_alias_keys: {
+        Row: {
+          alias_id: string | null
+          created_at: string
+          id: string
+          key_id: string
+          public_key_jwk: string
+        }
+        ComputedFields: never
+        Insert: {
+          alias_id?: string | null
+          created_at?: string
+          id?: string
+          key_id: string
+          public_key_jwk: string
+        }
+        Update: {
+          alias_id?: string | null
+          created_at?: string
+          id?: string
+          key_id?: string
+          public_key_jwk?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_alias_keys_alias_id_fkey"
+            columns: ["alias_id"]
+            isOneToOne: false
+            referencedRelation: "user_aliases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spam_feedback: {
         Row: {
           created_at: string

@@ -12,6 +12,9 @@ const state = vi.hoisted(() => ({
   insert: vi.fn(),
   resolveSender: vi.fn(),
   assignmentError: null as { message: string } | null,
+  userId: '33333333-3333-4333-8333-333333333333',
+  keys: [] as Record<string, unknown>[],
+  wraps: [] as Record<string, unknown>[],
   middleware: { name: 'active-account' },
 }))
 
@@ -23,8 +26,8 @@ vi.mock('@tanstack/react-start', () => ({
       middleware(value: unknown[]) { middleware = value; return builder },
       inputValidator(value: typeof parse) { parse = value; return builder },
       handler(handler: (input: unknown) => unknown) {
-        return Object.assign(({ data }: { data: unknown }) => handler({
-          data: parse(data), context: { userId: state.sender, supabase: {} },
+        return Object.assign(({ data }: { data?: unknown } = {}) => handler({
+          data: parse(data), context: { userId: state.userId, supabase: {} },
         }), { middleware })
       },
     }
@@ -37,7 +40,31 @@ vi.mock('../src/integrations/supabase/client.server', () => ({ supabaseAdmin: {
   rpc: state.lookup,
   from(table: string) {
     if (table === 'shared_alias_assignments') return {
-      select: () => Promise.resolve({ data: state.assignments, error: state.assignmentError }),
+      select: () => Object.assign(Promise.resolve({ data: state.assignments, error: state.assignmentError }), {
+        eq: (_f: string, owner: string) => Promise.resolve({
+          data: (state.assignments as { user_aliases: { user_id: string } }[]).filter((a) => a.user_aliases.user_id === owner), error: null,
+        }),
+      }),
+    }
+    if (table === 'user_aliases') {
+      let owner = ''
+      const q = { select: () => q, eq: (f: string, v: string) => { if (f === 'user_id') owner = v; return q },
+        maybeSingle: async () => ({ data: owner === state.owner ? { address: 'support@mailcripty.com' } : null, error: null }) }
+      return q
+    }
+    if (table === 'shared_alias_keys') {
+      const q = { select: () => q, eq: () => q, order: () => q, limit: () => q,
+        maybeSingle: async () => ({ data: state.keys.at(-1) ?? null, error: null }),
+        insert: (row: Record<string, unknown>) => {
+          const saved = { id: `key-${state.keys.length}`, ...row }
+          state.keys.push(saved)
+          return { select: () => ({ single: async () => ({ data: saved, error: null }) }) }
+        } }
+      return q
+    }
+    if (table === 'shared_alias_key_wraps') return {
+      select: () => ({ eq: (_f: string, id: string) => Promise.resolve({ data: state.wraps.filter((w) => w['alias_key_id'] === id), error: null }) }),
+      insert: async (rows: Record<string, unknown>[]) => { state.wraps.push(...rows); return { error: null } },
     }
     if (table === 'profiles') return {
       select: () => ({ in: (_field: string, ids: string[]) => Promise.resolve({
@@ -49,8 +76,8 @@ vi.mock('../src/integrations/supabase/client.server', () => ({ supabaseAdmin: {
   },
 } }))
 
-import { getSharedAliasDeliveryTargets, sendSharedAliasEncryptedMessage } from '../src/lib/shared-aliases.functions'
-import { decryptMessage, encryptMessage, exportKey, generateKeyPair, messageEnvelope } from '../src/lib/crypto'
+import { getSharedAliasDeliveryKey, getSharedAliasKeyWork, saveSharedAliasKey, sendSharedAliasEncryptedMessage } from '../src/lib/shared-aliases.functions'
+import { decryptBytes, decryptMessage, encryptBytes, encryptMessage, exportKey, generateKeyPair, importPrivateKey, linkSharedKey, messageEnvelope } from '../src/lib/crypto'
 
 const address = 'support@mailcripty.eu'
 const payload = JSON.stringify({ subject: 'Risposta interna', body: 'Messaggio privato al gruppo' })
@@ -69,6 +96,9 @@ beforeAll(async () => {
 
 beforeEach(() => {
   state.rows = []
+  state.keys = []
+  state.wraps = []
+  state.userId = state.sender
   state.assignmentError = null
   state.assignments = [{ manager_id: state.manager, user_aliases: {
     id: '44444444-4444-4444-8444-444444444444', address: 'support@mailcripty.com', user_id: state.owner, is_active: true,
@@ -82,114 +112,163 @@ beforeEach(() => {
   })
 })
 
+/** Come fa il browser del titolare: nuova chiave, copia cifrata per ogni partecipante. */
+async function rotate() {
+  state.userId = state.owner
+  try {
+    const { aliases } = await getSharedAliasKeyWork()
+    for (const { aliasId, members } of aliases) {
+      const pair = await generateKeyPair()
+      const jwk = await exportKey(pair.privateKey)
+      await saveSharedAliasKey({ data: {
+        aliasId, publicKeyJwk: await exportKey(pair.publicKey),
+        wraps: await Promise.all(members.map(async (m) => ({ userId: m.id, blob: await encryptMessage(jwk, m.public_key_jwk) }))),
+      } })
+    }
+    return aliases.length
+  } finally {
+    state.userId = state.sender
+  }
+}
 async function request() {
-  const { targets } = await getSharedAliasDeliveryTargets({ data: { address } })
+  const { publicKeyJwk } = await getSharedAliasDeliveryKey({ data: { address } })
+  if (!publicKeyJwk) throw new Error('chiave non pronta')
   return {
     address,
-    senderBlob: await encryptMessage(payload, await exportKey(senderKey.publicKey)),
-    copies: await Promise.all(targets.map(async (t) => ({
-      userId: t.id, publicKeyJwk: t.public_key_jwk, blob: await encryptMessage(payload, t.public_key_jwk),
-    }))),
+    senderBlob: await encryptMessage(payload, publicKeys[2]!),
+    aliasBlob: await encryptMessage(payload, publicKeyJwk),
     scheduledAt: null, inReplyTo: null, threadId: null, hasAttachments: false,
   }
 }
+const envelopeOf = (r: Record<string, unknown>) =>
+  messageEnvelope(String(r['iv']), String(r['ciphertext']), String(r['encrypted_aes_key']), String(r['key_id'] ?? r['member_key_id']))
+/** Chiave personale del partecipante con le chiavi degli alias già collegate. */
+async function unlock(id: string, pair: CryptoKeyPair) {
+  const key = await importPrivateKey(await exportKey(pair.privateKey))
+  for (const w of state.wraps.filter((x) => x['user_id'] === id)) await linkSharedKey(envelopeOf(w), key)
+  return key
+}
 
 describe('shared alias internal encrypted delivery', () => {
-  it('lets a non-member sender discover owner and assigned manager public keys through the twin address', async () => {
-    const result = await getSharedAliasDeliveryTargets({ data: { address } })
-    expect(result.targets.map((t) => t.id)).toEqual([state.owner, state.manager])
-    expect(state.lookup).toHaveBeenCalledWith('lookup_recipient', { _address: address })
-    expect(Object.keys(result.targets[0] ?? {}).sort()).toEqual(['id', 'public_key_jwk'])
+  it('gives a sender only the alias key: no member ids, personal keys or count', async () => {
+    await rotate()
+    const result = await getSharedAliasDeliveryKey({ data: { address } })
+    expect(Object.keys(result).sort()).toEqual(['publicKeyJwk', 'shared'])
+    const text = JSON.stringify(result)
+    for (const secret of [state.owner, state.manager, ...publicKeys.map((k) => String(JSON.parse(k).n))]) expect(text).not.toContain(secret)
+    const sent = await sendSharedAliasEncryptedMessage({ data: await request() })
+    expect(Object.keys(sent).sort()).toEqual(['id', 'thread_id'])
+    expect(JSON.stringify(sent)).not.toContain(state.manager)
   })
 
-  it('delivers separately decryptable copies to both owner and manager, not the same envelope', async () => {
-    const result = await sendSharedAliasEncryptedMessage({ data: await request() })
-    expect(result.deliveries.map((d) => d.recipientId)).toEqual([state.owner, state.manager])
-    for (const [id, key] of [[state.owner, ownerKey], [state.manager, managerKey]] as const) {
-      const row = state.rows.find((r) => r['recipient_id'] === id)
-      if (!row) throw new Error('Missing recipient copy')
-      expect(row['key_id']).toMatch(/^[0-9a-f]{64}$/)
-      const encrypted = messageEnvelope(String(row['iv']), String(row['ciphertext']), String(row['encrypted_aes_key']), String(row['key_id']))
-      expect(await decryptMessage(encrypted, key.privateKey)).toBe(payload)
-      await expect(decryptMessage(encrypted, senderKey.privateKey)).rejects.toThrow()
-      expect(row['is_encrypted']).toBe(true)
+  it('lets owner and manager read message and attachment, and nobody else', async () => {
+    await rotate()
+    const data = await request()
+    await sendSharedAliasEncryptedMessage({ data })
+    const { publicKeyJwk } = await getSharedAliasDeliveryKey({ data: { address } })
+    const file = await encryptBytes(new TextEncoder().encode('file').buffer as ArrayBuffer, [publicKeyJwk!])
+    expect(state.rows.map((r) => r['recipient_id'])).toEqual([state.owner, state.manager])
+    for (const [id, pair] of [[state.owner, ownerKey], [state.manager, managerKey]] as const) {
+      const row = state.rows.find((r) => r['recipient_id'] === id)!
+      const key = await unlock(id, pair)
+      expect(await decryptMessage(envelopeOf(row), key)).toBe(payload)
+      expect(new TextDecoder().decode(await decryptBytes(file.bytes, file.iv, file.wrappedKeys[0]!, key))).toBe('file')
+      await expect(decryptMessage(envelopeOf(row), senderKey.privateKey)).rejects.toThrow()
       expect(row['plain_body']).toBeUndefined()
     }
-    expect(state.rows[0]?.['encrypted_aes_key']).not.toBe(state.rows[1]?.['encrypted_aes_key'])
     expect(state.insert).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps old mail readable after the alias key changes', async () => {
+    await rotate()
+    await sendSharedAliasEncryptedMessage({ data: await request() })
+    const old = state.rows[0]!
+    state.keys.push({ id: 'stale', key_id: 'x', public_key_jwk: publicKeys[2] })
+    expect(await rotate()).toBe(1)
+    expect(await decryptMessage(envelopeOf(old), await unlock(state.owner, ownerKey))).toBe(payload)
+  })
+
+  it('does not pass on errors about a member mailbox', async () => {
+    await rotate()
+    const data = await request()
+    state.insert.mockResolvedValue({ error: { message: 'Account sospeso o posta congelata: ricezione non consentita' } })
+    await expect(sendSharedAliasEncryptedMessage({ data })).rejects.toThrow('Invio all’alias non riuscito')
+  })
+
   it('retains one sender copy and inbox-only manager copies', async () => {
+    await rotate()
     await sendSharedAliasEncryptedMessage({ data: await request() })
     expect(state.rows.filter((r) => r['sender_id'] === state.sender)).toHaveLength(1)
-    expect(state.rows.find((r) => r['recipient_id'] === state.manager)?.['sender_id']).toBeNull()
-    expect(state.rows.find((r) => r['recipient_id'] === state.manager)?.['sender_ciphertext']).toBeNull()
+    const manager = state.rows.find((r) => r['recipient_id'] === state.manager)
+    expect(manager?.['sender_id']).toBeNull()
+    expect(manager?.['sender_ciphertext']).toBeNull()
   })
 
-  it('keeps the reply thread and original reply reference for every member', async () => {
-    const threadId = '55555555-5555-4555-8555-555555555555'
-    const inReplyTo = '66666666-6666-4666-8666-666666666666'
-    await sendSharedAliasEncryptedMessage({ data: { ...await request(), threadId, inReplyTo } })
-    expect(state.rows.map((r) => [r['thread_id'], r['in_reply_to']])).toEqual([[threadId, inReplyTo], [threadId, inReplyTo]])
-  })
-
-  it('marks every copy with the same schedule and returns a message id per attachment recipient', async () => {
-    const scheduledAt = '2026-11-22T12:00:00.000Z'
-    const result = await sendSharedAliasEncryptedMessage({ data: { ...await request(), scheduledAt, hasAttachments: true } })
-    expect(state.rows.map((r) => [r['status'], r['scheduled_at'], r['has_attachments']])).toEqual([
-      ['scheduled', scheduledAt, true], ['scheduled', scheduledAt, true],
-    ])
-    expect(new Set(result.deliveries.map((d) => d.messageId)).size).toBe(2)
-    for (const d of result.deliveries) expect(state.rows.some((r) => r['id'] === d.messageId && r['recipient_id'] === d.recipientId)).toBe(true)
+  it('applies thread, reply reference and schedule to every copy', async () => {
+    await rotate()
+    const extra = { threadId: '55555555-5555-4555-8555-555555555555', inReplyTo: '66666666-6666-4666-8666-666666666666', scheduledAt: '2026-11-22T12:00:00.000Z', hasAttachments: true }
+    await sendSharedAliasEncryptedMessage({ data: { ...await request(), ...extra } })
+    for (const r of state.rows) expect(r).toMatchObject({ thread_id: extra.threadId, in_reply_to: extra.inReplyTo, scheduled_at: extra.scheduledAt, status: 'scheduled', has_attachments: true })
   })
 
   it('does not add shared recipients to an ordinary address', async () => {
-    expect(await getSharedAliasDeliveryTargets({ data: { address: 'ordinary@mailcripty.com' } })).toEqual({ targets: [] })
+    expect(await getSharedAliasDeliveryKey({ data: { address: 'ordinary@mailcripty.com' } })).toEqual({ shared: false, publicKeyJwk: null })
   })
 
-  it('rejects omitted manager copies instead of silently delivering only to the owner', async () => {
+  it('refuses delivery until the owner renews the key after a member change', async () => {
+    await rotate()
     const data = await request()
-    data.copies = data.copies.filter((c) => c.userId === state.owner)
-    await expect(sendSharedAliasEncryptedMessage({ data })).rejects.toThrow('destinatari')
+    expect(await rotate()).toBe(0)
+    const added = '77777777-7777-4777-8777-777777777777'
+    state.profiles.push({ id: added, public_key_jwk: publicKeys[2]! })
+    state.assignments = [...state.assignments, { ...(state.assignments[0] as object), manager_id: added }]
+    expect(await getSharedAliasDeliveryKey({ data: { address } })).toEqual({ shared: true, publicKeyJwk: null })
+    await expect(sendSharedAliasEncryptedMessage({ data })).rejects.toThrow('condivisione')
     expect(state.rows).toHaveLength(0)
+    expect(await rotate()).toBe(1)
+    await expect(sendSharedAliasEncryptedMessage({ data })).rejects.toThrow('condivisione')
+    await sendSharedAliasEncryptedMessage({ data: await request() })
+    expect(state.rows).toHaveLength(3)
   })
 
-  it('rejects nonmembers and duplicate recipients before writing', async () => {
-    const data = await request()
-    const first = data.copies[0]
-    if (!first) throw new Error('Missing fixture')
-    await expect(sendSharedAliasEncryptedMessage({ data: { ...data, copies: [...data.copies, { ...first, userId: state.sender }] } })).rejects.toThrow('destinatari')
-    await expect(sendSharedAliasEncryptedMessage({ data: { ...data, copies: [first, first] } })).rejects.toThrow('destinatari')
-    expect(state.rows).toHaveLength(0)
+  it('asks for a new key when a member renews the personal one', async () => {
+    await rotate()
+    state.profiles = state.profiles.map((p) => ({ ...p, public_key_jwk: p.id === state.manager ? publicKeys[2]! : p.public_key_jwk }))
+    expect((await getSharedAliasDeliveryKey({ data: { address } })).publicKeyJwk).toBeNull()
   })
 
-  it('rechecks revoked sharing and rotated keys at send time', async () => {
-    const data = await request()
-    state.profiles = state.profiles.map((p) => ({ ...p, public_key_jwk: p.id === state.manager ? 'rotated' : p.public_key_jwk }))
-    await expect(sendSharedAliasEncryptedMessage({ data })).rejects.toThrow('chiavi')
-    state.assignments = []
-    await expect(sendSharedAliasEncryptedMessage({ data })).rejects.toThrow('condivisioni')
-    expect(state.rows).toHaveLength(0)
+  it('never reveals which member is missing keys', async () => {
+    state.profiles = state.profiles.map((p) => ({ ...p, public_key_jwk: p.id === state.manager ? null : p.public_key_jwk }))
+    expect(await rotate()).toBe(0)
+    expect(await getSharedAliasDeliveryKey({ data: { address } })).toEqual({ shared: true, publicKeyJwk: null })
   })
 
-  it('fails closed when a member has not created keys', async () => {
-    state.profiles = state.profiles.filter((p) => p.id !== state.manager)
-    await expect(getSharedAliasDeliveryTargets({ data: { address } })).rejects.toThrow('generato le chiavi')
+  it('shows members and accepts keys only from the alias owner', async () => {
+    expect(await getSharedAliasKeyWork()).toEqual({ aliases: [] })
+    const blob = await encryptMessage('x', publicKeys[0]!)
+    const data = { aliasId: '44444444-4444-4444-8444-444444444444', publicKeyJwk: publicKeys[2]!, wraps: [{ userId: state.owner, blob }, { userId: state.manager, blob }] }
+    await expect(saveSharedAliasKey({ data })).rejects.toThrow('non trovato')
+    state.userId = state.owner
+    await expect(saveSharedAliasKey({ data })).rejects.toThrow('partecipanti')
+    expect(state.keys).toHaveLength(0)
   })
 
   it('fails closed on sharing query errors or a directory ownership mismatch', async () => {
     state.assignmentError = { message: 'Unavailable' }
-    await expect(getSharedAliasDeliveryTargets({ data: { address } })).rejects.toThrow('non disponibili')
+    await expect(getSharedAliasDeliveryKey({ data: { address } })).rejects.toThrow('non disponibili')
     state.assignmentError = null
     state.lookup.mockResolvedValue({ data: [{ id: state.sender }], error: null })
-    await expect(getSharedAliasDeliveryTargets({ data: { address } })).rejects.toThrow('non disponibile')
+    await expect(getSharedAliasDeliveryKey({ data: { address } })).rejects.toThrow('non disponibile')
   })
 
   it('verifies sender ownership and active-account middleware', async () => {
+    await rotate()
+    const data = { ...await request(), from: 'forged@mailcripty.com' }
     state.resolveSender.mockRejectedValue(new Error('Mittente non autorizzato'))
-    await expect(sendSharedAliasEncryptedMessage({ data: { ...await request(), from: 'forged@mailcripty.com' } })).rejects.toThrow('non autorizzato')
+    await expect(sendSharedAliasEncryptedMessage({ data })).rejects.toThrow('non autorizzato')
     expect(state.rows).toHaveLength(0)
-    expect((sendSharedAliasEncryptedMessage as unknown as { middleware: unknown[] }).middleware).toEqual([state.middleware])
-    expect((getSharedAliasDeliveryTargets as unknown as { middleware: unknown[] }).middleware).toEqual([state.middleware])
+    for (const fn of [sendSharedAliasEncryptedMessage, getSharedAliasDeliveryKey, getSharedAliasKeyWork, saveSharedAliasKey]) {
+      expect((fn as unknown as { middleware: unknown[] }).middleware).toEqual([state.middleware])
+    }
   })
 })

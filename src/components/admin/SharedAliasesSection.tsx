@@ -11,6 +11,7 @@ import {
   type ManagerCandidate,
   type SharedAliasRow,
 } from "@/lib/shared-aliases.functions";
+import { ensureSharedAliasKeys } from "@/lib/shared-alias-keys";
 
 /** Approvazione dei Manager e assegnazione degli alias condivisi (solo admin). */
 export function SharedAliasesSection() {
@@ -54,6 +55,7 @@ export function SharedAliasesSection() {
     setBusy(u.id);
     try {
       await setManager({ data: { userId: u.id, manager: !u.isManager } });
+      if (u.isManager) await ensureSharedAliasKeys();
       toast.success(u.isManager ? `${u.email} non è più Manager` : `${u.email} è ora Manager`);
       await refresh();
     } catch (e) {
@@ -67,6 +69,7 @@ export function SharedAliasesSection() {
     setBusy(`${a.aliasId}:${managerId}`);
     try {
       await setShare({ data: { aliasId: a.aliasId, managerId, shared } });
+      await ensureSharedAliasKeys();
       await refresh();
     } catch (e) {
       toast.error("Condivisione non aggiornata", { description: e instanceof Error ? e.message : undefined });
