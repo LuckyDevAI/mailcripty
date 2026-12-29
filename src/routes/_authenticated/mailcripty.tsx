@@ -1,3 +1,4 @@
+import { BLOCKED_ATTACHMENT_MESSAGE, isBlockedAttachment } from "@/lib/attachment-policy";
 import { getSharedAliasPeers, storeSharedSentCopies, getSharedAliasDeliveryTargets, sendSharedAliasEncryptedMessage } from "@/lib/shared-aliases.functions";
 import { scheduledHoldLabel } from "@/lib/mail-cron-rules";
 import { TrialGateBanner } from "@/components/mail/TrialGateBanner";
@@ -331,7 +332,11 @@ function MailPage() {
    * Inserisce nuovi allegati: toglie i duplicati e non va oltre
    * MAX_ATTACHMENT_COUNT file. Avvisa quando qualcosa viene scartato.
    */
-  const addFiles = (incoming: File[]) => {
+  const addFiles = (candidates: File[]) => {
+    const incoming = candidates.filter((f) => !isBlockedAttachment(f.name, f.type));
+    if (incoming.length < candidates.length) {
+      toast.error("File non allegato", { description: BLOCKED_ATTACHMENT_MESSAGE });
+    }
     if (incoming.length === 0) return;
     const known = new Set(files.map((f) => `${f.name}:${f.size}`));
     const fresh = incoming.filter((f) => !known.has(`${f.name}:${f.size}`));

@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { decryptBytes, encryptBytes } from "@/lib/crypto";
 import { uploadS3Attachment } from "@/lib/attachments.functions";
 import { attachmentObjectKey } from "@/lib/attachment-storage";
+import { BLOCKED_ATTACHMENT_MESSAGE, isBlockedAttachment, looksExecutable, safeAttachmentMime } from "@/lib/attachment-policy";
 
 export const MAX_ATTACHMENTS_BYTES = 30 * 1024 * 1024;
 export const MAX_ATTACHMENT_COUNT = 10;
@@ -36,7 +37,9 @@ export async function uploadEncryptedAttachment(params: {
   if (senderPublicKeyJwk) jwks.push(senderPublicKeyJwk);
   if (jwks.length === 0) return { error: "Nessuna chiave pubblica disponibile per cifrare il file" };
 
+  if (isBlockedAttachment(file.name, file.type)) return { error: BLOCKED_ATTACHMENT_MESSAGE };
   const raw = await file.arrayBuffer();
+  if (looksExecutable(raw)) return { error: BLOCKED_ATTACHMENT_MESSAGE };
   const { bytes, iv, wrappedKeys } = await encryptBytes(raw, jwks);
   const keyForRecipient = recipientPublicKeyJwk ? (wrappedKeys[0] ?? null) : null;
   const keyForSender = senderPublicKeyJwk
@@ -75,7 +78,7 @@ export async function decryptAttachmentUrl(
   const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
   const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
-  return URL.createObjectURL(new Blob([plain], { type: row.mime_type }));
+  return URL.createObjectURL(new Blob([plain], { type: safeAttachmentMime(row.mime_type) }));
 }
 
 /** Scarica un allegato, lo decifra localmente e avvia il salvataggio del file. */
@@ -90,7 +93,7 @@ export async function downloadAttachment(
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
 
   const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
-  const url = URL.createObjectURL(new Blob([plain], { type: row.mime_type }));
+  const url = URL.createObjectURL(new Blob([plain], { type: safeAttachmentMime(row.mime_type) }));
   const a = document.createElement("a");
   a.href = url;
   a.download = row.filename;
@@ -114,7 +117,7 @@ export async function decryptAttachmentFile(
   const wrapped = row.owner_id === userId ? row.key_for_sender : row.key_for_recipient;
   if (!wrapped) throw new Error("Non hai una copia della chiave per questo allegato");
   const plain = await decryptBytes(await data.arrayBuffer(), row.iv, wrapped, privateKey);
-  return new File([plain], row.filename, { type: row.mime_type || "application/octet-stream" });
+  return new File([plain], row.filename, { type: safeAttachmentMime(row.mime_type) });
 }
 
 /** Decifra un allegato immagine in un data URL (per immagini cid: incorporate). */

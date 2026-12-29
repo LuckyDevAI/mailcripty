@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
 import { S3_ATTACHMENT_PREFIX } from '@/lib/attachment-storage'
+import { BLOCKED_ATTACHMENT_MESSAGE, isBlockedAttachment, safeAttachmentMime } from '@/lib/attachment-policy'
 
 const metadata = z.object({ messageId: z.string().uuid(), recipientId: z.string().uuid().nullable(), filename: z.string().min(1).max(255), mime: z.string().max(255), iv: z.string().max(100), keyForRecipient: z.string().max(2000).nullable(), keyForSender: z.string().max(2000).nullable() })
 export const uploadS3Attachment = createServerFn({ method: 'POST' })
@@ -10,7 +11,10 @@ export const uploadS3Attachment = createServerFn({ method: 'POST' })
     if (!(value instanceof FormData)) throw new Error('File non valido')
     const file = value.get('file')
     if (!(file instanceof Blob) || file.size < 16 || file.size > 30 * 1024 * 1024 + 16) throw new Error('Dimensione allegato non valida')
-    return { file, metadata: metadata.parse(JSON.parse(String(value.get('metadata')))) }
+    const parsed = metadata.parse(JSON.parse(String(value.get('metadata'))))
+    // I byte arrivano già cifrati: il server controlla nome e tipo dichiarato, il browser il contenuto.
+    if (isBlockedAttachment(parsed.filename, parsed.mime)) throw new Error(BLOCKED_ATTACHMENT_MESSAGE)
+    return { file, metadata: { ...parsed, mime: safeAttachmentMime(parsed.mime) } }
   })
   .handler(async ({ data, context }) => {
     const m = data.metadata

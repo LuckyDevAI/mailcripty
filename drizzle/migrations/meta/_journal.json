@@ -400,6 +400,20 @@
       "when": 1798579125795,
       "tag": "0056_spam_ai_opt_in",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1798581431159,
+      "tag": "0057_harden_suspension_revocation_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798581467757,
+      "tag": "0058_chat_messages_update_read_state_only",
+      "breakpoints": true
     }
   ]
 }

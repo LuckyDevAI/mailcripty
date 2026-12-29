@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { S3_ATTACHMENT_PREFIX, attachmentObjectKey } from '@/lib/attachment-storage'
+import { isBlockedAttachment } from '@/lib/attachment-policy'
 import PostalMime from 'postal-mime'
 import {
   decodeMailSubject,
@@ -584,10 +585,3 @@ export const Route = createFileRoute('/api/public/inbound-email')({
     },
   },
 })
-
-
-const BLOCKED_EXT = /\.(exe|scr|com|bat|cmd|pif|msi|msp|cpl|vbs|vbe|js|jse|wsf|wsh|hta|ps1|psm1|jar|lnk|reg|dll|sys|apk|app|dmg|pkg|iso|img|vhd|vhdx|chm|scf|application|gadget|msc|appx|msix)$/i
-const BLOCKED_MIME = /(x-msdownload|x-msdos-program|x-ms-installer|x-executable|x-sh|x-bat|vnd\.microsoft\.portable-executable|java-archive|x-ms-shortcut|vnd\.android\.package-archive|hta)/i
-function isBlockedAttachment(filename?: string | null, mime?: string | null) {
-  return BLOCKED_EXT.test((filename ?? '').trim()) || BLOCKED_MIME.test(mime ?? '')
-}

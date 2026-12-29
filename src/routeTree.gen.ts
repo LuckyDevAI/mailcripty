@@ -75,6 +75,7 @@ import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/publi
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiPublicDesktopDownloadPlatformFileRouteImport } from './routes/api/public/desktop-download.$platform.$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -413,6 +414,12 @@ const LovableEmailTransactionalPreviewRoute =
     path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicDesktopDownloadPlatformFileRoute =
+  ApiPublicDesktopDownloadPlatformFileRouteImport.update({
+    id: '/api/public/desktop-download/$platform/$file',
+    path: '/api/public/desktop-download/$platform/$file',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -480,6 +487,7 @@ export interface FileRoutesByFullPath {
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/desktop-download/$platform/$file': typeof ApiPublicDesktopDownloadPlatformFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -547,6 +555,7 @@ export interface FileRoutesByTo {
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/desktop-download/$platform/$file': typeof ApiPublicDesktopDownloadPlatformFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -616,6 +625,7 @@ export interface FileRoutesById {
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/public/desktop-download/$platform/$file': typeof ApiPublicDesktopDownloadPlatformFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -685,6 +695,7 @@ export interface FileRouteTypes {
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
+    | '/api/public/desktop-download/$platform/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -752,6 +763,7 @@ export interface FileRouteTypes {
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
+    | '/api/public/desktop-download/$platform/$file'
   id:
     | '__root__'
     | '/'
@@ -820,6 +832,7 @@ export interface FileRouteTypes {
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
+    | '/api/public/desktop-download/$platform/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -877,6 +890,7 @@ export interface RootRouteChildren {
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  ApiPublicDesktopDownloadPlatformFileRoute: typeof ApiPublicDesktopDownloadPlatformFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1343,6 +1357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/desktop-download/$platform/$file': {
+      id: '/api/public/desktop-download/$platform/$file'
+      path: '/api/public/desktop-download/$platform/$file'
+      fullPath: '/api/public/desktop-download/$platform/$file'
+      preLoaderRoute: typeof ApiPublicDesktopDownloadPlatformFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1437,6 +1458,8 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  ApiPublicDesktopDownloadPlatformFileRoute:
+    ApiPublicDesktopDownloadPlatformFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
