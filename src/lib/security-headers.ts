@@ -16,7 +16,7 @@ export function isPublicSiteHost(host: string | null | undefined): boolean {
 }
 
 /** Motore del traduttore locale: solo questa versione esatta, non l'intero CDN. */
-export const ONNX_RUNTIME_VERSION = "1.31.0-dev.20260914-8d85527a0";
+export const ONNX_RUNTIME_VERSION = "1.31.1";
 const ONNX_RUNTIME_SRC = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ONNX_RUNTIME_VERSION}/dist/`;
 
 export const CSP_REPORT_PATH = "/api/public/csp-report";
@@ -58,7 +58,8 @@ export function buildContentSecurityPolicy({ isDev, host }: SecurityContext): st
         ...(isDev ? ["'unsafe-eval'"] : []),
       ],
     ],
-    ["style-src", [SELF, "'unsafe-inline'"]],
+    // Il riquadro di pagamento Paddle carica il proprio foglio di stile dal suo CDN.
+    ["style-src", [SELF, "'unsafe-inline'", "https://cdn.paddle.com", "https://sandbox-cdn.paddle.com"]],
     ["font-src", [SELF, "data:"]],
     // https: serve alle immagini delle email dopo il consenso: il riquadro
     // isolato (srcdoc) eredita questa policy e la restringe con la propria.

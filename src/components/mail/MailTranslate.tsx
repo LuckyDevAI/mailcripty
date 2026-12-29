@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { MailBodyText } from "@/components/mail/MailBodyText";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { detectLang, modelFor, onModelDownload, translateSegments, translateText } from "@/lib/localTranslate";
+import { detectLang, onModelDownload, translateSegments, translateText, translationSteps } from "@/lib/localTranslate";
 import { translateMailHtml } from "@/lib/mail-html-translate";
 
 const NAMES: Record<string, string> = {
@@ -52,7 +52,7 @@ export function MailTranslateProvider({
   const target = NAMES[lang] ? lang : "it";
   const source = detectLang(text);
   const visible = text.trim().length > 0;
-  const canTranslate = source !== target && !!modelFor(source, target);
+  const canTranslate = source !== target && !!translationSteps(source, target);
 
   const [translatedText, setTranslatedText] = useState<string | null>(null);
   const [sourceHtml, setSourceHtml] = useState<string | null>(null);

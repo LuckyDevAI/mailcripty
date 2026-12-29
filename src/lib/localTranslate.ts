@@ -1,36 +1,58 @@
 // Traduttore locale: i modelli girano dentro il browser / app desktop.
 // Nessun testo lascia mai il dispositivo.
-import { splitTranslationText, restoreTranslatedPart, translateSegmentsWith } from "./translation-text";
+import { isUsableTranslation, splitTranslationText, restoreTranslatedPart, translateSegmentsWith } from "./translation-text";
 
 export type TranslateLang = "it" | "en" | "es" | "fr" | "de" | "pt" | "ru" | "zh";
 
-/** Coppie con modello dedicato leggero (ONNX quantizzato, ~35-45 MB). */
-const PAIRS: Record<string, string> = {
-  "en>it": "Xenova/opus-mt-en-it",
-  "it>en": "Xenova/opus-mt-it-en",
-  "fr>it": "Xenova/opus-mt-fr-it",
-  "es>it": "Xenova/opus-mt-es-it",
-  "de>it": "Xenova/opus-mt-de-it",
-  "fr>en": "Xenova/opus-mt-fr-en",
-  "es>en": "Xenova/opus-mt-es-en",
-  "de>en": "Xenova/opus-mt-de-en",
-  "it>es": "Xenova/opus-mt-it-es",
-  "it>fr": "Xenova/opus-mt-it-fr",
-  "it>de": "Xenova/opus-mt-it-de",
-  "en>es": "Xenova/opus-mt-en-es",
-  "en>fr": "Xenova/opus-mt-en-fr",
-  "en>de": "Xenova/opus-mt-en-de",
-  "en>pt": "Xenova/opus-mt-tc-big-en-pt",
-  "en>ru": "Xenova/opus-mt-en-ru",
-  "ru>en": "Xenova/opus-mt-ru-en",
-  "pt>en": "Xenova/opus-mt-pt-en",
-  "zh>en": "Xenova/opus-mt-zh-en",
-  "en>zh": "Xenova/opus-mt-en-zh",
+export type TranslationStep = { model: string; revision: string; prefix?: string };
+
+const opus = (name: string, revision: string, prefix?: string): TranslationStep => ({
+  model: `Xenova/opus-mt-${name}`,
+  revision,
+  ...(prefix ? { prefix } : {}),
+});
+
+/**
+ * Coppie con modello dedicato leggero (ONNX quantizzato, ~35-110 MB).
+ * Ogni modello è fissato al commit esatto: una modifica a monte non arriva mai
+ * ai nostri utenti senza un aggiornamento di questo elenco.
+ */
+const DIRECT: Record<string, TranslationStep> = {
+  "de>en": opus("de-en", "399dfd68706739fffd503f876093e455ae268a06"),
+  "en>de": opus("en-de", "1ca130c44c4c5441ef16d48aae521a424ab644f7"),
+  "en>es": opus("en-es", "4b002a4c7edd54a7ced58877258b87f7efd3f892"),
+  "en>fr": opus("en-fr", "28726206f80896b90035bd99cccd5cc1e151f916"),
+  "en>it": opus("en-it", "075406e3c8c2c30634d4a1bd8f00c21d9e162011"),
+  "en>ru": opus("en-ru", "e050376e960175e8ddc5cff85025dc8436cddd68"),
+  "en>zh": opus("en-zh", "046f55aec303cdee3e0318604406d4df20f1e8ea"),
+  "es>en": opus("es-en", "eadfd7c658a9d8929ac3b8e996b68a68e2c7d480"),
+  "es>it": opus("es-it", "596c67cda7cb919f0d67221f3a31bd7df79f19d0"),
+  "fr>en": opus("fr-en", "6b166a182780e118c997879d0ad5be4b53671644"),
+  "it>en": opus("it-en", "fd0b89b9c052adc1f2f64152f555aa17353728be"),
+  "it>es": opus("it-es", "0eba27fe6da2208231ea5e7047b0f62241ffc2bb"),
+  "it>fr": opus("it-fr", "7843e3b7137d19face19cb32e27256888d26fe84"),
+  "ru>en": opus("ru-en", "afe8c6c738ec81b6d033fd8f44f9678a639a7c67"),
+  "zh>en": opus("zh-en", "39d480d52a9ea3065a1f117adfe4dbc55de10e6f"),
+  // Il portoghese ha solo modelli multilingua; in uscita la lingua si indica nel testo.
+  "pt>en": opus("ROMANCE-en", "f60feaabe8bb435a5871e7702b25f53a01e770f8"),
+  "en>pt": opus("en-ROMANCE", "9d2ba69ac80c8e8453c3d9a1e2323a0e7b8ca3cd", ">>pt<< "),
 };
 
-export function modelFor(source: string, target: string): string | null {
-  return PAIRS[`${source}>${target}`] ?? null;
+/** Coppie senza un modello diretto pubblicato: si passa dall'inglese. */
+const VIA_ENGLISH = new Set(["fr>it", "de>it", "it>de"]);
+
+export function translationSteps(source: string, target: string): TranslationStep[] | null {
+  const pair = `${source}>${target}`;
+  const direct = DIRECT[pair];
+  if (direct) return [direct];
+  if (!VIA_ENGLISH.has(pair)) return null;
+  const first = DIRECT[`${source}>en`];
+  const second = DIRECT[`en>${target}`];
+  return first && second ? [first, second] : null;
 }
+
+/** Coppie offerte nell'app. */
+export const TRANSLATION_PAIRS = [...Object.keys(DIRECT), ...VIA_ENGLISH];
 
 const MARKERS: Record<string, RegExp[]> = {
   en: [/\b(the|and|you|your|with|this|that|for|from|have|are|we|our|is)\b/gi],
@@ -64,7 +86,6 @@ type Translator = (input: string[]) => Promise<Array<{ translation_text: string 
 
 let worker: Worker | null = null;
 let seq = 0;
-const ready = new Set<string>();
 
 function getWorker(): Worker {
   if (import.meta.env.SSR) throw new Error("Traduzione disponibile solo nel browser");
@@ -84,7 +105,7 @@ export function onModelDownload(fn: (() => void) | null) {
   downloadListener = fn;
 }
 
-function runBatch(model: string, batch: string[], onProgress?: (p: number) => void): Promise<string[]> {
+function runBatch(step: TranslationStep, batch: string[], onProgress?: (p: number) => void): Promise<string[]> {
   const w = getWorker();
   const id = ++seq;
   let downloading = false;
@@ -99,24 +120,27 @@ function runBatch(model: string, batch: string[], onProgress?: (p: number) => vo
       }
       if (d.type === "progress") return downloading ? onProgress?.(d.progress) : undefined;
       w.removeEventListener("message", handler);
-      if (d.type === "done") {
-        ready.add(model);
-        resolve(d.result);
-      } else reject(new Error(d.error));
+      if (d.type === "done") resolve(d.result);
+      else reject(new Error(d.error));
     };
     w.addEventListener("message", handler);
-    w.postMessage({ id, model, batch });
+    w.postMessage({ id, ...step, batch });
   });
 }
 
-async function loadModel(model: string, onProgress?: (percent: number) => void): Promise<Translator> {
-  return async (input: string[]) =>
-    (await runBatch(model, input, onProgress)).map((t) => ({ translation_text: t }));
-}
-
-/** True se il modello è già scaricato in questa sessione. */
-export function isModelReady(model: string): boolean {
-  return ready.has(model);
+function createTranslator(steps: TranslationStep[], onProgress?: (percent: number) => void): Translator {
+  return async (input: string[]) => {
+    let texts = input;
+    for (const [index, step] of steps.entries()) {
+      const previous = texts;
+      const output = await runBatch(step, previous, onProgress);
+      const last = index === steps.length - 1;
+      // Un passaggio intermedio non valido diventa vuoto: il controllo finale lo scarta.
+      texts = last ? output : output.map((text, i) => (isUsableTranslation(previous[i] ?? "", text) ? text : ""));
+      if (!last && texts.some((text) => !text)) return input.map(() => ({ translation_text: "" }));
+    }
+    return texts.map((text) => ({ translation_text: text }));
+  };
 }
 
 /** Traduce il testo mantenendo paragrafi, link e indirizzi email intatti. */
@@ -126,10 +150,10 @@ export async function translateText(
   target: string,
   onProgress?: (percent: number) => void,
 ): Promise<string> {
-  const model = modelFor(source, target);
-  if (!model) throw new Error("unsupported-pair");
+  const steps = translationSteps(source, target);
+  if (!steps) throw new Error("unsupported-pair");
 
-  const translator = await loadModel(model, onProgress);
+  const translator = createTranslator(steps, onProgress);
 
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
   const parts = lines.map(splitTranslationText);
@@ -170,9 +194,9 @@ export async function translateSegments(
   target: string,
   onProgress?: (percent: number) => void,
 ): Promise<string[]> {
-  const model = modelFor(source, target);
-  if (!model) throw new Error("unsupported-pair");
-  const translator = await loadModel(model, onProgress);
+  const steps = translationSteps(source, target);
+  if (!steps) throw new Error("unsupported-pair");
+  const translator = createTranslator(steps, onProgress);
   return translateSegmentsWith(segments, async (input) => {
     const result = await translator([input]);
     const first = result[0];

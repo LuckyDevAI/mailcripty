@@ -27,6 +27,11 @@ describe("Content Security Policy", () => {
   it("autorizza il backend configurato", () => {
     expect(directive(csp("mailcripty.com"), "connect-src")).toContain(new URL(import.meta.env["VITE_SUPABASE_URL"] as string).origin);
   });
+  it("autorizza lo stile del pagamento ma non i tracciatori", () => {
+    const policy = csp("mailcripty.com");
+    expect(directive(policy, "style-src")).toContain("https://cdn.paddle.com");
+    expect(policy).not.toContain("profitwell");
+  });
   it("autorizza del CDN solo il motore di traduzione installato", () => {
     const require = createRequire(import.meta.url);
     const dist = require.resolve("onnxruntime-web");

@@ -1,3 +1,4 @@
+import "@/lib/zod-config";
 import { z } from 'zod'
 import { LANGUAGE_CODES } from '@/lib/languages'
 export const SUPPORT_TOPICS = ['informazioni', 'piani', 'enterprise', 'tecnico', 'privacy'] as const

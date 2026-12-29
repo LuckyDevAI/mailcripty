@@ -68,6 +68,28 @@ async function webCache(): Promise<Cache | null> {
   }
 }
 
+// I modelli salvati prima di fissare le versioni non vengono più letti: si libera lo spazio.
+async function removeUnpinnedModels(): Promise<void> {
+  const unpinned = (key: string) => key.includes("/resolve/main/");
+  try {
+    const db = await openDb();
+    const store = db.transaction(STORE, "readwrite").objectStore(STORE);
+    const req = store.getAllKeys();
+    req.onsuccess = () => {
+      for (const key of req.result) if (unpinned(String(key))) store.delete(key);
+    };
+  } catch {
+    /* pulizia facoltativa */
+  }
+  try {
+    const cache = await webCache();
+    for (const request of (await cache?.keys()) ?? []) if (unpinned(request.url)) await cache?.delete(request);
+  } catch {
+    /* pulizia facoltativa */
+  }
+}
+void removeUnpinnedModels();
+
 let currentId = 0;
 const baseFetch = fetch.bind(self);
 env.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
@@ -121,10 +143,11 @@ env.customCache = persistentCache;
 type Pipe = (input: string[], opts: Record<string, unknown>) => Promise<Array<{ translation_text: string }>>;
 const pipes = new Map<string, Promise<Pipe>>();
 
-function load(model: string, id: number): Promise<Pipe> {
+function load(model: string, revision: string, id: number): Promise<Pipe> {
   let p = pipes.get(model);
   if (!p) {
     p = pipeline("translation", model, {
+      revision,
       dtype: "q8",
       device: "wasm",
       progress_callback: (info: { status?: string; progress?: number }) => {
@@ -139,13 +162,13 @@ function load(model: string, id: number): Promise<Pipe> {
   return p;
 }
 
-self.onmessage = async (e: MessageEvent<{ id: number; model: string; batch: string[] }>) => {
-  const { id, model, batch } = e.data;
+self.onmessage = async (e: MessageEvent<{ id: number; model: string; revision: string; prefix?: string; batch: string[] }>) => {
+  const { id, model, revision, prefix = "", batch } = e.data;
   currentId = id;
   try {
-    const pipe = await load(model, id);
+    const pipe = await load(model, revision, id);
     const longest = Math.max(...batch.map((text) => text.length));
-    const out = await pipe(batch, {
+    const out = await pipe(batch.map((text) => prefix + text), {
       max_new_tokens: Math.min(256, Math.max(32, Math.ceil(longest * 0.8))),
       do_sample: false,
       repetition_penalty: 1.15,
