@@ -50,7 +50,7 @@
 - Build the CSP per request host in `src/lib/security-headers.ts`: public sites allow only the exact backend, payments, Turnstile and the pinned translation engine, while editor origins stay on previews only; serve fonts and flags from the app and keep `img-src https:` because the consent-gated mail iframe inherits it.
 
 ## Suspension, revocation and attachment types
-- Every owner-writable table and private bucket gets a restrictive `require_active_account` policy, because sessions issued before a suspension stay valid and ownership checks alone let them through.
+- Every owner-writable table and private bucket gets a restrictive `require_active_account` policy, because sessions issued before a suspension stay valid and ownership checks alone let them through; signed-in RPCs that bypass RLS repeat the check and server functions use `requireActiveAccount`.
 - Unassigning a shared alias records a revocation that hides, never deletes, mail and attachments received through it, so removed managers lose access and reassignment restores it.
 - Attachment type rules live in `attachment-policy.ts` for both directions and are mirrored by a database trigger; content is checked in the browser before encryption, because the server only receives ciphertext.
 - Desktop packages are handed out only through the download route that rechecks publication, so a withdrawn release stops at once.

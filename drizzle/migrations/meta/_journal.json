@@ -421,6 +421,13 @@
       "when": 1798581633068,
       "tag": "0059_shared_alias_delivery_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798582348624,
+      "tag": "0060_block_suspended_accounts_everywhere",
+      "breakpoints": true
     }
   ]
 }

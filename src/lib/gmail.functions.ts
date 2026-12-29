@@ -1,6 +1,6 @@
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { requireMfaSession } from "@/lib/mfa-middleware";
+import { requireActiveAccount } from "@/lib/active-account-middleware";
 
 const GATEWAY_BASE_URL = "https://connector-gateway.lovable.dev";
 const CONNECTOR_ID = "google_mail";
@@ -12,7 +12,7 @@ const GMAIL_SCOPES = [
 ];
 
 const requireGmailAccess = createMiddleware({ type: "function" })
-  .middleware([requireMfaSession])
+  .middleware([requireActiveAccount])
   .server(async ({ next, context }) => {
     const { data, error } = await context.supabase
       .from("gmail_access")
