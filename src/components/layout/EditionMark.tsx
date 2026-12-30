@@ -1,4 +1,4 @@
-import { Globe2, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useSiteEdition } from "@/lib/site-edition-context";
 import { useI18n } from "@/lib/i18n";
 
@@ -7,12 +7,12 @@ export function EditionMark() {
   const { edition } = useSiteEdition();
   const { t } = useI18n();
   const european = edition === "european";
-  const Icon = european ? ShieldCheck : Globe2;
+  if (!european) return null;
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-      <Icon className="size-3.5 shrink-0 text-primary" />
-      {t(european ? "edition.european" : "edition.international")}
-      {european && <span className="text-muted-foreground">· {t("edition.madeInEU")}</span>}
+      <ShieldCheck className="size-3.5 shrink-0 text-primary" />
+      {t("edition.european")}
+      <span className="text-muted-foreground">· {t("edition.madeInEU")}</span>
     </span>
   );
 }

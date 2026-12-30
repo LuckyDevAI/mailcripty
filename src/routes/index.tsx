@@ -49,10 +49,10 @@ export const Route = createFileRoute("/")({
   loader: () => getSiteEdition(),
   head: ({ loaderData }) => {
     const eu = loaderData === "european";
-    const title = eu ? "MailCripty Europa — Email cifrata, Made in UE" : "MailCripty International — End-to-end encrypted Email";
+    const title = eu ? "MailCripty Europa — Email cifrata, Made in UE" : "MailCripty — End-to-end encrypted Email";
     const description = eu
       ? "Edizione europea MailCripty: account condiviso, Email cifrata end-to-end, prova di 30 giorni. Il dominio europeo non implica un'infrastruttura separata."
-      : "MailCripty international edition: end-to-end encrypted Email, shared accounts, a 30-day trial and keys protected by your Master Password.";
+      : "MailCripty: end-to-end encrypted Email, shared accounts, a 30-day trial and keys protected by your Master Password.";
     return ({
     meta: [
       { title },
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: SITE_EDITIONS[eu ? "european" : "international"].origin }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: eu ? "MailCripty Europa" : "MailCripty International", applicationCategory: "CommunicationApplication", operatingSystem: "Web, Windows, macOS, Linux", url: SITE_EDITIONS[eu ? "european" : "international"].origin, description }) }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: eu ? "MailCripty Europa" : "MailCripty", applicationCategory: "CommunicationApplication", operatingSystem: "Web, Windows, macOS, Linux", url: SITE_EDITIONS[eu ? "european" : "international"].origin, description }) }],
   });
   },
   component: Landing,
