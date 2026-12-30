@@ -51,23 +51,39 @@ o subito da *Aiuto → Controlla aggiornamenti*.
 L'app desktop pretende due firme Ed25519 dello stesso testo `versione|piattaforma|sha256`,
 fatte con chiavi diverse: **rilascio** (`DESKTOP_UPDATE_PRIVATE_KEY`) e **approvazione**
 (chiave offline, mai su GitHub, server o secret). Le chiavi pubbliche stanno in
-`electron/update-keys.json`. Finché `approval` è vuoto vale la sola firma di rilascio.
+`electron/update-keys.json`. La chiave di approvazione è **già configurata**, quindi la
+doppia firma è attiva: un pacchetto con una sola firma non viene pubblicato né accettato.
 
-Attivazione, una volta sola, su un computer fidato e con OpenSSL 3:
+Impronta della chiave di approvazione (per riconoscere quella giusta):
+`fa3d89b517a724b5ec2b29a527126e83a2cd820e6a301db22e23ecd96bdade82`
+
+La chiave privata resta solo offline su un computer fidato, con copia di sicurezza.
+Per sostituirla (rotazione) si genera una coppia nuova e si incolla la nuova pubblica in
+`approval`, lasciando la vecchia finché le app installate non l'hanno entrambe:
 
 ```bash
 openssl genpkey -algorithm ed25519 -out approvazione-private.pem   # resta offline, con copia
 openssl pkey -in approvazione-private.pem -pubout -outform DER | openssl base64 -A   # va in "approval"
 ```
 
-Poi si compila e distribuisce una nuova versione desktop: solo le app installate da quella
-versione in avanti pretendono due firme. Quelle precedenti continuano a verificare la prima.
+Solo le app installate da una versione compilata dopo l'inserimento della chiave pretendono
+due firme. Quelle precedenti continuano a verificare la prima.
 
-A ogni rilascio, per ogni piattaforma, si firma il testo mostrato in `/admin/versioni`:
+A ogni rilascio, per ogni piattaforma, si firma il testo mostrato in `/admin/versioni`.
+Su Linux o macOS:
 
 ```bash
 printf '%s' '1.0.3|win32|<sha256>' > testo.txt
 openssl pkeyutl -sign -rawin -inkey approvazione-private.pem -in testo.txt | openssl base64 -A
+```
+
+Su Windows 11, in PowerShell (con OpenSSL installato da winget):
+
+```powershell
+$openssl = "$env:ProgramFiles\OpenSSL-Win64\bin\openssl.exe"
+Set-Content -NoNewline -Path testo.txt -Value '1.0.3|win32|<sha256>'
+& $openssl pkeyutl -sign -rawin -inkey approvazione-private.pem -in testo.txt | Out-File -NoNewline firma.txt
+Get-Content .\firma.txt
 ```
 
 Prima di firmare, chi approva ricalcola da sé lo SHA-256 del pacchetto.
