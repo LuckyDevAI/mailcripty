@@ -36,7 +36,7 @@
       {
         "name": "list_recent_mail",
         "title": "Email recenti",
-        "description": "Elenca le ultime email in arrivo (mittente, data, letta/non letta). L'oggetto compare solo per le email non cifrate: quelle cifrate restano illeggibili per l'assistente.",
+        "description": "Elenca le ultime email in arrivo (mittente, data, letta/non letta). L'oggetto è protetto dalla Master Password e compare solo a cassetta sbloccata; quello delle email cifrate resta sempre illeggibile.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
