@@ -208,3 +208,8 @@
 - [x] Warrant Canary con avviso di scadenza, rinnovo firmato in Amministrazione, file pubblici e promemoria; contatti di vulnerabilità su security@ e canonical su mailcripty.com.
 - [ ] Inserire la chiave pubblica Ed25519 — attende il contenuto di canary.pub dal titolare.
 - [x] Attivata la casella security@mailcripty.com sull’account amministratore; email di prova ricevuta, nome ancora riservato agli altri utenti.
+
+## Articolo sui tre pilastri di sicurezza
+- [x] Creare articolo IT/EN su cifratura ibrida, modulo aperto allineato e doppia firma desktop, senza riferimenti a implementazioni recenti; data 31 gennaio 2027.
+- [x] Verificare catalogo, data futura e lettura IT/EN in anteprima: 7 test superati, cambio lingua e data simulata nel browser riusciti; build OK.
+- [ ] Rivedere con l’utente domani mattina il piano editoriale di gennaio e tutti gli articoli non pubblicati; data di questo articolo provvisoria fino alla revisione.

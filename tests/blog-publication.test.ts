@@ -44,3 +44,21 @@ describe("Pubblicazione programmata degli articoli del blog", () => {
     expect(getPost("infrastruttura-mailcripty-germania-gateway-email-allegati-cifrati", before)?.date).toBe("2026-12-23");
   });
 });
+
+const PILLARS_IT = "sicurezza-mailcripty-cifratura-ibrida-open-source-doppia-firma";
+const PILLARS_EN = "mailcripty-security-hybrid-encryption-open-source-dual-signatures";
+
+describe("Data provvisoria dei tre pilastri di sicurezza", () => {
+  it("tiene entrambe le lingue fuori dal blog prima del 31 gennaio", () => {
+    const before = new Date("2027-01-30T23:59:59Z");
+    expect(getPost(PILLARS_IT, before)).toBeUndefined();
+    expect(getPost(PILLARS_EN, before)).toBeUndefined();
+    expect(getPublishedPosts(before).filter(p => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(0);
+  });
+  it("rende disponibili le due versioni il 31 gennaio", () => {
+    const day = new Date("2027-01-31T00:00:00Z");
+    expect(getPost(PILLARS_IT, day)?.alternate).toBe(PILLARS_EN);
+    expect(getPost(PILLARS_EN, day)?.alternate).toBe(PILLARS_IT);
+    expect(getPublishedPosts(day).filter(p => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(2);
+  });
+});
