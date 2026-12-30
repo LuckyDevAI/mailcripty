@@ -26,6 +26,7 @@ import {
   tokenFingerprint,
 } from "@/lib/secureShare";
 import { createVault, encryptMessage } from "@/lib/crypto";
+import { hybridKeysEnabled } from "@/lib/hybrid-rollout";
 import {
   getSecureThreadMeta,
   getSecureThreadSenderKey,
@@ -252,7 +253,7 @@ function SecureMailbox() {
         return;
       }
 
-      const { publicKeyJwk, blob: encryptedPrivateKey } = await createVault(master);
+      const { publicKeyJwk, blob: encryptedPrivateKey } = await createVault(master, hybridKeysEnabled());
       const { error: profileError } = await supabase
         .from("profiles")
         .update({

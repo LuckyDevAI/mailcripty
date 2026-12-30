@@ -11,6 +11,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { useSignatures } from "@/hooks/useSignatures";
 import {
   encryptPrivateJwk,
+  publicFromPrivate,
   publicJwkFromVault,
   type EncryptedBlob,
 } from "@/lib/crypto";
@@ -54,18 +55,6 @@ type ProfileRow = {
   public_key_jwk: string | null;
   encrypted_private_key: EncryptedBlob | null;
 };
-
-/** Costruisce la chiave pubblica JWK a partire da una chiave privata RSA JWK. */
-function publicFromPrivateJwk(privateJwk: JsonWebKey): string {
-  return JSON.stringify({
-    kty: privateJwk.kty,
-    n: privateJwk.n,
-    e: privateJwk.e,
-    alg: privateJwk.alg ?? "RSA-OAEP-256",
-    ext: true,
-    key_ops: ["encrypt"],
-  });
-}
 
 function DigitalSignaturePage() {
   const [userId, setUserId] = useState<string | null>(null);
@@ -133,15 +122,20 @@ function DigitalSignaturePage() {
       } else if (parsed["d"] && parsed["n"]) {
         // Chiave privata in chiaro: viene cifrata qui nel browser.
         blob = await encryptPrivateJwk(raw, master);
-        publicJwk = publicFromPrivateJwk(parsed as JsonWebKey);
+        publicJwk = publicFromPrivate(raw);
       } else {
         throw new Error("Formato non riconosciuto");
       }
 
       if (profile?.public_key_jwk && publicJwk) {
-        const current = JSON.parse(profile.public_key_jwk) as { n?: string };
-        const next = JSON.parse(publicJwk) as { n?: string };
-        if (current.n && next.n && current.n !== next.n) {
+        const current = JSON.parse(profile.public_key_jwk) as { n?: string; mlkem768?: string };
+        const next = JSON.parse(publicJwk) as { n?: string; mlkem768?: string };
+        if (current.mlkem768 && !next.mlkem768) {
+          throw new Error(
+            "Questa copia è precedente all'aggiornamento della cifratura e non aprirebbe i messaggi più recenti. Usa una copia scaricata dopo l'aggiornamento.",
+          );
+        }
+        if (current.n && next.n && (current.n !== next.n || current.mlkem768 !== next.mlkem768)) {
           throw new Error(
             "Questa chiave non corrisponde all'account: i messaggi già ricevuti resterebbero illeggibili.",
           );

@@ -65,7 +65,7 @@ function GdprPage() {
 
       <LegalSection title="5. Misure di sicurezza (art. 32)">
         <p>
-          AES-256-GCM per i contenuti, RSA-OAEP 2048 per lo scambio delle chiavi, Argon2id (64 MiB,
+          AES-256-GCM per i contenuti, RSA-OAEP 2048 per lo scambio delle chiavi, affiancato da ML-KEM-768 tra account aggiornati, Argon2id (64 MiB,
           3 passate) per la Master Password, isolamento dei dati per utente tramite policy di
           sicurezza a livello di riga e trasporto sempre in TLS.
         </p>

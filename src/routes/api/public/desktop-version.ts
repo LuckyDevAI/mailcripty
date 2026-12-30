@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import winAsset from "@/assets/desktop-win.zip.asset.json";
 import macAsset from "@/assets/desktop-mac.zip.asset.json";
 import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
+import { UPDATE_KEYS } from "@/lib/desktop-signing";
 import { DESKTOP_CHECKSUMS, DESKTOP_VERSION } from "@/lib/desktop-checksums";
 
 // Versione corrente del guscio desktop MailCripty.
@@ -10,10 +11,6 @@ import { DESKTOP_CHECKSUMS, DESKTOP_VERSION } from "@/lib/desktop-checksums";
 const SITE = "https://mailcripty.lovable.app";
 
 
-// Chiave pubblica Ed25519 (SPKI, base64) usata dall'app desktop
-// per verificare la firma del manifest di aggiornamento.
-const UPDATE_PUBLIC_KEY =
-  "MCowBQYDK2VwAyEA7tyugearnlerT0RYfx2i+uyRxu2X4jISBPHJKKFUhEk=";
 
 // Firma calcolata su `${version}|${platform}|${sha256}`
 const PACKAGES = {
@@ -51,10 +48,8 @@ type Pkg = {
   /** Firma con la chiave corrente (compatibilità con i client precedenti). */
   signature: string;
   /**
-   * Tutte le firme valide dello stesso payload, una per ogni chiave ancora
-   * fidata dai client installati. Durante una rotazione va popolata anche con
-   * la firma della chiave precedente, così le app già installate riescono
-   * comunque a verificare l'aggiornamento.
+   * Tutte le firme dello stesso payload: rilascio e approvazione. Le app che conoscono
+   * entrambe le chiavi le pretendono tutte e due; quelle precedenti usano solo la prima.
    */
   signatures: string[];
 };
@@ -69,7 +64,7 @@ async function manualRelease(): Promise<{
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin
       .from("desktop_releases")
-      .select("version, notes, desktop_packages(platform, object_path, size_bytes, sha256, signature)")
+      .select("version, notes, desktop_packages(platform, object_path, size_bytes, sha256, signature, second_signature)")
       .eq("is_published", true)
       .order("published_at", { ascending: false })
       .limit(1)
@@ -81,21 +76,19 @@ async function manualRelease(): Promise<{
       size_bytes: number;
       sha256: string;
       signature: string;
+      second_signature: string;
     }[];
     const packages: Record<string, Pkg> = {};
     for (const row of rows) {
       const file = row.object_path.split("/").pop();
       if (!file) continue;
-      const extra = Array.isArray((row as { signatures?: unknown }).signatures)
-        ? ((row as { signatures?: string[] }).signatures ?? [])
-        : [];
       packages[row.platform] = {
         // Il link passa da un controllo: se la versione viene ritirata smette subito di funzionare.
         url: `${SITE}/api/public/desktop-download/${encodeURIComponent(row.platform)}/${encodeURIComponent(file)}`,
         size: Number(row.size_bytes ?? 0),
         sha256: row.sha256,
         signature: row.signature,
-        signatures: [...new Set([row.signature, ...extra].filter(Boolean))],
+        signatures: [row.signature, row.second_signature].filter(Boolean),
       };
     }
     if (!Object.keys(packages).length) return null;
@@ -121,8 +114,8 @@ export const Route = createFileRoute("/api/public/desktop-version")({
             version,
             notes,
             signatureAlgorithm: "ed25519",
-            publicKey: UPDATE_PUBLIC_KEY,
-            publicKeys: [UPDATE_PUBLIC_KEY],
+            publicKey: UPDATE_KEYS.release[0],
+            publicKeys: [...UPDATE_KEYS.release, ...UPDATE_KEYS.approval],
             packages,
             downloads: Object.fromEntries(
               Object.entries(packages).map(([k, v]) => [k, v.url]),

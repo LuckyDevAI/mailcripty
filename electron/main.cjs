@@ -8,6 +8,8 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const crypto = require("crypto");
+const { verifyUpdateSignatures } = require("./update-signatures.cjs");
+const UPDATE_KEYS = require("./update-keys.json");
 
 // Passkey / Windows Hello (WebAuthn) e integrazione con i gestori di password
 app.commandLine.appendSwitch(
@@ -50,42 +52,6 @@ function fetchJson(url) {
     request.end();
   });
 }
-
-// Chiavi pubbliche Ed25519 (SPKI base64) delle release MailCripty.
-// Sono pinnate nell'app: le chiavi inviate dal server NON vengono mai usate.
-// Elenco (non una sola chiave) per permettere la rotazione senza rompere le
-// installazioni esistenti: durante una rotazione il server pubblica più firme
-// e il client accetta quella corrispondente a una qualsiasi chiave fidata.
-const UPDATE_PUBLIC_KEYS_SPKI = [
-  "MCowBQYDK2VwAyEA7tyugearnlerT0RYfx2i+uyRxu2X4jISBPHJKKFUhEk=",
-];
-
-function verifyWithKey(message, signatureB64, spki) {
-  try {
-    const key = crypto.createPublicKey({
-      key: Buffer.from(spki, "base64"),
-      format: "der",
-      type: "spki",
-    });
-    return crypto.verify(
-      null,
-      Buffer.from(message, "utf8"),
-      key,
-      Buffer.from(signatureB64, "base64"),
-    );
-  } catch {
-    return false;
-  }
-}
-
-// Accetta una singola firma o un elenco di firme (rotazione chiavi).
-function verifySignature(message, signatures) {
-  const list = (Array.isArray(signatures) ? signatures : [signatures]).filter(Boolean);
-  return list.some((sig) =>
-    UPDATE_PUBLIC_KEYS_SPKI.some((spki) => verifyWithKey(message, sig, spki)),
-  );
-}
-
 
 // Scarica in una cartella temporanea calcolando lo SHA-256 in streaming.
 function downloadFile(url) {
@@ -199,7 +165,7 @@ async function checkForUpdates({ silent = true } = {}) {
     message: `È disponibile MailCripty ${latest}.`,
     detail:
       (info.notes ? `${info.notes}\n\n` : "") +
-      `Versione installata: ${current}. Il pacchetto viene scaricato e verificato (checksum SHA-256 + firma Ed25519) prima dell'installazione.`,
+      `Versione installata: ${current}. Il pacchetto viene scaricato e verificato (checksum SHA-256 + firme Ed25519) prima dell'installazione.`,
     buttons: ["Scarica e verifica", "Più tardi"],
     defaultId: 0,
     cancelId: 1,
@@ -237,7 +203,8 @@ async function checkForUpdates({ silent = true } = {}) {
 
   const checksumOk = file.sha256.toLowerCase() === String(pkg.sha256).toLowerCase();
   const signatureOk =
-    checksumOk && verifySignature(`${latest}|${process.platform}|${file.sha256}`, pkgSignatures);
+    checksumOk &&
+    verifyUpdateSignatures(`${latest}|${process.platform}|${file.sha256}`, pkgSignatures, UPDATE_KEYS);
 
   if (!checksumOk || !signatureOk) {
     try {
@@ -250,10 +217,10 @@ async function checkForUpdates({ silent = true } = {}) {
       title: "Verifica fallita",
       message: !checksumOk
         ? "Checksum del pacchetto non valido."
-        : "Firma digitale del pacchetto non valida.",
+        : "Firme digitali del pacchetto mancanti o non valide.",
       detail: !checksumOk
         ? "Il file scaricato non corrisponde alla release ufficiale ed è stato eliminato. Nessun aggiornamento è stato installato."
-        : "Questa versione dell'app non riconosce la chiave con cui è firmata la nuova release (chiave di firma ruotata). Il file è stato eliminato: scarica l'aggiornamento dalla pagina ufficiale e verifica lo SHA-256 pubblicato prima di installarlo.",
+        : "Mancano una o più firme richieste, oppure le chiavi di firma sono cambiate. Il file è stato eliminato: scarica l'aggiornamento dalla pagina ufficiale e verifica lo SHA-256 pubblicato prima di installarlo.",
       buttons: checksumOk ? ["Apri pagina download", "Chiudi"] : ["OK"],
       defaultId: 0,
       cancelId: checksumOk ? 1 : 0,
@@ -268,7 +235,7 @@ async function checkForUpdates({ silent = true } = {}) {
     title: "Pacchetto verificato",
     message: `MailCripty ${latest} verificato con successo.`,
     detail:
-      `Checksum SHA-256 e firma Ed25519 corrispondono alla release ufficiale.\n\n` +
+      `Checksum SHA-256 e firme Ed25519 corrispondono alla release ufficiale.\n\n` +
       `SHA-256: ${file.sha256}\n\nFile: ${file.path}\n\n` +
       `Chiudi MailCripty e sostituisci l'applicazione con il pacchetto scaricato: dati e sessione restano invariati.`,
     buttons: ["Apri cartella", "OK"],

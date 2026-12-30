@@ -2,6 +2,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { S3_ATTACHMENT_PREFIX, attachmentObjectKey } from '@/lib/attachment-storage'
 import { isBlockedAttachment } from '@/lib/attachment-policy'
+import { parsePublicJwk } from '@/lib/crypto'
+import { mlKemKeyOf, wrapContentKey } from '@/lib/hybrid-kem'
 import PostalMime from 'postal-mime'
 import {
   decodeMailSubject,
@@ -118,13 +120,16 @@ async function encryptForRecipient(data: Uint8Array, publicJwk: string) {
   const rawAes = await subtle.exportKey('raw', aes)
   const pub = await subtle.importKey(
     'jwk',
-    JSON.parse(publicJwk),
+    parsePublicJwk(publicJwk),
     { name: 'RSA-OAEP', hash: 'SHA-256' },
     false,
     ['encrypt'],
   )
-  const wrapped = await subtle.encrypt({ name: 'RSA-OAEP' }, pub, rawAes)
-  return { cipher: new Uint8Array(cipher), iv: bytesToB64(iv), wrapped: bytesToB64(new Uint8Array(wrapped)) }
+  return {
+    cipher: new Uint8Array(cipher),
+    iv: bytesToB64(iv),
+    wrapped: await wrapContentKey(rawAes, pub, mlKemKeyOf(publicJwk)),
+  }
 }
 
 

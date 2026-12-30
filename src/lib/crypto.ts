@@ -5,7 +5,19 @@
  * Master Password: Argon2id (64 MiB, 3 passate, hash-wasm) in un Web Worker.
  * I blob precedenti (PBKDF2 250.000 senza versione, PBKDF2 v2) restano leggibili
  * e vengono riscritti in Argon2id al primo sblocco riuscito.
+ *
+ * Contenuti nuovi: AES-256-GCM con chiave protetta da RSA-OAEP + ML-KEM-768 (`hybrid-kem.ts`)
+ * quando il destinatario ha la chiave ibrida; altrimenti solo RSA-OAEP.
  */
+import {
+  attachMlKem,
+  generateMlKemSeed,
+  isHybridKey,
+  mlKemKeyOf,
+  mlKemPublicKey,
+  unwrapContentKey,
+  wrapContentKey,
+} from "./hybrid-kem";
 
 export type EncryptedBlob = {
   v?: 2 | 3;
@@ -14,13 +26,15 @@ export type EncryptedBlob = {
   m?: number; // Argon2id: memoria in KiB (v3)
   t?: number; // Argon2id: passate
   p?: number; // Argon2id: parallelismo
+  /** SHA-256 della chiave pubblica ML-KEM contenuta: il database rifiuta copie che la perderebbero. */
+  pq?: string;
   salt: string;
   iv: string;
   data: string;
 };
 
 export type EncryptedMessage = {
-  v?: 2;
+  v?: 2 | 3;
   keyId?: string;
   iv: string;
   ciphertext: string;
@@ -199,8 +213,19 @@ export async function importPublicKey(jwkStr: string): Promise<CryptoKey> {
 
 /** Chiave privata di sessione NON esportabile: uno script nella pagina non può copiarla. */
 export async function importPrivateKey(jwkStr: string): Promise<CryptoKey> {
-  const { key_ops: _ops, ext: _ext, ...jwk } = JSON.parse(jwkStr) as JsonWebKey;
-  return subtle().importKey("jwk", jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
+  const { key_ops: _ops, ext: _ext, mlkem768Seed, ...jwk } = JSON.parse(jwkStr) as PrivateJwk;
+  const key = await subtle().importKey("jwk", jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, [
+    "decrypt",
+  ]);
+  if (mlkem768Seed !== undefined) attachMlKem(key, mlkem768Seed);
+  return key;
+}
+
+/** Coppia ibrida in JWK: RSA più ML-KEM-768, con semi casuali indipendenti. */
+export async function generateHybridKeyPair(): Promise<{ publicKeyJwk: string; privateJwk: string }> {
+  const pair = await generateKeyPair();
+  const privateJwk = withMlKem(await exportKey(pair.privateKey));
+  return { publicKeyJwk: publicFromPrivate(privateJwk), privateJwk };
 }
 
 /** keyId = SHA-256 del JWK canonico (RFC 7638), 256 bit in esadecimale. */
@@ -210,9 +235,16 @@ export async function keyId(publicKeyJwk: string): Promise<string> {
   return toHex(await subtle().digest("SHA-256", str2buf(canonical)));
 }
 
-/** Impronta per il confronto tra utenti: primi 128 bit in 8 gruppi di 4. */
+/**
+ * Impronta per il confronto tra utenti: primi 128 bit in 8 gruppi di 4.
+ * Con una chiave ibrida copre anche ML-KEM, così una sostituzione di quella parte si nota.
+ */
 export async function fingerprint(publicKeyJwk: string): Promise<string> {
-  const id = await keyId(publicKeyJwk);
+  const { e, n } = parsePublicJwk(publicKeyJwk);
+  const mlkem768 = mlKemKeyOf(publicKeyJwk);
+  const id = mlkem768
+    ? toHex(await subtle().digest("SHA-256", str2buf(JSON.stringify({ e, kty: "RSA", mlkem768, n }))))
+    : await keyId(publicKeyJwk);
   return id.slice(0, 32).toUpperCase().match(/.{4}/g)!.join(" ");
 }
 
@@ -241,6 +273,17 @@ async function deriveWrappingKey(password: string, salt: ArrayBuffer, k: Kdf): P
 // I parametri KDF sono legati al testo cifrato: alterarli sul server fa fallire lo sblocco.
 const blobAad = (k: Kdf): ArrayBuffer => str2buf(`mailcripty/privkey/v${kdfVersion(k)}/${kdfTag(k)}`);
 
+type PrivateJwk = JsonWebKey & { mlkem768Seed?: string };
+
+const withMlKem = (privateJwk: string): string =>
+  JSON.stringify({ ...(JSON.parse(privateJwk) as PrivateJwk), mlkem768Seed: generateMlKemSeed() });
+
+async function hybridMark(privateJwk: string): Promise<{ pq?: string }> {
+  const { mlkem768Seed } = JSON.parse(privateJwk) as PrivateJwk;
+  if (mlkem768Seed === undefined) return {};
+  return { pq: toHex(await subtle().digest("SHA-256", str2buf(mlKemPublicKey(mlkem768Seed)))) };
+}
+
 async function wrapJwk(jwk: string, password: string): Promise<EncryptedBlob> {
   const k = currentKdf();
   const salt = window.crypto.getRandomValues(new Uint8Array(16));
@@ -257,6 +300,7 @@ async function wrapJwk(jwk: string, password: string): Promise<EncryptedBlob> {
     salt: buf2b64(salt),
     iv: buf2b64(iv),
     data: buf2b64(encrypted),
+    ...(await hybridMark(jwk)),
   };
 }
 
@@ -268,9 +312,18 @@ async function unwrapJwk(blob: EncryptedBlob, password: string): Promise<string>
   return buf2str(await subtle().decrypt(params, wrappingKey, b642buf(blob.data)));
 }
 
-const publicFromPrivate = (privateJwk: string): string => {
-  const { n, e } = JSON.parse(privateJwk) as JsonWebKey;
-  return JSON.stringify({ kty: "RSA", n, e, alg: "RSA-OAEP-256", ext: true, key_ops: ["encrypt"] });
+/** Chiave pubblica corrispondente a una chiave privata JWK, compresa la parte ML-KEM se presente. */
+export const publicFromPrivate = (privateJwk: string): string => {
+  const { n, e, mlkem768Seed } = JSON.parse(privateJwk) as PrivateJwk;
+  return JSON.stringify({
+    kty: "RSA",
+    n,
+    e,
+    alg: "RSA-OAEP-256",
+    ext: true,
+    key_ops: ["encrypt"],
+    ...(mlkem768Seed === undefined ? {} : { mlkem768: mlKemPublicKey(mlkem768Seed) }),
+  });
 };
 
 /** Cifra la chiave privata (esportabile) con la Master Password, nel formato corrente. */
@@ -290,11 +343,12 @@ export async function encryptPrivateJwk(jwkStr: string, password: string): Promi
 /** Nuova cassetta: genera le chiavi e restituisce subito la chiave privata non esportabile. */
 export async function createVault(
   password: string,
+  hybrid: boolean,
 ): Promise<{ publicKeyJwk: string; blob: EncryptedBlob; privateKey: CryptoKey }> {
-  const pair = await generateKeyPair();
-  const privateJwk = await exportKey(pair.privateKey);
+  const rsaJwk = await exportKey((await generateKeyPair()).privateKey);
+  const privateJwk = hybrid ? withMlKem(rsaJwk) : rsaJwk;
   return {
-    publicKeyJwk: await exportKey(pair.publicKey),
+    publicKeyJwk: publicFromPrivate(privateJwk),
     blob: await wrapJwk(privateJwk, password),
     privateKey: await importPrivateKey(privateJwk),
   };
@@ -345,16 +399,41 @@ export async function upgradeVaultBlob(blob: EncryptedBlob, password: string): P
   return upgraded;
 }
 
+/**
+ * Aggiunge ML-KEM a una cassetta solo RSA. La chiave RSA non cambia, quindi i messaggi già
+ * ricevuti restano leggibili. La copia di ripristino va rifatta nello stesso momento: quella
+ * precedente non contiene la nuova chiave. Entrambe vengono riaperte prima di restituirle.
+ */
+export async function addHybridKey(
+  blob: EncryptedBlob,
+  password: string,
+  recoverySecret: string,
+): Promise<{ publicKeyJwk: string; blob: EncryptedBlob; recoveryBlob: EncryptedBlob; privateKey: CryptoKey }> {
+  const jwk = withMlKem(await unwrapJwk(blob, password));
+  const upgraded = await wrapJwk(jwk, password);
+  const recoveryBlob = await wrapJwk(jwk, recoverySecret);
+  if ((await unwrapJwk(upgraded, password)) !== jwk || (await unwrapJwk(recoveryBlob, recoverySecret)) !== jwk) {
+    throw new Error("Aggiornamento della chiave non verificato");
+  }
+  return {
+    publicKeyJwk: publicFromPrivate(jwk),
+    blob: upgraded,
+    recoveryBlob,
+    privateKey: await importPrivateKey(jwk),
+  };
+}
+
 /** Chiave pubblica contenuta in un backup cifrato, senza esporre quella privata. */
 export async function publicJwkFromVault(blob: EncryptedBlob, password: string): Promise<string> {
   return publicFromPrivate(await unwrapJwk(blob, password));
 }
 
 const KEY_ID_RE = /^[0-9a-f]{64}$/;
-const msgAad = (id: string): ArrayBuffer => str2buf(`mailcripty/msg/v2/${id}`);
+const msgAad = (id: string, hybrid: boolean): ArrayBuffer =>
+  str2buf(`mailcripty/msg/v${hybrid ? 3 : 2}/${id}`);
 
 /**
- * Ricompone la busta dalle colonne salvate: con `keyId` è una busta v2,
+ * Ricompone la busta dalle colonne salvate: con `keyId` è una busta v2 o v3 (ibrida),
  * senza (righe precedenti) resta la busta a tre campi.
  */
 export function messageEnvelope(
@@ -364,13 +443,14 @@ export function messageEnvelope(
   storedKeyId?: string | null,
 ): EncryptedMessage {
   return storedKeyId
-    ? { v: 2, keyId: storedKeyId, iv, ciphertext, encryptedAesKey }
+    ? { v: isHybridKey(encryptedAesKey) ? 3 : 2, keyId: storedKeyId, iv, ciphertext, encryptedAesKey }
     : { iv, ciphertext, encryptedAesKey };
 }
 
 /**
- * Cifratura ibrida: AES-GCM per il testo, RSA-OAEP per la chiave AES.
- * Busta v2: il keyId della chiave del destinatario è legato al testo cifrato come AAD
+ * AES-GCM per il testo; la chiave AES è protetta con RSA-OAEP e ML-KEM-768 (busta v3) oppure,
+ * se il destinatario non ha ancora la chiave ibrida, con il solo RSA-OAEP (busta v2).
+ * In entrambe il keyId della chiave del destinatario è legato al testo cifrato come AAD
  * e va salvato accanto agli altri tre campi (colonna `key_id`), altrimenti il messaggio non si apre.
  */
 export async function encryptMessage(
@@ -379,28 +459,24 @@ export async function encryptMessage(
 ): Promise<EncryptedMessage> {
   const recipientPublicKey = await importPublicKey(recipientPublicKeyJwk);
   const id = await keyId(recipientPublicKeyJwk);
+  const mlKem = mlKemKeyOf(recipientPublicKeyJwk);
   const aesKey = await subtle().generateKey({ name: "AES-GCM", length: 256 }, true, [
     "encrypt",
     "decrypt",
   ]);
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = await subtle().encrypt(
-    { name: "AES-GCM", iv: iv, additionalData: msgAad(id) },
+    { name: "AES-GCM", iv: iv, additionalData: msgAad(id, mlKem !== null) },
     aesKey,
     str2buf(plaintext),
   );
   const exportedAesKey = await subtle().exportKey("raw", aesKey);
-  const encryptedAesKey = await subtle().encrypt(
-    { name: "RSA-OAEP" },
-    recipientPublicKey,
-    exportedAesKey,
-  );
   return {
-    v: 2,
+    v: mlKem ? 3 : 2,
     keyId: id,
     iv: buf2b64(iv),
     ciphertext: buf2b64(ciphertext),
-    encryptedAesKey: buf2b64(encryptedAesKey),
+    encryptedAesKey: await wrapContentKey(exportedAesKey, recipientPublicKey, mlKem),
   };
 }
 
@@ -419,7 +495,7 @@ export async function linkSharedKey(wrapped: EncryptedMessage, personalKey: Cryp
 }
 
 /**
- * Decifra le buste v2 (keyId del destinatario legato come AAD) e quelle a tre campi
+ * Decifra le buste v2 e v3 (keyId del destinatario legato come AAD) e quelle a tre campi
  * dei messaggi salvati prima del nuovo formato.
  */
 export async function decryptMessage(
@@ -428,19 +504,18 @@ export async function decryptMessage(
   expectedKeyId?: string,
 ): Promise<string> {
   const params: AesGcmParams = { name: "AES-GCM", iv: b642buf(message.iv) };
-  if (message.v === 2) {
+  if (message.v !== undefined) {
     if (typeof message.keyId !== "string" || !KEY_ID_RE.test(message.keyId)) {
       throw new Error("Messaggio non valido: keyId mancante");
     }
     if (expectedKeyId && expectedKeyId !== message.keyId) {
       throw new Error("Messaggio cifrato per un'altra chiave");
     }
-    params.additionalData = msgAad(message.keyId);
+    params.additionalData = msgAad(message.keyId, isHybridKey(message.encryptedAesKey));
   }
-  const rawAesKey = await subtle().decrypt(
-    { name: "RSA-OAEP" },
+  const rawAesKey = await unwrapContentKey(
+    message.encryptedAesKey,
     (message.keyId && linkedKeys.get(privateKey)?.get(message.keyId)) || privateKey,
-    b642buf(message.encryptedAesKey),
   );
   const aesKey = await subtle().importKey("raw", rawAesKey, { name: "AES-GCM" }, false, [
     "decrypt",
@@ -448,7 +523,7 @@ export async function decryptMessage(
   return buf2str(await subtle().decrypt(params, aesKey, b642buf(message.ciphertext)));
 }
 
-/** Cifra dati binari (allegati) con AES-GCM; la chiave AES viene protetta con RSA per ogni destinatario. */
+/** Cifra dati binari (allegati) con AES-GCM; la chiave AES viene protetta per ogni destinatario. */
 export async function encryptBytes(
   data: ArrayBuffer,
   publicKeysJwk: string[],
@@ -463,7 +538,7 @@ export async function encryptBytes(
   const wrappedKeys: string[] = [];
   for (const jwk of publicKeysJwk) {
     const pub = await importPublicKey(jwk);
-    wrappedKeys.push(buf2b64(await subtle().encrypt({ name: "RSA-OAEP" }, pub, rawAes)));
+    wrappedKeys.push(await wrapContentKey(rawAes, pub, mlKemKeyOf(jwk)));
   }
   return { bytes, iv: buf2b64(iv), wrappedKeys };
 }
@@ -477,9 +552,7 @@ export async function decryptBytes(
   // Gli allegati non riportano la chiave usata: prima quella personale, poi quelle degli alias.
   let rawAes: ArrayBuffer | null = null;
   for (const key of [privateKey, ...(linkedKeys.get(privateKey)?.values() ?? [])]) {
-    rawAes = await subtle()
-      .decrypt({ name: "RSA-OAEP" }, key, b642buf(wrappedKey))
-      .catch(() => null);
+    rawAes = await unwrapContentKey(wrappedKey, key).catch(() => null);
     if (rawAes) break;
   }
   if (!rawAes) throw new Error("Allegato cifrato per un'altra chiave");

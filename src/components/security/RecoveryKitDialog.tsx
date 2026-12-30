@@ -58,7 +58,8 @@ export function RecoveryKitDialog({
         </div>
         <p className="text-sm text-muted-foreground">
           Se dimentichi la Master Password, questo codice è l'unico modo per reimpostarla senza
-          perdere le email. MailCripty non lo conosce e non può recuperarlo.
+          perdere le email. MailCripty non lo conosce e non può recuperarlo. Se avevi già un codice,
+          non è più valido: conserva questo.
         </p>
         <p className="select-all break-all rounded-lg border border-gold/50 bg-surface-raised p-4 text-center font-mono text-lg font-semibold tracking-wider">
           {code}

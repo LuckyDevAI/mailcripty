@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { mlKemKeyOf } from '@/lib/hybrid-kem'
 import { envelopeKeyId } from '@/lib/message-envelope'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
 
@@ -127,9 +128,13 @@ export const getSharedAliasKeyWork = createServerFn({ method: 'POST' })
     const aliases: { aliasId: string; members: { id: string; public_key_jwk: string }[] }[] = []
     for (const address of addresses) {
       const group = await sharedAliasGroup(supabaseAdmin, address)
-      if (!group || group.ownerId !== context.userId || (await currentAliasKey(supabaseAdmin, group))) continue
+      if (!group || group.ownerId !== context.userId) continue
+      const current = await currentAliasKey(supabaseAdmin, group)
+      if (current && mlKemKeyOf(current.publicKeyJwk)) continue
       const members = (await groupMemberKeys(supabaseAdmin, group))
         .flatMap((p) => (p.public_key_jwk ? [{ id: p.id, public_key_jwk: p.public_key_jwk }] : []))
+      // Una chiave valida solo RSA si rinnova quando tutti i partecipanti hanno la chiave ibrida.
+      if (current && !members.every((m) => mlKemKeyOf(m.public_key_jwk))) continue
       // Finché un partecipante non ha creato le proprie chiavi non potrebbe leggere: si riprova dopo.
       if (members.length === groupMembers(group).length) aliases.push({ aliasId: group.aliasId, members })
     }

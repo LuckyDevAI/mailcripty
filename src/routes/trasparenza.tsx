@@ -42,14 +42,16 @@ function TransparencyPage() {
     <LegalPage
       eyebrow="Trasparenza"
       title="Whitepaper tecnico e trasparenza"
-      updated="4 dicembre 2026"
+      updated="30 dicembre 2026"
       intro="Questa pagina descrive in modo verificabile come MAILCRIPTY cifra i messaggi, dove vivono le chiavi, quali metadati restano sui nostri server e quali sono oggi i limiti dichiarati del servizio."
     >
       <LegalSection title="1. Modello crittografico">
         <p>
           Ogni messaggio viene cifrato nel browser con <strong>AES-256-GCM</strong> usando una
           chiave di sessione generata casualmente. La chiave di sessione viene poi cifrata con la
-          chiave pubblica <strong>RSA-OAEP 2048</strong> di ciascun destinatario. Il server riceve e
+          chiave pubblica <strong>RSA-OAEP 2048</strong> di ciascun destinatario, insieme a{" "}
+          <strong>ML-KEM-768</strong>, lo standard pensato per resistere ai computer quantistici: per
+          aprirla servono entrambe le chiavi. Il server riceve e
           conserva solo testo cifrato e le buste delle chiavi: non ha mai accesso al contenuto in
           chiaro.
         </p>
@@ -58,7 +60,12 @@ function TransparencyPage() {
           <a href="/codice" className="text-primary hover:underline">
             modulo crittografico del client
           </a>
-          . La pagina serve lo stesso file usato in produzione.
+          . La pagina mostra gli stessi sorgenti da cui viene compilata l'app.
+        </p>
+        <p>
+          La protezione ibrida vale per messaggi, allegati e chat nuovi, quando il destinatario ha già
+          la chiave aggiornata, creata al primo sblocco della cassetta. Fino ad allora la chiave di
+          sessione è protetta dal solo RSA-OAEP. I messaggi già salvati non vengono ricifrati.
         </p>
       </LegalSection>
 
@@ -67,7 +74,8 @@ function TransparencyPage() {
           <strong>Creazione.</strong> La coppia RSA-OAEP 2048 (SHA-256) viene generata sul
           dispositivo con <code>crypto.subtle.generateKey</code> del browser, usando il generatore
           casuale del sistema operativo. La chiave pubblica viene caricata sul server in formato
-          JWK; la chiave privata resta locale.
+          JWK; la chiave privata resta locale. La coppia ML-KEM-768 nasce sullo stesso dispositivo da
+          un numero casuale separato ed è custodita insieme a quella RSA.
         </p>
         <p>
           <strong>Custodia.</strong> La chiave privata viene esportata in JWK e cifrata con

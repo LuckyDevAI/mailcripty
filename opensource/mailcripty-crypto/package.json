@@ -1,0 +1,11 @@
+{
+  "name": "mailcripty-crypto",
+  "description": "Modulo crittografico del client MAILCRIPTY",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "hash-wasm": "4.11.0"
+  }
+}

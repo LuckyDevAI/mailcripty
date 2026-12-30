@@ -106,7 +106,7 @@ describe("Master Password con Argon2id", () => {
   });
 
   it("crea una nuova cassetta con chiave di sessione non esportabile", async () => {
-    const vault = await m.createVault(pw);
+    const vault = await m.createVault(pw, false);
     expect(vault.privateKey.extractable).toBe(false);
     expect(vault.blob.kdf).toBe("ARGON2ID");
     const em = await m.encryptMessage(text, vault.publicKeyJwk);

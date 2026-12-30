@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { Download } from "lucide-react";
-import cryptoSource from "@/lib/crypto.ts?raw";
+import { CRYPTO_SOURCES } from "@/lib/crypto-sources";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
 const TITLE = "Codice del modulo crittografico — MAILCRIPTY";
 const DESC =
-  "Sorgente pubblico e verificabile del modulo di cifratura end-to-end del client MAILCRIPTY: AES-256-GCM, RSA-OAEP 2048 e Argon2id per la Master Password.";
+  "Sorgente pubblico e verificabile del modulo di cifratura end-to-end del client MAILCRIPTY: AES-256-GCM, RSA-OAEP 2048 con ML-KEM-768 e Argon2id per la Master Password.";
 const URL = "https://mailcripty.com/codice";
 const GITHUB_REPO = "https://github.com/toptickets/mailcripty.com";
 
@@ -67,19 +67,23 @@ function CodePage() {
         <h1 className="mt-2 text-3xl font-semibold">Modulo crittografico del client</h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
           Questo è il codice che cifra e decifra i messaggi nel browser: generazione della coppia di
-          chiavi RSA-OAEP 2048, cifratura ibrida AES-256-GCM, protezione della chiave privata con
-          Argon2id (64 MiB, 3 passate) e cifratura degli allegati. La pagina serve direttamente il
-          file usato in produzione, quindi non può divergere dalla versione in esecuzione: chiunque
-          può verificare che nessuna chiave e nessun testo in chiaro venga inviato al server.
+          chiavi RSA-OAEP 2048 e ML-KEM-768, cifratura AES-256-GCM di messaggi, allegati e chat,
+          protezione della chiave privata con Argon2id (64 MiB, 3 passate). La pagina mostra
+          direttamente i sorgenti da cui viene compilata l'app: chiunque può verificare come nascono
+          le chiavi e cosa viene inviato al server.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <a
-            href="/api/public/crypto-source"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-xs text-primary transition-colors hover:border-primary"
-          >
-            <Download className="size-3.5" /> Scarica il sorgente (.ts)
-          </a>
+          {CRYPTO_SOURCES.map(({ file }) => (
+            <a
+              key={file}
+              href={`/api/public/crypto-source?file=${file}`}
+              download={file}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-xs text-primary transition-colors hover:border-primary"
+            >
+              <Download className="size-3.5" /> {file}
+            </a>
+          ))}
           <a
             href={GITHUB_REPO}
             target="_blank"
@@ -97,23 +101,29 @@ function CodePage() {
         </div>
 
         <p className="mt-3 text-xs text-muted-foreground">
-          Il codice è pubblicato con licenza MIT. Chiunque può confrontare l'impronta SHA-256 del
-          file scaricato qui con quello del repository: se coincidono, il codice in esecuzione è
-          esattamente quello pubblicato.
+          Il codice è pubblicato con licenza MIT. Chiunque può confrontare l'impronta SHA-256 dei
+          file scaricati qui con quelli del repository. Il confronto riguarda i sorgenti: il browser
+          esegue la loro versione compilata.
         </p>
 
         <p className="mt-6 text-xs text-muted-foreground">
           Nota: è pubblicato il modulo crittografico, non l'intera applicazione. Segnalazioni e
           revisioni a{" "}
-          <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">
-            info@mailcripty.com
+          <a href="mailto:security@mailcripty.com" className="text-primary hover:underline">
+            security@mailcripty.com
           </a>
           .
         </p>
 
-        <pre className="panel mt-6 overflow-x-auto p-5 text-[12px] leading-relaxed">
-          <code className="font-mono">{cryptoSource}</code>
-        </pre>
+        {CRYPTO_SOURCES.map(({ file, title, source }) => (
+          <section key={file} className="mt-8">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">{file}</p>
+            <pre className="panel mt-3 overflow-x-auto p-5 text-[12px] leading-relaxed">
+              <code className="font-mono">{source}</code>
+            </pre>
+          </section>
+        ))}
       </main>
 
       <SiteFooter />

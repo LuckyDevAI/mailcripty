@@ -594,6 +594,7 @@ export type Database = {
           object_path: string
           platform: string
           release_id: string
+          second_signature: string
           sha256: string
           signature: string
           size_bytes: number
@@ -605,6 +606,7 @@ export type Database = {
           object_path: string
           platform: string
           release_id: string
+          second_signature?: string
           sha256: string
           signature?: string
           size_bytes?: number
@@ -615,6 +617,7 @@ export type Database = {
           object_path?: string
           platform?: string
           release_id?: string
+          second_signature?: string
           sha256?: string
           signature?: string
           size_bytes?: number

@@ -52,7 +52,7 @@ function PrivacyPage() {
         </p>
         <p>
           <strong>Contenuti:</strong> oggetto e corpo dei messaggi sono cifrati end-to-end
-          (AES-256-GCM con scambio chiavi RSA-OAEP 2048) e per noi non sono decifrabili.
+          (AES-256-GCM con scambio chiavi RSA-OAEP 2048 e, tra account aggiornati, ML-KEM-768) e per noi non sono decifrabili.
         </p>
       </LegalSection>
 

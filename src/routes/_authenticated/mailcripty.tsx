@@ -32,7 +32,9 @@ import {
   type EncryptedBlob,
   type EncryptedMessage,
 } from "@/lib/crypto";
-import { unlockVaultKey } from "@/lib/vault-unlock";
+import { takeStagedRecoveryCode, unlockVaultKey, upgradeToHybrid } from "@/lib/vault-unlock";
+import { hybridKeysEnabled } from "@/lib/hybrid-rollout";
+import { mlKemKeyOf } from "@/lib/hybrid-kem";
 import { proveVaultUnlock, revokeVaultUnlock } from "@/lib/vault-proof";
 import { ensureSharedAliasKeys, withSharedKeys } from "@/lib/shared-alias-keys";
 import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
@@ -231,6 +233,7 @@ function MailPage() {
   const keyFingerprint = useKeyFingerprint(profile?.public_key_jwk);
   // Master Password appena usata per lo sblocco: serve solo a creare il Kit di ripristino mancante.
   const unlockSecretRef = useRef<string | null>(null);
+  const hybridUpgradeRef = useRef<"idle" | "running" | "done">("idle");
   const applyUpgradedVault = useCallback((blob: EncryptedBlob) => {
     setProfile((p) => (p ? { ...p, encrypted_private_key: blob } : p));
   }, []);
@@ -669,7 +672,7 @@ function MailPage() {
     }
     setWorking(true);
     try {
-      const vault = await createVault(master);
+      const vault = await createVault(master, hybridKeysEnabled());
       const publicKeyJwk = vault.publicKeyJwk;
       const encryptedPrivateKey = vault.blob;
       const { error } = await supabase
@@ -726,6 +729,42 @@ function MailPage() {
     if (!unlocked || !userId || !profile?.encrypted_private_key) return;
     if (recoveryCode || !privateKeyRef.current) return;
     const pendingKey = `mc-recovery-pending-${userId}`;
+    if (hybridUpgradeRef.current === "running") return;
+    const staged = takeStagedRecoveryCode(userId, profile.recovery_encrypted_private_key);
+    if (staged) window.localStorage.setItem(pendingKey, staged);
+    const oldBlob = profile.encrypted_private_key;
+    const current = unlockSecretRef.current;
+    // Protezione dai computer quantistici: aggiunge ML-KEM e rinnova il Kit nello stesso passaggio.
+    if (
+      current && hybridUpgradeRef.current === "idle" && hybridKeysEnabled() &&
+      profile.public_key_jwk && !mlKemKeyOf(profile.public_key_jwk)
+    ) {
+      hybridUpgradeRef.current = "running";
+      void upgradeToHybrid(userId, oldBlob, current)
+        .then((next) => {
+          hybridUpgradeRef.current = "done";
+          if (!next) {
+            void loadProfile();
+            return;
+          }
+          if (privateKeyRef.current) privateKeyRef.current = next.privateKey;
+          setProfile((p) => p ? {
+            ...p,
+            public_key_jwk: next.publicKeyJwk,
+            encrypted_private_key: next.blob,
+            recovery_encrypted_private_key: next.recoveryBlob,
+          } : p);
+          toast.success("Cifratura aggiornata", {
+            description: "I nuovi messaggi sono protetti anche contro i futuri computer quantistici. Conserva il nuovo Kit di ripristino.",
+          });
+        })
+        .catch((e) => {
+          hybridUpgradeRef.current = "done";
+          console.error("Chiave ibrida non creata", e);
+          void loadProfile();
+        });
+      return;
+    }
     // Se un kit era stato generato ma mai confermato (pagina chiusa/ricaricata), riproponilo.
     const pending = window.localStorage.getItem(pendingKey);
     if (pending) {
@@ -756,7 +795,7 @@ function MailPage() {
         console.error("Recovery kit non creato", e);
       }
     })();
-  }, [unlocked, userId, profile, recoveryCode]);
+  }, [unlocked, userId, profile, recoveryCode, loadProfile]);
 
   const handleRecover = async () => {
     const blob = profile?.recovery_encrypted_private_key;

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { doubleSignatureActive, invalidSignatures, updatePayload } from "@/lib/desktop-signing";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
@@ -45,6 +46,7 @@ type Pkg = {
   size_bytes: number;
   sha256: string;
   signature: string;
+  second_signature: string;
 };
 
 type Release = {
@@ -153,6 +155,9 @@ function VersionsPage() {
           object_path: path,
           size_bytes: file.size,
           sha256: hash,
+          // Le firme valgono per un solo file: un nuovo pacchetto va firmato di nuovo.
+          signature: "",
+          second_signature: "",
         },
         { onConflict: "release_id,platform" },
       );
@@ -166,10 +171,10 @@ function VersionsPage() {
     }
   }
 
-  async function saveSignature(pkg: Pkg, signature: string) {
+  async function saveSignature(pkg: Pkg, patch: { signature: string } | { second_signature: string }) {
     const { error } = await supabase
       .from("desktop_packages")
-      .update({ signature })
+      .update(patch)
       .eq("id", pkg.id);
     if (error) toast.error("Firma non salvata", { description: error.message });
     else {
@@ -186,11 +191,18 @@ function VersionsPage() {
       });
       return;
     }
-    const unsigned = release.packages.filter((p) => !p.signature.trim());
-    if (unsigned.length) {
-      toast.error("Firme mancanti", {
-        description: `Inserisci la firma Ed25519 per: ${unsigned.map((p) => p.platform).join(", ")}`,
-      });
+    const problems: string[] = [];
+    for (const p of release.packages) {
+      const invalid = await invalidSignatures(
+        updatePayload(release.version, p.platform, p.sha256),
+        p.signature,
+        p.second_signature,
+      );
+      const label = PLATFORMS.find((x) => x.id === p.platform)?.label ?? p.platform;
+      for (const role of invalid) problems.push(`${label}: ${role === "release" ? "firma di rilascio" : "firma di approvazione"}`);
+    }
+    if (problems.length) {
+      toast.error("Firme mancanti o non valide", { description: problems.join(" · ") });
       return;
     }
     setBusy(`publish-${release.id}`);
@@ -244,6 +256,11 @@ function VersionsPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             Carica i pacchetti Windows, macOS e Linux, incolla le firme Ed25519 e pubblica
             l'aggiornamento: le app desktop lo ricevono senza attendere una nuova build.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {doubleSignatureActive
+              ? "Doppia firma attiva: ogni pacchetto richiede la firma di rilascio e quella di approvazione, fatte con due chiavi diverse."
+              : "Doppia firma non ancora attiva: manca la chiave pubblica di approvazione. Per ora vale la sola firma di rilascio."}
           </p>
         </div>
 
@@ -315,14 +332,33 @@ function VersionsPage() {
                               {formatBytes(pkg.size_bytes)} · sha256 {pkg.sha256.slice(0, 12)}…
                             </p>
                             <Input
+                              key={`release-${pkg.sha256}`}
                               className="mt-2 h-8 text-[11px]"
-                              placeholder="Firma Ed25519 (base64)"
+                              aria-label={`Firma di rilascio ${p.label}`}
+                              placeholder="Firma di rilascio (base64)"
                               defaultValue={pkg.signature}
                               onBlur={(e) => {
                                 if (e.target.value.trim() !== pkg.signature)
-                                  void saveSignature(pkg, e.target.value.trim());
+                                  void saveSignature(pkg, { signature: e.target.value.trim() });
                               }}
                             />
+                            {doubleSignatureActive && (
+                              <Input
+                                key={`approval-${pkg.sha256}`}
+                                className="mt-2 h-8 text-[11px]"
+                                aria-label={`Firma di approvazione ${p.label}`}
+                                placeholder="Firma di approvazione (base64)"
+                                defaultValue={pkg.second_signature}
+                                onBlur={(e) => {
+                                  if (e.target.value.trim() !== pkg.second_signature)
+                                    void saveSignature(pkg, { second_signature: e.target.value.trim() });
+                                }}
+                              />
+                            )}
+                            <p className="mt-2 text-[11px] text-muted-foreground">Testo da firmare:</p>
+                            <code className="block select-all break-all text-[11px]">
+                              {updatePayload(r.version, p.id, pkg.sha256)}
+                            </code>
                           </>
                         ) : (
                           <p className="mt-1 text-[11px] text-muted-foreground">Nessun pacchetto</p>

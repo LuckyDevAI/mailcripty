@@ -39,11 +39,38 @@ Dettagli sul certificato: vedi [`docs/code-signing.md`](./code-signing.md).
 
 1. Apri `/admin/versioni`, crea la versione (es. `1.0.3`) con le note.
 2. Carica lo zip nella colonna **Windows**.
-3. Incolla la **firma Ed25519** stampata dallo script.
+3. Incolla la **firma di rilascio** stampata dallo script e, a doppia firma attiva,
+   la **firma di approvazione** (vedi sotto). Il pannello le verifica prima di pubblicare.
 4. Ripeti per macOS/Linux, poi **Pubblica ora**.
 
 Le app desktop già installate vedono l'aggiornamento al controllo successivo
 o subito da *Aiuto → Controlla aggiornamenti*.
+
+## Doppia firma degli aggiornamenti
+
+L'app desktop pretende due firme Ed25519 dello stesso testo `versione|piattaforma|sha256`,
+fatte con chiavi diverse: **rilascio** (`DESKTOP_UPDATE_PRIVATE_KEY`) e **approvazione**
+(chiave offline, mai su GitHub, server o secret). Le chiavi pubbliche stanno in
+`electron/update-keys.json`. Finché `approval` è vuoto vale la sola firma di rilascio.
+
+Attivazione, una volta sola, su un computer fidato e con OpenSSL 3:
+
+```bash
+openssl genpkey -algorithm ed25519 -out approvazione-private.pem   # resta offline, con copia
+openssl pkey -in approvazione-private.pem -pubout -outform DER | openssl base64 -A   # va in "approval"
+```
+
+Poi si compila e distribuisce una nuova versione desktop: solo le app installate da quella
+versione in avanti pretendono due firme. Quelle precedenti continuano a verificare la prima.
+
+A ogni rilascio, per ogni piattaforma, si firma il testo mostrato in `/admin/versioni`:
+
+```bash
+printf '%s' '1.0.3|win32|<sha256>' > testo.txt
+openssl pkeyutl -sign -rawin -inkey approvazione-private.pem -in testo.txt | openssl base64 -A
+```
+
+Prima di firmare, chi approva ricalcola da sé lo SHA-256 del pacchetto.
 
 ## Certificato gratuito: opzioni reali (aggiornato 2026)
 

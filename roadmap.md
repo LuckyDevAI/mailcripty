@@ -1,3 +1,9 @@
+- [x] Cifratura ibrida RSA-OAEP + ML-KEM-768 per nuovi messaggi, allegati e chat, con passaggio automatico degli account e nuovo Kit di ripristino.
+- [x] Modulo open source allineato all'app (quattro file, README, impronte) con test che ne impedisce il disallineamento.
+- [x] Doppia firma degli aggiornamenti desktop: verifica nell'app, pannello e istruzioni pronti.
+- [ ] Attivare la doppia firma: attende la chiave pubblica di approvazione dell'utente, poi una nuova versione desktop.
+- [ ] Pubblicare la cartella del modulo nel repository GitHub pubblico: attende l'utente.
+
 - [x] Cambiare il testo del link in home da «Sei uno studio legale o medico?» a «Sei un professionista o una società?», in tutte le 10 lingue.
 - [x] Verificare il nuovo testo nell'anteprima in italiano, inglese, francese e tedesco, con build OK.
 

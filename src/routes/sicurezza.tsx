@@ -47,7 +47,7 @@ function SecurityPage() {
     >
       <LegalSection title="1. Protezioni attive oggi">
         <ul className="list-disc space-y-2 pl-5">
-          <li>Cifratura end-to-end AES-256-GCM con buste di chiave RSA-OAEP 2048.</li>
+          <li>Cifratura end-to-end AES-256-GCM con buste di chiave RSA-OAEP 2048, affiancate da ML-KEM-768 per i nuovi messaggi, allegati e chat tra account aggiornati.</li>
           <li>Chiavi private generate e custodite sul dispositivo, protette da Argon2id (64 MiB, 3 passate) o da PassKey WebAuthn.</li>
           <li>Content Security Policy stretta, per limitare l'esecuzione di codice non previsto (difesa contro XSS).</li>
           <li>HSTS in produzione, protezione anti-clickjacking, X-Content-Type-Options, Referrer-Policy, Permissions-Policy e COOP.</li>

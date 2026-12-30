@@ -1,6 +1,7 @@
 // Cifratura dei messaggi chat: un'unica chiave AES-256-GCM per messaggio,
-// protetta con RSA-OAEP sia per il destinatario sia per il mittente.
-import { importPublicKey } from "@/lib/crypto";
+// protetta sia per il destinatario sia per il mittente (RSA-OAEP + ML-KEM-768, vedi hybrid-kem.ts).
+import { importPublicKey } from "./crypto";
+import { mlKemKeyOf, unwrapContentKey, wrapContentKey } from "./hybrid-kem";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -20,16 +21,15 @@ export async function encryptChat(text: string, recipientJwk: string, senderJwk:
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const ct = await subtle.encrypt({ name: "AES-GCM", iv }, aes, enc.encode(text));
   const raw = await subtle.exportKey("raw", aes);
-  const [rk, sk] = await Promise.all([
-    subtle.encrypt({ name: "RSA-OAEP" }, await importPublicKey(recipientJwk), raw),
-    subtle.encrypt({ name: "RSA-OAEP" }, await importPublicKey(senderJwk), raw),
-  ]);
-  return { iv: b64(iv), ciphertext: b64(ct), key_for_recipient: b64(rk), key_for_sender: b64(sk) };
+  const [rk, sk] = await Promise.all(
+    [recipientJwk, senderJwk].map(async (jwk) => wrapContentKey(raw, await importPublicKey(jwk), mlKemKeyOf(jwk))),
+  );
+  return { iv: b64(iv), ciphertext: b64(ct), key_for_recipient: rk!, key_for_sender: sk! };
 }
 
 export async function decryptChat(iv: string, ciphertext: string, wrappedKey: string, privateKey: CryptoKey): Promise<string> {
   const subtle = window.crypto.subtle;
-  const raw = await subtle.decrypt({ name: "RSA-OAEP" }, privateKey, unb64(wrappedKey));
+  const raw = await unwrapContentKey(wrappedKey, privateKey);
   const aes = await subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]);
   const pt = await subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, aes, unb64(ciphertext));
   return dec.decode(pt);

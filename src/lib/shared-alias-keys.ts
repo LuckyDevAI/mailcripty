@@ -2,11 +2,13 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   encryptMessage,
   exportKey,
+  generateHybridKeyPair,
   generateKeyPair,
   linkedKeyCount,
   linkSharedKey,
   messageEnvelope,
 } from "@/lib/crypto";
+import { mlKemKeyOf } from "@/lib/hybrid-kem";
 import { getSharedAliasKeyWork, saveSharedAliasKey } from "@/lib/shared-aliases.functions";
 
 const RELOAD_MS = 15_000;
@@ -43,6 +45,13 @@ export async function withSharedKeys<T>(personalKey: CryptoKey, read: () => Prom
   }
 }
 
+/** Chiave ibrida solo se ogni partecipante ha già la propria: gli altri non saprebbero usarla. */
+async function newAliasKey(members: { public_key_jwk: string }[]) {
+  if (members.every((m) => mlKemKeyOf(m.public_key_jwk))) return generateHybridKeyPair();
+  const pair = await generateKeyPair();
+  return { publicKeyJwk: await exportKey(pair.publicKey), privateJwk: await exportKey(pair.privateKey) };
+}
+
 /**
  * Il titolare crea nel proprio browser una nuova chiave per gli alias la cui condivisione è
  * cambiata. Al server arrivano solo la chiave pubblica e una copia cifrata per ogni partecipante.
@@ -50,12 +59,11 @@ export async function withSharedKeys<T>(personalKey: CryptoKey, read: () => Prom
 export async function ensureSharedAliasKeys(): Promise<void> {
   const { aliases } = await getSharedAliasKeyWork();
   for (const { aliasId, members } of aliases) {
-    const pair = await generateKeyPair();
-    const privateJwk = await exportKey(pair.privateKey);
+    const { publicKeyJwk, privateJwk } = await newAliasKey(members);
     await saveSharedAliasKey({
       data: {
         aliasId,
-        publicKeyJwk: await exportKey(pair.publicKey),
+        publicKeyJwk,
         wraps: await Promise.all(
           members.map(async (m) => ({ userId: m.id, blob: await encryptMessage(privateJwk, m.public_key_jwk) })),
         ),

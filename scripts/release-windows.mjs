@@ -117,6 +117,7 @@ console.log(`  file      : ${zipPath}`);
 console.log(`  dimensione: ${(bytes.length / (1024 * 1024)).toFixed(1)} MB`);
 console.log(`  sha256    : ${sha256}`);
 console.log(`  firma     : ${signature || "(non calcolata)"}`);
+console.log(`  da approvare (seconda firma, chiave offline): ${version}|win32|${sha256}`);
 console.log(
   "\nCarica lo zip in /admin/versioni (piattaforma Windows) e incolla la firma, poi premi «Pubblica ora».",
 );

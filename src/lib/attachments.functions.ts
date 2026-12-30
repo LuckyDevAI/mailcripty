@@ -4,7 +4,7 @@ import { requireActiveAccount } from '@/lib/active-account-middleware'
 import { S3_ATTACHMENT_PREFIX } from '@/lib/attachment-storage'
 import { BLOCKED_ATTACHMENT_MESSAGE, isBlockedAttachment, safeAttachmentMime } from '@/lib/attachment-policy'
 
-const metadata = z.object({ messageId: z.string().uuid(), recipientId: z.string().uuid().nullable(), filename: z.string().min(1).max(255), mime: z.string().max(255), iv: z.string().max(100), keyForRecipient: z.string().max(2000).nullable(), keyForSender: z.string().max(2000).nullable() })
+const metadata = z.object({ messageId: z.string().uuid(), recipientId: z.string().uuid().nullable(), filename: z.string().min(1).max(255), mime: z.string().max(255), iv: z.string().max(100), keyForRecipient: z.string().max(4000).nullable(), keyForSender: z.string().max(4000).nullable() })
 export const uploadS3Attachment = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
   .inputValidator((value: unknown) => {
