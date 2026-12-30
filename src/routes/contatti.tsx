@@ -29,8 +29,10 @@ export const Route = createFileRoute("/contatti")({
           "Modulo contatti protetto di MAILCRIPTY: informazioni, piani, Enterprise, supporto tecnico e privacy.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/contatti" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/contatti" }],
   }),
   component: ContactPage,
 });

@@ -10,6 +10,7 @@ const LABELS: Record<string, string> = {
   unsuspend: "Account riattivato",
   password_reset: "Reset password inviato",
   invite: "Utente invitato",
+  canary_renew: "Warrant Canary rinnovato",
   delete: "Account eliminato",
   external_send_pause: "Invio esterno sospeso",
   external_send_resume: "Invio esterno riattivato",

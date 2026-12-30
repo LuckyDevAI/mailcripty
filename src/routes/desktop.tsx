@@ -21,8 +21,10 @@ export const Route = createFileRoute("/desktop")({
         content: "Client desktop MAILCRIPTY con cifratura end-to-end e chiavi locali.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/desktop" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/desktop" }],
   }),
   component: DesktopPage,
 });

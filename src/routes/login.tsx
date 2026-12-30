@@ -47,8 +47,10 @@ export const Route = createFileRoute("/login")({
         content: "Accesso rapido alla tua casella cifrata con Apple, email o biometria.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/login" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/login" }],
   }),
   component: LoginPage,
 });

@@ -16,8 +16,10 @@ export const Route = createFileRoute("/eula")({
         content: "Termini di licenza per il servizio web e l'app desktop MAILCRIPTY.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/eula" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/eula" }],
   }),
   component: EulaPage,
 });

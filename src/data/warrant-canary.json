@@ -1,0 +1,15 @@
+{
+  "publicKey": null,
+  "declaration": {
+    "version": 1,
+    "issuedOn": "2026-09-07",
+    "expiresOn": "2026-10-07",
+    "signature": null
+  },
+  "statements": [
+    "non ha ricevuto alcun ordine segreto che vieti di informarne gli utenti",
+    "non ha ricevuto alcuna richiesta di inserire backdoor, indebolire la crittografia o consegnare chiavi crittografiche",
+    "non ha consegnato ad alcuna autorità copie massive del database o dei messaggi",
+    "non ha subito alcuna compromissione nota dei propri sistemi che abbia esposto dati degli utenti"
+  ]
+}

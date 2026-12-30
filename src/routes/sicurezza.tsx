@@ -96,8 +96,8 @@ function SecurityPage() {
       <LegalSection title="5. Segnalare una vulnerabilità">
         <p>
           Scrivi a{" "}
-          <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">
-            info@mailcripty.com
+          <a href="mailto:security@mailcripty.com" className="text-primary hover:underline">
+            security@mailcripty.com
           </a>{" "}
           indicando passi di riproduzione e impatto. Non divulgare pubblicamente il problema prima
           della correzione; rispondiamo con priorità e riconosciamo pubblicamente chi lo desidera.

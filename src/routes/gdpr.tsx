@@ -16,8 +16,10 @@ export const Route = createFileRoute("/gdpr")({
         content: "Come MAILCRIPTY rispetta il GDPR europeo: minimizzazione, cifratura e diritti degli utenti.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/gdpr" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/gdpr" }],
   }),
   component: GdprPage,
 });

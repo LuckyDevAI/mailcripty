@@ -66,6 +66,7 @@ export const Route = createFileRoute("/")({
         content: description,
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: SITE_EDITIONS[eu ? "european" : "international"].origin },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: SITE_EDITIONS[eu ? "european" : "international"].origin }],

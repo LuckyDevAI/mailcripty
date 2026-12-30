@@ -16,8 +16,10 @@ export const Route = createFileRoute("/privacy")({
         content: "Trattamento dei dati, base giuridica, conservazione e diritti dell'interessato.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/privacy" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/privacy" }],
   }),
   component: PrivacyPage,
 });

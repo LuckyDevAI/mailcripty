@@ -265,8 +265,8 @@ function TransparencyPage() {
         <p>
           Ricercatori, clienti e revisori possono richiedere dettagli tecnici o segnalare
           vulnerabilità scrivendo a{" "}
-          <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">
-            info@mailcripty.com
+          <a href="mailto:security@mailcripty.com" className="text-primary hover:underline">
+            security@mailcripty.com
           </a>
           . Rispondiamo alle segnalazioni di sicurezza con priorità.
         </p>

@@ -39,6 +39,7 @@ export const Route = createFileRoute("/piani")({
       { property: "og:url", content: "https://mailcripty.com/piani" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/piani" }],
     scripts: [
       {
         type: "application/ld+json",

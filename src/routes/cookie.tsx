@@ -12,8 +12,10 @@ export const Route = createFileRoute("/cookie")({
       { property: "og:title", content: "Cookie e privacy — MAILCRIPTY" },
       { property: "og:description", content: "Solo strumenti necessari e statistiche controllabili: non raccogliamo dati da rivendere." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/cookie" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/cookie" }],
   }),
   component: CookiePage,
 });

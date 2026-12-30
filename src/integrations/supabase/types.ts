@@ -2113,6 +2113,59 @@ export type Database = {
           },
         ]
       }
+      warrant_canary_declarations: {
+        Row: {
+          expires_on: string
+          issued_on: string
+          payload: string
+          published_at: string
+          published_by: string | null
+          signature: string
+          statements: NonNullable<Json>
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          expires_on: string
+          issued_on: string
+          payload: string
+          published_at?: string
+          published_by?: string | null
+          signature: string
+          statements: NonNullable<Json>
+          version: number
+        }
+        Update: {
+          expires_on?: string
+          issued_on?: string
+          payload?: string
+          published_at?: string
+          published_by?: string | null
+          signature?: string
+          statements?: NonNullable<Json>
+          version?: number
+        }
+        Relationships: []
+      }
+      warrant_canary_reminders: {
+        Row: {
+          kind: string
+          sent_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          sent_at?: string
+          version: number
+        }
+        Update: {
+          kind?: string
+          sent_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

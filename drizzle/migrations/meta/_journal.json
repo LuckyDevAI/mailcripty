@@ -463,6 +463,13 @@
       "when": 1798589030962,
       "tag": "0065_gate_mail_unlock_org_addresses_and_spam_learning",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798589943476,
+      "tag": "0066_warrant_canary_declarations",
+      "breakpoints": true
     }
   ]
 }

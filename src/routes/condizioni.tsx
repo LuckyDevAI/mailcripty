@@ -17,8 +17,10 @@ export const Route = createFileRoute("/condizioni")({
           "Le regole del servizio MAILCRIPTY: abbonamenti, pagamenti, rimborsi entro 14 giorni, uso accettabile e limiti di responsabilità.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/condizioni" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/condizioni" }],
   }),
   component: ConditionsPage,
 });

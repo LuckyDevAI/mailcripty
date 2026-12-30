@@ -12,6 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as BugBountyRouteImport } from './routes/bug-bounty'
+import { Route as CanaryDotjsonRouteImport } from './routes/canary[.]json'
+import { Route as CanaryDotpubRouteImport } from './routes/canary[.]pub'
+import { Route as CanaryDottxtRouteImport } from './routes/canary[.]txt'
 import { Route as CodiceRouteImport } from './routes/codice'
 import { Route as CompletaAccountRouteImport } from './routes/completa-account'
 import { Route as CondizioniRouteImport } from './routes/condizioni'
@@ -60,6 +63,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.
 import { Route as Char91DotwellKnownChar93OpenpgpkeySplatRouteImport } from './routes/[.well-known]/openpgpkey.$'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminVersioniRouteImport } from './routes/_authenticated/admin/versioni'
+import { Route as ApiPublicCanaryReminderRouteImport } from './routes/api/public/canary-reminder'
 import { Route as ApiPublicCccMonitorRouteImport } from './routes/api/public/ccc-monitor'
 import { Route as ApiPublicCryptoSourceRouteImport } from './routes/api/public/crypto-source'
 import { Route as ApiPublicCspReportRouteImport } from './routes/api/public/csp-report'
@@ -89,6 +93,21 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const BugBountyRoute = BugBountyRouteImport.update({
   id: '/bug-bounty',
   path: '/bug-bounty',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CanaryDotjsonRoute = CanaryDotjsonRouteImport.update({
+  id: '/canary.json',
+  path: '/canary.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CanaryDotpubRoute = CanaryDotpubRouteImport.update({
+  id: '/canary.pub',
+  path: '/canary.pub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CanaryDottxtRoute = CanaryDottxtRouteImport.update({
+  id: '/canary.txt',
+  path: '/canary.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CodiceRoute = CodiceRouteImport.update({
@@ -336,6 +355,11 @@ const AuthenticatedAdminVersioniRoute =
     path: '/admin/versioni',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicCanaryReminderRoute = ApiPublicCanaryReminderRouteImport.update({
+  id: '/api/public/canary-reminder',
+  path: '/api/public/canary-reminder',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCccMonitorRoute = ApiPublicCccMonitorRouteImport.update({
   id: '/api/public/ccc-monitor',
   path: '/api/public/ccc-monitor',
@@ -424,6 +448,9 @@ const ApiPublicDesktopDownloadPlatformFileRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bug-bounty': typeof BugBountyRoute
+  '/canary.json': typeof CanaryDotjsonRoute
+  '/canary.pub': typeof CanaryDotpubRoute
+  '/canary.txt': typeof CanaryDottxtRoute
   '/codice': typeof CodiceRoute
   '/completa-account': typeof CompletaAccountRoute
   '/condizioni': typeof CondizioniRoute
@@ -471,6 +498,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/canary-reminder': typeof ApiPublicCanaryReminderRoute
   '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
@@ -492,6 +520,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bug-bounty': typeof BugBountyRoute
+  '/canary.json': typeof CanaryDotjsonRoute
+  '/canary.pub': typeof CanaryDotpubRoute
+  '/canary.txt': typeof CanaryDottxtRoute
   '/codice': typeof CodiceRoute
   '/completa-account': typeof CompletaAccountRoute
   '/condizioni': typeof CondizioniRoute
@@ -539,6 +570,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/canary-reminder': typeof ApiPublicCanaryReminderRoute
   '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
@@ -562,6 +594,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/bug-bounty': typeof BugBountyRoute
+  '/canary.json': typeof CanaryDotjsonRoute
+  '/canary.pub': typeof CanaryDotpubRoute
+  '/canary.txt': typeof CanaryDottxtRoute
   '/codice': typeof CodiceRoute
   '/completa-account': typeof CompletaAccountRoute
   '/condizioni': typeof CondizioniRoute
@@ -609,6 +644,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.well-known/openpgpkey/$': typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
   '/_authenticated/admin/versioni': typeof AuthenticatedAdminVersioniRoute
+  '/api/public/canary-reminder': typeof ApiPublicCanaryReminderRoute
   '/api/public/ccc-monitor': typeof ApiPublicCccMonitorRoute
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
@@ -632,6 +668,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/bug-bounty'
+    | '/canary.json'
+    | '/canary.pub'
+    | '/canary.txt'
     | '/codice'
     | '/completa-account'
     | '/condizioni'
@@ -679,6 +718,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.well-known/openpgpkey/$'
     | '/admin/versioni'
+    | '/api/public/canary-reminder'
     | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
     | '/api/public/csp-report'
@@ -700,6 +740,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/bug-bounty'
+    | '/canary.json'
+    | '/canary.pub'
+    | '/canary.txt'
     | '/codice'
     | '/completa-account'
     | '/condizioni'
@@ -747,6 +790,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.well-known/openpgpkey/$'
     | '/admin/versioni'
+    | '/api/public/canary-reminder'
     | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
     | '/api/public/csp-report'
@@ -769,6 +813,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/bug-bounty'
+    | '/canary.json'
+    | '/canary.pub'
+    | '/canary.txt'
     | '/codice'
     | '/completa-account'
     | '/condizioni'
@@ -816,6 +863,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.well-known/openpgpkey/$'
     | '/_authenticated/admin/versioni'
+    | '/api/public/canary-reminder'
     | '/api/public/ccc-monitor'
     | '/api/public/crypto-source'
     | '/api/public/csp-report'
@@ -839,6 +887,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   BugBountyRoute: typeof BugBountyRoute
+  CanaryDotjsonRoute: typeof CanaryDotjsonRoute
+  CanaryDotpubRoute: typeof CanaryDotpubRoute
+  CanaryDottxtRoute: typeof CanaryDottxtRoute
   CodiceRoute: typeof CodiceRoute
   CompletaAccountRoute: typeof CompletaAccountRoute
   CondizioniRoute: typeof CondizioniRoute
@@ -875,6 +926,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotwellKnownChar93OpenpgpkeySplatRoute: typeof Char91DotwellKnownChar93OpenpgpkeySplatRoute
+  ApiPublicCanaryReminderRoute: typeof ApiPublicCanaryReminderRoute
   ApiPublicCccMonitorRoute: typeof ApiPublicCccMonitorRoute
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
   ApiPublicCspReportRoute: typeof ApiPublicCspReportRoute
@@ -914,6 +966,27 @@ declare module '@tanstack/react-router' {
       path: '/bug-bounty'
       fullPath: '/bug-bounty'
       preLoaderRoute: typeof BugBountyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/canary.json': {
+      id: '/canary.json'
+      path: '/canary.json'
+      fullPath: '/canary.json'
+      preLoaderRoute: typeof CanaryDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/canary.pub': {
+      id: '/canary.pub'
+      path: '/canary.pub'
+      fullPath: '/canary.pub'
+      preLoaderRoute: typeof CanaryDotpubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/canary.txt': {
+      id: '/canary.txt'
+      path: '/canary.txt'
+      fullPath: '/canary.txt'
+      preLoaderRoute: typeof CanaryDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/codice': {
@@ -1252,6 +1325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVersioniRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/canary-reminder': {
+      id: '/api/public/canary-reminder'
+      path: '/api/public/canary-reminder'
+      fullPath: '/api/public/canary-reminder'
+      preLoaderRoute: typeof ApiPublicCanaryReminderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ccc-monitor': {
       id: '/api/public/ccc-monitor'
       path: '/api/public/ccc-monitor'
@@ -1404,6 +1484,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   BugBountyRoute: BugBountyRoute,
+  CanaryDotjsonRoute: CanaryDotjsonRoute,
+  CanaryDotpubRoute: CanaryDotpubRoute,
+  CanaryDottxtRoute: CanaryDottxtRoute,
   CodiceRoute: CodiceRoute,
   CompletaAccountRoute: CompletaAccountRoute,
   CondizioniRoute: CondizioniRoute,
@@ -1443,6 +1526,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotwellKnownChar93OpenpgpkeySplatRoute:
     Char91DotwellKnownChar93OpenpgpkeySplatRoute,
+  ApiPublicCanaryReminderRoute: ApiPublicCanaryReminderRoute,
   ApiPublicCccMonitorRoute: ApiPublicCccMonitorRoute,
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
   ApiPublicCspReportRoute: ApiPublicCspReportRoute,

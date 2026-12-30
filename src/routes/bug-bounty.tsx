@@ -47,8 +47,8 @@ function BugBountyPage() {
       <LegalSection title="1. Come segnalare">
         <p>
           Invia la segnalazione a{" "}
-          <a href="mailto:info@mailcripty.com" className="text-primary hover:underline">
-            info@mailcripty.com
+          <a href="mailto:security@mailcripty.com" className="text-primary hover:underline">
+            security@mailcripty.com
           </a>{" "}
           con oggetto <strong>[SECURITY]</strong>. Includi descrizione, impatto, passi di
           riproduzione e — se possibile — una prova di concetto minima. Se vuoi cifrare la

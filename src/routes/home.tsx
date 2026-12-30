@@ -43,8 +43,10 @@ export const Route = createFileRoute("/home")({
           "La tua Email non è un cartellone pubblicitario. Crittografia end-to-end a prova di intercettazione, zero tracking, zero compromessi.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://mailcripty.com/home" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://mailcripty.com/home" }],
     scripts: [
       {
         type: "application/ld+json",
