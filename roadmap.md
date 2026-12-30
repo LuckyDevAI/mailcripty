@@ -197,3 +197,7 @@
 - [ ] Dopo la pubblicazione, verificare che il primo sblocco dal sito pubblico abbia attivato la protezione per tutti; attende la pubblicazione.
 - [ ] Decidere se richiedere lo sblocco anche per inviare email e per la pagina Gmail; attende risposta dell'utente.
 - [ ] Pubblicare le modifiche applicative: le restrizioni dei dati sono già attive in Lovable Cloud, il nuovo elenco amministrativo e i controlli applicativi attendono pubblicazione.
+
+- [x] Warrant Canary con avviso di scadenza, rinnovo firmato in Amministrazione, file pubblici e promemoria; contatti di vulnerabilità su security@ e canonical su mailcripty.com.
+- [ ] Inserire la chiave pubblica Ed25519 — attende il contenuto di canary.pub dal titolare.
+- [ ] Attivare la casella security@mailcripty.com (nome riservato, oggi senza destinatario) — attende conferma del titolare.
