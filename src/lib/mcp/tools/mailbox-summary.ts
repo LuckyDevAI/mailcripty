@@ -9,20 +9,16 @@ export default defineTool({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_args, ctx) => {
     const sb = supabaseForUser(ctx);
-    const uid = ctx.getUserId();
-    const base = () => sb.from("messages").select("id", { count: "exact", head: true }).eq("recipient_id", uid);
-    const [inbox, unread, trash, bytes] = await Promise.all([
-      base().is("deleted_at", null).is("archived_at", null).eq("is_spam", false),
-      base().is("deleted_at", null).is("read_at", null).eq("is_spam", false),
-      base().not("deleted_at", "is", null),
+    const [counts, bytes] = await Promise.all([
+      sb.rpc("my_mail_counts"),
       sb.rpc("mailbox_storage_bytes" as never),
     ]);
-    const err = inbox.error ?? unread.error ?? trash.error;
-    if (err) throw new ToolError(err.message);
+    if (counts.error) throw new ToolError(counts.error.message);
+    const row = (counts.data as Record<string, number>[] | null)?.[0];
     const summary = {
-      inbox: inbox.count ?? 0,
-      unread: unread.count ?? 0,
-      trash: trash.count ?? 0,
+      inbox: Number(row?.["inbox"] ?? 0),
+      unread: Number(row?.["unread"] ?? 0),
+      trash: Number(row?.["trash"] ?? 0),
       storageBytes: Number(bytes.data ?? 0),
     };
     return { content: [{ type: "text", text: JSON.stringify(summary) }], structuredContent: summary };

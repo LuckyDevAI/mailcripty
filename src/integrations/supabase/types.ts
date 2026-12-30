@@ -1170,6 +1170,7 @@ export type Database = {
       org_members: {
         Row: {
           address: string
+          address_approved: boolean
           created_at: string
           id: string
           org_id: string
@@ -1181,6 +1182,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address: string
+          address_approved?: boolean
           created_at?: string
           id?: string
           org_id: string
@@ -1191,6 +1193,7 @@ export type Database = {
         }
         Update: {
           address?: string
+          address_approved?: boolean
           created_at?: string
           id?: string
           org_id?: string
@@ -1521,6 +1524,9 @@ export type Database = {
           learning_started_at: string | null
           message_id: string | null
           processed_at: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           sender_email: string
           user_id: string
           verdict: string
@@ -1532,6 +1538,9 @@ export type Database = {
           learning_started_at?: string | null
           message_id?: string | null
           processed_at?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           sender_email: string
           user_id: string
           verdict: string
@@ -1542,6 +1551,9 @@ export type Database = {
           learning_started_at?: string | null
           message_id?: string | null
           processed_at?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           sender_email?: string
           user_id?: string
           verdict?: string
@@ -2049,6 +2061,58 @@ export type Database = {
         }
         Relationships: []
       }
+      vault_enforcement: {
+        Row: {
+          enabled_at: string
+          scope: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled_at?: string
+          scope: string
+        }
+        Update: {
+          enabled_at?: string
+          scope?: string
+        }
+        Relationships: []
+      }
+      vault_unlock_sessions: {
+        Row: {
+          challenge_expires_at: string | null
+          challenge_hash: string | null
+          created_at: string
+          session_id: string
+          unlocked_until: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_expires_at?: string | null
+          challenge_hash?: string | null
+          created_at?: string
+          session_id: string
+          unlocked_until?: string | null
+          user_id: string
+        }
+        Update: {
+          challenge_expires_at?: string | null
+          challenge_hash?: string | null
+          created_at?: string
+          session_id?: string
+          unlocked_until?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vault_unlock_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -2159,6 +2223,29 @@ export type Database = {
         }[]
       }
       my_mail_access: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_mail_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          inbox: number
+          total: number
+          trash: number
+          unread: number
+          unread_all: number
+        }[]
+      }
+      my_recent_mail: {
+        Args: { _limit: number; _unread_only: boolean }
+        Returns: {
+          created_at: string
+          has_attachments: boolean
+          id: string
+          is_encrypted: boolean
+          plain_subject: string
+          read_at: string
+          recipient_email: string
+          sender_email: string
+        }[]
+      }
       plan_quota_bytes: {
         Args: { _plan: Database["public"]["Enums"]["plan_tier"] }
         Returns: number

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { ArrowLeft, Copy, Inbox, Loader2, Lock, MessageSquarePlus, Send, Timer, Trash2 } from "lucide-react";
 import { unlockVaultKey } from "@/lib/vault-unlock";
+import { proveVaultUnlock } from "@/lib/vault-proof";
 import { readVaultSession, saveVaultSession } from "@/lib/vaultSession";
 import { CHAT_TIMERS, decryptChat, encryptChat, isChatId } from "@/lib/chat-crypto";
 
@@ -160,10 +161,13 @@ function ChatPage() {
     setBusy(true);
     try {
       const c = await encryptChat(body, peerKey.jwk, profile.public_key_jwk);
-      const { error } = await supabase.from("chat_messages").insert({
+      const insert = () => supabase.from("chat_messages").insert({
         conversation_id: active, sender_id: userId, recipient_id: peerKey.id, ...c,
         expires_at: timer ? new Date(Date.now() + timer).toISOString() : null,
       });
+      let { error } = await insert();
+      // Lo sblocco sul server può essere scaduto mentre la chat è rimasta aperta.
+      if (error?.code === "42501" && keyRef.current && await proveVaultUnlock(keyRef.current)) ({ error } = await insert());
       if (error) throw error;
       setText("");
       await loadMsgs(active);

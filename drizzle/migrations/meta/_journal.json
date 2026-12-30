@@ -456,6 +456,13 @@
       "when": 1798588428190,
       "tag": "0064_order_attachment_authorization_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798589030962,
+      "tag": "0065_gate_mail_unlock_org_addresses_and_spam_learning",
+      "breakpoints": true
     }
   ]
 }

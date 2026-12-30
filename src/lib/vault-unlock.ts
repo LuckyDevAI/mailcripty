@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unlockPrivateKey, upgradeVaultBlob, type EncryptedBlob } from "@/lib/crypto";
+import { proveVaultUnlock } from "@/lib/vault-proof";
 
 const migrating = new Set<string>();
 
@@ -45,5 +46,6 @@ export async function unlockVaultKey(
         /* il blob precedente resta valido: si riprova al prossimo sblocco */
       });
   }
+  await proveVaultUnlock(privateKey);
   return privateKey;
 }

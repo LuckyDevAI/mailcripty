@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PLANS, PLAN_LIST, type PlanTier } from "@/lib/plans";
 import { TranslationsSection } from "@/components/admin/TranslationsSection";
 import { CccNewsSection } from "@/components/admin/CccNewsSection";
+import { PendingApprovalsSection } from "@/components/admin/PendingApprovalsSection";
 import { DailyMaintenanceSection } from "@/components/admin/DailyMaintenanceSection";
 import { SpamRulesSection } from "@/components/admin/SpamRulesSection";
 import { StatsSection } from "@/components/admin/StatsSection";
@@ -519,6 +520,7 @@ function AdminPage() {
           <AuthorityMetadataSection />
 
           <CccNewsSection />
+          <PendingApprovalsSection />
           <DailyMaintenanceSection />
 
           <SpamRulesSection />

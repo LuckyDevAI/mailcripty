@@ -574,13 +574,8 @@ export const Route = createFileRoute('/api/public/inbound-email')({
           copiesPending = true
         }
 
-        // Impronta semantica della campagna spam, per riconoscere i cloni futuri.
-        if (verdict?.isSpam && verdict.embedding && primary === 'delivered') {
-          await supabaseAdmin.from('spam_signatures').insert({
-            sample: `${subject}\n${bodyText}`.slice(0, 1000),
-            embedding: verdict.embedding as unknown as string,
-          } as never)
-        }
+        // Le impronte condivise nascono solo da segnalazioni approvate (applyFeedback): un'email
+        // inviata alla propria casella non deve poter cambiare il filtro degli altri.
 
         if (copiesPending) return retryLater()
         return Response.json(primary === 'duplicate' ? { ok: true, duplicate: true } : { ok: true })

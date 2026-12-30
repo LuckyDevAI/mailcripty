@@ -67,6 +67,7 @@ export async function runSpamRetrain(): Promise<RetrainResult> {
     const { data: feedback } = await supabaseAdmin
       .from('spam_feedback')
       .select('id, message_id, sender_email, verdict')
+      .eq('review_status', 'approved')
       .is('processed_at', null)
       .order('created_at', { ascending: true })
       .limit(probeOnly ? 1 : BATCH)

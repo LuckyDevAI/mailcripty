@@ -3,7 +3,31 @@ import { requireActiveAccount } from '@/lib/active-account-middleware'
 
 type ReportInput = { messageId: string }
 
-/** Segnala un messaggio come spam: lo sposta in Spam e alimenta l'apprendimento. */
+/** Sposta il mittente fra l'elenco bloccati e quello sicuro del solo utente. */
+async function setSenderPreference(
+  supabase: { from: (table: 'user_settings') => any },
+  userId: string,
+  senderEmail: string,
+  verdict: 'spam' | 'ham',
+) {
+  const sender = senderEmail.toLowerCase()
+  const { data: settings } = await supabase
+    .from('user_settings')
+    .select('spam_safelist, spam_blocklist')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (!settings) return
+  const without = (list: string[] | null) => (list ?? []).filter((v) => v.toLowerCase() !== sender)
+  const safe = without(settings.spam_safelist)
+  const blocked = without(settings.spam_blocklist)
+  ;(verdict === 'spam' ? blocked : safe).push(sender)
+  await supabase
+    .from('user_settings')
+    .update({ spam_safelist: safe.slice(-500), spam_blocklist: blocked.slice(-500) })
+    .eq('user_id', userId)
+}
+
+/** Segnala un messaggio come spam: lo sposta in Spam e lo propone agli amministratori. */
 export const reportSpam = createServerFn({ method: 'POST' })
   .middleware([requireActiveAccount])
   .inputValidator((input: ReportInput) => {
@@ -26,6 +50,9 @@ export const reportSpam = createServerFn({ method: 'POST' })
       .update({ is_spam: true, spam_reason: 'Segnalato da te', spam_score: 100 } as never)
       .eq('id', data.messageId)
 
+    // Effetto immediato, ma solo per chi segnala.
+    await setSenderPreference(supabase, userId, reported.sender_email, 'spam')
+
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     // Una segnalazione per messaggio: ripeterla non pesa di nuovo sulla reputazione condivisa.
     const { data: previous, error: previousError } = await supabaseAdmin
@@ -37,40 +64,16 @@ export const reportSpam = createServerFn({ method: 'POST' })
       .limit(1)
     if (previousError || (previous ?? []).length > 0) return { ok: true }
 
-    const { data: fb } = await supabaseAdmin
-      .from('spam_feedback')
-      .insert({
-        user_id: userId,
-        message_id: data.messageId,
-        sender_email: (msg as { sender_email: string }).sender_email,
-        verdict: 'spam',
-      } as never)
-      .select('id')
-      .maybeSingle()
-
-    const fbId = (fb as { id: string } | null)?.id
-    // Un inserimento duplicato, anche simultaneo, non avvia un secondo apprendimento.
-    if (!fbId) return { ok: true }
-
-    // Apprendimento immediato: reputazione e parole, senza aspettare la notte.
-    try {
-      const { applyFeedback } = await import('@/lib/spam-feedback.server')
-      const applied = await applyFeedback({
-        feedbackId: fbId,
-        messageId: data.messageId,
-        senderEmail: (msg as { sender_email: string }).sender_email,
-        verdict: 'spam',
-      })
-      // Gia imparato: la notte non deve ricontarlo.
-      if (fbId && applied.aiDone) {
-        await supabaseAdmin
-          .from('spam_feedback')
-          .update({ processed_at: new Date().toISOString() } as never)
-          .eq('id', fbId)
-      }
-    } catch (e) {
-      console.error('apprendimento immediato non riuscito', e)
-    }
+    // Il filtro condiviso impara solo dopo l'approvazione di un amministratore:
+    // una singola segnalazione non può cambiare la posta degli altri.
+    const { error: saveError } = await supabaseAdmin.from('spam_feedback').insert({
+      user_id: userId,
+      message_id: data.messageId,
+      sender_email: reported.sender_email,
+      verdict: 'spam',
+      review_status: 'pending',
+    } as never)
+    if (saveError) console.error('segnalazione non registrata', saveError.message)
 
     return { ok: true }
   })
@@ -100,19 +103,7 @@ export const reportNotSpam = createServerFn({ method: 'POST' })
 
     // "Non spam" resta una preferenza personale: il mittente entra nella safelist
     // dell'utente, senza modificare la reputazione condivisa fra tutti gli account.
-    const sender = row.sender_email.toLowerCase()
-    const { data: settings } = await supabase
-      .from('user_settings')
-      .select('spam_safelist')
-      .eq('user_id', userId)
-      .maybeSingle()
-    const list = ((settings as { spam_safelist?: string[] } | null)?.spam_safelist ?? [])
-    if (settings && !list.includes(sender)) {
-      await supabase
-        .from('user_settings')
-        .update({ spam_safelist: [...list, sender].slice(-500) } as never)
-        .eq('user_id', userId)
-    }
+    await setSenderPreference(supabase, userId, row.sender_email, 'ham')
 
     return { ok: true }
   })

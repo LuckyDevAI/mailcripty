@@ -1,3 +1,4 @@
+import { readVaultSession } from "@/lib/vaultSession";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -55,6 +56,10 @@ export function MailRulesSection({
 
   const runOnExisting = async (rule: MailRule) => {
     if (!userId) return 0;
+    if (!readVaultSession(userId)) {
+      toast.info("Sblocca la Cassetta Postale per applicare la regola anche alle email già ricevute");
+      return 0;
+    }
     const { data } = await supabase
       .from("messages")
       .select("id, sender_email, recipient_email, plain_subject, plain_body, has_attachments")

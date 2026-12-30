@@ -43,6 +43,7 @@ import { decryptMessage, decryptPrivateKey, messageEnvelope, type EncryptedBlob 
 import { withSharedKeys } from "@/lib/shared-alias-keys";
 import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import { readVaultSession } from "@/lib/vaultSession";
+import { proveVaultUnlock, revokeVaultUnlock } from "@/lib/vault-proof";
 import { formatBytes } from "@/lib/plans";
 import {
   MAIL_DOMAIN,
@@ -211,7 +212,7 @@ function DashboardPage() {
     const uid = userData.user?.id ?? null;
     setUserId(uid);
     if (!uid) return;
-    const [{ data: prof }, { data: al }, { data: msgs }, { data: adminRole, error: roleError }] = await Promise.all([
+    const [{ data: prof }, { data: al }, { data: mail }, { data: adminRole, error: roleError }] = await Promise.all([
       supabase
         .from("profiles")
         .select("id, email, display_name, mailcripty_address, public_key_jwk, encrypted_private_key, created_at")
@@ -219,7 +220,7 @@ function DashboardPage() {
         .maybeSingle(),
       supabase.from("user_aliases").select("id, address, created_at").order("created_at"),
       // Counters only: bodies and envelopes are fetched lazily when exporting.
-      supabase.from("messages").select("id, recipient_id, read_at"),
+      supabase.rpc("my_mail_counts"),
       supabase.from("user_roles").select("role").eq("user_id", uid).eq("role", "admin").maybeSingle(),
     ]);
     setIsAdmin(!roleError && adminRole?.role === "admin");
@@ -234,13 +235,10 @@ function DashboardPage() {
         .select("domain")
         .in("org_id", orgIds)
         .eq("status", "active");
-      setOrgDomains([...new Set((doms ?? []).map((d) => d.domain))]);
+      // Gli alias aziendali li assegna un amministratore di MailCripty.
+      if (adminRole?.role === "admin") setOrgDomains([...new Set((doms ?? []).map((d) => d.domain))]);
     }
-    const rows = msgs ?? [];
-    setCounts({
-      total: rows.length,
-      unread: rows.filter((m) => m.recipient_id === uid && !m.read_at).length,
-    });
+    setCounts({ total: Number(mail?.[0]?.total ?? 0), unread: Number(mail?.[0]?.unread_all ?? 0) });
     setLoading(false);
   }, []);
 
@@ -267,8 +265,9 @@ function DashboardPage() {
   }, [load]);
 
   useEffect(() => {
-    if (openSections["esporta"]) void ensureExportRows();
-  }, [openSections["esporta"], ensureExportRows]);
+    // I testi si caricano solo dopo lo sblocco, mai all'apertura della sezione.
+    if (openSections["esporta"] && exportKey) void ensureExportRows();
+  }, [openSections["esporta"], exportKey, ensureExportRows]);
 
   useEffect(() => {
     if (!userId || !profile?.encrypted_private_key) return;
@@ -276,7 +275,8 @@ function DashboardPage() {
     if (!session) return;
     let active = true;
     void decryptPrivateKey(profile.encrypted_private_key, session.secret)
-      .then((key) => {
+      .then(async (key) => {
+        await proveVaultUnlock(key);
         if (active) setExportKey(key);
       })
       .catch(() => setExportKey(null));
@@ -369,6 +369,7 @@ function DashboardPage() {
   };
 
   const signOut = async () => {
+    await revokeVaultUnlock();
     await supabase.auth.signOut();
     navigate({ to: "/", replace: true });
   };
@@ -591,7 +592,7 @@ function DashboardPage() {
             <p className="mb-2 text-sm text-muted-foreground">
               Scarica la posta in formato .eml. Per decifrare i messaggi, la Cassetta Postale deve essere sbloccata.
             </p>
-            {exportFailed ? (
+            {!exportKey ? null : exportFailed ? (
               <Button size="sm" variant="outline" onClick={() => void ensureExportRows()}>
                 Riprova a caricare i messaggi
               </Button>

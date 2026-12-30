@@ -168,15 +168,22 @@ export const addOrgMember = createServerFn({ method: 'POST' })
         throw new Error('Account non verificato: il titolare deve confermare la propria email.')
       }
     }
+    // Un indirizzo diverso dall'email confermata del titolare riceve posta altrui:
+    // lo attiva solo un amministratore della piattaforma (vincolo anche nel database).
+    const { data: isGlobalAdmin } = await supabase.rpc('has_role', {
+      _user_id: (context as never as Ctx).userId,
+      _role: 'admin',
+    })
+    const active = isGlobalAdmin === true || data.address === data.email
     const { error } = await supabase.from('org_members').insert({
       org_id: data.orgId,
       user_id: profile.id,
       role: 'member',
       address: data.address,
-      status: 'active',
+      status: active ? 'active' : 'pending',
     })
     if (error) throw new Error(error.message)
-    return { ok: true }
+    return { ok: true, pending: !active }
   })
 
 /** Approva, sospende o riattiva un membro. */
@@ -266,7 +273,7 @@ function normalizeUsageKey(address: string): string {
 type UsageStat = { last: string | null; count: number }
 
 /** Ultima attività e numero di messaggi per indirizzo dell'utente (su ~ultimi 1000 messaggi). */
-async function addressUsage(supabase: any, userId: string): Promise<Map<string, UsageStat>> {
+async function addressUsage(userId: string): Promise<Map<string, UsageStat>> {
   const map = new Map<string, UsageStat>()
   const bump = (addr?: string | null, at?: string | null) => {
     if (!addr) return
@@ -276,7 +283,9 @@ async function addressUsage(supabase: any, userId: string): Promise<Map<string, 
     if (at && (!cur.last || at > cur.last)) cur.last = at
     map.set(key, cur)
   }
-  const { data } = await supabase
+  // Solo indirizzi e date del chiamante: servono anche a cassetta bloccata.
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+  const { data } = await supabaseAdmin
     .from('messages')
     .select('recipient_email, sender_email, external_address, created_at')
     .or(`recipient_id.eq.${userId},sender_id.eq.${userId}`)
@@ -341,7 +350,7 @@ export const listMySenderAddresses = createServerFn({ method: 'GET' })
       for (const a of await aliasesSharedWith(supabaseAdmin, userId)) out.add(a)
     }
 
-    const usage = await addressUsage(supabase, userId)
+    const usage = await addressUsage(userId)
     const addresses = [...new Set([...out].flatMap(twinMailAddresses))]
     addresses.sort((x, y) => {
       const sx = usageScore(usage, x)
@@ -480,7 +489,7 @@ export const listMyMailboxes = createServerFn({ method: 'GET' })
     for (const a of aliases ?? [])
       for (const address of twinMailAddresses(a.address))
         list.push({ id: a.id, address, isActive: a.is_active !== false, primary: false, lastActivity: null, useCount: 0 })
-    const usage = await addressUsage(supabase, userId)
+    const usage = await addressUsage(userId)
     for (const b of list) {
       const stat = usage.get(normalizeUsageKey(b.address))
       b.lastActivity = stat?.last ?? null

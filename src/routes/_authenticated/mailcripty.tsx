@@ -33,6 +33,7 @@ import {
   type EncryptedMessage,
 } from "@/lib/crypto";
 import { unlockVaultKey } from "@/lib/vault-unlock";
+import { proveVaultUnlock, revokeVaultUnlock } from "@/lib/vault-proof";
 import { ensureSharedAliasKeys, withSharedKeys } from "@/lib/shared-alias-keys";
 import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import {
@@ -537,6 +538,7 @@ function MailPage() {
     const lockExpired = () => {
       if (!readVaultSession(userId)) {
         clearVaultSession();
+        void revokeVaultUnlock();
         privateKeyRef.current = null;
         unlockSecretRef.current = null;
         setDecrypted({});
@@ -678,6 +680,7 @@ function MailPage() {
         })
         .eq("id", userId!);
       if (error) throw new Error(error.message);
+      await proveVaultUnlock(vault.privateKey);
       privateKeyRef.current = vault.privateKey;
       unlockSecretRef.current = master;
       if (userId) saveVaultSession(userId, master);
@@ -778,6 +781,7 @@ function MailPage() {
         .eq("id", userId);
       if (error) throw new Error(error.message);
       if (hasPasskey(userId)) removePasskey(userId);
+      await proveVaultUnlock(key);
       privateKeyRef.current = key;
       saveVaultSession(userId, master);
       setProfile((p) => (p ? { ...p, encrypted_private_key: encrypted } : p));
@@ -794,16 +798,18 @@ function MailPage() {
     }
   };
 
-  const handleLock = () => {
+  const handleLock = async () => {
     clearVaultSession();
     privateKeyRef.current = null;
     unlockSecretRef.current = null;
     setDecrypted({});
+    setMessages([]);
     setUnlocked(false);
+    await revokeVaultUnlock();
   };
 
   const handleSignOut = async () => {
-    handleLock();
+    await handleLock();
     await supabase.auth.signOut();
     navigate({ to: "/", replace: true });
   };

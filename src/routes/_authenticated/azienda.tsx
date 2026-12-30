@@ -287,11 +287,11 @@ function OrgPanel({ org, mailboxes, mailboxesByDomain, busyMailbox, onToggleMail
   const [memberAddress, setMemberAddress] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const guard = async (fn: () => Promise<unknown>, ok: string) => {
+  const guard = async (fn: () => Promise<unknown>, ok: string | ((result: unknown) => string)) => {
     setBusy(true);
     try {
-      await fn();
-      toast.success(ok);
+      const result = await fn();
+      toast.success(typeof ok === "string" ? ok : ok(result));
       onChanged();
     } catch (e) {
       toast.error("Operazione non riuscita", {
@@ -501,7 +501,7 @@ function OrgPanel({ org, mailboxes, mailboxesByDomain, busyMailbox, onToggleMail
               disabled={busy || !memberEmail.trim() || !memberAddress.trim()}
               onClick={() =>
                 void guard(async () => {
-                  await runAddMember({
+                  const res = await runAddMember({
                     data: {
                       orgId: org.id,
                       email: memberEmail.trim(),
@@ -510,7 +510,11 @@ function OrgPanel({ org, mailboxes, mailboxesByDomain, busyMailbox, onToggleMail
                   });
                   setMemberEmail("");
                   setMemberAddress("");
-                }, "Membro aggiunto")
+                  return res.pending;
+                }, (waiting) =>
+                  waiting
+                    ? "Richiesta inviata: l'indirizzo sarà attivo dopo l'approvazione di MailCripty"
+                    : "Membro aggiunto")
               }
             >
               <UserPlus className="size-3.5" /> Aggiungi membro

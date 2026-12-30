@@ -62,3 +62,8 @@
 ## Translation models
 - Pin every translation model to a full commit hash and use only stable engine releases; pairs without a published direct model go through English, so an upstream change or removal never reaches users silently.
 - Client-side Zod schemas import `zod-config` first, because Zod's `new Function` probe otherwise floods the CSP reports with false violations.
+
+## Unlock proof and approvals
+- Plaintext mail reads and chat inserts require a per-session proof of unlock (`vault-proof.ts`: a random challenge encrypted with the account's public key), enforced by restrictive policies; every new unlock site calls `proveVaultUnlock`, because a browser-only gate protects nothing against direct data access.
+- `vault_enforcement` switches the proof on at the first successful unlock from a public host, because preview and published app share one database and the older published client cannot answer the challenge; locked screens use `my_mail_counts`/`mailbox_storage_bytes`, never message rows.
+- Shared spam data learns only from `spam_feedback` rows approved by an administrator, and company addresses activate only with platform approval (triggers on members and aliases), because either one decides other people's mail.

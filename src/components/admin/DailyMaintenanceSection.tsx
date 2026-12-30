@@ -76,7 +76,7 @@ export function DailyMaintenanceSection() {
             <ShieldCheck className="size-5 text-primary" /> Aggiornamento giornaliero
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ogni notte alle 03:20 (UTC) il filtro Spam rilegge le segnalazioni, ricalcola la
+            Ogni notte alle 03:20 (UTC) il filtro Spam rilegge le segnalazioni approvate, ricalcola la
             reputazione dei mittenti, aggiunge le nuove impronte e ripulisce spam e impronte
             scadute. Le app desktop controllano gli aggiornamenti all'avvio e poi ogni 6 ore.
           </p>
@@ -101,7 +101,7 @@ export function DailyMaintenanceSection() {
           <div className="mt-3 rounded-lg border border-border bg-surface px-3">
             {[
               { label: "Ultimo aggiornamento", value: fmt(status.spam.lastRunAt) },
-              { label: "Segnalazioni da elaborare", value: String(status.spam.pendingFeedback) },
+              { label: "Segnalazioni da approvare", value: String(status.spam.pendingFeedback) },
               { label: "Impronte spam note", value: String(status.spam.signatures) },
               { label: "Parole imparate", value: String(status.spam.learnedWords) },
               { label: "Regole apprese da sole", value: String(status.spam.learnedRules) },

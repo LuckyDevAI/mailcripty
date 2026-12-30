@@ -32,7 +32,7 @@ export const getDailyMaintenanceStatus = createServerFn({ method: 'GET' })
         supabaseAdmin
           .from('spam_feedback')
           .select('id', { count: 'exact', head: true })
-          .is('processed_at', null),
+          .eq('review_status', 'pending'),
         supabaseAdmin.from('spam_signatures').select('id', { count: 'exact', head: true }),
         supabaseAdmin.from('spam_tokens').select('token', { count: 'exact', head: true }),
         supabaseAdmin

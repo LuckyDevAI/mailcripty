@@ -90,10 +90,12 @@ describe('segnalazione spam', () => {
     expect(state.applied).toEqual([]);
     expect(state.userUpdates).toEqual([]);
   });
-  it('il destinatario segnala e la reputazione impara una volta', async () => {
+  it('una segnalazione resta in attesa e non cambia il filtro degli altri', async () => {
     state.message = { id: 'm1', sender_email: 'a@example.com', recipient_id: callerId };
     await call(reportSpam, { messageId: 'm1' });
-    expect(state.applied).toHaveLength(1);
+    expect(state.applied).toEqual([]);
+    expect(state.adminInserts).toHaveLength(1);
+    expect(state.adminInserts[0]!.row).toMatchObject({ review_status: 'pending' });
   });
   it('una segnalazione ripetuta dello stesso messaggio non conta di nuovo', async () => {
     state.message = { id: 'm1', sender_email: 'a@example.com', recipient_id: callerId };
