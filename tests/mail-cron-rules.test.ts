@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   autoreplySince,
   DEFAULT_CALENDAR_REMINDER_MINUTES,
+  eventReminderToSend,
   holdNeedsNotice,
   normalizeCalendarReminderOffsets,
   pendingEventReminderOffsets,
@@ -103,6 +104,23 @@ describe("promemoria multipli del calendario", () => {
     const legacy = { reminder_minutes: 30, reminder_sent_at: null, reminder_offsets_minutes: null, reminder_sent_offsets_minutes: [] };
     expect(pendingEventReminderOffsets(legacy)).toEqual([30]);
     expect(pendingEventReminderOffsets({ ...legacy, reminder_sent_at: "2026-12-29T10:00:00Z" })).toEqual([]);
+  });
+
+  it("un evento creato per domani invia un solo avviso, non anche quello dei tre giorni", () => {
+    const start = "2026-12-31T10:00:00Z";
+    const now = at("2026-12-30T12:00:00Z"); // mancano 22 ore
+    expect(eventReminderToSend([4320, 1440, 180], start, now, 0)).toEqual({ send: 1440, settle: [4320, 1440] });
+  });
+
+  it("un evento di oggi fra due ore invia un solo avviso", () => {
+    const start = "2026-12-30T14:00:00Z";
+    const now = at("2026-12-30T12:00:00Z");
+    expect(eventReminderToSend([4320, 1440, 180], start, now, 0)).toEqual({ send: 180, settle: [4320, 1440, 180] });
+  });
+
+  it("nessun avviso prima del suo orario", () => {
+    const start = "2027-01-10T10:00:00Z";
+    expect(eventReminderToSend([4320, 1440, 180], start, at("2026-12-30T12:00:00Z"), 0)).toEqual({ send: null, settle: [] });
   });
 
   it("deduplica e ordina gli anticipi", () => {

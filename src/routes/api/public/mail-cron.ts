@@ -7,7 +7,7 @@ import {
   holdNeedsNotice,
   normalizeCalendarReminderOffsets,
   pendingEventReminderOffsets,
-  reminderDue,
+  eventReminderToSend,
   reminderLookaheadMinutes,
   scheduledHoldReason,
   storageCheckDue,
@@ -194,10 +194,14 @@ export const Route = createFileRoute("/api/public/mail-cron")({
         if (eventsError) console.error("calendar reminders lookup failed", eventsError);
 
         for (const ev of events ?? []) {
-          const dueOffsets = pendingEventReminderOffsets(ev).filter((minutes) => (
-            reminderDue(ev.starts_at, minutes, Date.now(), lookahead)
-          ));
-          if (dueOffsets.length === 0) continue;
+          // Un solo avviso per giro: il più vicino all'evento; quelli superati si segnano come inviati.
+          const { send: dueOffset, settle: settledOffsets } = eventReminderToSend(
+            pendingEventReminderOffsets(ev),
+            ev.starts_at,
+            Date.now(),
+            lookahead,
+          );
+          if (dueOffset === null) continue;
 
           let recipientEmail: string | null = null;
           try {
@@ -218,7 +222,8 @@ export const Route = createFileRoute("/api/public/mail-cron")({
             continue;
           }
 
-          for (const minutes of dueOffsets) {
+          {
+            const minutes = dueOffset;
             try {
               if (recipientEmail) {
                 await sendTemplateEmail("event-reminder", recipientEmail, {
@@ -235,7 +240,7 @@ export const Route = createFileRoute("/api/public/mail-cron")({
               if (ev.reminder_offsets_minutes && ev.reminder_offsets_minutes.length > 0) {
                 const sentOffsets = normalizeCalendarReminderOffsets([
                   ...(ev.reminder_sent_offsets_minutes ?? []),
-                  minutes,
+                  ...settledOffsets,
                 ]);
                 const { error } = await supabaseAdmin
                   .from("calendar_events")

@@ -69,6 +69,22 @@ export function pendingEventReminderOffsets(event: CalendarReminderRow): number[
     : [];
 }
 
+/**
+ * Quale avviso inviare in questo giro. Se più avvisi sono già scaduti (evento creato a ridosso,
+ * pausa notturna) parte solo il più vicino all'evento; gli altri si segnano come superati,
+ * così chi crea un evento per domani non riceve insieme l'avviso dei tre giorni e quello del giorno prima.
+ */
+export function eventReminderToSend(
+  pendingOffsets: number[],
+  startsAt: string,
+  nowMs: number,
+  lookaheadMinutes: number,
+): { send: number | null; settle: number[] } {
+  const due = pendingOffsets.filter((minutes) => reminderDue(startsAt, minutes, nowMs, lookaheadMinutes));
+  if (due.length === 0) return { send: null, settle: [] };
+  return { send: Math.min(...due), settle: due };
+}
+
 /** Inizio della finestra dei messaggi da considerare: mai prima dell'attivazione della risposta automatica. */
 export function autoreplySince(nowMs: number, autoreplyFrom: string | null): string {
   const lookback = nowMs - AUTOREPLY_LOOKBACK_MS;
