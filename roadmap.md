@@ -200,4 +200,4 @@
 
 - [x] Warrant Canary con avviso di scadenza, rinnovo firmato in Amministrazione, file pubblici e promemoria; contatti di vulnerabilità su security@ e canonical su mailcripty.com.
 - [ ] Inserire la chiave pubblica Ed25519 — attende il contenuto di canary.pub dal titolare.
-- [ ] Attivare la casella security@mailcripty.com (nome riservato, oggi senza destinatario) — attende conferma del titolare.
+- [x] Attivata la casella security@mailcripty.com sull’account amministratore; email di prova ricevuta, nome ancora riservato agli altri utenti.
