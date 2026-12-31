@@ -216,3 +216,5 @@
 
 - [x] Blog multilingue: memorizzate le 20 lingue principali, autore «Luke Algers» su tutti i 24 articoli, inglese prima dell'italiano, selettore lingua e hreflang su ogni articolo, corpi tradotti caricati solo all'apertura. 13 test verdi, build OK; articolo tedesco aperto nel browser con selettore e hreflang corretti.
 - [ ] Generare le traduzioni nelle restanti 17 lingue per gli articoli del blog: attende la conferma su quanti articoli tradurre.
+- [x] Scrivere l'articolo bilingue «Post-quantum email protection» / «Protezione post-quantum delle email», autore Luke Algers, data provvisoria 24 gennaio 2027; 14 test del blog superati e pubblicazione/cambio lingua verificati nel browser.
+- [ ] Integrare le traduzioni del nuovo articolo post-quantum nelle altre 18 lingue, rigenerare il catalogo e verificare almeno una versione RTL.

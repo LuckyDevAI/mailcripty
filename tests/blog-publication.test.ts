@@ -15,6 +15,8 @@ const CHAIN_IT = "catena-crittografia-email-oggetto-cifrato-argon2id-aes-gcm";
 const CHAIN_EN = "email-encryption-chain-encrypted-subject-argon2id-aes-gcm";
 const PILLARS_IT = "sicurezza-mailcripty-cifratura-ibrida-open-source-doppia-firma";
 const PILLARS_EN = "mailcripty-security-hybrid-encryption-open-source-dual-signatures";
+const POST_QUANTUM_EN = "post-quantum-email-protection-rsa-ml-kem-768";
+const POST_QUANTUM_IT = "protezione-post-quantum-email-rsa-ml-kem-768";
 
 describe("Pubblicazione programmata degli articoli del blog", () => {
   it("non espone l'articolo prima del 7 gennaio 2027", () => {
@@ -65,6 +67,22 @@ describe("Data provvisoria dei tre pilastri di sicurezza", () => {
     expect(findPostMeta(PILLARS_IT)?.alternate).toBe(PILLARS_EN);
     expect(findPostMeta(PILLARS_EN)?.alternate).toBe(PILLARS_IT);
     expect(getPublishedPosts(day).filter((p) => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(2);
+  });
+});
+
+describe("Articolo sulla protezione post-quantum", () => {
+  it("resta nascosto prima del 24 gennaio 2027 e poi mostra prima l'inglese", () => {
+    const before = new Date("2027-01-23T23:59:59Z");
+    expect(isBlogPostPublished(findPostMeta(POST_QUANTUM_EN)!, before)).toBe(false);
+    expect(isBlogPostPublished(findPostMeta(POST_QUANTUM_IT)!, before)).toBe(false);
+
+    const day = new Date("2027-01-24T00:00:00Z");
+    const versions = getArticleVersions(POST_QUANTUM_EN, day);
+    expect(versions[0]?.lang).toBe("en");
+    expect(versions[0]?.slug).toBe(POST_QUANTUM_EN);
+    expect(versions.some((post) => post.slug === POST_QUANTUM_IT)).toBe(true);
+    expect(findPostMeta(POST_QUANTUM_EN)?.author).toBe("Luke Algers");
+    expect(findPostMeta(POST_QUANTUM_IT)?.alternate).toBe(POST_QUANTUM_EN);
   });
 });
 

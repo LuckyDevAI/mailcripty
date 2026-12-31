@@ -1,3 +1,4 @@
+import { POST_QUANTUM_EN, POST_QUANTUM_IT } from "./blog-posts-post-quantum";
 import { THREE_SECURITY_PILLARS_IT, THREE_SECURITY_PILLARS_EN } from "./blog-posts-three-security-pillars";
 import { GERMANY_INFRASTRUCTURE_POST_EN, GERMANY_INFRASTRUCTURE_POST_IT } from "./blog-posts-germany-infrastructure";
 import { JURISDICTION_POST_EN, JURISDICTION_POST_IT } from "./blog-posts-jurisdiction";
@@ -44,6 +45,8 @@ export type BlogPostMeta = Pick<
 >;
 
 export const BLOG_POSTS: BlogPost[] = [
+  POST_QUANTUM_EN,
+  POST_QUANTUM_IT,
   THREE_SECURITY_PILLARS_IT,
   THREE_SECURITY_PILLARS_EN,
   ENCRYPTION_CHAIN_POST_IT,

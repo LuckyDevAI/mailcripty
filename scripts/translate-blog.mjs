@@ -55,7 +55,7 @@ function systemPrompt(language) {
     "- Keep the exact same structure, keys, array lengths and block order.",
     "- Keep unchanged: slug, lang, alternate, date, readMinutes, every section id, and every URL.",
     "- Translate every human-readable string: title, description, dateLabel, takeaways, section titles, paragraph text, list items, table headers and cells, FAQ questions and answers, checklist title and items.",
-    "- Keep these names as they are: MailCripty, AES-256-GCM, RSA-OAEP, ML-KEM-768, Argon2id, Ed25519, HKDF-SHA-256, GDPR, SMTP, TLS, Passkey, Master Password, Recovery Kit, Made in UE.",
+    "- Keep these names as they are: MailCripty, AES-256-GCM, RSA-OAEP, ML-KEM-768, FIPS 203, Argon2id, Ed25519, HKDF-SHA-256, GDPR, SMTP, TLS, Passkey, Master Password, Recovery Kit, Made in UE.",
     "- Write in a professional, clear tone with standard capitalisation. Never use ALL CAPS.",
     "- Do not add or remove information.",
   ].join("\n");
