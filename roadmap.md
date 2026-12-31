@@ -213,3 +213,6 @@
 - [x] Creare articolo IT/EN su cifratura ibrida, modulo aperto allineato e doppia firma desktop, senza riferimenti a implementazioni recenti; data 31 gennaio 2027.
 - [x] Verificare catalogo, data futura e lettura IT/EN in anteprima: 7 test superati, cambio lingua e data simulata nel browser riusciti; build OK.
 - [ ] Rivedere con l’utente domani mattina il piano editoriale di gennaio e tutti gli articoli non pubblicati; data di questo articolo provvisoria fino alla revisione.
+
+- [x] Blog multilingue: memorizzate le 20 lingue principali, autore «Luke Algers» su tutti i 24 articoli, inglese prima dell'italiano, selettore lingua e hreflang su ogni articolo, corpi tradotti caricati solo all'apertura. 13 test verdi, build OK; articolo tedesco aperto nel browser con selettore e hreflang corretti.
+- [ ] Generare le traduzioni nelle restanti 17 lingue per gli articoli del blog: attende la conferma su quanti articoli tradurre.

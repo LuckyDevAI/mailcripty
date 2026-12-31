@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BlogShell } from "@/components/blog/BlogShell";
-import { getPublishedPosts } from "@/lib/blog-posts";
+import { blogChrome } from "@/lib/blog/chrome";
+import { articleGroup, getArticleVersions, getPublishedArticles } from "@/lib/blog-posts";
 
-const TITLE = "Blog MailCripty — Email cifrata, privacy e sicurezza dei dati";
+const TITLE = "MailCripty Blog — Encrypted email, privacy and data security";
 const DESC =
-  "Guide pratiche su email cifrata end-to-end, sicurezza delle informazioni aziendali, GDPR e protezione dei dati per professionisti e aziende. Made in UE.";
+  "Practical guides on end-to-end encrypted email, corporate information security, GDPR and data protection for professionals and companies. Made in UE.";
 const URL = "https://mailcripty.com/blog";
 
 export const Route = createFileRoute("/blog/")({
@@ -25,9 +26,9 @@ export const Route = createFileRoute("/blog/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Blog",
-          name: "Blog MailCripty",
+          name: "MailCripty Blog",
           url: URL,
-          blogPost: getPublishedPosts().map((p) => ({
+          blogPost: getPublishedArticles().map((p) => ({
             "@type": "BlogPosting",
             headline: p.title,
             datePublished: p.date,
@@ -41,27 +42,32 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogIndex() {
+  const t = blogChrome("en");
+  const articles = getPublishedArticles();
   return (
-    <BlogShell>
+    <BlogShell lang="en">
       <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">Blog</p>
-      <h1 className="mt-2 text-3xl font-semibold">Email cifrata, privacy e sicurezza dei dati</h1>
+      <h1 className="mt-2 text-3xl font-semibold">Encrypted email, privacy and data security</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{DESC}</p>
       <div className="mt-10 space-y-6">
-        {getPublishedPosts().map((p) => (
-          <Link
-            key={p.slug}
-            to="/blog/$slug"
-            params={{ slug: p.slug }}
-            className="panel block p-6 transition-colors hover:border-primary"
-          >
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {p.lang === "en" ? "English · " : ""}{p.dateLabel} · {p.readMinutes} {p.lang === "en" ? "min read" : "min di lettura"}
-            </p>
-            <h2 className="mt-2 text-xl font-semibold">{p.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
-            <span className="mt-3 inline-block text-sm font-medium text-primary">{p.lang === "en" ? "Read the article →" : "Leggi l'articolo →"}</span>
-          </Link>
-        ))}
+        {articles.map((a) => {
+          const languages = getArticleVersions(articleGroup(a)).length;
+          return (
+            <Link
+              key={a.slug}
+              to="/blog/$slug"
+              params={{ slug: a.slug }}
+              className="panel block p-6 transition-colors hover:border-primary"
+            >
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                {a.dateLabel} · {a.readMinutes} {t.read} · {languages} {t.languages}
+              </p>
+              <h2 className="mt-2 text-xl font-semibold">{a.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a.description}</p>
+              <span className="mt-3 inline-block text-sm font-medium text-primary">Read the article →</span>
+            </Link>
+          );
+        })}
       </div>
     </BlogShell>
   );

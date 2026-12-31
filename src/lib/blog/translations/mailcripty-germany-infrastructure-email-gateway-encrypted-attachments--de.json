@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--de",
+  "lang": "de",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "MailCripty in Deutschland: Eingehendes E-Mail-Gateway und verschlüsselte Anhänge in Nürnberg",
+  "description": "Unser neues Test-MX-Gateway und der Speicher für neue verschlüsselte Anhänge befinden sich in Nürnberg. Was sich ändert, was weiterhin über Cloudflare läuft und warum der ausgehende Versand ein separater Dienst bleibt.",
+  "date": "2026-12-23",
+  "dateLabel": "23. Dezember 2026",
+  "readMinutes": 6,
+  "takeaways": [
+    "mx1.mailcripty.com ist in Nürnberg betriebsbereit: Der Empfang wurde auf der Subdomain mxtest getestet, die Migration für die gesamte Hauptdomain steht noch aus.",
+    "Neue verschlüsselte Anhänge werden im privaten MailCripty-Bucket in Nürnberg gespeichert; frühere Dateien verbleiben auf ihrem bisherigen Speicherpfad.",
+    "Mit Stand vom 23. Dezember 2026 verweisen die MX-Einträge für mailcripty.com weiterhin auf Cloudflare Email Routing: Wir kündigen keine abgeschlossene Migration an.",
+    "Ausgehende E-Mails an externe Anbieter nutzen weiterhin die verwaltete E-Mail-API von Lovable, getrennt vom eingehenden Hetzner-Gateway.",
+    "TLS, Anhangverschlüsselung und Ende-zu-Ende-Verschlüsselung bieten unterschiedliche Schutzebenen: Gewöhnliche SMTP-E-Mails bleiben ohne E2EE."
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "Was läuft heute in Deutschland?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Am 23. Dezember 2026 erweitert MailCripty seine Infrastruktur um zwei konkrete Komponenten: ein unabhängiges eingehendes E-Mail-Gateway auf Hetzner Cloud und einen Speicher für neue verschlüsselte Anhänge auf Hetzner Object Storage. Beide befinden sich in Nürnberg. Dabei handelt es sich weder um eine Migration aller MailCripty-Server noch um den Start eines ausgehenden SMTP-Servers."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Komponente",
+            "Status am 23. Dezember",
+            "Umfang der Änderung"
+          ],
+          "rows": [
+            [
+              "mx1.mailcripty.com-Gateway",
+              "Installiert; reale Zustellung auf der mxtest-Domain erfolgreich",
+              "Testempfang, kein ausgehender Versand"
+            ],
+            [
+              "Neue verschlüsselte Anhänge",
+              "Privater mailcripty-vault-Bucket in Nürnberg",
+              "Neue Uploads; keine Migration von Altdaten"
+            ],
+            [
+              "MX-Einträge für mailcripty.com",
+              "Weiterhin Cloudflare Email Routing",
+              "Migration zum unabhängigen Gateway steht noch aus"
+            ],
+            [
+              "Ausgehende E-Mails",
+              "Verwaltete E-Mail-API von Lovable",
+              "Nicht auf den Hetzner-VPS verlagert"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Ein realer Test bestätigte den Empfang über TLS, die Annahme durch die MailCripty-API mit einer 200-Antwort sowie eine SMTP-250-Bestätigung an den sendenden Server. Der Speicher wurde durch das Hochladen, Lesen und Löschen eines verschlüsselten Testobjekts geprüft. Diese Überprüfungen belegen die getesteten Pfade; sie ersetzen jedoch kein unabhängiges Audit und keine Prüfung jedes denkbaren Anwendungsfalls."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "Wie funktioniert das eingehende Gateway?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Der sendende Server verbindet sich mit mx1.mailcripty.com. Das Gateway empfängt die MIME-Nachricht, führt Authentifizierungsprüfungen mittels SPF, DKIM und DMARC durch und leitet sie über HTTPS an die eingehende API von MailCripty weiter. Die DMARC-Verifizierung kann eine Nachricht gemäß der Richtlinie der Absenderdomain abweisen; sie bietet jedoch keine absolute Garantie gegen Spam oder Phishing."
+        },
+        {
+          "type": "p",
+          "text": "Das Gateway bestätigt die Zustellung erst, nachdem die API den Erfolg meldet. Ist die API nicht erreichbar, gibt es einen temporären Fehler zurück, sodass der sendende Server den Versuch wiederholen kann. Es hält keine Nachrichtenwarteschlange auf der Festplatte vor. Dies reduziert die lokale Speicherung von Inhalten, ändert jedoch nichts daran, dass gewöhnliche externe E-Mails während des Empfangs im Klartext verarbeitet werden."
+        },
+        {
+          "type": "p",
+          "text": "Der installierte Knoten ist das erste Gateway, kein redundantes Serverpaar. Ein zweiter MX-Knoten, Fallback-Pfad-Prüfungen und die Umstellung der primären MX-Einträge sind separate Schritte, die abgeschlossen werden müssen, bevor die Migration als beendet erklärt werden kann."
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "Was schützt der neue Anhangspeicher?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bei internen Anhängen erfolgt die AES-256-GCM-Verschlüsselung direkt auf dem Gerät vor dem Hochladen. Der Server speichert das verschlüsselte Objekt im privaten Nürnberger Bucket; S3-Zugangsdaten verbleiben auf dem Server und werden nicht an den Browser übermittelt. Das Lesen unterliegt den Zugriffskontrollen von MailCripty: Die bloße Kenntnis eines Bucket-Namens oder einer Dateireferenz autorisiert keinen Download."
+        },
+        {
+          "type": "p",
+          "text": "Anhänge, die von einem externen SMTP-Absender empfangen werden, durchlaufen einen anderen Pfad: Ihr Inhalt erreicht das empfangende System und wird dort vor der Speicherung mit dem öffentlichen Schlüssel des Empfängers verschlüsselt. Dies ist ein Schutz nach dem Empfang, keine Ende-zu-Ende-Verschlüsselung ab dem Gerät des Absenders."
+        },
+        {
+          "type": "p",
+          "text": "Ältere Anhänge werden nicht automatisch verschoben und bleiben über ihren bisherigen Speicherort abrufbar. Zudem darf das endgültige Löschen einer Nachricht nicht mit der automatischen Bereinigung jedes S3-Objekts verwechselt werden: Dieser Bereinigungslebenszyklus erfordert noch dedizierte Anpassungen. Wir versprechen keine sofortige Löschung jeder gespeicherten Datei."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Schützen TLS und E2EE dasselbe?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nein. TLS schützt eine Transportverbindung, sofern ausgehandelt; es macht eine Nachricht für die empfangenden Server nicht unlesbar. Bei internem MailCripty-Austausch wird der Inhalt stattdessen auf dem Gerät des Absenders verschlüsselt und auf dem des Empfängers entschlüsselt. Die Platzierung des Gateways in Deutschland ändert nichts an diesen kryptografischen Grenzen."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Gewöhnliche eingehende SMTP-E-Mails bleiben als nicht Ende-zu-Ende-verschlüsselt gekennzeichnet. Betreff und reiner Textkörper werden auf diesem Pfad im Klartext gespeichert; originales HTML, sofern erhalten, und Anhänge erhalten einen separaten Schutz.",
+            "Für das Routing erforderliche Adressen, Zeitstempel und einige technische Daten bleiben für die beteiligten Systeme sichtbar. Der Wechsel von Rechenzentren beseitigt für sich genommen keine Protokoll-Metadaten.",
+            "Ausgehende E-Mails laufen nicht über den neuen MX: Sie nutzen weiterhin den verwalteten Zustelldienst. Wir weisen diesem Dienst keinen unbestätigten deutschen Standort zu.",
+            "Ein Gateway und ein Bucket in Deutschland belegen nicht, dass Website, Authentifizierung und sämtliche Anbieter ausschließlich in der EU betrieben werden. Die Verortung zweier Komponenten dort stellt keine GDPR-Zertifizierung der gesamten Plattform dar."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Wie lässt sich das Routing ohne Werbeversprechen überprüfen?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bei der Überprüfung muss zwischen der Hauptdomain und der Testdomain unterschieden werden. Mit Stand vom 23. Dezember 2026 liefert die MX-Abfrage für mxtest.mailcripty.com mx1.mailcripty.com mit Priorität 10 zurück; die Abfrage für mailcripty.com verweist weiterhin auf die Cloudflare-Knoten route1, route2 und route3. Der A-Eintrag für mx1 und der PTR-Eintrag der IP-Adresse ermöglichen die Prüfung der Namensübereinstimmung des Gateways."
+        },
+        {
+          "type": "p",
+          "text": "Die Header Received und Authentication-Results einer Nachricht können dabei helfen, ihren Pfad und die vom hinzufügenden Server durchgeführten Prüfungen zu rekonstruieren. Nicht jeder Header ist vertrauenswürdig: Vom Absender bereitgestellte Header können gefälscht sein. Die TLS-Überprüfung erfordert zudem die Kontrolle des Zertifikats und des Knotennamens; MX-Einträge allein belegen weder E2EE noch den physischen Standort jedes beteiligten Systems."
+        },
+        {
+          "type": "p",
+          "text": "Dieses Update ergänzt die am 18. Dezember beschriebene Architektur: Argon2id für das Master Password, nicht exportierbare private Schlüssel nach dem Entsperren und interne Nachrichten, die an den Schlüssel des Empfängers gebunden sind. Dies sind sich ergänzende Schutzmaßnahmen, kein Grund, die Grenzen externer E-Mails zu verschweigen."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Sicherheitsarchitektur: Deklarierte Parameter und E2EE-Grenzen"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "E-Mail-Privatsphäre: Metadaten und Gerichtsbarkeit"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "Informationssicherheit im Unternehmen"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kommen bereits alle MailCripty-E-Mails direkt bei Hetzner an?",
+      "a": "Nein. Das Gateway ist auf der mxtest-Domain betriebsbereit. Mit Stand vom 23. Dezember 2026 verweisen die MX-Einträge der primären Domain mailcripty.com weiterhin auf Cloudflare Email Routing."
+    },
+    {
+      "q": "Versendet MailCripty externe E-Mails vom deutschen Server?",
+      "a": "Nein. mx1 ist ein eingehendes Gateway. Ausgehende E-Mails nutzen weiterhin die verwaltete E-Mail-API von Lovable."
+    },
+    {
+      "q": "Werden von Gmail empfangene E-Mails Ende-zu-Ende-verschlüsselt?",
+      "a": "Nein. Der gewöhnliche SMTP-Empfang ist nicht E2EE. Originales HTML und Anhänge können nach dem Empfang geschützt werden, die externe Nachricht behält jedoch ihren Status als nicht E2EE."
+    },
+    {
+      "q": "Wurden bestehende Anhänge nach Nürnberg verschoben?",
+      "a": "Nein. Der neue Speicher gilt für neue verschlüsselte Anhänge; frühere Anhänge bleiben über ihren bisherigen Pfad zugänglich."
+    },
+    {
+      "q": "Garantiert ein deutsches Rechenzentrum allein die GDPR-Konformität?",
+      "a": "Nein. Rollen, Verträge, Zwecke, Zugriff, Aufbewahrung und jeder beteiligte Anbieter müssen ebenfalls bewertet werden. Der Standort eines Gateways und eines Buckets zertifiziert nicht den gesamten Dienst."
+    }
+  ],
+  "checklist": {
+    "title": "Checkliste: Überprüfung eines Infrastruktur-Updates",
+    "items": [
+      "Unterscheiden Sie zwischen Empfang, Versand, Webanwendung und Speicher: Es handelt sich nicht um denselben Dienst.",
+      "Vergleichen Sie die MX-Einträge der Hauptdomain mit denen der Testdomain.",
+      "Überprüfen Sie TLS und die Absenderauthentifizierung, ohne diese mit E2EE zu verwechseln.",
+      "Prüfen Sie, welche Dateien neu sind und welche im Altspeicher verbleiben.",
+      "Fragen Sie nach den noch ausstehenden Schritten: Redundanz, MX-Migration und Lebenszyklus der Löschung."
+    ]
+  }
+}

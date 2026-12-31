@@ -1,64 +1,127 @@
 import { describe, expect, it } from "vitest";
-import { getPost, getPublishedPosts } from "../src/lib/blog-posts";
+import { BLOG_LANG_CODES, blogLangDir, blogLanguage } from "../src/lib/blog-languages";
+import {
+  articleGroup,
+  findPostMeta,
+  getArticleVersions,
+  getPublishedPosts,
+  isBlogPostPublished,
+  BLOG_POSTS,
+} from "../src/lib/blog-posts";
 
 const SLUG_IT = "privacy-crittografia-germania-svizzera-confronto-giurisdizione";
 const SLUG_EN = "privacy-encryption-germany-switzerland-jurisdiction-comparison";
 const CHAIN_IT = "catena-crittografia-email-oggetto-cifrato-argon2id-aes-gcm";
 const CHAIN_EN = "email-encryption-chain-encrypted-subject-argon2id-aes-gcm";
+const PILLARS_IT = "sicurezza-mailcripty-cifratura-ibrida-open-source-doppia-firma";
+const PILLARS_EN = "mailcripty-security-hybrid-encryption-open-source-dual-signatures";
 
 describe("Pubblicazione programmata degli articoli del blog", () => {
   it("non espone l'articolo prima del 7 gennaio 2027", () => {
     const before = new Date("2027-01-06T23:59:59.000Z");
-    expect(getPost(SLUG_IT, before)).toBeUndefined();
-    expect(getPost(SLUG_EN, before)).toBeUndefined();
+    expect(isBlogPostPublished(findPostMeta(SLUG_IT)!, before)).toBe(false);
+    expect(isBlogPostPublished(findPostMeta(SLUG_EN)!, before)).toBe(false);
     expect(getPublishedPosts(before).some((post) => post.slug === SLUG_IT || post.slug === SLUG_EN)).toBe(false);
   });
 
   it("pubblica automaticamente entrambe le lingue il 7 gennaio 2027", () => {
     const publicationDay = new Date("2027-01-07T00:00:00.000Z");
-    const italian = getPost(SLUG_IT, publicationDay);
-    const english = getPost(SLUG_EN, publicationDay);
-    expect(italian?.title).toBe("Privacy e crittografia: Germania e Svizzera a confronto per la protezione delle email");
-    expect(english?.alternate).toBe(SLUG_IT);
+    expect(findPostMeta(SLUG_EN)?.title).toBe(
+      "Privacy and encryption: Germany and Switzerland compared for email protection",
+    );
+    expect(findPostMeta(SLUG_IT)?.alternate).toBe(SLUG_EN);
     expect(getPublishedPosts(publicationDay).filter((post) => post.slug === SLUG_IT || post.slug === SLUG_EN)).toHaveLength(2);
   });
 
   it("non espone l'articolo sulla catena di cifratura prima del 16 gennaio 2027", () => {
     const before = new Date("2027-01-15T23:59:59.000Z");
-    expect(getPost(CHAIN_IT, before)).toBeUndefined();
-    expect(getPost(CHAIN_EN, before)).toBeUndefined();
+    expect(isBlogPostPublished(findPostMeta(CHAIN_IT)!, before)).toBe(false);
+    expect(isBlogPostPublished(findPostMeta(CHAIN_EN)!, before)).toBe(false);
     expect(getPublishedPosts(before).some((post) => post.slug === CHAIN_IT || post.slug === CHAIN_EN)).toBe(false);
   });
 
   it("pubblica automaticamente la catena di cifratura il 16 gennaio 2027", () => {
     const publicationDay = new Date("2027-01-16T00:00:00.000Z");
-    const italian = getPost(CHAIN_IT, publicationDay);
-    const english = getPost(CHAIN_EN, publicationDay);
-    expect(italian?.title).toBe("La catena crittografica di MailCripty: perché e come cifriamo anche l'oggetto dell'email");
-    expect(english?.alternate).toBe(CHAIN_IT);
+    expect(findPostMeta(CHAIN_IT)?.alternate).toBe(CHAIN_EN);
     expect(getPublishedPosts(publicationDay).filter((post) => post.slug === CHAIN_IT || post.slug === CHAIN_EN)).toHaveLength(2);
   });
 
   it("continua a mostrare gli articoli già pubblicati", () => {
     const before = new Date("2026-12-26T12:00:00.000Z");
-    expect(getPost("infrastruttura-mailcripty-germania-gateway-email-allegati-cifrati", before)?.date).toBe("2026-12-23");
+    expect(findPostMeta("infrastruttura-mailcripty-germania-gateway-email-allegati-cifrati")?.date).toBe("2026-12-23");
   });
 });
-
-const PILLARS_IT = "sicurezza-mailcripty-cifratura-ibrida-open-source-doppia-firma";
-const PILLARS_EN = "mailcripty-security-hybrid-encryption-open-source-dual-signatures";
 
 describe("Data provvisoria dei tre pilastri di sicurezza", () => {
   it("tiene entrambe le lingue fuori dal blog prima del 31 gennaio", () => {
     const before = new Date("2027-01-30T23:59:59Z");
-    expect(getPost(PILLARS_IT, before)).toBeUndefined();
-    expect(getPost(PILLARS_EN, before)).toBeUndefined();
-    expect(getPublishedPosts(before).filter(p => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(0);
+    expect(isBlogPostPublished(findPostMeta(PILLARS_IT)!, before)).toBe(false);
+    expect(isBlogPostPublished(findPostMeta(PILLARS_EN)!, before)).toBe(false);
+    expect(getPublishedPosts(before).filter((p) => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(0);
   });
+
   it("rende disponibili le due versioni il 31 gennaio", () => {
     const day = new Date("2027-01-31T00:00:00Z");
-    expect(getPost(PILLARS_IT, day)?.alternate).toBe(PILLARS_EN);
-    expect(getPost(PILLARS_EN, day)?.alternate).toBe(PILLARS_IT);
-    expect(getPublishedPosts(day).filter(p => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(2);
+    expect(findPostMeta(PILLARS_IT)?.alternate).toBe(PILLARS_EN);
+    expect(findPostMeta(PILLARS_EN)?.alternate).toBe(PILLARS_IT);
+    expect(getPublishedPosts(day).filter((p) => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(2);
+  });
+});
+
+describe("Autore e ordine delle lingue", () => {
+  it("mostra Luke Algers come autore di ogni articolo", () => {
+    expect(BLOG_POSTS.length).toBeGreaterThan(0);
+    for (const post of BLOG_POSTS) {
+      expect(post.author).toBe("Luke Algers");
+    }
+  });
+
+  it("mette l'inglese prima dell'italiano dentro ogni articolo", () => {
+    const day = new Date("2027-01-31T00:00:00Z");
+    const posts = getPublishedPosts(day);
+    const groups = new Map<string, string[]>();
+    for (const post of posts) {
+      const group = articleGroup(post);
+      const langs = groups.get(group);
+      if (langs) langs.push(post.lang);
+      else groups.set(group, [post.lang]);
+    }
+    for (const [, langs] of groups) {
+      if (langs.includes("en") && langs.includes("it")) {
+        expect(langs.indexOf("en")).toBeLessThan(langs.indexOf("it"));
+      }
+    }
+  });
+});
+
+describe("Le 20 lingue principali del blog", () => {
+  it("elenca esattamente le 20 lingue memorizzate, con l'inglese in testa", () => {
+    expect(BLOG_LANG_CODES).toEqual([
+      "en", "it", "de", "es", "fr", "pt", "nl", "pl", "ru", "uk",
+      "tr", "ar", "hi", "id", "ja", "ko", "th", "vi", "zh-Hans", "zh-Hant",
+    ]);
+  });
+
+  it("segna come da destra a sinistra solo l'arabo", () => {
+    expect(BLOG_LANG_CODES.filter((code) => blogLangDir(code) === "rtl")).toEqual(["ar"]);
+  });
+
+  it("ha un'etichetta e un codice hreflang per ogni lingua", () => {
+    for (const code of BLOG_LANG_CODES) {
+      const language = blogLanguage(code);
+      expect(language?.label?.length).toBeGreaterThan(0);
+      expect(language?.hreflang?.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("raggruppa le lingue di uno stesso articolo sull'inglese", () => {
+    const day = new Date("2027-01-31T00:00:00Z");
+    const versions = getArticleVersions(PILLARS_EN, day);
+    expect(versions[0]?.lang).toBe("en");
+    expect(versions[0]?.slug).toBe(PILLARS_EN);
+    expect(versions.map((v) => v.lang)).toContain("it");
+    for (const version of versions) {
+      expect(articleGroup(version)).toBe(PILLARS_EN);
+    }
   });
 });

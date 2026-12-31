@@ -13,6 +13,7 @@ export const PROVIDER_POST_EN: BlogPost = {
   slug: "choosing-the-best-encrypted-email-provider-in-2026",
   lang: "en",
   alternate: "scegliere-il-miglior-provider-email-cifrata-2026",
+  author: "Luke Algers",
   title: "Choosing the Best Encrypted Email Provider in 2026",
   description:
     "How to pick an encrypted email provider in 2026: zero-knowledge architecture, AES-256-GCM and RSA-OAEP, storage limits, real costs, Master Password recovery and enterprise requirements.",
@@ -114,6 +115,7 @@ export const PROVIDER_POST_IT: BlogPost = {
   slug: "scegliere-il-miglior-provider-email-cifrata-2026",
   lang: "it",
   alternate: "choosing-the-best-encrypted-email-provider-in-2026",
+  author: "Luke Algers",
   title: "Come scegliere il miglior provider di email cifrata nel 2026",
   description:
     "Come scegliere un servizio di email cifrata nel 2026: architettura zero-knowledge, AES-256-GCM e RSA-OAEP, limiti di spazio, costi reali, recupero della Master Password e requisiti aziendali.",

@@ -10,6 +10,8 @@ import { PROVIDER_POST_EN, PROVIDER_POST_IT } from "./blog-posts-provider";
 import { SECURITY_POST_EN } from "./blog-posts-security-en";
 import { PRIVACY_POST_EN, PRIVACY_POST_IT } from "./blog-posts-privacy";
 import { WINDOWS_POST_EN, WINDOWS_POST_IT } from "./blog-posts-windows";
+import { blogLangOrder, type BlogLang } from "./blog-languages";
+import { TRANSLATION_META } from "./blog/translation-index";
 
 export type BlogBlock =
   | { type: "p"; text: string }
@@ -20,8 +22,8 @@ export type BlogBlock =
 
 export type BlogPost = {
   slug: string;
-  lang?: "it" | "en";
-  /** slug of the same article in the other language */
+  lang: BlogLang;
+  /** slug of the English version: it identifies every language of the same article */
   alternate?: string;
   author?: string;
   title: string;
@@ -34,6 +36,12 @@ export type BlogPost = {
   faq: { q: string; a: string }[];
   checklist: { title: string; items: string[] };
 };
+
+/** Campi sufficienti per elencare un articolo senza scaricarne il corpo. */
+export type BlogPostMeta = Pick<
+  BlogPost,
+  "slug" | "lang" | "alternate" | "author" | "title" | "description" | "date" | "dateLabel" | "readMinutes"
+>;
 
 export const BLOG_POSTS: BlogPost[] = [
   THREE_SECURITY_PILLARS_IT,
@@ -63,6 +71,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "sicurezza-informazioni-aziendali",
     lang: "it",
     alternate: "corporate-information-security-protecting-assets-2026",
+    author: "Luke Algers",
     title: "Sicurezza delle informazioni aziendali: come proteggere i dati nel 2026",
     description:
       "Dalla difesa del perimetro alla cifratura zero-knowledge: come proteggere contratti, fatture e dati fiscali con crittografia lato client, codice verificabile e prova crittografica per il GDPR.",
@@ -164,15 +173,48 @@ export const BLOG_POSTS: BlogPost[] = [
   },
 ];
 
-export function isBlogPostPublished(post: BlogPost, now = new Date()) {
+export function isBlogPostPublished(post: { date: string }, now = new Date()) {
   return post.date <= now.toISOString().slice(0, 10);
 }
 
-export function getPublishedPosts(now = new Date()) {
-  return BLOG_POSTS.filter((post) => isBlogPostPublished(post, now));
+/** Every language of one article shares the English slug as its group. */
+export function articleGroup(post: BlogPostMeta): string {
+  return post.lang === "en" ? post.slug : post.alternate ?? post.slug;
 }
 
-export function getPost(slug: string, now = new Date()) {
-  const post = BLOG_POSTS.find((p) => p.slug === slug);
-  return post && isBlogPostPublished(post, now) ? post : undefined;
+/** Metadata of every language version available in the catalog. */
+export const BLOG_INDEX: BlogPostMeta[] = [...BLOG_POSTS, ...TRANSLATION_META];
+
+function byArticleThenLanguage(a: BlogPostMeta, b: BlogPostMeta) {
+  const group = articleGroup(a).localeCompare(articleGroup(b));
+  return group !== 0 ? group : blogLangOrder(a.lang) - blogLangOrder(b.lang);
+}
+
+/** Every published version, English first inside each article. */
+export function getPublishedPosts(now = new Date()): BlogPostMeta[] {
+  return BLOG_INDEX.filter((post) => isBlogPostPublished(post, now)).sort(byArticleThenLanguage);
+}
+
+/** One entry per article: its English version, or the first language available. */
+export function getPublishedArticles(now = new Date()): BlogPostMeta[] {
+  const groups = new Map<string, BlogPostMeta[]>();
+  for (const post of getPublishedPosts(now)) {
+    const group = articleGroup(post);
+    const versions = groups.get(group);
+    if (versions) versions.push(post);
+    else groups.set(group, [post]);
+  }
+  return [...groups.values()]
+    .map((versions) => versions.find((v) => v.lang === "en") ?? versions[0])
+    .filter((v): v is BlogPostMeta => v !== undefined)
+    .sort((a, b) => b.date.localeCompare(a.date) || articleGroup(a).localeCompare(articleGroup(b)));
+}
+
+/** All published languages of one article, English first. */
+export function getArticleVersions(group: string, now = new Date()): BlogPostMeta[] {
+  return getPublishedPosts(now).filter((post) => articleGroup(post) === group);
+}
+
+export function findPostMeta(slug: string): BlogPostMeta | undefined {
+  return BLOG_INDEX.find((post) => post.slug === slug);
 }

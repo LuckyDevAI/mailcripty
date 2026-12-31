@@ -7,7 +7,7 @@ export const THREE_SECURITY_PILLARS_IT: BlogPost = {
   slug: IT,
   lang: "it",
   alternate: EN,
-  author: "Luca Algeri",
+  author: "Luke Algers",
   title: "Tre pilastri della sicurezza MailCripty: cifratura ibrida, codice aperto e doppia firma",
   description: "Perché cifratura RSA-OAEP + ML-KEM-768, modulo crittografico open source allineato all'app e doppia firma degli aggiornamenti desktop proteggono aspetti diversi della stessa piattaforma.",
   date: "2027-01-31",
@@ -73,7 +73,7 @@ export const THREE_SECURITY_PILLARS_IT: BlogPost = {
 };
 
 export const THREE_SECURITY_PILLARS_EN: BlogPost = {
-  slug: EN, lang: "en", alternate: IT, author: "Luca Algeri",
+  slug: EN, lang: "en", alternate: IT, author: "Luke Algers",
   title: "Three pillars of MailCripty security: hybrid encryption, open code and dual signatures",
   description: "Why RSA-OAEP + ML-KEM-768 encryption, an open cryptographic module aligned with the app and dual signatures for desktop updates protect different parts of the same platform.",
   date: "2027-01-31", dateLabel: "31 January 2027", readMinutes: 7,

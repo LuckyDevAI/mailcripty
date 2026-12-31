@@ -3,27 +3,37 @@ import { Download, Newspaper, Tag } from "lucide-react";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { blogChrome } from "@/lib/blog/chrome";
 
-export function BlogShell({ children, lang = "it" }: { children: ReactNode; lang?: "it" | "en" }) {
+export function BlogShell({
+  children,
+  lang = "it",
+  dir = "ltr",
+}: {
+  children: ReactNode;
+  lang?: string;
+  dir?: "ltr" | "rtl";
+}) {
+  const t = blogChrome(lang);
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col" dir={dir}>
       <header className="border-b border-border bg-surface/60 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
           <Link to="/">
             <Logo size={36} withWordmark tagline />
           </Link>
           <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-            <Link to="/piani" className="inline-flex items-center gap-1.5 hover:text-foreground"><Tag className="size-3.5" />{lang === "en" ? "Pricing" : "Prezzi"}</Link>
+            <Link to="/piani" className="inline-flex items-center gap-1.5 hover:text-foreground"><Tag className="size-3.5" />{t.pricing}</Link>
             <Link to="/desktop" className="inline-flex items-center gap-1.5 hover:text-foreground">
               <Download className="size-3.5" />
               Download
             </Link>
             <Link to="/blog" className="inline-flex items-center gap-1.5 hover:text-foreground"><Newspaper className="size-3.5" />Blog</Link>
-            <Link to="/" className="hidden hover:text-foreground sm:inline">{lang === "en" ? "Back to site" : "Torna al sito"}</Link>
+            <Link to="/" className="hidden hover:text-foreground sm:inline">{t.backToSite}</Link>
           </div>
         </div>
       </header>
-      <main lang={lang} className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
+      <main lang={lang} dir={dir} className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
         {children}
       </main>
       <SiteFooter />

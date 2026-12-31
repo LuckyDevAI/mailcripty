@@ -4,6 +4,7 @@ export const SECURITY_POST_EN: BlogPost = {
   slug: "corporate-information-security-protecting-assets-2026",
   lang: "en",
   alternate: "sicurezza-informazioni-aziendali",
+  author: "Luke Algers",
   title: "Corporate Information Security: Protecting Your Data in 2026",
   description:
     "From perimeter defense to zero-knowledge encryption: how to protect contracts, invoices and tax data with client-side encryption, verifiable code and cryptographic proof for GDPR.",

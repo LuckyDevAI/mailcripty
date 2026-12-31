@@ -59,7 +59,7 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 - Light themes always show text in a dark color: the font-color palette applies only while the `dark` class is present, and accent/gold/gradient text is darkened by unlayered `html:not(.dark)` rules in `src/styles.css` — keep those overrides outside `@layer`, because unlayered CSS beats Tailwind's layered utilities.
 
 ## Blog
-- Keep bilingual articles as typed data modules registered in the shared post catalog, with reciprocal alternate slugs and the existing dynamic article route; this reuses rendering, language navigation and SEO metadata without duplicating pages.
+- Keep the English slug as the group id for every language of an article; translations live as one JSON file per language loaded on demand, with the index reading generated metadata only, so the page bundle never grows with the language count.
 - Render article illustrations through typed image blocks backed by asset pointers and carry optional author attribution into the page and structured data; this preserves original media and authorship without embedding arbitrary HTML.
 
 ## Site editions
