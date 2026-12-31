@@ -1,0 +1,240 @@
+{
+  "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--vi",
+  "lang": "vi",
+  "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+  "author": "Luke Algers",
+  "title": "Quyền riêng tư và mã hóa: So sánh giữa Đức và Thụy Sĩ trong việc bảo vệ email",
+  "description": "GDPR của Đức hay luật bảo vệ dữ liệu liên bang của Thụy Sĩ? Hỗ trợ pháp lý, siêu dữ liệu, nghĩa vụ mã hóa và lý do vì sao mã hóa zero-knowledge bảo vệ vượt ra ngoài ranh giới địa lý của máy chủ.",
+  "date": "2027-01-07",
+  "dateLabel": "Ngày 7 tháng 1 năm 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Đức áp dụng GDPR cùng với BDSG liên bang; Thụy Sĩ áp dụng Đạo luật Bảo vệ Dữ liệu Liên bang (FADP) riêng, với phiên bản sửa đổi có hiệu lực từ năm 2023.",
+    "Yêu cầu từ cơ quan có thẩm quyền tuân theo các quy trình khác nhau: Hợp tác châu Âu sử dụng các công cụ chung, trong khi các yêu cầu liên quan đến Thụy Sĩ có thể đòi hỏi tương trợ tư pháp và xem xét theo luật pháp Thụy Sĩ.",
+    "Không có quyền tài phán nào tự động giúp một dịch vụ miễn nhiễm trước các yêu cầu hợp pháp; bản mã, siêu dữ liệu và thông tin tài khoản cũng có thể thuộc diện phải tiết lộ.",
+    "Mã hóa đầu cuối không loại bỏ siêu dữ liệu và không biến email SMTP thông thường bên ngoài thành liên lạc E2EE.",
+    "Sự bảo vệ mạnh mẽ nhất kết hợp giữa quyền tài phán, việc giảm thiểu dữ liệu và các khóa mã hóa mà nhà cung cấp không nắm giữ."
+  ],
+  "sections": [
+    {
+      "id": "framework",
+      "title": "Đức và Thụy Sĩ có áp dụng cùng các quy tắc về quyền riêng tư không?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Không. Cả hai quốc gia đều coi trọng việc bảo vệ dữ liệu cá nhân, nhưng họ áp dụng các khung pháp lý khác nhau. Đức là một quốc gia thành viên EU: Quy định chung về bảo vệ dữ liệu (GDPR), Đạo luật Bảo vệ Dữ liệu Liên bang Đức (BDSG), cùng các quy tắc chuyên ngành quốc gia và châu Âu hiện hành được áp dụng. Thụy Sĩ nằm ngoài EU và áp dụng Đạo luật Bảo vệ Dữ liệu Liên bang (FADP), với phiên bản sửa đổi có hiệu lực từ ngày 1 tháng 9 năm 2023."
+        },
+        {
+          "type": "p",
+          "text": "Kết luận thực tế không phải là hệ thống nào luôn an toàn hơn. Các cơ quan có thẩm quyền, công cụ hợp tác, chế tài xử phạt và một số thủ tục có sự khác biệt. Do đó, việc đánh giá một dịch vụ email đòi hỏi phải xem xét nhà cung cấp một cách toàn diện: tư cách pháp nhân, trung tâm dữ liệu, bên xử lý phụ, việc lưu giữ nhật ký và khả năng kỹ thuật để truy cập nội dung."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Khía cạnh",
+            "Đức",
+            "Thụy Sĩ"
+          ],
+          "rows": [
+            [
+              "Khung pháp lý chính",
+              "GDPR, BDSG và các quy tắc chuyên ngành hiện hành",
+              "FADP liên bang và các quy tắc chuyên ngành hiện hành"
+            ],
+            [
+              "Cơ quan bảo vệ dữ liệu",
+              "BfDI và các cơ quan cấp bang, tùy từng trường hợp",
+              "Ủy viên Liên bang về Bảo vệ Dữ liệu và Thông tin (FDPIC)"
+            ],
+            [
+              "Chế tài xử phạt",
+              "Trong các trường hợp nghiêm trọng nhất, GDPR quy định mức phạt hành chính lên tới 20 triệu euro hoặc 4% doanh thu hàng năm trên toàn cầu",
+              "FADP quy định các chế tài hình sự đối với một số hành vi cố ý vi phạm của các cá nhân chịu trách nhiệm; luật này không áp dụng mô hình xử phạt dựa trên doanh thu tương tự"
+            ],
+            [
+              "Hợp tác giữa các cơ quan",
+              "Các công cụ châu Âu và quy trình hợp tác giữa các quốc gia thành viên",
+              "Tương trợ tư pháp và hành chính theo các điều ước, luật pháp Thụy Sĩ và các biện pháp bảo đảm quốc gia"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Các nguồn chính bao gồm Quy định (EU) 2016/679, văn bản BDSG hiện hành, FADP của Thụy Sĩ và hướng dẫn từ các cơ quan có thẩm quyền. Bài viết này là một so sánh mang tính thông tin, không phải lời khuyên pháp lý cho một trường hợp cụ thể."
+        }
+      ]
+    },
+    {
+      "id": "authorities",
+      "title": "Điều gì thay đổi khi cơ quan có thẩm quyền yêu cầu dữ liệu?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Một yêu cầu hợp pháp không đồng nghĩa với việc phải bàn giao mọi phần thông tin. Cơ quan yêu cầu phải có thẩm quyền, cơ sở pháp lý và lệnh hợp lệ; bên tiếp nhận phải đánh giá phạm vi, tính tương xứng và dữ liệu thực tế hiện có. Điều này áp dụng ở cả Đức và Thụy Sĩ."
+        },
+        {
+          "type": "p",
+          "text": "Trong Liên minh Châu Âu, hợp tác tư pháp có thể sử dụng các công cụ chung như Lệnh Điều tra Châu Âu (European Investigation Order) trong các trường hợp được quy định. Ngược lại, yêu cầu từ một quốc gia nước ngoài gửi tới Thụy Sĩ có thể đòi hỏi tương trợ tư pháp hoặc hành chính, kèm theo việc xem xét theo luật pháp Thụy Sĩ. Sẽ là không chính xác nếu mô tả Thụy Sĩ là nơi mà các yêu cầu từ nước ngoài không thể thực hiện: chúng vẫn phải tuân theo quy trình pháp lý riêng."
+        },
+        {
+          "type": "p",
+          "text": "Ngay cả nhà cung cấp không nắm giữ khóa riêng tư của người dùng cũng có thể phải tiết lộ những gì họ lưu trữ: bản mã, thông tin tài khoản, hồ sơ thanh toán, siêu dữ liệu hiện có hoặc nhật ký theo yêu cầu của pháp luật và chính sách của dịch vụ. Mã hóa làm giảm lượng nội dung có thể đọc được mà nhà cung cấp có thể cung cấp, nhưng không xóa bỏ các nghĩa vụ pháp lý hay đảm bảo tính ẩn danh."
+        }
+      ]
+    },
+    {
+      "id": "encryption",
+      "title": "Pháp luật có thể yêu cầu nhà cung cấp phá khóa mã hóa không?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Không có quy tắc chung nào bắt buộc mọi dịch vụ email của Đức hay Thụy Sĩ phải cài đặt cửa sau (backdoor). Nghĩa vụ cụ thể phụ thuộc vào luật áp dụng, phân loại pháp lý của dịch vụ và lệnh cụ thể. Các vụ án tại tòa án liên quan đến các dịch vụ liên lạc mã hóa không thể được hiểu là sự miễn trừ phổ quát cho mọi nhà cung cấp."
+        },
+        {
+          "type": "p",
+          "text": "Tại Đức, án lệ hiến pháp công nhận sự bảo vệ đối với tính bảo mật và tính toàn vẹn của các hệ thống công nghệ thông tin; tại Thụy Sĩ, FADP và các quy định liên bang khác thiết lập các quyền và nghĩa vụ khác biệt so với EU. Không có biện pháp bảo đảm nào trong số này đồng nghĩa với việc tòa án không bao giờ có thể ban hành lệnh truy cập hoặc bảo lưu trong các trường hợp do luật định."
+        },
+        {
+          "type": "p",
+          "text": "Điểm kỹ thuật mang tính quyết định lại khác: nếu nhà cung cấp không nắm giữ khóa riêng tư cần thiết, họ không thể giải mã nội dung được mã hóa đầu cuối chỉ vì nhận được lệnh yêu cầu. Họ vẫn có thể phải tiết lộ bản mã và dữ liệu hiện có khác. Đây là giới hạn kỹ thuật đối với những gì có thể cung cấp, chứ không phải sự miễn trừ pháp luật."
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "title": "Những gì vẫn hiển thị ngay cả khi có mã hóa đầu cuối?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Mã hóa nội dung không làm cho mọi dấu vết biến mất. Việc chuyển phát email đòi hỏi thông tin định tuyến và quản lý kỹ thuật. Tùy thuộc vào đường truyền và cấu hình, địa chỉ người gửi và người nhận, dấu thời gian, kích thước, số nhận dạng kỹ thuật, dữ liệu truy cập hoặc thông tin cần thiết để ngăn chặn lạm dụng có thể vẫn hiển thị."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Yếu tố",
+            "Những gì E2EE có thể bảo vệ",
+            "Những gì cần đánh giá riêng"
+          ],
+          "rows": [
+            [
+              "Nội dung nội bộ được mã hóa",
+              "Nhà cung cấp không nắm giữ các khóa cần thiết để đọc nội dung đó",
+              "Thiết bị bị xâm nhập và người nhận được ủy quyền"
+            ],
+            [
+              "Siêu dữ liệu",
+              "Mã hóa nội dung không nhất thiết ẩn được siêu dữ liệu",
+              "Chính sách lưu giữ, nhật ký và các nghĩa vụ pháp lý"
+            ],
+            [
+              "Email SMTP thông thường bên ngoài",
+              "Email không mặc nhiên trở thành E2EE hồi tố chỉ vì nó được bảo vệ sau khi tiếp nhận",
+              "Máy chủ gửi, quá trình truyền và xử lý đến"
+            ],
+            [
+              "Sao lưu và khôi phục",
+              "Các khóa vẫn nằm dưới sự kiểm soát của người dùng",
+              "Bảo quản Recovery Kit và tính liên tục trong kinh doanh"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Đây là lý do tại sao phải phân biệt giữa TLS, mã hóa khi lưu trữ và E2EE. TLS bảo vệ kết nối; mã hóa khi lưu trữ bảo vệ dữ liệu được lưu trữ; E2EE ngăn nhà cung cấp đọc nội dung được bảo vệ khi các khóa chỉ do người dùng nắm giữ. Chúng là các biện pháp bảo vệ bổ trợ cho nhau, không phải là các khái niệm đồng nghĩa."
+        }
+      ]
+    },
+    {
+      "id": "mailcripty",
+      "title": "Kiến trúc của MailCripty thực sự bảo vệ những gì?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Đối với các thư nội bộ được mã hóa, MailCripty kết hợp dữ liệu thư và mã hóa trên thiết bị trước khi tải lên. Mã hóa nội dung sử dụng AES-256-GCM; khóa đối xứng được bảo vệ cho người nhận bằng RSA-OAEP. Master Password bảo vệ quyền truy cập vào các khóa thông qua hàm dẫn xuất Argon2id và sau khi mở khóa, khóa riêng tư được trình duyệt sử dụng sẽ được cấu hình ở chế độ không thể xuất."
+        },
+        {
+          "type": "p",
+          "text": "Kết quả là dịch vụ chỉ lưu trữ các khối đã mã hóa và siêu dữ liệu cần thiết cho hoạt động, chứ không lưu khóa riêng tư của người dùng. Trong trường hợp có yêu cầu hợp pháp hoặc riêng lớp lưu trữ bị xâm phạm, nội dung thuộc phạm vi bảo vệ này vẫn không thể đọc được nếu không có các khóa chính xác. Không có quản trị viên MailCripty nào có thể khôi phục Master Password bị quên, đó là lý do tại sao Recovery Kit cá nhân phải được lưu giữ ngoại tuyến."
+        },
+        {
+          "type": "p",
+          "text": "Thành phần tại Đức đã được ghi nhận bao gồm cổng gửi đến mx1 và hệ thống lưu trữ cho các tệp đính kèm mã hóa mới tại Nuremberg. Vị trí này không khẳng định rằng mọi dịch vụ được kết nối đều hoạt động độc quyền tại Đức hoặc EU, và bản thân nó không phải là chứng nhận GDPR. Việc gửi thư đi và email SMTP thông thường cũng có các ranh giới kỹ thuật riêng biệt."
+        },
+        {
+          "type": "p",
+          "text": "Đặc biệt, một email bên ngoài nhận được mà không có E2EE sẽ không trở thành mã hóa đầu cuối sau khi đến nơi. Các biện pháp bảo vệ được áp dụng trong quá trình lưu trữ có thể giảm thiểu nguy cơ rò rỉ sau đó, nhưng không xóa bỏ thực tế là thư đã được xử lý bởi luồng tiếp nhận. Do đó, việc đánh giá quyền riêng tư phải bao gồm cả nội dung và hành trình của thư trước khi được gửi đến."
+        }
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "Bạn nên lựa chọn giữa quyền tài phán của Đức và Thụy Sĩ như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Việc lựa chọn không nên bắt đầu bằng một xếp hạng trừu tượng giữa các quốc gia. Đối với một doanh nghiệp hoặc chuyên gia, các yếu tố liên quan bao gồm các đối tác liên quan, tư cách pháp nhân của nhà cung cấp, hoạt động chuyển giao dữ liệu quốc tế, hợp đồng, thời hạn lưu giữ và các hệ quả thực tế của một yêu cầu hợp pháp. Trung tâm dữ liệu tại Thụy Sĩ không xóa bỏ các nghĩa vụ châu Âu khi chúng được áp dụng; trung tâm dữ liệu tại Đức cũng không tự động làm cho dịch vụ trở nên tuân thủ hoặc không tuân thủ."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Kiểm tra xem ai có thể giải mã nội dung và các khóa mã hóa được tạo ở đâu.",
+            "Tìm hiểu xem siêu dữ liệu nào được lưu giữ, trong bao lâu và cho mục đích gì.",
+            "Xem xét tư cách pháp nhân, các bên xử lý phụ và việc chuyển giao dữ liệu, chứ không chỉ vị trí của một máy chủ.",
+            "Phân biệt các thư E2EE nội bộ với email thông thường bên ngoài và các kho lưu trữ an toàn có quyền truy cập được bảo vệ.",
+            "Đối với các quyết định mang tính ràng buộc, hãy nhờ luật sư am hiểu các quyền tài phán và lĩnh vực liên quan đánh giá vụ việc."
+          ]
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+              "text": "Cơ sở hạ tầng tại Đức của MailCripty: Cổng kết nối và các tệp đính kèm được mã hóa"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "Quyền riêng tư email: Siêu dữ liệu, quyền tài phán và bảo vệ nội dung"
+            },
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Kiến trúc bảo mật của MailCripty và các giới hạn của E2EE"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Thụy Sĩ có cung cấp sự bảo vệ quyền riêng tư mạnh mẽ hơn Đức không?",
+      "a": "Không hẳn như vậy nếu xét một cách tuyệt đối. Thụy Sĩ có khung pháp lý độc lập tách biệt khỏi EU; Đức kết hợp giữa GDPR, BDSG và các biện pháp bảo đảm theo hiến pháp. Mức độ bảo vệ thực tế phụ thuộc vào nhà cung cấp, dữ liệu được lưu giữ, các thủ tục hiện hành và kiến trúc kỹ thuật."
+    },
+    {
+      "q": "Thẩm phán Thụy Sĩ hoặc Đức có thể ra lệnh giải mã email MailCripty không?",
+      "a": "Một cơ quan có thẩm quyền có thể ban hành các lệnh theo quy định của pháp luật, nhưng MailCripty không thể cung cấp nội dung E2EE dạng văn bản thuần mà họ về mặt kỹ thuật không thể giải mã. Bản mã và các dữ liệu hiện có khác vẫn có thể bị yêu cầu."
+    },
+    {
+      "q": "Các cơ quan có thẩm quyền có thể yêu cầu dữ liệu nào?",
+      "a": "Điều đó phụ thuộc vào lệnh yêu cầu và những gì dịch vụ lưu giữ: bản mã, thông tin tài khoản, siêu dữ liệu, nhật ký hoặc hồ sơ quản trị có thể nằm trong diện này. E2EE bảo vệ nội dung được bao quát; nó không làm cho mọi hồ sơ khác biến mất."
+    },
+    {
+      "q": "Các máy chủ tại Đức của MailCripty có tự động tuân thủ GDPR không?",
+      "a": "Không. Vị trí của cổng kết nối hoặc hệ thống lưu trữ chỉ là một yếu tố. Sự tuân thủ còn đòi hỏi các vai trò, hợp đồng, mục đích, tính bảo mật, thời hạn lưu giữ và việc quản lý phù hợp đối với mọi nhà cung cấp có liên quan."
+    },
+    {
+      "q": "Việc chuyển máy chủ sang Thụy Sĩ có làm cho mọi email được mã hóa đầu cuối không?",
+      "a": "Không. Vị trí địa lý không làm thay đổi giao thức được sử dụng để gửi thư. Email SMTP thông thường bên ngoài vẫn không phải là E2EE; việc mã hóa sau khi tiếp nhận bảo vệ quá trình lưu trữ, chứ không bảo vệ hành trình đã hoàn tất."
+    }
+  ],
+  "checklist": {
+    "title": "Danh sách kiểm tra: Đánh giá quyền riêng tư, quyền tài phán và mã hóa",
+    "items": [
+      "Xác minh nơi các khóa mã hóa được tạo và lưu trữ: trên thiết bị hay trên máy chủ.",
+      "Xem xét việc lưu giữ nhật ký, siêu dữ liệu, dữ liệu quản trị và hồ sơ thanh toán.",
+      "Phân biệt giữa TLS, mã hóa khi lưu trữ và E2EE zero-knowledge.",
+      "Lập bản đồ tư cách pháp nhân, trung tâm dữ liệu, bên xử lý phụ và các hoạt động chuyển giao quốc tế.",
+      "Tách biệt nội dung thực sự được mã hóa với email SMTP thông thường bên ngoài.",
+      "Tham khảo ý kiến luật sư về các yêu cầu, nghĩa vụ theo từng lĩnh vực và các trường hợp cụ thể."
+    ]
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "slug": "choosing-secure-email-client-software-for-windows-in-2026--vi",
+  "lang": "vi",
+  "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+  "author": "Luke Algers",
+  "title": "Lựa chọn phần mềm ứng dụng email an toàn cho Windows năm 2026",
+  "description": "Cách chọn ứng dụng email an toàn cho Windows 10 và 11 vào năm 2026: mã hóa cục bộ, AI và quyền riêng tư, giải pháp thay thế Windows Live Mail, tính minh bạch GDPR, cộng tác và chi phí thực sự của giấy phép miễn phí.",
+  "date": "2026-11-12",
+  "dateLabel": "Ngày 12 tháng 11 năm 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Ưu tiên các ứng dụng Windows gốc hơn là các trình bao bọc web đơn giản để truy cập ngoại tuyến và tích hợp hệ thống tốt hơn.",
+    "Chọn mã hóa zero-knowledge nếu bạn xử lý hóa đơn, chứng từ thuế hoặc hợp đồng.",
+    "Chỉ sử dụng các tính năng AI để tăng năng suất sau khi đã kiểm tra nơi thư của bạn được xử lý.",
+    "Chọn các công cụ mã nguồn mở như Thunderbird khi bạn cần toàn quyền kiểm soát các mô-đun mật mã."
+  ],
+  "sections": [
+    {
+      "id": "local-encryption",
+      "title": "Tại sao dữ liệu tài chính nhạy cảm lại cần mã hóa cục bộ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Giao thức IMAP và SMTP tiêu chuẩn có TLS chỉ bảo vệ thư khi đang truyền tải, chứ không bảo vệ nội dung trên máy chủ của nhà cung cấp. Khi một thư đến hộp thư đến truyền thống, nhà cung cấp thường có thể lập chỉ mục hoặc quét nội dung. Đối với các tài liệu có thông tin định danh tài chính, đừng chỉ dựa vào tính bảo mật từ phía máy chủ."
+        },
+        {
+          "type": "p",
+          "text": "Một ứng dụng có mô-đun mật mã cục bộ sẽ mã hóa nội dung trên máy tính của bạn trước khi gửi đi, và chỉ giải mã nội dung đó trên thiết bị được ủy quyền. Nếu nhà cung cấp lưu trữ mật khẩu hoặc khóa riêng tư của bạn ở dạng có thể đọc được, họ thực chất đang giữ một chiếc chìa khóa dự phòng đối với dữ liệu của bạn."
+        },
+        {
+          "type": "p",
+          "text": "Hãy giữ Master Password cục bộ và kiểm tra để đảm bảo phần mềm không bao giờ gửi mật khẩu này đến nhà cung cấp. Trong MailCripty, các khóa mã hóa được tạo ra ngay trên thiết bị (Argon2id, 64 MiB và 3 lượt duyệt) và thư được bảo vệ bằng AES-256-GCM và RSA-OAEP; dịch vụ không bao giờ biết Master Password của bạn. Đối với các tài khoản IMAP tiêu chuẩn, OpenPGP hoặc S/MIME thông qua mô-đun cục bộ là những giải pháp thay thế."
+        }
+      ]
+    },
+    {
+      "id": "live-mail-replacements",
+      "title": "Ứng dụng nào có thể thay thế Windows Live Mail?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Microsoft đã ngừng hỗ trợ Windows Live Mail từ nhiều năm trước. Một giải pháp kế thừa hiện đại cần mang lại hộp thư đến hợp nhất mà không có sự phức tạp của các bộ phần mềm doanh nghiệp, đồng thời phải nhận được các bản cập nhật bảo mật thường xuyên."
+        },
+        {
+          "type": "p",
+          "text": "Các ứng dụng như Mailbird và eM Client tích hợp lịch, tác vụ và các liên kết vào chung một bảng điều khiển. Tuy nhiên, nhiều giải pháp thay thế này không áp dụng nguyên tắc zero-knowledge: nhà cung cấp có thể vẫn duy trì quyền truy cập kỹ thuật vào siêu dữ liệu hoặc chỉ mục để vận hành các tính năng. Hãy cân nhắc xem giao diện trau chuốt hay quyền riêng tư mật mã hóa quan trọng hơn đối với dữ liệu của bạn."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Ứng dụng",
+            "Phù hợp nhất cho",
+            "Điểm mạnh nhất",
+            "Đánh đổi chính"
+          ],
+          "rows": [
+            [
+              "Windows Live Mail",
+              "Người dùng hệ thống cũ",
+              "Giao diện quen thuộc",
+              "Đã ngừng phát triển, không có cập nhật bảo mật"
+            ],
+            [
+              "Mozilla Thunderbird",
+              "Người ưu tiên quyền riêng tư",
+              "Mã nguồn mở, tích hợp sẵn OpenPGP",
+              "Phải cấu hình thủ công"
+            ],
+            [
+              "Microsoft Outlook",
+              "Môi trường doanh nghiệp",
+              "Tích hợp Microsoft 365",
+              "Tập trung vào đám mây, yêu cầu thuê bao"
+            ],
+            [
+              "eM Client",
+              "Người dùng nâng cao",
+              "Tích hợp sẵn PGP",
+              "Phiên bản miễn phí giới hạn ở 2 tài khoản"
+            ],
+            [
+              "Mailbird",
+              "Bảng điều khiển hợp nhất",
+              "Tích hợp ứng dụng",
+              "Gói miễn phí giới hạn ở 1 tài khoản"
+            ],
+            [
+              "Spark",
+              "Cộng tác nhóm",
+              "Hộp thư dùng chung, AI",
+              "Xử lý phía máy chủ"
+            ],
+            [
+              "Apple Mail",
+              "Người dùng Mac",
+              "Đồng bộ hóa đáng tin cậy",
+              "Không khả dụng trên Windows"
+            ],
+            [
+              "MailCripty",
+              "Dữ liệu chuyên môn nhạy cảm",
+              "Mã hóa zero-knowledge phía máy khách",
+              "Các tính năng mã hóa hoạt động trong phạm vi dịch vụ MailCripty"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-privacy",
+      "title": "Làm thế nào để cân bằng giữa năng suất từ AI và quyền riêng tư?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Các công cụ như Shortwave và các ứng dụng tích hợp AI khác giúp tóm tắt chuỗi hội thoại, soạn thư nháp và phân loại thư. Lợi ích tiết kiệm thời gian là rõ ràng, nhưng phần lớn các tính năng này yêu cầu máy chủ của nhà cung cấp phải đọc nội dung của từng thư."
+        },
+        {
+          "type": "p",
+          "text": "Xử lý AI phía máy chủ không tương thích với các nguyên tắc zero-knowledge, nơi chỉ có người dùng nắm giữ khóa. Nếu công việc của bạn liên quan đến bí mật kinh doanh hoặc thông tin được pháp luật bảo vệ, một hộp thư thông minh có thể trở thành rủi ro pháp lý và bảo mật."
+        },
+        {
+          "type": "p",
+          "text": "Trước khi đăng ký gói AI, hãy đọc kỹ các điều khoản để xác nhận rằng dữ liệu của bạn không bị sử dụng để huấn luyện các mô hình chung, đồng thời kiểm tra chi tiết gói dịch vụ hiện tại trên trang của nhà cung cấp vì các thông tin này thường xuyên thay đổi."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Các ứng dụng email chính trên Windows so sánh với nhau như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Thunderbird hoàn toàn miễn phí và là mã nguồn mở, tích hợp sẵn OpenPGP và quản lý thư mục cục bộ. Hạn chế của ứng dụng là khâu cấu hình: việc đạt được mức bảo mật tối đa đòi hỏi phải thực hiện thủ công."
+        },
+        {
+          "type": "p",
+          "text": "Spark hướng tới các nhóm cộng tác với các hộp thư dùng chung và bản tóm tắt bằng AI. Mô hình xử lý dựa trên đám mây của ứng dụng này có thể không đáp ứng các yêu cầu zero-knowledge nghiêm ngặt đối với dữ liệu pháp lý hoặc y tế. Hãy kiểm tra các giới hạn của gói dịch vụ trên trang bảng giá chính thức."
+        },
+        {
+          "type": "p",
+          "text": "Microsoft Outlook là tiêu chuẩn trong môi trường Microsoft 365, với khả năng tích hợp sâu rộng vào lịch và danh bạ. Phiên bản Outlook mới tập trung mạnh vào đám mây, vì vậy hãy đánh giá các cài đặt về dữ liệu đo từ xa và lưu trữ dữ liệu cùng với quản trị viên của bạn."
+        },
+        {
+          "type": "p",
+          "text": "Mailbird và Postbox phù hợp với người dùng quản lý nhiều tài khoản nhờ tính năng tìm kiếm hợp nhất nhanh chóng. Tuy nhiên, chúng là phần mềm mã nguồn đóng, do đó mã nguồn không thể được kiểm tra độc lập."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty cung cấp ứng dụng máy tính cho Windows x64 (cũng như macOS và Linux) và phiên bản web, với tính năng mã hóa phía máy khách. Các gói cài đặt tải trực tiếp từ trang web hiện chưa có chứng chỉ ký mã của nhà phát hành, vì vậy Windows có thể hiển thị cảnh báo trong lần khởi chạy đầu tiên: hãy xác minh mã băm kiểm tra SHA-256 được hiển thị trên trang tải xuống."
+        }
+      ]
+    },
+    {
+      "id": "gdpr-audit",
+      "title": "Làm thế nào để kiểm toán một ứng dụng về tuân thủ GDPR và tính minh bạch mật mã?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hãy tìm kiếm bằng chứng kỹ thuật thay vì những tuyên bố tiếp thị: thuật toán nào bảo vệ dữ liệu (ví dụ: AES-256-GCM và RSA-OAEP), liệu các thư viện tiêu chuẩn đã qua kiểm duyệt có được sử dụng hay không và việc triển khai có được ghi chép tài liệu rõ ràng hay không."
+        },
+        {
+          "type": "p",
+          "text": "GDPR yêu cầu bảo vệ dữ liệu ngay từ khâu thiết kế (Điều 25) và đánh giá rủi ro phù hợp. Tài liệu có thể xác minh về các lớp bảo mật sẽ giúp tổ chức của bạn chứng minh cách thức dữ liệu được bảo vệ. Mã nguồn công khai không đồng nghĩa với việc đã được kiểm toán độc lập: hãy yêu cầu các báo cáo kiểm toán riêng biệt. MailCripty ghi chép đầy đủ các thông số của mình trên trang bảo mật (mailcripty.com/sicurezza)."
+        },
+        {
+          "type": "p",
+          "text": "Xem xét các báo cáo minh bạch, chứng nhận và điều khoản hỗ trợ doanh nghiệp trên trang web chính thức của nhà cung cấp, vì những thông tin này có thể thay đổi theo thời gian."
+        }
+      ]
+    },
+    {
+      "id": "collaboration",
+      "title": "Liệu bạn có thể cộng tác mà không ảnh hưởng đến tính bảo mật?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Spark và Mailbird giúp tăng tốc làm việc nhóm nhờ các bản nháp chia sẻ, hộp thư dùng chung và các tiện ích tích hợp. Tuy nhiên, việc cộng tác chuyên sâu thường yêu cầu nhà cung cấp phải quản lý các khóa để bản nháp và nhận xét luôn khả dụng cho mọi người trên mọi thiết bị."
+        },
+        {
+          "type": "p",
+          "text": "Trong các môi trường chia sẻ, máy chủ thường giải mã và lập chỉ mục nội dung để hỗ trợ việc tìm kiếm và đồng bộ hóa. Nếu bạn yêu cầu không một bên thứ ba nào, kể cả nhà cung cấp, được phép đọc nội dung, thì các tính năng cộng tác phổ biến này có thể là một sự đánh đổi không thể chấp nhận được."
+        }
+      ]
+    },
+    {
+      "id": "free-cost",
+      "title": "Chi phí thực sự của phần mềm email miễn phí là gì?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Giấy phép miễn phí thường là bước đệm dẫn tới các gói trả phí. eM Client cho phép sử dụng cá nhân phi thương mại miễn phí trên một thiết bị với tối đa hai tài khoản; gói miễn phí của Mailbird bị giới hạn ở một tài khoản. Hãy xác minh các điều khoản hiện tại trên trang web chính thức."
+        },
+        {
+          "type": "p",
+          "text": "Người dùng chuyên nghiệp thường cần nhiều tài khoản và thiết bị hơn, do đó hãy tính tổng chi phí sở hữu cho mỗi người dùng và mỗi tài khoản. MailCripty cung cấp bản dùng thử miễn phí 30 ngày với dung lượng 10 GB, yêu cầu thẻ thanh toán khi đăng ký: thông báo nhắc nhở sẽ được gửi vào ngày thứ 20, sau đó gói Pro sẽ bắt đầu trừ khi bạn hủy đăng ký."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ứng dụng email miễn phí tốt nhất cho Windows 10 và 11 là gì?",
+      "a": "Thunderbird là một lựa chọn miễn phí mạnh mẽ: mã nguồn mở, hỗ trợ nhiều tài khoản và tích hợp sẵn OpenPGP, được duy trì bởi một cộng đồng năng động."
+    },
+    {
+      "q": "Có ứng dụng email nào trên Windows hỗ trợ mã hóa đầu cuối không?",
+      "a": "Có. Các dịch vụ mã hóa như MailCripty, Proton Mail và Tuta cung cấp ứng dụng Windows với mã hóa đầu cuối cho các liên lạc nội bộ. Đối với các tài khoản IMAP tiêu chuẩn, Thunderbird hỗ trợ OpenPGP với tính năng quản lý khóa thủ công."
+    },
+    {
+      "q": "Ứng dụng nào thay thế tốt nhất cho Windows Live Mail?",
+      "a": "eM Client có giao diện gần gũi với Live Mail cổ điển và có thể nhập thư cũng như danh bạ cũ; Thunderbird là giải pháp thay thế mã nguồn mở và miễn phí. Hãy đảm bảo rằng ứng dụng bạn chọn nhận được các bản cập nhật bảo mật thường xuyên."
+    },
+    {
+      "q": "Tôi có thể sử dụng Apple Mail trên máy tính Windows không?",
+      "a": "Không, Apple Mail là ứng dụng độc quyền cho macOS và iOS. Để đọc thư iCloud trên Windows, hãy cấu hình Outlook hoặc Thunderbird qua IMAP bằng mật khẩu dành riêng cho ứng dụng được tạo trong tài khoản Apple của bạn."
+    },
+    {
+      "q": "Làm thế nào để bảo mật hóa đơn doanh nghiệp trong ứng dụng email trên Windows?",
+      "a": "Sử dụng mã hóa đầu cuối hoặc chữ ký số để bảo vệ tính bảo mật và tính toàn vẹn, đồng thời chặn hình ảnh từ xa để ngăn chặn các pixel theo dõi. MailCripty chặn hình ảnh từ xa cho đến khi bạn cho phép người gửi."
+    }
+  ],
+  "checklist": {
+    "title": "Danh sách kiểm tra: lựa chọn ứng dụng email Windows an toàn cho bạn",
+    "items": [
+      "Xác minh rằng quá trình mã hóa và giải mã diễn ra cục bộ và Master Password không bao giờ rời khỏi thiết bị.",
+      "Tìm hiểu xem các tính năng AI có xử lý thư của bạn trên các máy chủ bên ngoài hay không.",
+      "Kiểm tra các tiêu chuẩn mật mã được hỗ trợ và tài liệu kỹ thuật đi kèm.",
+      "Xem xét liệu nhà cung cấp có quét thư hoặc tệp đính kèm để tạo hồ sơ người dùng hay không.",
+      "Tính toán tổng chi phí, bao gồm cả những đánh đổi về quyền riêng tư của các giấy phép miễn phí."
+    ]
+  }
+}

@@ -152,4 +152,13 @@ describe("Le 20 lingue principali del blog", () => {
       expect(articleGroup(version)).toBe(PILLARS_EN);
     }
   });
+  it("ogni articolo inglese ha la versione in tutte le 20 lingue", async () => {
+    const { BLOG_POSTS } = await import("../src/lib/blog-posts");
+    const { BLOG_LANGUAGES } = await import("../src/lib/blog-languages");
+    const { TRANSLATION_META } = await import("../src/lib/blog/translation-index");
+    const all = [...BLOG_POSTS, ...TRANSLATION_META];
+    for (const post of BLOG_POSTS.filter((p) => p.lang === "en"))
+      for (const { code } of BLOG_LANGUAGES.filter((l) => l.code !== "en"))
+        expect(all.some((p) => p.lang === code && p.alternate === post.slug), `${post.slug} ${code}`).toBe(true);
+  });
 });

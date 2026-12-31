@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--zh-Hans",
+  "lang": "zh-Hans",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "德国境内的 MailCripty：纽伦堡的入站电子邮件网关与加密附件",
+  "description": "我们新的测试 MX 网关以及用于新加密附件的存储空间位于纽伦堡。本文介绍哪些内容发生了变化，哪些仍经由 Cloudflare 传输，以及为何出站发送仍是一项独立服务。",
+  "date": "2026-12-23",
+  "dateLabel": "2026年12月23日",
+  "readMinutes": 6,
+  "takeaways": [
+    "mx1.mailcripty.com 已在纽伦堡投入运行：已在 mxtest 子域名上测试接收，尚未迁移整个主域名。",
+    "新的加密附件存储在 MailCripty 位于纽伦堡的专用存储桶中；早期文件仍保留在其原有的存储路径上。",
+    "截至 2026年12月23日，mailcripty.com 的 MX 记录仍指向 Cloudflare Email Routing：我们并未宣布迁移已完成。",
+    "发送给外部提供商的出站电子邮件仍使用 Lovable 的托管电子邮件 API，与 Hetzner 入站网关相互独立。",
+    "TLS、附件加密与端到端加密提供不同的保护：普通的 SMTP 电子邮件仍非 E2EE。"
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "目前在德国运行的有哪些？",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "2026年12月23日，MailCripty 在其基础设施中增加了两个具体组件：位于 Hetzner Cloud 上的独立入站电子邮件网关，以及位于 Hetzner Object Storage 上的新加密附件存储空间。两者均位于纽伦堡。这既不是将 MailCripty 的所有服务器全部迁移，也不是推出出站 SMTP 服务器。"
+        },
+        {
+          "type": "table",
+          "head": [
+            "组件",
+            "12月23日的状态",
+            "变更范围"
+          ],
+          "rows": [
+            [
+              "mx1.mailcripty.com 网关",
+              "已安装；在 mxtest 域名上实际投递成功",
+              "测试接收，而非出站投递"
+            ],
+            [
+              "新加密附件",
+              "位于纽伦堡的专用 mailcripty-vault 存储桶",
+              "新上传的文件；旧文件未迁移"
+            ],
+            [
+              "mailcripty.com 的 MX 记录",
+              "仍为 Cloudflare Email Routing",
+              "迁移至独立网关的工作仍待完成"
+            ],
+            [
+              "出站电子邮件",
+              "Lovable 的托管电子邮件 API",
+              "未迁移至 Hetzner VPS"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "实际测试确认了通过 TLS 接收、MailCripty 的 API 以 200 响应予以接收，并向发送服务器返回了 SMTP 250 确认。通过上传、读取和删除加密测试对象测试了存储功能。这些检查验证了所涉及的路径：它们不能替代独立审计或对每个使用场景的全面核验。"
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "入站网关是如何工作的？",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "发送服务器连接至 mx1.mailcripty.com。网关接收 MIME 邮件，执行 SPF、DKIM 和 DMARC 身份验证检查，并通过 HTTPS 将其投递至 MailCripty 的入站 API。DMARC 验证可根据发送域名的策略拒收邮件；但它不能作为防止垃圾邮件或网络钓鱼的绝对保障。"
+        },
+        {
+          "type": "p",
+          "text": "只有在 API 报告成功后，网关才会确认投递。若 API 无法访问，网关会返回临时错误，以便发送服务器重试。它不在磁盘上维护邮件队列。这减少了本地内容的留存，但无法改变普通的外部电子邮件在接收过程中以明文处理的事实。"
+        },
+        {
+          "type": "p",
+          "text": "当前安装的节点是首个网关，并非冗余服务器对。在宣布迁移完成之前，还需要完成增加第二个 MX 节点、回退路径检查以及修改主 MX 记录等独立步骤。"
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "新的附件存储提供何种保护？",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "对于内部附件，在上传之前已在设备上完成 AES-256-GCM 加密。服务器将加密对象存储在纽伦堡的专用存储桶中；S3 凭据保留在服务器上，不会发送至浏览器。读取操作需通过 MailCripty 的访问检查：仅知晓存储桶名称或文件引用并不能获得下载授权。"
+        },
+        {
+          "type": "p",
+          "text": "从外部 SMTP 发件人接收的附件遵循不同的路径：其内容到达接收系统，并在存储前在该处使用收件人的公钥进行加密。这是接收后的保护，而不是从发件人设备发起的端到端加密。"
+        },
+        {
+          "type": "p",
+          "text": "较旧的附件不会自动迁移，仍可从其原存储位置读取。此外，永久删除邮件绝不可与自动清理每个 S3 对象混为一谈：清理生命周期仍需专项开发工作。我们不承诺立即删除每一个已存储的文件。"
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "TLS 与 E2EE 保护的是相同的内容吗？",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "并非如此。在协商一致的情况下，TLS 保护的是传输连接；它不会使邮件对于接收它的服务器不可读。而在 MailCripty 内部通信中，内容是在发件人设备上加密，并在收件人设备上解密。将网关设立在德国并不会改变这些加密边界。"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "普通的入站 SMTP 电子邮件仍被标记为非端到端加密。在此路径上，其主题和纯文本正文以明文形式存储；在能够保留的情况下，原始 HTML 和附件会受到单独的保护。",
+            "路由所需的地址、时间戳及某些技术数据对相关系统依然可见。仅更换数据中心本身并不能消除协议元数据。",
+            "出站电子邮件不经过新的 MX：它仍使用托管投递服务。我们不会为该服务妄加未经核实的德国物理位置属性。",
+            "在德国设立一个网关和一个存储桶，并不意味着网站、身份验证及所有服务提供商都完全在欧盟境内运营。仅将两个组件置于该处，并不等同于整个平台通过了 GDPR 认证。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "如何在不依赖宣传口号的情况下核查路由？",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "核查时必须区分主域名和测试域名。截至 2026年12月23日，对 mxtest.mailcripty.com 进行 MX 查询会返回优先级为 10 的 mx1.mailcripty.com；对 mailcripty.com 进行查询仍返回 Cloudflare 的 route1、route2 和 route3 节点。mx1 的 A 记录以及该 IP 地址的 PTR 记录可用于核对网关的命名对应关系。"
+        },
+        {
+          "type": "p",
+          "text": "邮件的 Received 和 Authentication-Results 标头有助于还原其传输路径以及添加这些标头的服务器所执行的检查。并非每个标头都值得信赖：发件人提供的标头可能会被伪造。TLS 验证还需要检查证书和节点名称；仅凭 MX 记录既不能确立 E2EE，也无法证明每个相关系统的物理位置。"
+        },
+        {
+          "type": "p",
+          "text": "本次更新对 12月18日 所阐述的架构进行了补充：用于 Master Password 的 Argon2id、解锁后不可导出的私钥，以及与收件人密钥绑定的内部邮件。这些属于互补性保护，绝非忽视外部电子邮件局限性的理由。"
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "安全架构：已声明的参数与 E2EE 局限性"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "电子邮件隐私：元数据与管辖权"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "企业信息安全"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "所有 MailCripty 电子邮件是否已直接送达 Hetzner？",
+      "a": "还没有。该网关已在 mxtest 域名上运行。截至 2026年12月23日，主域名 mailcripty.com 的 MX 记录仍指向 Cloudflare Email Routing。"
+    },
+    {
+      "q": "MailCripty 是否从德国服务器发送外部电子邮件？",
+      "a": "否。mx1 是入站网关。出站电子邮件仍使用 Lovable 的托管电子邮件 API。"
+    },
+    {
+      "q": "从 Gmail 接收的电子邮件会变成端到端加密吗？",
+      "a": "不会。普通的 SMTP 接收并非 E2EE。原始 HTML 和附件在接收后可以受到保护，但外部邮件仍保持非 E2EE 状态。"
+    },
+    {
+      "q": "现有的附件是否已迁移到纽伦堡？",
+      "a": "否。新的存储仅适用于新的加密附件；早期附件仍可通过其原路径访问。"
+    },
+    {
+      "q": "仅凭德国数据中心能否保证符合 GDPR？",
+      "a": "不能。角色、合同、处理目的、访问权限、保留期限以及涉及的每一家提供商同样需要进行评估。网关和存储桶的所在地不能作为整个服务的合规认证。"
+    }
+  ],
+  "checklist": {
+    "title": "清单：核实基础设施更新",
+    "items": [
+      "区分接收、发送、Web 应用程序和存储：它们并非同一项服务。",
+      "比较主域名与测试域名的 MX 记录。",
+      "验证 TLS 和发件人身份验证，切勿将其与 E2EE 混淆。",
+      "检查哪些是新文件，哪些仍保留在旧存储中。",
+      "了解哪些步骤仍待完成：冗余、MX 迁移以及删除生命周期。"
+    ]
+  }
+}

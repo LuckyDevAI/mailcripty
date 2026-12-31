@@ -72,6 +72,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 10
   },
   {
+    "slug": "choosing-secure-email-client-software-for-windows-in-2026--ja",
+    "lang": "ja",
+    "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+    "author": "Luke Algers",
+    "title": "2026年におけるWindows向け安全なメールクライアントソフトウェアの選び方",
+    "description": "2026年にWindows 10および11向けの安全なメールクライアントを選択する方法：ローカル暗号化、AIとプライバシー、Windows Live Mailの後継、GDPRの透明性、コラボレーション、無料ライセンスの真のコスト。",
+    "date": "2026-11-12",
+    "dateLabel": "2026年11月12日",
+    "readMinutes": 10
+  },
+  {
+    "slug": "choosing-secure-email-client-software-for-windows-in-2026--ko",
+    "lang": "ko",
+    "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+    "author": "Luke Algers",
+    "title": "2026년 Windows용 보안 이메일 클라이언트 소프트웨어 선택 가이드",
+    "description": "2026년 Windows 10 및 11용 보안 이메일 클라이언트를 선택하는 방법: 로컬 암호화, AI 및 개인정보 보호, Windows Live Mail 대체 프로그램, GDPR 투명성, 협업 기능 및 무료 라이선스의 실제 비용.",
+    "date": "2026-11-12",
+    "dateLabel": "2026년 11월 12일",
+    "readMinutes": 10
+  },
+  {
     "slug": "choosing-secure-email-client-software-for-windows-in-2026--nl",
     "lang": "nl",
     "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
@@ -116,6 +138,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 10
   },
   {
+    "slug": "choosing-secure-email-client-software-for-windows-in-2026--th",
+    "lang": "th",
+    "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+    "author": "Luke Algers",
+    "title": "การเลือกซอฟต์แวร์ไคลเอนต์อีเมลที่ปลอดภัยสำหรับ Windows ในปี 2026",
+    "description": "วิธีเลือกไคลเอนต์อีเมลที่ปลอดภัยสำหรับ Windows 10 และ 11 ในปี 2026: การเข้ารหัสข้อมูลภายในเครื่อง, AI และความเป็นส่วนตัว, โปรแกรมทดแทน Windows Live Mail, ความโปร่งใสตามข้อกำหนด GDPR, การทำงานร่วมกัน และต้นทุนที่แท้จริงของสิทธิ์การใช้งานฟรี",
+    "date": "2026-11-12",
+    "dateLabel": "12 พฤศจิกายน 2026",
+    "readMinutes": 10
+  },
+  {
     "slug": "choosing-secure-email-client-software-for-windows-in-2026--tr",
     "lang": "tr",
     "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
@@ -136,6 +169,50 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "date": "2026-11-12",
     "dateLabel": "12 листопада 2026 року",
     "readMinutes": 10
+  },
+  {
+    "slug": "choosing-secure-email-client-software-for-windows-in-2026--vi",
+    "lang": "vi",
+    "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+    "author": "Luke Algers",
+    "title": "Lựa chọn phần mềm ứng dụng email an toàn cho Windows năm 2026",
+    "description": "Cách chọn ứng dụng email an toàn cho Windows 10 và 11 vào năm 2026: mã hóa cục bộ, AI và quyền riêng tư, giải pháp thay thế Windows Live Mail, tính minh bạch GDPR, cộng tác và chi phí thực sự của giấy phép miễn phí.",
+    "date": "2026-11-12",
+    "dateLabel": "Ngày 12 tháng 11 năm 2026",
+    "readMinutes": 10
+  },
+  {
+    "slug": "choosing-secure-email-client-software-for-windows-in-2026--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+    "author": "Luke Algers",
+    "title": "2026年 Windows 安全电子邮件客户端软件选购指南",
+    "description": "如何在2026年为 Windows 10 和 11 选择安全的电子邮件客户端：本地加密、AI 与隐私、Windows Live Mail 替代方案、GDPR 透明度、协同工作以及免费许可证的真实成本。",
+    "date": "2026-11-12",
+    "dateLabel": "2026年11月12日",
+    "readMinutes": 10
+  },
+  {
+    "slug": "choosing-secure-email-client-software-for-windows-in-2026--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+    "author": "Luke Algers",
+    "title": "在 2026 年選擇安全的 Windows 電子郵件用戶端軟體",
+    "description": "如何在 2026 年為 Windows 10 和 11 選擇安全的電子郵件用戶端：本地加密、AI 與隱私、Windows Live Mail 替代方案、GDPR 透明度、協作功能以及免費授權的真實成本。",
+    "date": "2026-11-12",
+    "dateLabel": "2026 年 11 月 12 日",
+    "readMinutes": 10
+  },
+  {
+    "slug": "choosing-the-best-encrypted-email-provider-in-2026--ar",
+    "lang": "ar",
+    "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+    "author": "Luke Algers",
+    "title": "اختيار أفضل مزود بريد إلكتروني مشفر في عام 2026",
+    "description": "كيفية اختيار مزود بريد إلكتروني مشفر في عام 2026: بنية المعرفة الصفرية، وAES-256-GCM وRSA-OAEP، وحدود التخزين، والتكاليف الفعلية، واستعادة Master Password ومتطلبات الشركات.",
+    "date": "2026-11-05",
+    "dateLabel": "5 نوفمبر 2026",
+    "readMinutes": 12
   },
   {
     "slug": "choosing-the-best-encrypted-email-provider-in-2026--de",
@@ -171,6 +248,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 12
   },
   {
+    "slug": "choosing-the-best-encrypted-email-provider-in-2026--hi",
+    "lang": "hi",
+    "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+    "author": "Luke Algers",
+    "title": "2026 में सर्वश्रेष्ठ एन्क्रिप्टेड ईमेल प्रदाता का चयन",
+    "description": "2026 में एक एन्क्रिप्टेड ईमेल प्रदाता कैसे चुनें: zero-knowledge architecture, AES-256-GCM और RSA-OAEP, स्टोरेज सीमाएं, वास्तविक लागत, Master Password रिकवरी और एंटरप्राइज़ आवश्यकताएं।",
+    "date": "2026-11-05",
+    "dateLabel": "5 नवंबर, 2026",
+    "readMinutes": 12
+  },
+  {
     "slug": "choosing-the-best-encrypted-email-provider-in-2026--id",
     "lang": "id",
     "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
@@ -179,6 +267,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Cara memilih penyedia email terenkripsi pada 2026: arsitektur zero-knowledge, AES-256-GCM dan RSA-OAEP, batas penyimpanan, biaya sebenarnya, pemulihan Master Password, dan kebutuhan perusahaan.",
     "date": "2026-11-05",
     "dateLabel": "5 November 2026",
+    "readMinutes": 12
+  },
+  {
+    "slug": "choosing-the-best-encrypted-email-provider-in-2026--ja",
+    "lang": "ja",
+    "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+    "author": "Luke Algers",
+    "title": "2026年における最適な暗号化メールプロバイダーの選び方",
+    "description": "2026年における暗号化メールプロバイダーの選び方：ゼロノレッジアーキテクチャ、AES-256-GCMとRSA-OAEP、ストレージ制限、実際のコスト、Master Passwordの復旧、そして企業要件。",
+    "date": "2026-11-05",
+    "dateLabel": "2026年11月5日",
+    "readMinutes": 12
+  },
+  {
+    "slug": "choosing-the-best-encrypted-email-provider-in-2026--ko",
+    "lang": "ko",
+    "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+    "author": "Luke Algers",
+    "title": "2026년 최고의 암호화 이메일 서비스 제공업체 선택하기",
+    "description": "2026년 암호화 이메일 제공업체를 선택하는 방법: 제로 놀리지 아키텍처, AES-256-GCM 및 RSA-OAEP, 저장 공간 한도, 실제 비용, Master Password 복구 및 엔터프라이즈 요구 사항.",
+    "date": "2026-11-05",
+    "dateLabel": "2026년 11월 5일",
     "readMinutes": 12
   },
   {
@@ -226,6 +336,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 12
   },
   {
+    "slug": "choosing-the-best-encrypted-email-provider-in-2026--th",
+    "lang": "th",
+    "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+    "author": "Luke Algers",
+    "title": "การเลือกผู้ให้บริการอีเมลเข้ารหัสที่ดีที่สุดในปี 2026",
+    "description": "วิธีเลือกผู้ให้บริการอีเมลเข้ารหัสในปี 2026: สถาปัตยกรรม zero-knowledge, AES-256-GCM และ RSA-OAEP, ขีดจำกัดพื้นที่จัดเก็บข้อมูล, ค่าใช้จ่ายจริง, การกู้คืน Master Password และข้อกำหนดระดับองค์กร",
+    "date": "2026-11-05",
+    "dateLabel": "5 พฤศจิกายน 2026",
+    "readMinutes": 12
+  },
+  {
     "slug": "choosing-the-best-encrypted-email-provider-in-2026--tr",
     "lang": "tr",
     "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
@@ -245,6 +366,50 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Як вибрати провайдера зашифрованої електронної пошти у 2026 році: архітектура нульового розголошення, AES-256-GCM та RSA-OAEP, ліміти сховища, реальні витрати, відновлення Master Password та корпоративні вимоги.",
     "date": "2026-11-05",
     "dateLabel": "5 листопада 2026 року",
+    "readMinutes": 12
+  },
+  {
+    "slug": "choosing-the-best-encrypted-email-provider-in-2026--vi",
+    "lang": "vi",
+    "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+    "author": "Luke Algers",
+    "title": "Lựa chọn nhà cung cấp email mã hóa tốt nhất năm 2026",
+    "description": "Cách chọn nhà cung cấp email mã hóa vào năm 2026: kiến trúc zero-knowledge, AES-256-GCM và RSA-OAEP, giới hạn lưu trữ, chi phí thực tế, khôi phục Master Password và các yêu cầu dành cho doanh nghiệp.",
+    "date": "2026-11-05",
+    "dateLabel": "Ngày 5 tháng 11 năm 2026",
+    "readMinutes": 12
+  },
+  {
+    "slug": "choosing-the-best-encrypted-email-provider-in-2026--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+    "author": "Luke Algers",
+    "title": "在 2026 年选择最佳加密电子邮件服务商",
+    "description": "如何在 2026 年挑选加密电子邮件服务商：零知识架构、AES-256-GCM 与 RSA-OAEP、存储限制、真实成本、Master Password 恢复以及企业级需求。",
+    "date": "2026-11-05",
+    "dateLabel": "2026 年 11 月 5 日",
+    "readMinutes": 12
+  },
+  {
+    "slug": "choosing-the-best-encrypted-email-provider-in-2026--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+    "author": "Luke Algers",
+    "title": "在 2026 年選擇最佳加密電子郵件服務商",
+    "description": "如何在 2026 年挑選加密電子郵件服務商：零知識架構、AES-256-GCM 與 RSA-OAEP、儲存空間限制、真實成本、Master Password 復原以及企業需求。",
+    "date": "2026-11-05",
+    "dateLabel": "2026 年 11 月 5 日",
+    "readMinutes": 12
+  },
+  {
+    "slug": "corporate-information-security-protecting-assets-2026--ar",
+    "lang": "ar",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "أمن معلومات الشركات: حماية بياناتك في عام 2026",
+    "description": "من الدفاع المحيطي إلى التشفير القائم على المعرفة الصفرية: كيفية حماية العقود والفواتير والبيانات الضريبية باستخدام التشفير من جانب العميل، والترميز القابل للتحقق، والإثبات التشفيري المتوافق مع GDPR.",
+    "date": "2026-11-01",
+    "dateLabel": "1 نوفمبر 2026",
     "readMinutes": 12
   },
   {
@@ -278,6 +443,50 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "De la défense de périmètre au chiffrement zero-knowledge : comment protéger les contrats, factures et données fiscales grâce au chiffrement côté client, au code vérifiable et à la preuve cryptographique pour le GDPR.",
     "date": "2026-11-01",
     "dateLabel": "1er novembre 2026",
+    "readMinutes": 12
+  },
+  {
+    "slug": "corporate-information-security-protecting-assets-2026--hi",
+    "lang": "hi",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "कॉर्पोरेट सूचना सुरक्षा: 2026 में अपने डेटा की सुरक्षा",
+    "description": "पेरीमीटर डिफेंस से ज़ीरो-नॉलेज एन्क्रिप्शन तक: क्लाइंट-साइड एन्क्रिप्शन, सत्यापन योग्य कोड और GDPR के लिए क्रिप्टोग्राफ़िक प्रमाण के साथ अनुबंधों, चालानों और कर डेटा की सुरक्षा कैसे करें।",
+    "date": "2026-11-01",
+    "dateLabel": "1 नवंबर, 2026",
+    "readMinutes": 12
+  },
+  {
+    "slug": "corporate-information-security-protecting-assets-2026--id",
+    "lang": "id",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "Keamanan Informasi Perusahaan: Melindungi Data Anda di Tahun 2026",
+    "description": "Dari pertahanan perimeter hingga enkripsi zero-knowledge: cara melindungi kontrak, faktur, dan data pajak dengan enkripsi sisi klien, kode yang dapat diverifikasi, dan bukti kriptografi untuk GDPR.",
+    "date": "2026-11-01",
+    "dateLabel": "1 November 2026",
+    "readMinutes": 12
+  },
+  {
+    "slug": "corporate-information-security-protecting-assets-2026--ja",
+    "lang": "ja",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "企業のインフォメーションセキュリティ：2026年におけるデータ保護",
+    "description": "境界防御からゼロナレッジ暗号化へ：クライアント側暗号化、検証可能なコード、GDPR向けの暗号学的証明によって、契約書、請求書、税務データを保護する方法。",
+    "date": "2026-11-01",
+    "dateLabel": "2026年11月1日",
+    "readMinutes": 12
+  },
+  {
+    "slug": "corporate-information-security-protecting-assets-2026--ko",
+    "lang": "ko",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "기업 정보 보안: 2026년 데이터 보호하기",
+    "description": "경계 방어에서 영지식 암호화까지: 클라이언트 측 암호화, 검증 가능한 코드, 그리고 GDPR을 위한 암호학적 증명을 통해 계약서, 인보이스, 세무 데이터를 보호하는 방법.",
+    "date": "2026-11-01",
+    "dateLabel": "2026년 11월 1일",
     "readMinutes": 12
   },
   {
@@ -325,6 +534,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 12
   },
   {
+    "slug": "corporate-information-security-protecting-assets-2026--th",
+    "lang": "th",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "ความมั่นคงปลอดภัยของสารสนเทศองค์กร: การปกป้องข้อมูลของคุณในปี 2026",
+    "description": "จากการป้องกันขอบเขตเครือข่ายสู่การเข้ารหัสแบบ Zero-knowledge: วิธีปกป้องสัญญา ใบแจ้งหนี้ และข้อมูลภาษีด้วยการเข้ารหัสฝั่งไคลเอนต์ โค้ดที่ตรวจสอบได้ และหลักฐานทางวิทยาการรหัสลับสำหรับ GDPR",
+    "date": "2026-11-01",
+    "dateLabel": "1 พฤศจิกายน 2026",
+    "readMinutes": 12
+  },
+  {
     "slug": "corporate-information-security-protecting-assets-2026--tr",
     "lang": "tr",
     "alternate": "corporate-information-security-protecting-assets-2026",
@@ -344,6 +564,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Від периметрового захисту до шифрування з нульовим розголошенням: як захистити договори, рахунки та податкові дані за допомогою клієнтського шифрування, перевірюваного коду та криптографічних доказів для GDPR.",
     "date": "2026-11-01",
     "dateLabel": "1 листопада 2026 року",
+    "readMinutes": 12
+  },
+  {
+    "slug": "corporate-information-security-protecting-assets-2026--vi",
+    "lang": "vi",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "An toàn thông tin doanh nghiệp: Bảo vệ dữ liệu của bạn trong năm 2026",
+    "description": "Từ phòng thủ chu vi đến mã hóa zero-knowledge: cách bảo vệ hợp đồng, hóa đơn và dữ liệu thuế bằng mã hóa phía máy khách, mã nguồn có thể xác minh và bằng chứng mật mã cho GDPR.",
+    "date": "2026-11-01",
+    "dateLabel": "Ngày 1 tháng 11 năm 2026",
+    "readMinutes": 12
+  },
+  {
+    "slug": "corporate-information-security-protecting-assets-2026--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "企业信息安全：在 2026 年保护您的数据",
+    "description": "从边界防御到零知识加密：如何通过客户端加密、可验证代码以及符合 GDPR 的加密证明来保护合同、发票和税务数据。",
+    "date": "2026-11-01",
+    "dateLabel": "2026 年 11 月 1 日",
+    "readMinutes": 12
+  },
+  {
+    "slug": "corporate-information-security-protecting-assets-2026--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "corporate-information-security-protecting-assets-2026",
+    "author": "Luke Algers",
+    "title": "企業資訊安全：在 2026 年保護您的資料",
+    "description": "從周邊防禦到零知識加密：如何透過用戶端加密、可驗證的程式碼以及符合 GDPR 的密碼學證明，保護合約、發票與稅務資料。",
+    "date": "2026-11-01",
+    "dateLabel": "2026 年 11 月 1 日",
     "readMinutes": 12
   },
   {
@@ -413,6 +666,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 8
   },
   {
+    "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--ja",
+    "lang": "ja",
+    "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+    "author": "Luke Algers",
+    "title": "MailCriptyの暗号化チェーン：メールの件名も暗号化する理由とその仕組み",
+    "description": "Master Passwordから秘密鍵へ、AES-256-GCMからRSA-OAEPへ：MailCriptyが件名と本文を保護する方法、そしてエンドツーエンド暗号化の境界線。",
+    "date": "2027-01-16",
+    "dateLabel": "2027年1月16日",
+    "readMinutes": 8
+  },
+  {
+    "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--ko",
+    "lang": "ko",
+    "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+    "author": "Luke Algers",
+    "title": "MailCripty의 암호화 체인: 이메일 제목까지 암호화하는 이유와 방법",
+    "description": "Master Password에서 개인 키까지, AES-256-GCM에서 RSA-OAEP까지: MailCripty가 제목과 콘텐츠를 보호하는 방식과 종단간 암호화의 한계.",
+    "date": "2027-01-16",
+    "dateLabel": "2027년 1월 16일",
+    "readMinutes": 8
+  },
+  {
     "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--nl",
     "lang": "nl",
     "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
@@ -457,6 +732,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 8
   },
   {
+    "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--th",
+    "lang": "th",
+    "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+    "author": "Luke Algers",
+    "title": "ห่วงโซ่การเข้ารหัสของ MailCripty: เหตุผลและวิธีที่เราเข้ารหัสหัวข้ออีเมลด้วย",
+    "description": "จาก Master Password สู่คีย์ส่วนตัว จาก AES-256-GCM สู่ RSA-OAEP: วิธีที่ MailCripty ปกป้องหัวข้อและเนื้อหาข้อความ และขอบเขตที่การเข้ารหัสแบบต้นทางถึงปลายทางสิ้นสุดลง",
+    "date": "2027-01-16",
+    "dateLabel": "16 มกราคม 2027",
+    "readMinutes": 8
+  },
+  {
     "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--tr",
     "lang": "tr",
     "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
@@ -476,6 +762,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Від Master Password до приватного ключа, від AES-256-GCM до RSA-OAEP: як MailCripty захищає тему та вміст, і де закінчується наскрізне шифрування.",
     "date": "2027-01-16",
     "dateLabel": "16 січня 2027 року",
+    "readMinutes": 8
+  },
+  {
+    "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--vi",
+    "lang": "vi",
+    "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+    "author": "Luke Algers",
+    "title": "Chuỗi mã hóa của MailCripty: tại sao và cách chúng tôi mã hóa cả tiêu đề Email",
+    "description": "Từ Master Password đến khóa riêng tư, từ AES-256-GCM đến RSA-OAEP: cách MailCripty bảo vệ tiêu đề và nội dung, và ranh giới kết thúc của mã hóa đầu cuối.",
+    "date": "2027-01-16",
+    "dateLabel": "Ngày 16 tháng 1 năm 2027",
+    "readMinutes": 8
+  },
+  {
+    "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+    "author": "Luke Algers",
+    "title": "MailCripty 的加密链：我们为何以及如何对邮件主题也进行加密",
+    "description": "从 Master Password 到私钥，从 AES-256-GCM 到 RSA-OAEP：MailCripty 如何保护主题和内容，以及端到端加密在何处终止。",
+    "date": "2027-01-16",
+    "dateLabel": "2027年1月16日",
+    "readMinutes": 8
+  },
+  {
+    "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+    "author": "Luke Algers",
+    "title": "MailCripty 的加密鏈：我們為什麼以及如何連電子郵件主旨也一併加密",
+    "description": "從 Master Password 到私鑰，從 AES-256-GCM 到 RSA-OAEP：MailCripty 如何保護主旨與內容，以及端對端加密在何處止步。",
+    "date": "2027-01-16",
+    "dateLabel": "2027 年 1 月 16 日",
     "readMinutes": 8
   },
   {
@@ -523,6 +842,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 11
   },
   {
+    "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--hi",
+    "lang": "hi",
+    "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+    "author": "Luke Algers",
+    "title": "अत्यधिक उच्च निवल मूल्य वाले व्यक्तियों के लिए ईमेल गोपनीयता: 2026 की मार्गदर्शिका",
+    "description": "2026 में संवेदनशील वित्तीय पत्राचार की सुरक्षा के लिए एक व्यावहारिक मार्गदर्शिका: ज़ीरो-नॉलेज एन्क्रिप्शन, मेटाडेटा, क्रिप्टोग्राफिक पारदर्शिता, अधिकार क्षेत्र, फैमिली ऑफिस प्रशासन और सुरक्षित पुनर्प्राप्ति।",
+    "date": "2026-11-10",
+    "dateLabel": "10 नवंबर, 2026",
+    "readMinutes": 11
+  },
+  {
     "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--id",
     "lang": "id",
     "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
@@ -531,6 +861,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Panduan praktis untuk melindungi korespondensi finansial sensitif pada tahun 2026: enkripsi zero-knowledge, metadata, transparansi kriptografi, yurisdiksi, tata kelola family office, dan pemulihan yang aman.",
     "date": "2026-11-10",
     "dateLabel": "10 November 2026",
+    "readMinutes": 11
+  },
+  {
+    "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--ja",
+    "lang": "ja",
+    "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+    "author": "Luke Algers",
+    "title": "富裕層のためのメールプライバシー：2026年版ガイド",
+    "description": "2026年における機密性の高い金融通信を保護するための実践ガイド：ゼロ知識暗号化、メタデータ、暗号学的透明性、管轄区域、ファミリーオフィスのガバナンス、そして安全な復元。",
+    "date": "2026-11-10",
+    "dateLabel": "2026年11月10日",
+    "readMinutes": 11
+  },
+  {
+    "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--ko",
+    "lang": "ko",
+    "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+    "author": "Luke Algers",
+    "title": "고액 자산가를 위한 이메일 개인정보 보호: 2026년 가이드",
+    "description": "2026년 민감한 금융 서신을 보호하기 위한 실용적 가이드: 영지식 암호화, 메타데이터, 암호화 투명성, 관할권, 패밀리 오피스 거버넌스 및 안전한 복구.",
+    "date": "2026-11-10",
+    "dateLabel": "2026년 11월 10일",
     "readMinutes": 11
   },
   {
@@ -578,6 +930,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 11
   },
   {
+    "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--th",
+    "lang": "th",
+    "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+    "author": "Luke Algers",
+    "title": "ความเป็นส่วนตัวของอีเมลสำหรับบุคคลที่มีความมั่งคั่งสูง: คู่มือปี 2026",
+    "description": "คู่มือเชิงปฏิบัติสำหรับการปกป้องการติดต่อสื่อสารทางการเงินที่ละเอียดอ่อนในปี 2026: การเข้ารหัสแบบ Zero-Knowledge, ข้อมูลเมทาดาตา, ความโปร่งใสด้านการเข้ารหัสลับ, เขตอำนาจศาล, การกำกับดูแล Family Office และการกู้คืนข้อมูลอย่างปลอดภัย",
+    "date": "2026-11-10",
+    "dateLabel": "10 พฤศจิกายน 2026",
+    "readMinutes": 11
+  },
+  {
     "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--tr",
     "lang": "tr",
     "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
@@ -586,6 +949,50 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "2026 yılında hassas finansal yazışmaları korumaya yönelik pratik bir rehber: sıfır bilgi şifreleme, meta veriler, kriptografik şeffaflık, yargı yetkisi, aile ofisi yönetişimi ve güvenli kurtarma.",
     "date": "2026-11-10",
     "dateLabel": "10 Kasım 2026",
+    "readMinutes": 11
+  },
+  {
+    "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--uk",
+    "lang": "uk",
+    "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+    "author": "Luke Algers",
+    "title": "Конфіденційність електронної пошти для осіб із великим капіталом: посібник на 2026 рік",
+    "description": "Практичний посібник із захисту конфіденційного фінансового листування у 2026 році: шифрування з нульовим розголошенням, метадані, криптографічна прозорість, юрисдикція, управління сімейним офісом і безпечне відновлення.",
+    "date": "2026-11-10",
+    "dateLabel": "10 листопада 2026 року",
+    "readMinutes": 11
+  },
+  {
+    "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--vi",
+    "lang": "vi",
+    "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+    "author": "Luke Algers",
+    "title": "Quyền riêng tư email cho cá nhân có tài sản ròng cao: Hướng dẫn năm 2026",
+    "description": "Hướng dẫn thực tế về bảo vệ thư từ tài chính nhạy cảm vào năm 2026: mã hóa zero-knowledge, siêu dữ liệu, tính minh bạch mật mã, quyền tài phán, quản trị văn phòng gia đình và khôi phục an toàn.",
+    "date": "2026-11-10",
+    "dateLabel": "Ngày 10 tháng 11 năm 2026",
+    "readMinutes": 11
+  },
+  {
+    "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+    "author": "Luke Algers",
+    "title": "高净值人士的电子邮件隐私保护：2026年指南",
+    "description": "一份关于在2026年保护敏感财务通信的实用指南：零知识加密、元数据、密码学透明度、司法管辖区、家族办公室治理与安全恢复。",
+    "date": "2026-11-10",
+    "dateLabel": "2026年11月10日",
+    "readMinutes": 11
+  },
+  {
+    "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+    "author": "Luke Algers",
+    "title": "高淨值人士的電子郵件隱私：2026 年指南",
+    "description": "2026 年保護敏感財務通訊的實用指南：零知識加密、元數據、密碼學透明度、司法管轄權、家族辦公室治理與安全復原。",
+    "date": "2026-11-10",
+    "dateLabel": "2026 年 11 月 10 日",
     "readMinutes": 11
   },
   {
@@ -655,6 +1062,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 16
   },
   {
+    "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--ja",
+    "lang": "ja",
+    "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+    "author": "Luke Algers",
+    "title": "リモートチーム向けエンタープライズグレードのメール暗号化：2026年版ガイド",
+    "description": "分散型チームが2026年に機密メールを保護する方法：ゼロ知識アーキテクチャ、クライアントサイド鍵、検証可能な暗号モジュール、主要プロバイダーの比較。",
+    "date": "2026-11-25",
+    "dateLabel": "2026年11月25日",
+    "readMinutes": 16
+  },
+  {
+    "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--ko",
+    "lang": "ko",
+    "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+    "author": "Luke Algers",
+    "title": "원격 팀을 위한 엔터프라이즈급 이메일 암호화: 2026 가이드",
+    "description": "2026년 분산형 팀이 민감한 이메일을 보호하는 방법: 영지식 아키텍처, 클라이언트 측 키, 검증 가능한 암호화 모듈 및 주요 제공업체 비교.",
+    "date": "2026-11-25",
+    "dateLabel": "2026년 11월 25일",
+    "readMinutes": 16
+  },
+  {
     "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--nl",
     "lang": "nl",
     "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
@@ -699,6 +1128,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 16
   },
   {
+    "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--th",
+    "lang": "th",
+    "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+    "author": "Luke Algers",
+    "title": "การเข้ารหัสอีเมลระดับองค์กรสำหรับทีมระยะไกล: คู่มือฉบับปี 2026",
+    "description": "วิธีที่ทีมแบบกระจายศูนย์ปกป้องอีเมลที่มีความละเอียดอ่อนในปี 2026: สถาปัตยกรรม zero-knowledge, คีย์ฝั่งไคลเอนต์, โมดูลการเข้ารหัสที่ตรวจสอบได้ และการเปรียบเทียบผู้ให้บริการหลัก",
+    "date": "2026-11-25",
+    "dateLabel": "25 พฤศจิกายน 2026",
+    "readMinutes": 16
+  },
+  {
     "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--tr",
     "lang": "tr",
     "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
@@ -718,6 +1158,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Як розподілені команди захищають конфіденційне листування у 2026 році: архітектура нульового розголошення, ключі на стороні клієнта, верифікований криптографічний модуль та порівняння основних провайдерів.",
     "date": "2026-11-25",
     "dateLabel": "25 листопада 2026",
+    "readMinutes": 16
+  },
+  {
+    "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--vi",
+    "lang": "vi",
+    "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+    "author": "Luke Algers",
+    "title": "Mã hóa email cấp doanh nghiệp cho các nhóm làm việc từ xa: Hướng dẫn năm 2026",
+    "description": "Cách các nhóm phân tán bảo vệ email nhạy cảm vào năm 2026: kiến trúc zero-knowledge, khóa phía máy khách, mô-đun mật mã có thể xác minh và so sánh các nhà cung cấp chính.",
+    "date": "2026-11-25",
+    "dateLabel": "Ngày 25 tháng 11 năm 2026",
+    "readMinutes": 16
+  },
+  {
+    "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+    "author": "Luke Algers",
+    "title": "远程团队企业级电子邮件加密：2026指南",
+    "description": "分布式团队在2026年如何保护敏感电子邮件：零知识架构、客户端密钥、可验证的加密模块以及主要服务商的对比。",
+    "date": "2026-11-25",
+    "dateLabel": "2026年11月25日",
+    "readMinutes": 16
+  },
+  {
+    "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+    "author": "Luke Algers",
+    "title": "遠端團隊企業級電子郵件加密：2026 年指南",
+    "description": "分散式團隊如何在 2026 年保護機密電子郵件：零知識架構、客戶端金鑰、可驗證的密碼學模組以及主要服務供應商的比較。",
+    "date": "2026-11-25",
+    "dateLabel": "2026 年 11 月 25 日",
     "readMinutes": 16
   },
   {
@@ -787,6 +1260,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 12
   },
   {
+    "slug": "eu-ai-act-email-encryption-ai-training-2026--ja",
+    "lang": "ja",
+    "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+    "author": "Luke Algers",
+    "title": "EU AI法（規則 2024/1689）：メールへの影響と、エンドツーエンド暗号化がメッセージのAI学習利用を防ぐ理由",
+    "description": "メールユーザー向けのEU AI法の解説：リスクレベル、2026年デジタルオムニバス以降の期日、第50条の透明性義務、そしてMailCriptyがAIを使用する箇所と使用しない箇所。",
+    "date": "2026-12-04",
+    "dateLabel": "2026年12月4日",
+    "readMinutes": 12
+  },
+  {
+    "slug": "eu-ai-act-email-encryption-ai-training-2026--ko",
+    "lang": "ko",
+    "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+    "author": "Luke Algers",
+    "title": "EU 인공지능법(규정 2024/1689): 이메일에 갖는 의미와 종단간 암호화가 메시지의 AI 학습 활용을 방지하는 이유",
+    "description": "이메일 사용자를 위한 EU 인공지능법 해설: 위험 수준, 2026 디지털 옴니버스 이후의 주요 일정, 제50조 투명성 의무, 그리고 MailCripty의 AI 사용 및 미사용 영역.",
+    "date": "2026-12-04",
+    "dateLabel": "2026년 12월 4일",
+    "readMinutes": 12
+  },
+  {
     "slug": "eu-ai-act-email-encryption-ai-training-2026--nl",
     "lang": "nl",
     "alternate": "eu-ai-act-email-encryption-ai-training-2026",
@@ -831,6 +1326,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 12
   },
   {
+    "slug": "eu-ai-act-email-encryption-ai-training-2026--th",
+    "lang": "th",
+    "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+    "author": "Luke Algers",
+    "title": "EU AI Act (Regulation 2024/1689): ความหมายต่ออีเมลของคุณ และเหตุผลที่การเข้ารหัสตั้งแต่ต้นทางถึงปลายทางช่วยปกป้องข้อความของคุณจากการนำไปฝึกฝน AI",
+    "description": "อธิบาย EU AI Act สำหรับผู้ใช้อีเมล: ระดับความเสี่ยง กำหนดการหลัง Digital Omnibus ปี 2026 หน้าที่ด้านความโปร่งใสตาม Article 50 และจุดที่ MailCripty นำ AI มาใช้และไม่ได้นำมาใช้",
+    "date": "2026-12-04",
+    "dateLabel": "4 ธันวาคม 2026",
+    "readMinutes": 12
+  },
+  {
     "slug": "eu-ai-act-email-encryption-ai-training-2026--tr",
     "lang": "tr",
     "alternate": "eu-ai-act-email-encryption-ai-training-2026",
@@ -850,6 +1356,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Пояснення Закону ЄС про ШІ для користувачів електронної пошти: рівні ризику, дати після цифрового омнібуса 2026 року, обов'язок щодо прозорості за статтею 50, а також де MailCripty використовує і не використовує ШІ.",
     "date": "2026-12-04",
     "dateLabel": "4 грудня 2026 року",
+    "readMinutes": 12
+  },
+  {
+    "slug": "eu-ai-act-email-encryption-ai-training-2026--vi",
+    "lang": "vi",
+    "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+    "author": "Luke Algers",
+    "title": "Đạo luật AI của EU (Quy định 2024/1689): ý nghĩa đối với email của bạn và lý do mã hóa đầu cuối giữ cho tin nhắn của bạn không bị dùng để huấn luyện AI",
+    "description": "Đạo luật AI của EU được giải thích cho người dùng email: các mức độ rủi ro, các mốc thời gian sau Đạo luật Digital Omnibus 2026, nghĩa vụ minh bạch theo Điều 50, và những nơi MailCripty có và không sử dụng AI.",
+    "date": "2026-12-04",
+    "dateLabel": "Ngày 4 tháng 12 năm 2026",
+    "readMinutes": 12
+  },
+  {
+    "slug": "eu-ai-act-email-encryption-ai-training-2026--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+    "author": "Luke Algers",
+    "title": "欧盟人工智能法案（条例 2024/1689）：对您的电子邮件意味着什么，以及为什么端到端加密可防止您的消息被用于人工智能训练",
+    "description": "面向电子邮件用户解读欧盟人工智能法案：风险级别、2026年数字综合法案之后的关键日期、第50条透明度义务，以及 MailCripty 在哪些方面使用和不使用人工智能。",
+    "date": "2026-12-04",
+    "dateLabel": "2026年12月4日",
+    "readMinutes": 12
+  },
+  {
+    "slug": "eu-ai-act-email-encryption-ai-training-2026--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+    "author": "Luke Algers",
+    "title": "歐盟 AI 法案（第 2024/1689 號法規）：對您的電子郵件意味著什麼，以及為何端對端加密能防止您的郵件被用於 AI 訓練",
+    "description": "為電子郵件使用者解析歐盟 AI 法案：風險等級、2026 年數位綜合條例之後的重要日期、第 50 條透明度義務，以及 MailCripty 在哪些方面使用與不使用 AI。",
+    "date": "2026-12-04",
+    "dateLabel": "2026 年 12 月 4 日",
     "readMinutes": 12
   },
   {
@@ -919,6 +1458,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 9
   },
   {
+    "slug": "mailbird-installer-malware-supply-chain-email-security-2026--ja",
+    "lang": "ja",
+    "alternate": "mailbird-installer-malware-supply-chain-email-security-2026",
+    "author": "Luke Algers",
+    "title": "Mailbirdマルウェアインシデント：サプライチェーン攻撃とは何か、そして2026年にメールを保護する方法",
+    "description": "Mailbird Next 4.38.2の公式Windowsインストーラーおよびアプリ内アップデートにマルウェアが含まれていました。確認された事実、依然として不明な点、今すぐ取るべき対策、そしてMailCriptyが自身のデスクトップアップデートをどのように検証しているかについて解説します。",
+    "date": "2026-12-16",
+    "dateLabel": "2026年12月16日",
+    "readMinutes": 9
+  },
+  {
+    "slug": "mailbird-installer-malware-supply-chain-email-security-2026--ko",
+    "lang": "ko",
+    "alternate": "mailbird-installer-malware-supply-chain-email-security-2026",
+    "author": "Luke Algers",
+    "title": "Mailbird 악성코드 침해 사고: 공급망 공격의 개념과 2026년에 이메일을 보호하는 방법",
+    "description": "Mailbird Next 4.38.2의 공식 Windows 설치 프로그램 및 인앱 업데이트에 악성코드가 포함되어 있었습니다. 확인된 사실과 여전히 알려지지 않은 내용, 지금 취해야 할 조치, 그리고 MailCripty가 데스크톱 업데이트를 검증하는 방식을 살펴봅니다.",
+    "date": "2026-12-16",
+    "dateLabel": "2026년 12월 16일",
+    "readMinutes": 9
+  },
+  {
     "slug": "mailbird-installer-malware-supply-chain-email-security-2026--nl",
     "lang": "nl",
     "alternate": "mailbird-installer-malware-supply-chain-email-security-2026",
@@ -963,6 +1524,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 9
   },
   {
+    "slug": "mailbird-installer-malware-supply-chain-email-security-2026--th",
+    "lang": "th",
+    "alternate": "mailbird-installer-malware-supply-chain-email-security-2026",
+    "author": "Luke Algers",
+    "title": "เหตุการณ์มัลแวร์ Mailbird: การโจมตีห่วงโซ่อุปทานคืออะไร และจะปกป้องอีเมลของคุณในปี 2026 ได้อย่างไร",
+    "description": "ตัวติดตั้งและตัวอัปเดตภายในแอปอย่างเป็นทางการบน Windows ของ Mailbird Next 4.38.2 มีมัลแวร์แฝงอยู่ สิ่งที่ได้รับการยืนยันแล้ว สิ่งที่ยังไม่ทราบ สิ่งที่ควรทำในตอนนี้ และวิธีที่ MailCripty ตรวจสอบการอัปเดตเดสก์ท็อปของตนเอง",
+    "date": "2026-12-16",
+    "dateLabel": "16 ธันวาคม 2026",
+    "readMinutes": 9
+  },
+  {
     "slug": "mailbird-installer-malware-supply-chain-email-security-2026--tr",
     "lang": "tr",
     "alternate": "mailbird-installer-malware-supply-chain-email-security-2026",
@@ -982,6 +1554,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Офіційні інсталятори для Windows та оновлення всередині програми Mailbird Next 4.38.2 містили шкідливе ПЗ. Що підтверджено, що досі невідомо, що робити зараз і як MailCripty перевіряє власні оновлення для настільних систем.",
     "date": "2026-12-16",
     "dateLabel": "16 грудня 2026 р.",
+    "readMinutes": 9
+  },
+  {
+    "slug": "mailbird-installer-malware-supply-chain-email-security-2026--vi",
+    "lang": "vi",
+    "alternate": "mailbird-installer-malware-supply-chain-email-security-2026",
+    "author": "Luke Algers",
+    "title": "Sự cố mã độc Mailbird: tấn công chuỗi cung ứng là gì và cách bảo vệ email của bạn vào năm 2026",
+    "description": "Các tệp cài đặt chính thức cho Windows và bản cập nhật trong ứng dụng của Mailbird Next 4.38.2 đã chứa mã độc. Những điều đã được xác nhận, những gì còn chưa rõ, những việc cần làm ngay lúc này và cách MailCripty kiểm tra các bản cập nhật ứng dụng máy tính của mình.",
+    "date": "2026-12-16",
+    "dateLabel": "16 tháng 12, 2026",
+    "readMinutes": 9
+  },
+  {
+    "slug": "mailbird-installer-malware-supply-chain-email-security-2026--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "mailbird-installer-malware-supply-chain-email-security-2026",
+    "author": "Luke Algers",
+    "title": "Mailbird 恶意软件事件：什么是供应链攻击以及如何在 2026 年保护您的电子邮件安全",
+    "description": "Mailbird Next 4.38.2 的官方 Windows 安装程序和应用内更新携带了恶意软件。已确认的信息、仍未查明的事项、当前的应对措施，以及 MailCripty 如何校验其桌面端更新。",
+    "date": "2026-12-16",
+    "dateLabel": "2026 年 12 月 16 日",
+    "readMinutes": 9
+  },
+  {
+    "slug": "mailbird-installer-malware-supply-chain-email-security-2026--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "mailbird-installer-malware-supply-chain-email-security-2026",
+    "author": "Luke Algers",
+    "title": "Mailbird 惡意軟體事件：何謂供應鏈攻擊，以及如何在 2026 年保護您的電子郵件",
+    "description": "Mailbird Next 4.38.2 的官方 Windows 安裝程式與應用程式內更新攜帶了惡意軟體。本文說明已確認的事項、未知情況、因應措施，以及 MailCripty 如何檢查其桌面版更新。",
+    "date": "2026-12-16",
+    "dateLabel": "2026 年 12 月 16 日",
     "readMinutes": 9
   },
   {
@@ -1040,6 +1645,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 6
   },
   {
+    "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--id",
+    "lang": "id",
+    "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+    "author": "Luke Algers",
+    "title": "MailCripty di Jerman: gateway email masuk dan lampiran terenkripsi di Nuremberg",
+    "description": "Gateway MX uji baru kami dan penyimpanan untuk lampiran terenkripsi baru berada di Nuremberg. Apa yang berubah, apa yang masih melewati Cloudflare, dan mengapa pengiriman keluar tetap menjadi layanan terpisah.",
+    "date": "2026-12-23",
+    "dateLabel": "23 Desember 2026",
+    "readMinutes": 6
+  },
+  {
+    "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--ja",
+    "lang": "ja",
+    "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+    "author": "Luke Algers",
+    "title": "ドイツにおけるMailCripty：ニュルンベルクの受信メールゲートウェイと暗号化添付ファイル",
+    "description": "ニュルンベルクに新しいテスト用MXゲートウェイおよび新しい暗号化添付ファイル用のストレージを設置しました。何が変わり、何が引き続きCloudflareを経由し、なぜ送信配信が個別のサービスのままなのかを説明します。",
+    "date": "2026-12-23",
+    "dateLabel": "2026年12月23日",
+    "readMinutes": 6
+  },
+  {
+    "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--ko",
+    "lang": "ko",
+    "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+    "author": "Luke Algers",
+    "title": "독일의 MailCripty: 뉘른베르크의 인바운드 이메일 게이트웨이 및 암호화된 첨부 파일",
+    "description": "새로운 테스트 MX 게이트웨이와 신규 암호화 첨부 파일 저장소가 뉘른베르크에 마련되었습니다. 어떤 점이 달라지는지, 무엇이 여전히 Cloudflare를 거치는지, 그리고 왜 아웃바운드 발송이 별도의 서비스로 유지되는지 살펴봅니다.",
+    "date": "2026-12-23",
+    "dateLabel": "2026년 12월 23일",
+    "readMinutes": 6
+  },
+  {
     "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--nl",
     "lang": "nl",
     "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
@@ -1084,6 +1722,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 6
   },
   {
+    "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--th",
+    "lang": "th",
+    "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+    "author": "Luke Algers",
+    "title": "MailCripty ในเยอรมนี: เกตเวย์อีเมลขาเข้าและไฟล์แนบเข้ารหัสในเนิร์นแบร์ก",
+    "description": "เกตเวย์ MX สำหรับทดสอบแห่งใหม่และพื้นที่จัดเก็บสำหรับไฟล์แนบเข้ารหัสใหม่อยู่ในเนิร์นแบร์ก มีการเปลี่ยนแปลงอะไรบ้าง อะไรที่ยังคงผ่าน Cloudflare และเหตุใดการส่งอีเมลขาออกจึงยังคงเป็นบริการที่แยกต่างหาก",
+    "date": "2026-12-23",
+    "dateLabel": "23 ธันวาคม 2026",
+    "readMinutes": 6
+  },
+  {
     "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--tr",
     "lang": "tr",
     "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
@@ -1106,6 +1755,83 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 6
   },
   {
+    "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--vi",
+    "lang": "vi",
+    "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+    "author": "Luke Algers",
+    "title": "MailCripty tại Đức: cổng email chiều đến và tệp đính kèm mã hóa tại Nuremberg",
+    "description": "Cổng MX thử nghiệm mới và bộ nhớ lưu trữ cho các tệp đính kèm mã hóa mới của chúng tôi đặt tại Nuremberg. Những điểm thay đổi, những gì vẫn đi qua Cloudflare, và lý do dịch vụ gửi đi vẫn là một dịch vụ riêng biệt.",
+    "date": "2026-12-23",
+    "dateLabel": "23 tháng 12 năm 2026",
+    "readMinutes": 6
+  },
+  {
+    "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+    "author": "Luke Algers",
+    "title": "德国境内的 MailCripty：纽伦堡的入站电子邮件网关与加密附件",
+    "description": "我们新的测试 MX 网关以及用于新加密附件的存储空间位于纽伦堡。本文介绍哪些内容发生了变化，哪些仍经由 Cloudflare 传输，以及为何出站发送仍是一项独立服务。",
+    "date": "2026-12-23",
+    "dateLabel": "2026年12月23日",
+    "readMinutes": 6
+  },
+  {
+    "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+    "author": "Luke Algers",
+    "title": "MailCripty 在德國：位於紐倫堡的受信電子郵件閘道與加密附件",
+    "description": "我們全新的測試 MX 閘道以及存放新加密附件的儲存空間均位於紐倫堡。本文說明有哪些變更、哪些流量仍經過 Cloudflare，以及為何發信傳遞依然維持獨立服務。",
+    "date": "2026-12-23",
+    "dateLabel": "2026 年 12 月 23 日",
+    "readMinutes": 6
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--ar",
+    "lang": "ar",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "هندسة أمان MailCripty: شرح Argon2id والمفاتيح غير القابلة للتصدير والتشفير طرفاً لطرف",
+    "description": "كيف تحمي MailCripty كلمة Master Password باستخدام Argon2id، وتبقي المفتاح الخاص غير قابل للتصدير في المتصفح، وتربط كل رسالة بمفتاح المستلم وتحظر بكسلات التتبع. مع معلمات معلنة وحدود موضحة بكل وضوح.",
+    "date": "2026-12-18",
+    "dateLabel": "18 ديسمبر 2026",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--de",
+    "lang": "de",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "MailCripty-Sicherheitsarchitektur: Argon2id, nicht exportierbare Schlüssel und Ende-zu-Ende-Verschlüsselung erklärt",
+    "description": "Wie MailCripty das Master Password mit Argon2id schützt, den privaten Schlüssel nicht exportierbar im Browser hält, jede Nachricht an den Schlüssel des Empfängers bindet und Zählpixel blockiert. Mit deklarierten Parametern und klar benannten Grenzen.",
+    "date": "2026-12-18",
+    "dateLabel": "18. Dezember 2026",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--es",
+    "lang": "es",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "Arquitectura de seguridad de MailCripty: Argon2id, claves no exportables y cifrado de extremo a extremo explicados",
+    "description": "Cómo MailCripty protege la Master Password con Argon2id, mantiene la clave privada no exportable en el navegador, vincula cada mensaje a la clave del destinatario y bloquea los píxeles de seguimiento. Con parámetros declarados y los límites expuestos con total claridad.",
+    "date": "2026-12-18",
+    "dateLabel": "18 de diciembre de 2026",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--fr",
+    "lang": "fr",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "Architecture de sécurité de MailCripty : Argon2id, clés non exportables et chiffrement de bout en bout expliqués",
+    "description": "Comment MailCripty protège le Master Password avec Argon2id, conserve la clé privée non exportable dans le navigateur, lie chaque message à la clé du destinataire et bloque les pixels espions. Avec les paramètres déclarés et les limites exposées en toute clarté.",
+    "date": "2026-12-18",
+    "dateLabel": "18 décembre 2026",
+    "readMinutes": 10
+  },
+  {
     "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--hi",
     "lang": "hi",
     "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
@@ -1125,6 +1851,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Bagaimana MailCripty melindungi Master Password dengan Argon2id, menjaga kunci privat tidak dapat diekspor di peramban, mengikat setiap pesan ke kunci penerima, dan memblokir piksel pelacak. Dilengkapi parameter yang dideklarasikan dan batasan yang dinyatakan secara terbuka.",
     "date": "2026-12-18",
     "dateLabel": "18 Desember 2026",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--ja",
+    "lang": "ja",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "MailCriptyのセキュリティアーキテクチャ：Argon2id、エクスポート不可の鍵、およびエンドツーエンド暗号化の解説",
+    "description": "MailCriptyがArgon2idでMaster Passwordを保護し、ブラウザ内で秘密鍵をエクスポート不可に保ち、すべてのメッセージを受信者の鍵に紐付け、トラッキングピクセルをブロックする仕組み。公開されたパラメータと制限事項を明確に説明します。",
+    "date": "2026-12-18",
+    "dateLabel": "2026年12月18日",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--ko",
+    "lang": "ko",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "MailCripty 보안 아키텍처: Argon2id, 내보낼 수 없는 키 및 종단간 암호화 설명",
+    "description": "MailCripty가 Argon2id로 Master Password를 보호하고, 브라우저에서 개인 키를 내보낼 수 없도록 유지하며, 모든 메시지를 수신자의 키에 바인딩하고, 추적 픽셀을 차단하는 방법. 명시된 매개변수 및 명확히 밝힌 한계점과 함께 안내합니다.",
+    "date": "2026-12-18",
+    "dateLabel": "2026년 12월 18일",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--nl",
+    "lang": "nl",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "MailCripty-beveiligingsarchitectuur: Argon2id, niet-exporteerbare sleutels en end-to-end-versleuteling uitgelegd",
+    "description": "Hoe MailCripty het Master Password beschermt met Argon2id, de privésleutel niet-exporteerbaar houdt in de browser, elk bericht koppelt aan de sleutel van de ontvanger en trackingpixels blokkeert. Met gedeclareerde parameters en duidelijke vermelding van de beperkingen.",
+    "date": "2026-12-18",
+    "dateLabel": "18 december 2026",
     "readMinutes": 10
   },
   {
@@ -1150,6 +1909,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 10
   },
   {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--ru",
+    "lang": "ru",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "Архитектура безопасности MailCripty: Argon2id, неэкспортируемые ключи и сквозное шифрование",
+    "description": "Как MailCripty защищает Master Password с помощью Argon2id, сохраняет приватный ключ неэкспортируемым в браузере, привязывает каждое сообщение к ключу получателя и блокирует пиксели отслеживания. С открытыми параметрами и честно описанными ограничениями.",
+    "date": "2026-12-18",
+    "dateLabel": "18 декабря 2026 г.",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--th",
+    "lang": "th",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "สถาปัตยกรรมความปลอดภัยของ MailCripty: อธิบายการทำงานของ Argon2id คีย์ที่ไม่สามารถส่งออกได้ และการเข้ารหัสตั้งแต่ต้นทางถึงปลายทาง",
+    "description": "วิธีที่ MailCripty ปกป้อง Master Password ด้วย Argon2id เก็บรักษาคีย์ส่วนตัวไม่ให้ส่งออกจากเบราว์เซอร์ได้ ผูกทุกข้อความไว้กับคีย์ของผู้รับ และบล็อกพิกเซลติดตาม พร้อมระบุพารามิเตอร์ที่ใช้อย่างชัดเจนและแจ้งข้อจำกัดอย่างตรงไปตรงมา",
+    "date": "2026-12-18",
+    "dateLabel": "18 ธันวาคม 2026",
+    "readMinutes": 10
+  },
+  {
     "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--tr",
     "lang": "tr",
     "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
@@ -1169,6 +1950,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Як MailCripty захищає Master Password за допомогою Argon2id, зберігає приватний ключ неекспортованим у браузері, прив'язує кожне повідомлення до ключа одержувача та блокує пікселі відстеження. З відкритими параметрами та чесним описом обмежень.",
     "date": "2026-12-18",
     "dateLabel": "18 грудня 2026 р.",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--vi",
+    "lang": "vi",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "Kiến trúc bảo mật của MailCripty: giải thích về Argon2id, khóa không thể trích xuất và mã hóa đầu cuối",
+    "description": "Cách MailCripty bảo vệ Master Password bằng Argon2id, giữ khóa riêng tư không thể trích xuất trong trình duyệt, liên kết từng thư với khóa của người nhận và chặn pixel theo dõi. Với các tham số được công bố và các giới hạn được nêu rõ ràng.",
+    "date": "2026-12-18",
+    "dateLabel": "Ngày 18 tháng 12 năm 2026",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "MailCripty 安全架构：Argon2id、不可导出密钥与端到端加密详解",
+    "description": "解析 MailCripty 如何通过 Argon2id 保护 Master Password、在浏览器中将私钥保持为不可导出状态、将每条消息与收件人密钥绑定以及拦截追踪像素。公开声明各项参数并坦诚说明局限性。",
+    "date": "2026-12-18",
+    "dateLabel": "2026年12月18日",
+    "readMinutes": 10
+  },
+  {
+    "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+    "author": "Luke Algers",
+    "title": "MailCripty 安全架構解析：Argon2id、不可匯出金鑰與端對端加密",
+    "description": "了解 MailCripty 如何使用 Argon2id 保護 Master Password、在瀏覽器中將私密金鑰保持為不可匯出、將每則郵件繫結至收件者的金鑰，並阻擋追蹤像素。公開宣告的參數並坦率說明各項限制。",
+    "date": "2026-12-18",
+    "dateLabel": "2026 年 12 月 18 日",
     "readMinutes": 10
   },
   {
@@ -1238,6 +2052,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 7
   },
   {
+    "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--ja",
+    "lang": "ja",
+    "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+    "author": "Luke Algers",
+    "title": "MailCriptyセキュリティの3つの柱：ハイブリッド暗号化、オープンコード、二重署名",
+    "description": "RSA-OAEP + ML-KEM-768暗号化、アプリと整合したオープン暗号モジュール、デスクトップ更新向けの二重署名が、同じプラットフォームの異なる部分を保護する理由。",
+    "date": "2027-01-31",
+    "dateLabel": "2027年1月31日",
+    "readMinutes": 7
+  },
+  {
+    "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--ko",
+    "lang": "ko",
+    "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+    "author": "Luke Algers",
+    "title": "MailCripty 보안의 세 가지 기둥: 하이브리드 암호화, 공개 코드 및 이중 서명",
+    "description": "RSA-OAEP + ML-KEM-768 암호화, 앱과 일치하는 오픈 암호화 모듈, 그리고 데스크톱 업데이트를 위한 이중 서명이 동일한 플랫폼의 서로 다른 부분을 보호하는 이유.",
+    "date": "2027-01-31",
+    "dateLabel": "2027년 1월 31일",
+    "readMinutes": 7
+  },
+  {
     "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--nl",
     "lang": "nl",
     "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
@@ -1282,6 +2118,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 7
   },
   {
+    "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--th",
+    "lang": "th",
+    "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+    "author": "Luke Algers",
+    "title": "สามเสาหลักแห่งความปลอดภัยของ MailCripty: การเข้ารหัสแบบไฮบริด โค้ดแบบเปิด และลายเซ็นคู่",
+    "description": "เหตุใดการเข้ารหัส RSA-OAEP + ML-KEM-768 โมดูลการเข้ารหัสแบบเปิดที่สอดคล้องกับแอปพลิเคชัน และลายเซ็นคู่สำหรับการอัปเดตบนเดสก์ท็อป จึงปกป้องส่วนต่างๆ ของแพลตฟอร์มเดียวกัน",
+    "date": "2027-01-31",
+    "dateLabel": "31 มกราคม 2027",
+    "readMinutes": 7
+  },
+  {
     "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--tr",
     "lang": "tr",
     "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
@@ -1301,6 +2148,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Чому шифрування RSA-OAEP + ML-KEM-768, відкритий криптографічний модуль, узгоджений із додатком, і подвійні підписи для оновлень десктопної версії захищають різні компоненти єдиної платформи.",
     "date": "2027-01-31",
     "dateLabel": "31 січня 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--vi",
+    "lang": "vi",
+    "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+    "author": "Luke Algers",
+    "title": "Ba trụ cột bảo mật của MailCripty: mã hóa lai, mã nguồn mở và chữ ký kép",
+    "description": "Tại sao mã hóa RSA-OAEP + ML-KEM-768, mô-đun mật mã mở đồng bộ với ứng dụng và chữ ký kép cho các bản cập nhật máy tính để bàn lại bảo vệ những phần khác nhau của cùng một nền tảng.",
+    "date": "2027-01-31",
+    "dateLabel": "31 tháng 1 năm 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+    "author": "Luke Algers",
+    "title": "MailCripty 安全的三大基石：混合加密、开源代码与双重签名",
+    "description": "探讨为什么 RSA-OAEP + ML-KEM-768 加密、与应用程序完全一致的开源密码学模块以及桌面端更新的双重签名，能够为同一平台的各个环节提供全面防护。",
+    "date": "2027-01-31",
+    "dateLabel": "2027年1月31日",
+    "readMinutes": 7
+  },
+  {
+    "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+    "author": "Luke Algers",
+    "title": "MailCripty 安全的三大支柱：混合加密、開放原始碼與雙重簽名",
+    "description": "為何 RSA-OAEP + ML-KEM-768 加密、與應用程式同步的開放密碼學模組，以及桌面更新的雙重簽名，分別保護同一個平台的不同部分。",
+    "date": "2027-01-31",
+    "dateLabel": "2027年1月31日",
     "readMinutes": 7
   },
   {
@@ -1568,6 +2448,28 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 7
   },
   {
+    "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--ja",
+    "lang": "ja",
+    "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+    "author": "Luke Algers",
+    "title": "プライバシーと暗号化：メール保護におけるドイツとスイスの比較",
+    "description": "ドイツのGDPRか、スイスの連邦データ保護法か。司法協力、メタデータ、暗号化の義務、そしてゼロ知識暗号化がサーバーの所在地を超えて保護を提供する理由。",
+    "date": "2027-01-07",
+    "dateLabel": "2027年1月7日",
+    "readMinutes": 7
+  },
+  {
+    "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--ko",
+    "lang": "ko",
+    "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+    "author": "Luke Algers",
+    "title": "개인정보 보호와 암호화: 이메일 보호를 위한 독일과 스위스 비교",
+    "description": "독일 GDPR인가, 스위스 연방 데이터 보호법인가? 사법 공조, 메타데이터, 암호화 의무, 그리고 영지식 암호화가 서버의 지리적 위치를 넘어 데이터를 보호하는 이유.",
+    "date": "2027-01-07",
+    "dateLabel": "2027년 1월 7일",
+    "readMinutes": 7
+  },
+  {
     "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--nl",
     "lang": "nl",
     "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
@@ -1612,6 +2514,17 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 7
   },
   {
+    "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--th",
+    "lang": "th",
+    "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+    "author": "Luke Algers",
+    "title": "ความเป็นส่วนตัวและการเข้ารหัส: เปรียบเทียบเยอรมนีและสวิตเซอร์แลนด์สำหรับการปกป้องอีเมล",
+    "description": "GDPR ของเยอรมนีหรือกฎหมายคุ้มครองข้อมูลของรัฐบาลกลางสวิส? การให้ความช่วยเหลือทางกฎหมาย ข้อมูลเมทาดาทา หน้าที่ในการเข้ารหัส และเหตุใดการเข้ารหัสแบบ Zero-knowledge จึงให้การปกป้องที่เหนือกว่าขอบเขตทางภูมิศาสตร์ของเซิร์ฟเวอร์",
+    "date": "2027-01-07",
+    "dateLabel": "7 มกราคม 2027",
+    "readMinutes": 7
+  },
+  {
     "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--tr",
     "lang": "tr",
     "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
@@ -1631,6 +2544,39 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Німецький GDPR чи федеральний закон Швейцарії про захист даних? Правова допомога, метадані, обов'язки щодо шифрування та чому шифрування з нульовим розголошенням захищає незалежно від географії серверів.",
     "date": "2027-01-07",
     "dateLabel": "7 січня 2027 року",
+    "readMinutes": 7
+  },
+  {
+    "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--vi",
+    "lang": "vi",
+    "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+    "author": "Luke Algers",
+    "title": "Quyền riêng tư và mã hóa: So sánh giữa Đức và Thụy Sĩ trong việc bảo vệ email",
+    "description": "GDPR của Đức hay luật bảo vệ dữ liệu liên bang của Thụy Sĩ? Hỗ trợ pháp lý, siêu dữ liệu, nghĩa vụ mã hóa và lý do vì sao mã hóa zero-knowledge bảo vệ vượt ra ngoài ranh giới địa lý của máy chủ.",
+    "date": "2027-01-07",
+    "dateLabel": "Ngày 7 tháng 1 năm 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+    "author": "Luke Algers",
+    "title": "隐私与加密：德国与瑞士电子邮件保护对比",
+    "description": "德国 GDPR 还是瑞士联邦数据保护法？司法协助、元数据、加密职责，以及为何零知识加密能超越服务器地理位置提供保护。",
+    "date": "2027-01-07",
+    "dateLabel": "2027 年 1 月 7 日",
+    "readMinutes": 7
+  },
+  {
+    "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+    "author": "Luke Algers",
+    "title": "隱私與加密：德國與瑞士在電子郵件保護方面的比較",
+    "description": "德國的 GDPR 還是瑞士的聯邦資料保護法？司法協助、中繼資料、加密責任，以及為何零知識加密能夠超越伺服器地理位置提供保護。",
+    "date": "2027-01-07",
+    "dateLabel": "2027 年 1 月 7 日",
     "readMinutes": 7
   }
 ];

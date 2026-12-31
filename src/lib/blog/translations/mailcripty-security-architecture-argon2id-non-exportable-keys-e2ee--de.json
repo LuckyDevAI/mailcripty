@@ -1,0 +1,266 @@
+{
+  "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--de",
+  "lang": "de",
+  "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+  "author": "Luke Algers",
+  "title": "MailCripty-Sicherheitsarchitektur: Argon2id, nicht exportierbare Schlüssel und Ende-zu-Ende-Verschlüsselung erklärt",
+  "description": "Wie MailCripty das Master Password mit Argon2id schützt, den privaten Schlüssel nicht exportierbar im Browser hält, jede Nachricht an den Schlüssel des Empfängers bindet und Zählpixel blockiert. Mit deklarierten Parametern und klar benannten Grenzen.",
+  "date": "2026-12-18",
+  "dateLabel": "18. Dezember 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Das Master Password wird mit Argon2id geschützt: 64 MiB Arbeitsspeicher, 3 Durchläufe, Parallelität 1, berechnet auf Ihrem Gerät.",
+    "Nach dem Entsperren verbleibt der private Schlüssel als nicht exportierbarer Schlüssel im Browser: Er kann zum Entschlüsseln verwendet, aber nicht kopiert werden.",
+    "Jede neue interne Nachricht ist an den Fingerabdruck des Schlüssels des Empfängers gebunden: Ein Umschlag, der zu einem anderen Schlüssel verschoben wird, öffnet sich nicht.",
+    "Externe Bilder werden für jeden neuen Absender blockiert, sodass Zählpixel nicht bestätigen können, dass Sie eine E-Mail geöffnet haben.",
+    "Gewöhnliche E-Mails an und von anderen Anbietern sind nicht Ende-zu-Ende-verschlüsselt, und manche Metadaten bleiben lesbar: Das sagen wir ganz offen."
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Wie schützt MailCripty Nachrichten kurz gesagt?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Zwischen MailCripty-Nutzern wird eine Nachricht im Browser des Absenders verschlüsselt und öffnet sich nur im Browser des Empfängers. Der Text wird mit AES-256-GCM unter Verwendung eines zufälligen Schlüssels verschlüsselt, der für jede Nachricht anders ist; dieser Schlüssel wird dann mit dem öffentlichen 2048-Bit-RSA-OAEP-Schlüssel des Empfängers versiegelt. Nur das verschlüsselte Ergebnis erreicht die Server."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Element",
+            "Was wir verwenden",
+            "Wo es geschieht"
+          ],
+          "rows": [
+            [
+              "Interner Text und Anhänge",
+              "AES-256-GCM, zufälliger Schlüssel pro Nachricht, 12-Byte-Initialisierungsvektor",
+              "Auf dem Gerät"
+            ],
+            [
+              "Schlüsselaustausch",
+              "2048-Bit-RSA-OAEP mit SHA-256",
+              "Auf dem Gerät"
+            ],
+            [
+              "Schutz des privaten Schlüssels",
+              "Argon2id (64 MiB, 3 Durchläufe, Parallelität 1) + AES-256-GCM",
+              "Auf dem Gerät, in einem separaten Prozess"
+            ],
+            [
+              "Schlüsselidentität",
+              "SHA-256-Fingerabdruck des öffentlichen Schlüssels (RFC 7638)",
+              "Auf dem Gerät"
+            ],
+            [
+              "Externe HTML-E-Mails",
+              "Code-Bereinigung, isolierter Frame, Bilder blockiert",
+              "Auf dem Gerät"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Jede Operation verwendet die Web Crypto API des Browsers, also die vom Browser selbst bereitgestellten kryptografischen Funktionen, und keinen von uns geschriebenen kryptografischen Code."
+        }
+      ]
+    },
+    {
+      "id": "argon2id",
+      "title": "Warum wird das Master Password mit Argon2id statt PBKDF2 geschützt?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Weil Argon2id jeden Versuch, das Passwort zu erraten, sowohl zeit- als auch speicherintensiv macht. PBKDF2 benötigt lediglich Rechenleistung, und ein Angreifer kann Versuche mit Grafikkarten oder dedizierten Chips vervielfachen. Argon2id erzwingt, dass für jeden einzelnen Versuch 64 MiB Arbeitsspeicher gebunden werden, sodass viele parallele Versuche weitaus kostspieliger werden."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Deklarierte Parameter: 64 MiB Arbeitsspeicher, 3 Durchläufe, Parallelität 1, abgeleiteter 32-Byte-Schlüssel, ein zufälliges 16-Byte-Salt für jedes Postfach.",
+            "Die Berechnung läuft in einem Web Worker, einem von der Seite getrennten Prozess: Die Benutzeroberfläche bleibt reaktionsschnell und der Worker wird geschlossen, sobald er fertig ist.",
+            "Die Parameter werden zusammen mit den verschlüsselten Daten gespeichert und an diese gebunden: Wenn jemand sie herabsetzt, um einen Angriff zu erleichtern, schlägt das Entsperren fehl.",
+            "Werte unterhalb des von OWASP empfohlenen Minimums (19 MiB) oder außerhalb des gültigen Bereichs werden abgewiesen, bevor überhaupt etwas beginnt."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Postfächer, die vor diesem Update erstellt wurden, waren mit PBKDF2-HMAC-SHA-256 geschützt. Sie müssen nichts tun: Beim ersten erfolgreichen Entsperren wird der Schlüssel erneut mit Argon2id versiegelt, und das alte Format wird erst ersetzt, nachdem überprüft wurde, ob sich das neue korrekt öffnen lässt."
+        },
+        {
+          "type": "p",
+          "text": "In unseren Tests auf einem Computer dauert das Entsperren weniger als eine Sekunde. Auf langsameren Smartphones kann es einige Sekunden dauern: Das ist der beabsichtigte Preis für einen Schutz, der vor allem Angreifer verlangsamt."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Was bedeutet ein nicht exportierbarer privater Schlüssel?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Es bedeutet, dass der Browser nach dem Entsperren den privaten Schlüssel hält und ihn zum Entschlüsseln verwenden lässt, aber niemanden seine Bytes lesen lässt. Nicht einmal der eigene Code der Seite kann ihn an eine andere Stelle kopieren."
+        },
+        {
+          "type": "p",
+          "text": "Dies begrenzt den Schaden, den ein bösartiges Skript anrichten könnte: Es kann den Schlüssel nicht entwenden und das gesamte Archiv nach Belieben entschlüsseln. Es ist eine Risikoreduzierung, keine Immunität: Während das Postfach entsperrt ist, könnte feindseliger Code, der auf der Seite ausgeführt wird, den Browser dennoch auffordern zu entschlüsseln. Deshalb sperrt sich das Postfach nach einigen Stunden von selbst und fragt erneut nach dem Master Password."
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "title": "Wie wird eine Nachricht an den Schlüssel des Empfängers gebunden?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Jede neue interne Nachricht trägt den Fingerabdruck des öffentlichen Schlüssels, für den sie bestimmt ist, und dieser Fingerabdruck fließt in die authentifizierten Daten von AES-GCM ein. In der Praxis «weiß» die Verschlüsselung selbst, für welchen Schlüssel sie erstellt wurde: Wird der Umschlag verschoben, auf einen anderen Schlüssel kopiert oder der Fingerabdruck manipuliert, schlägt die Entschlüsselung fehl, anstatt den falschen Inhalt zurückzugeben."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Der Fingerabdruck ist der SHA-256-Wert des öffentlichen Schlüssels in kanonischer Form (RFC 7638), 64 Hexadezimalzeichen.",
+            "Die Datenbank weist fehlerhafte Fingerabdrücke ab und verhindert nach dem Versenden einer Nachricht Änderungen am verschlüsselten Inhalt sowie am Fingerabdruck.",
+            "Nachrichten, die bereits im vorherigen Format gespeichert sind, bleiben lesbar: Es muss nichts manuell neu geschrieben werden."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Wie werden Zählpixel und gefährliche Inhalte in E-Mails blockiert?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bei jedem neuen Absender werden externe Bilder nicht heruntergeladen. Ein Zählpixel ist ein unsichtbares Bild, das beim Laden dem Absender mitteilt, dass Sie die E-Mail geöffnet haben, wann und von welcher Netzwerkadresse aus: Wird es niemals heruntergeladen, verrät es nichts."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Über dem Text befinden sich zwei Schalter in einer Zeile: «Bilder herunterladen» und «Nur-Text / HTML».",
+            "Wenn Sie Bilder für einen Absender aktivieren, wird diese Auswahl in Ihrem Konto gespeichert und gilt für dessen spätere E-Mails; Sie können dies jederzeit widerrufen.",
+            "Die Auswahl gilt für die genaue Adresse des Absenders, niemals für die gesamte Domain.",
+            "Der HTML-Code wird bereinigt und in einem vom Rest der App isolierten Frame angezeigt: keine Skripte, keine Formulare, keine externen Stylesheets oder Schriftarten."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Die lokale Übersetzung von E-Mails folgt denselben Regeln: Sie ersetzt nur den Text und zeigt das Ergebnis im selben isolierten Frame an."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Was schützt das Konto neben der Verschlüsselung?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Anmeldepasswort und Master Password sind getrennt: Das erste lässt Sie hinein, das zweite öffnet das Postfach und verlässt niemals das Gerät.",
+            "Die Zwei-Faktor-Verifizierung schützt, wenn sie aktiviert ist, auch Daten und Vorgänge, nicht nur den Anmeldebildschirm.",
+            "Biometrie und Passkeys beschleunigen den Zugriff auf die App, ersetzen jedoch nicht das Master Password.",
+            "Standort des Rechenzentrums: standardmäßig Europäische Union. Die Auswahl von Global erfordert das Master Password und eine zweite ausdrückliche Bestätigung. Heute ist dies eine Präferenz: Es verschiebt keine Daten.",
+            "Das Recovery Kit ist die einzige Möglichkeit, das Postfach wieder zu öffnen, falls Sie das Master Password vergessen."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Was wird nicht durch Ende-zu-Ende-Verschlüsselung geschützt?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ein Dienst, der «Ende-zu-Ende» schreibt, muss auch sagen, wo dieser Schutz endet. Dies sind die realen Grenzen heute."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspekt",
+            "Situation"
+          ],
+          "rows": [
+            [
+              "Gewöhnliche E-Mails an und von anderen Anbietern",
+              "Sie sind nicht Ende-zu-Ende-verschlüsselt: Sie reisen wie jede normale E-Mail. Die App kennzeichnet sie als «Nicht verschlüsselt»."
+            ],
+            [
+              "Externe Empfänger",
+              "Verwenden Sie für vertrauliche Inhalte den verschlüsselten Versand mit einem geschützten, ablaufenden Link; der unverschlüsselte Versand erfordert immer eine Bestätigung."
+            ],
+            [
+              "Metadaten",
+              "Absender, Empfänger, Daten und Größen werden benötigt, um E-Mails zuzustellen, und sind nicht Ende-zu-Ende-verschlüsselt."
+            ],
+            [
+              "Code der Web-App",
+              "Er kommt bei jedem Besuch vom Server: Der Schutz setzt voraus, dass der Server unversehrt bleibt. Dies ist eine Grenze jeglicher browserbasierter Kryptografie."
+            ],
+            [
+              "Kompromittiertes Gerät",
+              "Schadsoftware auf dem Computer sieht, was Sie sehen und tippen: Keine Verschlüsselung verhindert das."
+            ],
+            [
+              "Post-Quanten-Kryptografie",
+              "Für den Schlüsselaustausch übernommen: In neuen Nachrichten und Chats zwischen aktualisierten Konten wird RSA mit ML-KEM-768 kombiniert. Signaturen sind noch nicht post-quantensicher."
+            ],
+            [
+              "Unabhängiges Audit",
+              "Wir haben bisher keines veröffentlicht. Der kryptografische Code kann auf der Code-Seite eingesehen werden."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "Was bedeutet Zero-Knowledge in der Praxis?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Es bedeutet, dass wir nicht besitzen, was nötig wäre, um Ihre verschlüsselten E-Mails zu lesen. Das Master Password wird niemals übertragen, der private Schlüssel erreicht die Server nur bereits verschlüsselt, und es gibt keine Hintertür zur Wiederherstellung."
+        },
+        {
+          "type": "p",
+          "text": "Die Konsequenz muss klar benannt werden: Wenn Sie sowohl das Master Password als auch das Recovery Kit verlieren, können verschlüsselte E-Mails nicht mehr wiederhergestellt werden, nicht einmal von uns. Das Aufbewahren des Kits an einem sicheren Offline-Ort ist ein ebenso wichtiger Teil der Sicherheit wie die Verschlüsselung selbst."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was ist Argon2id?",
+      "a": "Es ist eine Funktion, die ein Passwort in einen Verschlüsselungsschlüssel umwandelt und dabei bewusst Zeit und Arbeitsspeicher verbraucht. Sie hat die Password Hashing Competition im Jahr 2015 gewonnen und ist in RFC 9106 standardisiert. MailCripty verwendet sie mit 64 MiB Arbeitsspeicher und 3 Durchläufen."
+    },
+    {
+      "q": "Muss ich etwas tun, um zu Argon2id zu wechseln?",
+      "a": "Nein. Neue Postfächer starten direkt mit Argon2id; bestehende werden beim ersten erfolgreichen Entsperren mit dem Master Password automatisch aktualisiert."
+    },
+    {
+      "q": "Kann MailCripty meine E-Mails lesen?",
+      "a": "Nicht diejenigen, die zwischen MailCripty-Nutzern Ende-zu-Ende-verschlüsselt sind: Die Server halten nur Geheimtext vor, und der Schlüssel zum Öffnen verbleibt auf Ihrem Gerät. Gewöhnliche E-Mails, die mit anderen Anbietern ausgetauscht werden, sind jedoch nicht Ende-zu-Ende-verschlüsselt."
+    },
+    {
+      "q": "Kann ich das Master Password wiederherstellen, wenn ich es vergesse?",
+      "a": "Nein. Sie können das Postfach nur mit dem Recovery Kit wieder öffnen, das heruntergeladen und offline aufbewahrt werden muss. Ohne das Master Password und das Kit bleiben verschlüsselte Nachrichten für jeden unlesbar."
+    },
+    {
+      "q": "Warum kann ich die Bilder in einer E-Mail nicht sehen?",
+      "a": "Weil externe Bilder bei jedem neuen Absender blockiert werden, um Zählpixel zu verhindern. Der Schalter «Bilder herunterladen» zeigt sie an, und die Auswahl bleibt für diesen Absender gespeichert."
+    },
+    {
+      "q": "Schützt mich ein nicht exportierbarer Schlüssel vor einem Computervirus?",
+      "a": "Nein. Er hindert ein Skript daran, den Schlüssel zu kopieren, aber ein kompromittiertes Gerät bleibt ein Risiko: Halten Sie System und Browser auf dem neuesten Stand und sperren Sie das Postfach, wenn Sie es nicht verwenden."
+    }
+  ],
+  "checklist": {
+    "title": "Checkliste: 7 Fragen an einen «sicheren» E-Mail-Anbieter",
+    "items": [
+      "Welche Funktion schützt das Passwort, das die Daten öffnet, und mit welchen deklarierten Parametern?",
+      "Kann der private Schlüssel aus dem Browser oder der App herauskopiert werden?",
+      "Was bleibt auf den Servern lesbar: Betreff, Empfänger, Datumsangaben?",
+      "Was passiert, wenn ich jemandem bei einem anderen Anbieter schreibe?",
+      "Werden externe Bilder blockiert, bis ich sie erlaube?",
+      "Kann der Anbieter mein Passwort wiederherstellen? Wenn ja, kann er auch meine Daten lesen.",
+      "Ist der kryptografische Code öffentlich einsehbar und gibt es einen Kanal zum Melden von Schwachstellen?"
+    ]
+  }
+}

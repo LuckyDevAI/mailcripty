@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--id",
+  "lang": "id",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "MailCripty di Jerman: gateway email masuk dan lampiran terenkripsi di Nuremberg",
+  "description": "Gateway MX uji baru kami dan penyimpanan untuk lampiran terenkripsi baru berada di Nuremberg. Apa yang berubah, apa yang masih melewati Cloudflare, dan mengapa pengiriman keluar tetap menjadi layanan terpisah.",
+  "date": "2026-12-23",
+  "dateLabel": "23 Desember 2026",
+  "readMinutes": 6,
+  "takeaways": [
+    "mx1.mailcripty.com telah beroperasi di Nuremberg: penerimaan telah diuji pada subdomain mxtest, belum dimigrasikan untuk seluruh domain utama.",
+    "Lampiran terenkripsi baru disimpan di bucket privat MailCripty di Nuremberg; berkas terdahulu tetap berada di jalur penyimpanan lama.",
+    "Per 23 Desember 2026, rekaman MX untuk mailcripty.com masih mengarah ke Cloudflare Email Routing: kami tidak mengumumkan migrasi yang telah selesai.",
+    "Email keluar ke penyedia eksternal masih menggunakan API email terkelola Lovable, terpisah dari gateway masuk Hetzner.",
+    "TLS, enkripsi lampiran, dan enkripsi ujung-ke-ujung memberikan perlindungan yang berbeda: email SMTP biasa tetap bukan E2EE."
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "Apa yang beroperasi di Jerman saat ini?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pada 23 Desember 2026, MailCripty menambahkan dua komponen nyata ke infrastrukturnya: gateway email masuk independen di Hetzner Cloud dan penyimpanan untuk lampiran terenkripsi baru di Hetzner Object Storage. Keduanya berlokasi di Nuremberg. Ini bukanlah migrasi dari setiap server MailCripty, maupun peluncuran server SMTP keluar."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Komponen",
+            "Status pada 23 Desember",
+            "Cakupan perubahan"
+          ],
+          "rows": [
+            [
+              "Gateway mx1.mailcripty.com",
+              "Terpasang; pengiriman nyata berhasil pada domain mxtest",
+              "Penerimaan uji coba, bukan pengiriman keluar"
+            ],
+            [
+              "Lampiran terenkripsi baru",
+              "Bucket mailcripty-vault privat di Nuremberg",
+              "Unggahan baru; tidak ada migrasi berkas lama"
+            ],
+            [
+              "Rekaman MX untuk mailcripty.com",
+              "Masih Cloudflare Email Routing",
+              "Migrasi ke gateway independen masih harus diselesaikan"
+            ],
+            [
+              "Email keluar",
+              "API email terkelola Lovable",
+              "Tidak dipindahkan ke VPS Hetzner"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Pengujian nyata mengonfirmasi penerimaan melalui TLS, penerimaan oleh API MailCripty dengan respons 200, dan konfirmasi SMTP 250 ke server pengirim. Penyimpanan diuji dengan mengunggah, membaca, dan menghapus objek uji terenkripsi. Pemeriksaan ini menetapkan jalur yang diuji: pemeriksaan ini tidak menggantikan audit independen atau verifikasi dari setiap kasus penggunaan."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "Bagaimana cara kerja gateway masuk?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Server pengirim terhubung ke mx1.mailcripty.com. Gateway menerima pesan MIME, melakukan pemeriksaan autentikasi SPF, DKIM, dan DMARC, serta meneruskannya melalui HTTPS ke API masuk MailCripty. Verifikasi DMARC dapat menolak pesan sesuai dengan kebijakan domain pengirim; ini bukan jaminan mutlak terhadap spam atau phishing."
+        },
+        {
+          "type": "p",
+          "text": "Gateway mengonfirmasi pengiriman hanya setelah API melaporkan keberhasilan. Jika API tidak dapat dijangkau, gateway akan mengembalikan kesalahan sementara, memungkinkan server pengirim untuk mencoba kembali. Gateway tidak menyimpan antrean pesan di disk. Hal ini mengurangi persistensi konten lokal, tetapi tidak menghilangkan fakta bahwa email eksternal biasa diproses dalam bentuk plaintext selama penerimaan."
+        },
+        {
+          "type": "p",
+          "text": "Node yang terpasang adalah gateway pertama, bukan sepasang server redundan. Node MX kedua, pemeriksaan jalur cadangan, dan perubahan pada rekaman MX utama adalah langkah-langkah terpisah yang harus diselesaikan sebelum menyatakan migrasi selesai."
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "Apa yang dilindungi oleh penyimpanan lampiran baru?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Untuk lampiran internal, enkripsi AES-256-GCM dilakukan pada perangkat sebelum pengunggahan. Server menyimpan objek terenkripsi di bucket privat Nuremberg; kredensial S3 tetap berada di server dan tidak dikirimkan ke peramban. Pembacaan melewati pemeriksaan akses MailCripty: mengetahui nama bucket atau referensi berkas tidak memberikan izin untuk mengunduh."
+        },
+        {
+          "type": "p",
+          "text": "Lampiran yang diterima dari pengirim SMTP eksternal mengikuti jalur yang berbeda: kontennya mencapai sistem penerima dan dienkripsi di sana dengan kunci publik penerima sebelum disimpan. Ini adalah perlindungan setelah penerimaan, bukan enkripsi ujung-ke-ujung dari perangkat pengirim."
+        },
+        {
+          "type": "p",
+          "text": "Lampiran yang lebih lama tidak dipindahkan secara otomatis dan tetap dapat dibaca dari lokasi penyimpanan sebelumnya. Selain itu, penghapusan pesan permanen tidak boleh disamakan dengan pembersihan otomatis setiap objek S3: siklus hidup pembersihan tersebut masih memerlukan pekerjaan khusus. Kami tidak menjanjikan penghapusan langsung untuk setiap berkas yang tersimpan."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Apakah TLS dan E2EE melindungi hal yang sama?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tidak. TLS melindungi koneksi transportasi saat dinegosiasikan; TLS tidak membuat pesan menjadi tidak dapat dibaca oleh server yang menerimanya. Dalam pertukaran internal MailCripty, konten justru dienkripsi pada perangkat pengirim dan didekripsi pada perangkat penerima. Menempatkan gateway di Jerman tidak mengubah batas-batas kriptografi ini."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Email SMTP masuk biasa tetap dilabeli sebagai tidak terenkripsi ujung-ke-ujung. Subjek dan isi teks biasanya disimpan dalam bentuk plaintext pada jalur ini; HTML asli, jika dapat dipertahankan, dan lampiran mendapatkan perlindungan terpisah.",
+            "Alamat yang diperlukan untuk perutean, stempel waktu, dan beberapa data teknis tetap terlihat oleh sistem yang terlibat. Mengganti pusat data tidak dengan sendirinya menghapus metadata protokol.",
+            "Email keluar tidak melewati MX baru: email tersebut masih menggunakan layanan pengiriman terkelola. Kami tidak mengaitkan lokasi Jerman yang belum terverifikasi pada layanan tersebut.",
+            "Gateway dan bucket di Jerman tidak membuktikan bahwa situs web, autentikasi, dan setiap penyedia beroperasi secara eksklusif di UE. Menempatkan dua komponen di sana bukanlah sertifikasi GDPR untuk seluruh platform."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Bagaimana perutean dapat diperiksa tanpa bergantung pada slogan?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Verifikasi harus membedakan domain utama dari domain pengujian. Per 23 Desember 2026, kueri MX untuk mxtest.mailcripty.com menghasilkan mx1.mailcripty.com dengan prioritas 10; kueri untuk mailcripty.com masih menghasilkan node route1, route2, dan route3 milik Cloudflare. Rekaman A untuk mx1 dan rekaman PTR alamat IP memungkinkan pemeriksaan kesesuaian penamaan gateway."
+        },
+        {
+          "type": "p",
+          "text": "Header Received dan Authentication-Results dari suatu pesan dapat membantu merekonstruksi jalurnya serta pemeriksaan yang dilakukan oleh server yang menambahkannya. Tidak semua header dapat dipercaya: header yang disediakan oleh pengirim dapat dipalsukan. Verifikasi TLS juga memerlukan pemeriksaan sertifikat dan nama node; rekaman MX saja tidak dapat membuktikan E2EE maupun lokasi fisik dari setiap sistem yang terlibat."
+        },
+        {
+          "type": "p",
+          "text": "Pembaruan ini melengkapi arsitektur yang dijelaskan pada 18 Desember: Argon2id untuk Master Password, kunci privat yang tidak dapat diekspor setelah pembukaan kunci, dan pesan internal yang terikat pada kunci penerima. Ini adalah perlindungan pelengkap, bukan alasan untuk mengabaikan batasan email eksternal."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Arsitektur keamanan: parameter yang dinyatakan dan batasan E2EE"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "Privasi email: metadata dan yurisdiksi"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "Keamanan informasi perusahaan"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah semua email MailCripty sudah tiba langsung di Hetzner?",
+      "a": "Tidak. Gateway beroperasi pada domain mxtest. Per 23 Desember 2026, rekaman MX domain utama mailcripty.com masih mengarah ke Cloudflare Email Routing."
+    },
+    {
+      "q": "Apakah MailCripty mengirimkan email eksternal dari server Jerman?",
+      "a": "Tidak. mx1 adalah gateway masuk. Email keluar masih menggunakan API email terkelola Lovable."
+    },
+    {
+      "q": "Apakah email yang diterima dari Gmail menjadi terenkripsi ujung-ke-ujung?",
+      "a": "Tidak. Penerimaan SMTP biasa bukan E2EE. HTML asli dan lampiran dapat dilindungi setelah penerimaan, tetapi pesan eksternal tetap mempertahankan status non-E2EE."
+    },
+    {
+      "q": "Apakah lampiran yang sudah ada telah dipindahkan ke Nuremberg?",
+      "a": "Tidak. Penyimpanan baru berlaku untuk lampiran terenkripsi baru; lampiran terdahulu tetap dapat diakses melalui jalur lamanya."
+    },
+    {
+      "q": "Apakah pusat data di Jerman saja menjamin kepatuhan GDPR?",
+      "a": "Tidak. Peran, kontrak, tujuan, akses, retensi, dan setiap penyedia yang terlibat juga perlu dinilai. Lokasi gateway dan bucket tidak menyertifikasi seluruh layanan."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa: memverifikasi pembaruan infrastruktur",
+    "items": [
+      "Bedakan penerimaan, pengiriman, aplikasi web, dan penyimpanan: semuanya bukan layanan yang sama.",
+      "Bandingkan rekaman MX domain utama dengan rekaman MX domain pengujian.",
+      "Verifikasi TLS dan autentikasi pengirim tanpa membingungkannya dengan E2EE.",
+      "Periksa berkas mana yang baru dan mana yang tetap berada di penyimpanan lama.",
+      "Tanyakan langkah mana yang masih tertunda: redundansi, migrasi MX, dan siklus hidup penghapusan."
+    ]
+  }
+}

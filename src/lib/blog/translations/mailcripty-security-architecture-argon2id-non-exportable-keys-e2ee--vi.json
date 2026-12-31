@@ -1,0 +1,266 @@
+{
+  "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--vi",
+  "lang": "vi",
+  "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+  "author": "Luke Algers",
+  "title": "Kiến trúc bảo mật của MailCripty: giải thích về Argon2id, khóa không thể trích xuất và mã hóa đầu cuối",
+  "description": "Cách MailCripty bảo vệ Master Password bằng Argon2id, giữ khóa riêng tư không thể trích xuất trong trình duyệt, liên kết từng thư với khóa của người nhận và chặn pixel theo dõi. Với các tham số được công bố và các giới hạn được nêu rõ ràng.",
+  "date": "2026-12-18",
+  "dateLabel": "Ngày 18 tháng 12 năm 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Master Password được bảo vệ bằng Argon2id: 64 MiB bộ nhớ, 3 lượt lặp, độ song song 1, được tính toán ngay trên thiết bị của bạn.",
+    "Sau khi mở khóa, khóa riêng tư vẫn nằm trong trình duyệt dưới dạng khóa không thể trích xuất: nó có thể được dùng để giải mã nhưng không thể sao chép.",
+    "Mỗi thư nội bộ mới đều được liên kết với dấu vân tay khóa của người nhận: phong bì thư được chuyển sang khóa khác sẽ không thể mở được.",
+    "Hình ảnh từ xa bị chặn đối với mọi người gửi mới, do đó các pixel theo dõi không thể xác nhận rằng bạn đã mở email.",
+    "Thư thông thường gửi đến và đi từ các nhà cung cấp khác không được mã hóa đầu cuối, và một số siêu dữ liệu vẫn có thể đọc được: chúng tôi tuyên bố rõ ràng điều này."
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Tóm lại, MailCripty bảo vệ thư như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Giữa những người dùng MailCripty, thư được mã hóa trong trình duyệt của người gửi và chỉ mở trong trình duyệt của người nhận. Văn bản được mã hóa bằng AES-256-GCM sử dụng khóa ngẫu nhiên khác nhau cho mỗi thư; khóa đó sau đó được niêm phong bằng khóa công khai RSA-OAEP 2048-bit của người nhận. Chỉ có kết quả đã mã hóa mới đến máy chủ."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Thành phần",
+            "Những gì chúng tôi sử dụng",
+            "Nơi diễn ra"
+          ],
+          "rows": [
+            [
+              "Văn bản nội bộ và tệp đính kèm",
+              "AES-256-GCM, khóa ngẫu nhiên cho mỗi thư, vectơ khởi tạo 12 byte",
+              "Trên thiết bị"
+            ],
+            [
+              "Trao đổi khóa",
+              "RSA-OAEP 2048-bit với SHA-256",
+              "Trên thiết bị"
+            ],
+            [
+              "Bảo vệ khóa riêng tư",
+              "Argon2id (64 MiB, 3 lượt lặp, độ song song 1) + AES-256-GCM",
+              "Trên thiết bị, trong một tiến trình riêng biệt"
+            ],
+            [
+              "Danh tính khóa",
+              "Dấu vân tay SHA-256 của khóa công khai (RFC 7638)",
+              "Trên thiết bị"
+            ],
+            [
+              "Email HTML bên ngoài",
+              "Dọn dẹp mã, khung cách ly, chặn hình ảnh",
+              "Trên thiết bị"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Mọi thao tác đều sử dụng Web Crypto API của trình duyệt, các hàm mật mã do chính trình duyệt cung cấp, chứ không phải mã mật mã do chúng tôi tự viết."
+        }
+      ]
+    },
+    {
+      "id": "argon2id",
+      "title": "Tại sao Master Password được bảo vệ bằng Argon2id thay vì PBKDF2?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bởi vì Argon2id khiến mọi nỗ lực đoán mật khẩu đều tốn kém cả về thời gian lẫn bộ nhớ. PBKDF2 chỉ cần năng lực tính toán, và kẻ tấn công có thể nhân rộng các lần thử bằng card đồ họa hoặc chip chuyên dụng. Argon2id buộc phải phân bổ 64 MiB bộ nhớ cho mỗi lần thử đơn lẻ, do đó việc thực hiện nhiều lần thử song song trở nên tốn kém hơn rất nhiều."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Các tham số được công bố: 64 MiB bộ nhớ, 3 lượt lặp, độ song song 1, khóa dẫn xuất 32 byte, muối ngẫu nhiên 16 byte cho mỗi hộp thư.",
+            "Quá trình tính toán chạy trong Web Worker, một tiến trình tách biệt khỏi trang: giao diện vẫn phản hồi mượt mà và Worker sẽ đóng lại ngay khi hoàn tất.",
+            "Các tham số được lưu trữ cùng với dữ liệu đã mã hóa và liên kết với dữ liệu đó: nếu ai đó giảm các tham số này để việc tấn công dễ dàng hơn, việc mở khóa sẽ thất bại.",
+            "Các giá trị thấp hơn mức tối thiểu được OWASP khuyến nghị (19 MiB) hoặc nằm ngoài phạm vi cho phép sẽ bị từ chối trước khi bắt đầu bất kỳ thao tác nào."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Các hộp thư được tạo trước bản cập nhật này được bảo vệ bằng PBKDF2-HMAC-SHA-256. Bạn không cần phải làm gì cả: ở lần mở khóa thành công đầu tiên, khóa sẽ được niêm phong lại bằng Argon2id, và định dạng cũ chỉ được thay thế sau khi đã kiểm tra định dạng mới mở ra chính xác."
+        },
+        {
+          "type": "p",
+          "text": "Trong các thử nghiệm của chúng tôi trên máy tính, việc mở khóa mất chưa đến một giây. Trên các điện thoại thông minh chậm hơn, quá trình này có thể mất vài giây: đó là cái giá có chủ đích của một biện pháp bảo vệ nhằm làm chậm tối đa những kẻ tấn công."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Khóa riêng tư không thể trích xuất có nghĩa là gì?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Điều đó có nghĩa là sau khi mở khóa, trình duyệt sẽ giữ khóa riêng tư và cho phép sử dụng nó để giải mã, nhưng không cho phép bất kỳ ai đọc các byte của nó. Ngay cả mã của chính trang web cũng không thể sao chép nó đi nơi khác."
+        },
+        {
+          "type": "p",
+          "text": "Điều này hạn chế thiệt hại mà một tập lệnh độc hại có thể gây ra: nó không thể mang khóa đi và giải mã toàn bộ kho lưu trữ khi rảnh rỗi. Đây là một biện pháp giảm thiểu rủi ro, không phải miễn nhiễm hoàn toàn: khi hộp thư được mở khóa, mã thù địch chạy trong trang vẫn có thể yêu cầu trình duyệt giải mã. Đó là lý do tại sao hộp thư tự động khóa sau vài giờ và yêu cầu nhập lại Master Password."
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "title": "Thư được liên kết với khóa của người nhận như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Mỗi thư nội bộ mới đều mang dấu vân tay của khóa công khai dành cho nó, và dấu vân tay đó được đưa vào dữ liệu đã xác thực của AES-GCM. Trên thực tế, chính bản mã «biết» nó được tạo ra cho khóa nào: nếu phong bì thư bị di chuyển, sao chép sang khóa khác hoặc dấu vân tay bị thay đổi, việc giải mã sẽ thất bại thay vì trả về nội dung sai."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Dấu vân tay là mã băm SHA-256 của khóa công khai ở dạng chuẩn tắc (RFC 7638), gồm 64 ký tự thập lục phân.",
+            "Cơ sở dữ liệu sẽ từ chối các dấu vân tay bị sai định dạng và sau khi thư được gửi, nó sẽ ngăn chặn các thay đổi đối với nội dung đã mã hóa và dấu vân tay.",
+            "Các thư đã lưu ở định dạng trước đó vẫn có thể đọc được: không cần phải viết lại bất cứ thứ gì thủ công."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Pixel theo dõi và nội dung nguy hiểm trong email bị chặn như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Đối với mọi người gửi mới, hình ảnh từ xa sẽ không được tải xuống. Pixel theo dõi là một hình ảnh vô hình, khi được tải, sẽ báo cho người gửi biết bạn đã mở email, vào lúc nào và từ địa chỉ mạng nào: nếu nó không bao giờ được tải xuống, nó sẽ không báo cáo được gì."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Phía trên văn bản có hai công tắc trên cùng một hàng: «Tải hình ảnh» và «Văn bản thuần túy / HTML».",
+            "Nếu bạn bật hình ảnh cho một người gửi, lựa chọn này sẽ được lưu trong tài khoản của bạn và áp dụng cho các email sau này của họ; bạn có thể thu hồi lựa chọn này bất cứ lúc nào.",
+            "Lựa chọn này chỉ áp dụng cho chính xác địa chỉ của người gửi, không bao giờ áp dụng cho toàn bộ tên miền.",
+            "Mã HTML được làm sạch và hiển thị trong một khung cách ly với phần còn lại của ứng dụng: không có tập lệnh, không có biểu mẫu, không có biểu định kiểu hoặc phông chữ từ xa."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Bản dịch email cục bộ tuân theo cùng các quy tắc: nó chỉ thay thế văn bản và hiển thị kết quả trong cùng một khung cách ly."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Điều gì bảo vệ tài khoản ngoài mã hóa?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Mật khẩu đăng nhập và Master Password hoàn toàn tách biệt: mật khẩu đầu tiên cho phép bạn đăng nhập, mật khẩu thứ hai mở hộp thư và không bao giờ rời khỏi thiết bị.",
+            "Xác minh hai yếu tố, khi được bật, cũng bảo vệ dữ liệu và các thao tác, chứ không chỉ riêng màn hình đăng nhập.",
+            "Sinh trắc học và Passkey giúp tăng tốc độ truy cập vào ứng dụng, nhưng không thay thế Master Password.",
+            "Vị trí trung tâm dữ liệu: Mặc định là Liên minh Châu Âu. Việc chọn Toàn cầu yêu cầu Master Password và một xác nhận rõ ràng thứ hai. Hiện tại đây là một tùy chọn ưu tiên: nó không di chuyển dữ liệu.",
+            "Recovery Kit là cách duy nhất để mở lại hộp thư nếu bạn quên Master Password."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Những gì không được bảo vệ bởi mã hóa đầu cuối?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Một dịch vụ ghi «đầu cuối» cũng phải nêu rõ nơi sự bảo vệ đó kết thúc. Đây là những giới hạn thực tế hiện nay."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Khía cạnh",
+            "Tình trạng"
+          ],
+          "rows": [
+            [
+              "Thư thông thường gửi đến và đi từ các nhà cung cấp khác",
+              "Không được mã hóa đầu cuối: thư di chuyển như bất kỳ email nào khác. Ứng dụng gắn nhãn là «Không được mã hóa»."
+            ],
+            [
+              "Người nhận bên ngoài",
+              "Đối với nội dung bí mật, hãy sử dụng tính năng gửi có mã hóa với liên kết được bảo vệ và có thời hạn; việc gửi không mã hóa luôn yêu cầu xác nhận."
+            ],
+            [
+              "Siêu dữ liệu",
+              "Người gửi, người nhận, ngày tháng và kích thước là cần thiết để chuyển phát thư và không được mã hóa đầu cuối."
+            ],
+            [
+              "Mã ứng dụng web",
+              "Mã được tải từ máy chủ ở mỗi lần truy cập: việc bảo vệ giả định rằng máy chủ không bị xâm nhập. Đây là giới hạn của tất cả các hình thức mật mã trong trình duyệt."
+            ],
+            [
+              "Thiết bị bị xâm nhập",
+              "Phần mềm độc hại trên máy tính thấy những gì bạn thấy và nhập: không có mã hóa nào ngăn chặn được điều đó."
+            ],
+            [
+              "Mật mã hậu lượng tử",
+              "Được áp dụng cho việc trao đổi khóa: trong các thư và cuộc trò chuyện mới giữa các tài khoản đã cập nhật, RSA được kết hợp với ML-KEM-768. Chữ ký hiện chưa phải là hậu lượng tử."
+            ],
+            [
+              "Kiểm toán độc lập",
+              "Chúng tôi chưa công bố bản kiểm toán nào. Mã mật mã có thể được xem trên trang Code."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "Zero-knowledge có ý nghĩa gì trong thực tế?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Điều đó có nghĩa là chúng tôi không nắm giữ những gì cần thiết để đọc thư đã mã hóa của bạn. Master Password không bao giờ được gửi đi, khóa riêng tư chỉ đến máy chủ khi đã được mã hóa, và không có cửa hậu nào để khôi phục nó."
+        },
+        {
+          "type": "p",
+          "text": "Hậu quả phải được nêu rõ ràng: nếu bạn mất cả Master Password và Recovery Kit, các email đã mã hóa sẽ không thể khôi phục được nữa, kể cả bởi chúng tôi. Giữ Recovery Kit ngoại tuyến ở một nơi an toàn cũng là một phần của bảo mật tương tự như việc mã hóa."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Argon2id là gì?",
+      "a": "Đó là một hàm biến mật khẩu thành khóa mã hóa đồng thời cố ý tiêu tốn thời gian và bộ nhớ. Hàm này đã chiến thắng cuộc thi Password Hashing Competition năm 2015 và được chuẩn hóa trong RFC 9106. MailCripty sử dụng hàm này với 64 MiB bộ nhớ và 3 lượt lặp."
+    },
+    {
+      "q": "Tôi có phải làm gì để chuyển sang Argon2id không?",
+      "a": "Không. Các hộp thư mới sẽ bắt đầu với Argon2id; các hộp thư hiện có sẽ được nâng cấp tự động ở lần mở khóa thành công đầu tiên bằng Master Password."
+    },
+    {
+      "q": "MailCripty có thể đọc email của tôi không?",
+      "a": "Không thể đọc những email được mã hóa đầu cuối giữa những người dùng MailCripty: máy chủ chỉ chứa bản mã và khóa để mở nó nằm trên thiết bị của bạn. Tuy nhiên, thư thông thường trao đổi với các nhà cung cấp khác không được mã hóa đầu cuối."
+    },
+    {
+      "q": "Nếu tôi quên Master Password, tôi có thể khôi phục được không?",
+      "a": "Không. Bạn chỉ có thể mở lại hộp thư bằng Recovery Kit, tệp này phải được tải xuống và lưu giữ ngoại tuyến. Nếu không có Master Password và Recovery Kit, các thư đã mã hóa sẽ mãi mãi không thể đọc được đối với bất kỳ ai."
+    },
+    {
+      "q": "Tại sao tôi không thể thấy hình ảnh trong email?",
+      "a": "Vì hình ảnh từ xa bị chặn đối với mọi người gửi mới để tránh các pixel theo dõi. Công tắc «Tải hình ảnh» sẽ hiển thị chúng, và lựa chọn này sẽ được lưu lại cho người gửi đó."
+    },
+    {
+      "q": "Khóa không thể trích xuất có bảo vệ tôi khỏi virus trên máy tính không?",
+      "a": "Không. Nó ngăn chặn tập lệnh sao chép khóa, nhưng thiết bị bị xâm nhập vẫn là một rủi ro: hãy luôn cập nhật hệ thống và trình duyệt, đồng thời khóa hộp thư khi bạn không sử dụng."
+    }
+  ],
+  "checklist": {
+    "title": "Danh sách kiểm tra: 7 câu hỏi cần đặt ra cho một nhà cung cấp email «bảo mật»",
+    "items": [
+      "Hàm nào bảo vệ mật khẩu dùng để mở dữ liệu, và với các tham số đã công bố nào?",
+      "Khóa riêng tư có thể bị sao chép ra khỏi trình duyệt hoặc ứng dụng không?",
+      "Những thông tin gì vẫn có thể đọc được trên máy chủ: tiêu đề, người nhận, ngày tháng?",
+      "Điều gì xảy ra khi tôi viết thư cho một người dùng thuộc nhà cung cấp khác?",
+      "Hình ảnh từ xa có bị chặn cho đến khi tôi cho phép không?",
+      "Nhà cung cấp có thể khôi phục mật khẩu của tôi không? Nếu có, họ cũng có thể đọc được dữ liệu của tôi.",
+      "Mã mật mã có sẵn để đọc không, và có kênh nào để báo cáo lỗ hổng bảo mật không?"
+    ]
+  }
+}

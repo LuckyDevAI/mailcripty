@@ -1,0 +1,238 @@
+{
+  "slug": "eu-ai-act-email-encryption-ai-training-2026--vi",
+  "lang": "vi",
+  "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+  "author": "Luke Algers",
+  "title": "Đạo luật AI của EU (Quy định 2024/1689): ý nghĩa đối với email của bạn và lý do mã hóa đầu cuối giữ cho tin nhắn của bạn không bị dùng để huấn luyện AI",
+  "description": "Đạo luật AI của EU được giải thích cho người dùng email: các mức độ rủi ro, các mốc thời gian sau Đạo luật Digital Omnibus 2026, nghĩa vụ minh bạch theo Điều 50, và những nơi MailCripty có và không sử dụng AI.",
+  "date": "2026-12-04",
+  "dateLabel": "Ngày 4 tháng 12 năm 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Đạo luật AI (Quy định (EU) 2024/1689) phân loại các hệ thống AI theo rủi ro: bị cấm, rủi ro cao, nghĩa vụ minh bạch, rủi ro tối thiểu.",
+    "Các quy tắc minh bạch theo Điều 50 đã được áp dụng từ ngày 2 tháng 8 năm 2026: mọi người phải được biết khi họ đang tương tác với một AI.",
+    "Đạo luật Digital Omnibus 2026 (Quy định (EU) 2026/1744) đã lùi các quy tắc về rủi ro cao sang ngày 2 tháng 12 năm 2027 và ngày 2 tháng 8 năm 2028.",
+    "Các tin nhắn được mã hóa đầu cuối khi đến máy chủ đã ở trạng thái không thể đọc được, vì vậy không ai có thể phân tích hay huấn luyện mô hình dựa trên chúng.",
+    "Một nhà cung cấp nghiêm túc luôn nêu rõ nơi họ sử dụng AI. MailCripty sử dụng AI ở ba nơi và liệt kê cụ thể."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "title": "Đạo luật AI là gì, theo cách giải thích đơn giản?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Quy định (EU) 2024/1689, được gọi là Đạo luật AI, là luật của Liên minh Châu Âu về trí tuệ nhân tạo. Đạo luật này không điều chỉnh công nghệ thuần túy: nó điều chỉnh mục đích sử dụng của hệ thống AI và yêu cầu nhiều biện pháp bảo vệ hơn khi rủi ro đối với con người tăng lên."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Mức độ rủi ro",
+            "Phạm vi điều chỉnh",
+            "Yêu cầu của luật"
+          ],
+          "rows": [
+            [
+              "Không thể chấp nhận",
+              "Chấm điểm xã hội, các kỹ thuật thao túng, một số trường hợp sử dụng sinh trắc học, AI tạo ra nội dung thân mật khi chưa có sự đồng thuận",
+              "Bị cấm"
+            ],
+            [
+              "Cao",
+              "AI được sử dụng trong các lĩnh vực như việc làm, tín dụng, giáo dục, dịch vụ thiết yếu, thực thi pháp luật",
+              "Quản lý rủi ro, tài liệu kỹ thuật, giám sát của con người, đăng ký"
+            ],
+            [
+              "Minh bạch",
+              "Chatbot, nội dung do AI tạo ra hoặc chỉnh sửa, deepfake",
+              "Người dùng phải được thông báo rằng họ đang tương tác với AI hoặc nội dung do AI tạo ra"
+            ],
+            [
+              "Tối thiểu",
+              "Bộ lọc thư rác, công cụ kiểm tra chính tả, công cụ dịch thuật và hầu hết các phần mềm thông dụng hàng ngày",
+              "Không có nghĩa vụ cụ thể"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "Những mốc thời gian nào quan trọng sau Đạo luật Digital Omnibus 2026?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Đạo luật AI có hiệu lực từ ngày 1 tháng 8 năm 2024 và được áp dụng theo từng giai đoạn. Vào tháng 7 năm 2026, Digital Omnibus về AI (Quy định (EU) 2026/1744) đã thay đổi một phần lộ trình; văn bản hợp nhất trên EUR-Lex có ngày 27 tháng 7 năm 2026."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Ngày",
+            "Nội dung áp dụng"
+          ],
+          "rows": [
+            [
+              "Ngày 1 tháng 8 năm 2024",
+              "Quy định có hiệu lực"
+            ],
+            [
+              "Ngày 2 tháng 2 năm 2025",
+              "Các hành vi bị cấm và các định nghĩa"
+            ],
+            [
+              "Ngày 2 tháng 8 năm 2025",
+              "Quản trị và nghĩa vụ đối với các mô hình AI đa mục đích"
+            ],
+            [
+              "Ngày 2 tháng 8 năm 2026",
+              "Quy tắc minh bạch theo Điều 50; bắt đầu thực thi"
+            ],
+            [
+              "Ngày 2 tháng 12 năm 2026",
+              "Kết thúc thời gian ân hạn cho việc đánh dấu nội dung do AI tạo ra trên các hệ thống đã có mặt trên thị trường"
+            ],
+            [
+              "Ngày 2 tháng 12 năm 2027",
+              "Các hệ thống rủi ro cao được liệt kê trong Phụ lục III"
+            ],
+            [
+              "Ngày 2 tháng 8 năm 2028",
+              "AI rủi ro cao được tích hợp trong các sản phẩm thuộc diện quản lý (Phụ lục I)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "AI có liên quan gì đến email?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hộp thư là một trong những tập hợp dữ liệu cá nhân phong phú nhất của một người: hợp đồng, hóa đơn, hồ sơ y tế, các cuộc trò chuyện riêng tư. Một nhà cung cấp có thể đọc thư đã lưu trữ cũng có thể phân tích thư đó một cách tự động: để sắp xếp, gợi ý câu trả lời, xây dựng hồ sơ quảng cáo hoặc cải thiện các mô hình của chính họ."
+        },
+        {
+          "type": "p",
+          "text": "Đạo luật AI không cấm hoàn toàn các mục đích sử dụng này. Đạo luật yêu cầu tính minh bạch và đối với các mô hình đa mục đích, cần có bản tóm tắt công khai về nội dung được sử dụng để huấn luyện. Quyền phản đối việc sử dụng dữ liệu cá nhân của bạn vẫn chủ yếu bắt nguồn từ GDPR. Do đó, câu hỏi thực tế đối với người dùng là về mặt kỹ thuật: nhà cung cấp của tôi có thể đọc được tin nhắn của tôi hay không?"
+        }
+      ]
+    },
+    {
+      "id": "e2ee",
+      "title": "Tại sao việc mã hóa trên thiết bị lại thay đổi câu trả lời?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Giữa những người dùng MailCripty, mọi tin nhắn đều được mã hóa trên thiết bị của người gửi bằng AES-256-GCM, và khóa phiên được bọc bằng khóa công khai RSA-OAEP 2048 của người nhận. Máy chủ chỉ nhận được bản mã. Những gì không thể đọc được thì không thể phân tích, tóm tắt hoặc sử dụng để huấn luyện mô hình, dù là bởi chúng tôi hay bởi bất kỳ ai có được bản sao của cơ sở dữ liệu."
+        },
+        {
+          "type": "p",
+          "text": "Có một giới hạn mà chúng tôi nêu rõ ràng. Thư thông thường gửi đến từ các nhà cung cấp khác như Gmail hoặc Outlook không được mã hóa đầu cuối, vì người gửi không sử dụng khóa của chúng tôi. Những thư đó có thể đọc được tại thời điểm gửi đến, giống như trên bất kỳ dịch vụ nào khác."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Câu hỏi",
+            "Thư truyền thống",
+            "Thư mã hóa đầu cuối giữa những người dùng MailCripty"
+          ],
+          "rows": [
+            [
+              "Nhà cung cấp có thể đọc các tin nhắn đã lưu trữ không?",
+              "Có",
+              "Không"
+            ],
+            [
+              "Nội dung có thể được phân tích tự động trên máy chủ không?",
+              "Có",
+              "Không"
+            ],
+            [
+              "Nội dung có thể dùng để phục vụ quảng cáo hoặc huấn luyện mô hình không?",
+              "Về mặt kỹ thuật là có; điều đó phụ thuộc vào chính sách của nhà cung cấp",
+              "Về mặt kỹ thuật là không"
+            ],
+            [
+              "Điều gì bảo vệ bạn?",
+              "Lời hứa trong điều khoản dịch vụ",
+              "Toán học, cùng với các điều khoản dịch vụ"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "title": "MailCripty thực sự sử dụng AI ở đâu?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Minh bạch nghĩa là nêu rõ từng trường hợp, kể cả những trường hợp ít thoải mái hơn. MailCripty sử dụng các hệ thống AI tự động ở ba nơi."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Dịch email: tính năng này chạy trên thiết bị của bạn với mô hình được tải xuống một lần. Văn bản không được gửi đến bất kỳ dịch vụ nào.",
+            "Trợ lý hỗ trợ: cửa sổ trợ giúp trên trang web được trả lời bởi một hệ thống AI, không phải bởi con người. Hệ thống chỉ nhận những gì bạn nhập vào cửa sổ đó, hoàn toàn không tiếp cận hộp thư của bạn.",
+            "Bộ lọc thư rác: thư thông thường gửi từ bên ngoài đến được kiểm tra tự động, bao gồm cả việc sử dụng các mô hình AI, chỉ với mục đích duy nhất là xác định xem đó có phải là thư rác hay không. Báo cáo «thư rác» và «không phải thư rác» của bạn giúp bộ lọc học cách nhận diện các chiến dịch tương tự. Các tin nhắn được mã hóa đầu cuối không thể bị phân tích."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Cả ba trường hợp đều thuộc nhóm rủi ro tối thiểu hoặc nghĩa vụ minh bạch của Đạo luật AI. Danh sách này cũng được công bố trên trang /trasparenza."
+        }
+      ]
+    },
+    {
+      "id": "not",
+      "title": "MailCripty không làm những gì?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Chúng tôi không sử dụng email, tệp đính kèm, danh bạ hoặc cuộc trò chuyện của bạn để huấn luyện các mô hình AI đa mục đích.",
+            "Chúng tôi không xây dựng hồ sơ quảng cáo từ nội dung và chúng tôi không bán dữ liệu.",
+            "Chúng tôi không sử dụng nhận dạng sinh trắc học, nhận dạng cảm xúc hoặc chấm điểm con người.",
+            "Chúng tôi không đưa ra các quyết định tự động có tác động pháp lý đến người dùng."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Đạo luật AI có cấm việc huấn luyện AI trên email không?",
+      "a": "Không. Đạo luật AI yêu cầu tính minh bạch và tài liệu lưu trữ, bao gồm bản tóm tắt công khai về nội dung huấn luyện cho các mô hình đa mục đích. Việc dữ liệu cá nhân của bạn có được phép sử dụng hay không chủ yếu do GDPR quyết định. Mã hóa đầu cuối khiến câu hỏi này không còn là vấn đề đối với các tin nhắn được mã hóa, vì nhà cung cấp không thể đọc được chúng."
+    },
+    {
+      "q": "MailCripty có sử dụng email của tôi để huấn luyện các mô hình AI không?",
+      "a": "Không. Tin nhắn giữa những người dùng MailCripty được mã hóa trên thiết bị và chúng tôi không thể đọc được. Thư thông thường gửi đến chỉ được bộ lọc thư rác kiểm tra nhằm phát hiện thư rác, và các báo cáo thư rác của bạn giúp cải thiện bộ lọc đó; không có nội dung nào được sử dụng để huấn luyện các mô hình đa mục đích hoặc phục vụ quảng cáo."
+    },
+    {
+      "q": "Trợ lý hỗ trợ có phải là AI không?",
+      "a": "Đúng vậy. Cửa sổ hỗ trợ được trả lời bởi một hệ thống AI và chỉ nhận văn bản bạn viết vào đó. Để nhận câu trả lời từ con người, hãy gửi thư đến info@mailcripty.com hoặc sử dụng biểu mẫu liên hệ: chúng tôi sẽ trả lời trong vòng 24 giờ."
+    },
+    {
+      "q": "Công cụ dịch có gửi văn bản của tôi đến các máy chủ bên ngoài không?",
+      "a": "Không. Việc dịch thuật chạy trên thiết bị của bạn bằng mô hình cục bộ được tải xuống một lần."
+    },
+    {
+      "q": "Đạo luật AI có thay thế GDPR không?",
+      "a": "Không. Cả hai được áp dụng song song: GDPR bảo vệ dữ liệu cá nhân, còn Đạo luật AI quản lý các hệ thống AI theo mức độ rủi ro của chúng."
+    },
+    {
+      "q": "Khi nào các quy tắc minh bạch bắt đầu được áp dụng?",
+      "a": "Điều 50 đã được áp dụng từ ngày 2 tháng 8 năm 2026. Đạo luật Digital Omnibus 2026 đã hoãn các quy tắc đối với các hệ thống rủi ro cao đến ngày 2 tháng 12 năm 2027 (Phụ lục III) và ngày 2 tháng 8 năm 2028 (các sản phẩm thuộc diện quản lý)."
+    }
+  ],
+  "checklist": {
+    "title": "5 câu hỏi cần đặt ra cho nhà cung cấp email của bạn về AI",
+    "items": [
+      "Nhà cung cấp có thể đọc được các tin nhắn đã lưu trữ của tôi không, hay chúng được mã hóa trên thiết bị của tôi?",
+      "Những hệ thống tự động hoặc AI nào phân tích thư của tôi, và vì mục đích gì?",
+      "Có nội dung nào được sử dụng để huấn luyện các mô hình hoặc xây dựng hồ sơ quảng cáo không?",
+      "Trợ lý của bạn có phải là AI không, và nó nhận được những dữ liệu nào?",
+      "Những điều này được nêu rõ ở đâu trên một trang công khai có ghi ngày tháng?"
+    ]
+  }
+}

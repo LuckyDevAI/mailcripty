@@ -1,0 +1,266 @@
+{
+  "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--fr",
+  "lang": "fr",
+  "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+  "author": "Luke Algers",
+  "title": "Architecture de sécurité de MailCripty : Argon2id, clés non exportables et chiffrement de bout en bout expliqués",
+  "description": "Comment MailCripty protège le Master Password avec Argon2id, conserve la clé privée non exportable dans le navigateur, lie chaque message à la clé du destinataire et bloque les pixels espions. Avec les paramètres déclarés et les limites exposées en toute clarté.",
+  "date": "2026-12-18",
+  "dateLabel": "18 décembre 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Le Master Password est protégé par Argon2id : 64 MiB de mémoire, 3 passes, parallélisme 1, calculés sur votre appareil.",
+    "Après le déverrouillage, la clé privée reste dans le navigateur sous forme de clé non exportable : elle peut être utilisée pour déchiffrer, mais pas copiée.",
+    "Chaque nouveau message interne est lié à l'empreinte de la clé du destinataire : une enveloppe déplacée vers une autre clé ne s'ouvre pas.",
+    "Les images distantes sont bloquées pour chaque nouvel expéditeur, de sorte que les pixels espions ne peuvent pas confirmer l'ouverture d'un Email.",
+    "Le courrier ordinaire échangé avec d'autres fournisseurs n'est pas chiffré de bout en bout, et certaines métadonnées restent lisibles : nous l'affirmons clairement."
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Comment MailCripty protège-t-il les messages, en bref ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Entre utilisateurs de MailCripty, un message est chiffré dans le navigateur de l'expéditeur et ne s'ouvre que dans celui du destinataire. Le texte est chiffré avec AES-256-GCM à l'aide d'une clé aléatoire différente pour chaque message ; cette clé est ensuite scellée avec la clé publique RSA-OAEP 2048 bits du destinataire. Seul le résultat chiffré parvient aux serveurs."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Élément",
+            "Ce que nous utilisons",
+            "Où cela se produit"
+          ],
+          "rows": [
+            [
+              "Texte et pièces jointes internes",
+              "AES-256-GCM, clé aléatoire par message, vecteur d'initialisation de 12 octets",
+              "Sur l'appareil"
+            ],
+            [
+              "Échange de clés",
+              "RSA-OAEP 2048 bits avec SHA-256",
+              "Sur l'appareil"
+            ],
+            [
+              "Protection de la clé privée",
+              "Argon2id (64 MiB, 3 passes, parallélisme 1) + AES-256-GCM",
+              "Sur l'appareil, dans un processus séparé"
+            ],
+            [
+              "Identité de la clé",
+              "Empreinte SHA-256 de la clé publique (RFC 7638)",
+              "Sur l'appareil"
+            ],
+            [
+              "Emails HTML externes",
+              "Nettoyage du code, cadre isolé, images bloquées",
+              "Sur l'appareil"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Chaque opération utilise la Web Crypto API du navigateur, les fonctions cryptographiques fournies par le navigateur lui-même, et non du code cryptographique écrit par nos soins."
+        }
+      ]
+    },
+    {
+      "id": "argon2id",
+      "title": "Pourquoi le Master Password est-il protégé par Argon2id plutôt que par PBKDF2 ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Parce qu'Argon2id rend chaque tentative de deviner le mot de passe coûteuse, tant en temps qu'en mémoire. PBKDF2 ne nécessite que du calcul, et un attaquant peut multiplier les tentatives à l'aide de cartes graphiques ou de puces dédiées. Argon2id oblige à mobiliser 64 MiB de mémoire pour chaque tentative, ce qui rend les attaques massives en parallèle bien plus onéreuses."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Paramètres déclarés : 64 MiB de mémoire, 3 passes, parallélisme 1, clé dérivée de 32 octets, sel aléatoire de 16 octets pour chaque boîte aux lettres.",
+            "Le calcul s'exécute dans un Web Worker, un processus séparé de la page : l'interface reste fluide et le Worker se ferme dès qu'il a terminé.",
+            "Les paramètres sont enregistrés avec les données chiffrées et liés à celles-ci : si quelqu'un les abaisse pour faciliter une attaque, le déverrouillage échoue.",
+            "Les valeurs inférieures au minimum recommandé par l'OWASP (19 MiB) ou hors limites sont rejetées avant toute opération."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Les boîtes aux lettres créées avant cette mise à jour étaient protégées par PBKDF2-HMAC-SHA-256. Il n'y a rien à faire : dès le premier déverrouillage réussi, la clé est scellée à nouveau avec Argon2id, et l'ancien format n'est remplacé qu'après vérification de la bonne ouverture du nouveau."
+        },
+        {
+          "type": "p",
+          "text": "Lors de nos tests sur ordinateur, le déverrouillage prend moins d'une seconde. Sur les smartphones plus lents, cela peut prendre quelques secondes : c'est le prix voulu d'une protection qui ralentit avant tout les attaquants."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Que signifie une clé privée non exportable ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Cela signifie qu'après le déverrouillage, le navigateur conserve la clé privée et permet de l'utiliser pour déchiffrer, mais n'autorise personne à lire ses octets. Même le code propre à la page ne peut pas la copier ailleurs."
+        },
+        {
+          "type": "p",
+          "text": "Cela limite les dégâts qu'un script malveillant pourrait causer : il ne peut pas emporter la clé et déchiffrer l'ensemble de l'archive à loisir. Il s'agit d'une réduction du risque, non d'une immunité : tant que la boîte aux lettres est déverrouillée, un code hostile exécuté dans la page pourrait toujours demander au navigateur de déchiffrer. C'est pourquoi la boîte aux lettres se verrouille automatiquement après quelques heures et redemande le Master Password."
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "title": "Comment un message est-il lié à la clé du destinataire ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Chaque nouveau message interne porte l'empreinte de la clé publique à laquelle il est destiné, et cette empreinte est intégrée aux données authentifiées d'AES-GCM. En pratique, le chiffrement lui-même « sait » pour quelle clé il a été conçu : si l'enveloppe est déplacée, copiée sur une autre clé ou si l'empreinte est modifiée, le déchiffrement échoue au lieu de renvoyer un contenu erroné."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "L'empreinte correspond au SHA-256 de la clé publique sous forme canonique (RFC 7638), soit 64 caractères hexadécimaux.",
+            "La base de données rejette les empreintes non conformes et, une fois le message envoyé, empêche toute modification du contenu chiffré et de l'empreinte.",
+            "Les messages déjà stockés sous le format précédent restent lisibles : rien n'a besoin d'être réécrit manuellement."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Comment les pixels espions et les contenus dangereux sont-ils bloqués dans les Emails ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pour chaque nouvel expéditeur, les images distantes ne sont pas téléchargées. Un pixel espion est une image invisible qui, lorsqu'elle est chargée, informe l'expéditeur que vous avez ouvert l'Email, à quel moment et depuis quelle adresse réseau : si elle n'est jamais téléchargée, elle ne révèle rien."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Au-dessus du texte, deux boutons figurent sur une même ligne : « Télécharger les images » et « Texte brut / HTML ».",
+            "Si vous activez les images pour un expéditeur, le choix est enregistré sur votre compte et s'applique à ses Emails ultérieurs ; vous pouvez le révoquer à tout moment.",
+            "Ce choix s'applique à l'adresse exacte de l'expéditeur, jamais à l'ensemble du domaine.",
+            "Le code HTML est nettoyé et affiché dans un cadre isolé du reste de l'application : aucun script, aucun formulaire, aucune feuille de style ni police distante."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "La traduction locale des Emails suit les mêmes règles : elle remplace uniquement le texte et affiche le résultat dans le même cadre isolé."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Qu'est-ce qui protège le compte, outre le chiffrement ?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Le mot de passe de connexion et le Master Password sont distincts : le premier vous permet d'accéder au compte, le second ouvre la boîte aux lettres et ne quitte jamais l'appareil.",
+            "La vérification en deux étapes, lorsqu'elle est activée, protège également les données et les opérations, pas seulement l'écran de connexion.",
+            "La biométrie et les clés Passkey accélèrent l'accès à l'application, mais ne remplacent pas le Master Password.",
+            "Emplacement du centre de données : Union européenne par défaut. Sélectionner Global nécessite le Master Password et une seconde confirmation explicite. Il s'agit aujourd'hui d'une préférence : cela ne déplace pas les données.",
+            "Le Recovery Kit est le seul moyen de rouvrir la boîte aux lettres en cas d'oubli du Master Password."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Qu'est-ce qui n'est pas protégé par le chiffrement de bout en bout ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Un service qui indique « de bout en bout » doit également préciser où s'arrête cette protection. Voici les limites réelles aujourd'hui."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspect",
+            "Situation"
+          ],
+          "rows": [
+            [
+              "Courrier ordinaire échangé avec d'autres fournisseurs",
+              "Il n'est pas chiffré de bout en bout : il transite comme n'importe quel Email. L'application le signale comme « Non chiffré »."
+            ],
+            [
+              "Destinataires externes",
+              "Pour les contenus confidentiels, utilisez l'envoi chiffré avec un lien protégé à durée limitée ; l'envoi non chiffré demande toujours une confirmation."
+            ],
+            [
+              "Métadonnées",
+              "L'expéditeur, les destinataires, les dates et les tailles sont nécessaires à la distribution du courrier et ne sont pas chiffrés de bout en bout."
+            ],
+            [
+              "Code de l'application web",
+              "Il provient du serveur à chaque visite : la protection suppose que le serveur reste intègre. C'est une limite propre à toute cryptographie exécutée dans le navigateur."
+            ],
+            [
+              "Appareil compromis",
+              "Un logiciel malveillant présent sur l'ordinateur voit ce que vous voyez et saisissez : aucun chiffrement ne peut l'empêcher."
+            ],
+            [
+              "Cryptographie post-quantique",
+              "Adoptée pour l'échange de clés : dans les nouveaux messages et discussions entre comptes mis à jour, RSA est associé à ML-KEM-768. Les signatures ne sont pas encore post-quantiques."
+            ],
+            [
+              "Audit indépendant",
+              "Nous n'en avons pas encore publié. Le code cryptographique peut être consulté sur la page Code."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "Que signifie zero-knowledge dans la pratique ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Cela signifie que nous ne possédons pas les éléments nécessaires pour lire votre courrier chiffré. Le Master Password n'est jamais envoyé, la clé privée ne parvient aux serveurs que déjà chiffrée, et il n'existe aucune porte dérobée pour la récupérer."
+        },
+        {
+          "type": "p",
+          "text": "La conséquence doit être énoncée clairement : si vous perdez à la fois le Master Password et le Recovery Kit, les Emails chiffrés ne pourront plus être récupérés, pas même par nous. Conserver le Kit hors ligne dans un endroit sûr fait autant partie de la sécurité que le chiffrement lui-même."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Qu'est-ce qu'Argon2id ?",
+      "a": "C'est une fonction qui transforme un mot de passe en clé de chiffrement tout en consommant délibérément du temps et de la mémoire. Elle a remporté la Password Hashing Competition en 2015 et est standardisée dans la RFC 9106. MailCripty l'utilise avec 64 MiB de mémoire et 3 passes."
+    },
+    {
+      "q": "Dois-je faire quelque chose pour passer à Argon2id ?",
+      "a": "Non. Les nouvelles boîtes aux lettres commencent directement avec Argon2id ; les boîtes existantes sont mises à niveau automatiquement lors du premier déverrouillage réussi avec le Master Password."
+    },
+    {
+      "q": "MailCripty peut-il lire mes Emails ?",
+      "a": "Pas ceux chiffrés de bout en bout entre utilisateurs de MailCripty : les serveurs ne détiennent que du texte chiffré et la clé permettant de l'ouvrir reste sur votre appareil. Le courrier ordinaire échangé avec d'autres fournisseurs n'est toutefois pas chiffré de bout en bout."
+    },
+    {
+      "q": "Si j'oublie le Master Password, puis-je le récupérer ?",
+      "a": "Non. Vous ne pouvez rouvrir la boîte aux lettres qu'avec le Recovery Kit, qui doit être téléchargé et conservé hors ligne. Sans le Master Password et le Kit, les messages chiffrés demeurent illisibles pour tous."
+    },
+    {
+      "q": "Pourquoi ne puis-je pas voir les images dans un Email ?",
+      "a": "Parce que les images distantes sont bloquées pour chaque nouvel expéditeur, afin d'éviter les pixels espions. Le bouton « Télécharger les images » permet de les afficher, et le choix reste mémorisé pour cet expéditeur."
+    },
+    {
+      "q": "Une clé non exportable me protège-t-elle contre un virus sur mon ordinateur ?",
+      "a": "Non. Elle empêche un script de copier la clé, mais un appareil compromis reste un risque : maintenez votre système et votre navigateur à jour et verrouillez la boîte aux lettres lorsque vous ne l'utilisez pas."
+    }
+  ],
+  "checklist": {
+    "title": "Liste de contrôle : 7 questions à poser à un fournisseur d'Email « sécurisé »",
+    "items": [
+      "Quelle fonction protège le mot de passe qui ouvre les données, et avec quels paramètres déclarés ?",
+      "La clé privée peut-elle être copiée hors du navigateur ou de l'application ?",
+      "Qu'est-ce qui reste lisible sur les serveurs : objet, destinataires, dates ?",
+      "Que se passe-t-il lorsque j'écris à un destinataire chez un autre fournisseur ?",
+      "Les images distantes sont-elles bloquées tant que je ne les autorise pas ?",
+      "Le fournisseur peut-il récupérer mon mot de passe ? Si oui, il peut aussi lire mes données.",
+      "Le code cryptographique est-il accessible en lecture, et existe-t-il un canal pour signaler les vulnérabilités ?"
+    ]
+  }
+}

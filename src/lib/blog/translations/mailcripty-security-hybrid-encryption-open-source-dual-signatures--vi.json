@@ -1,0 +1,171 @@
+{
+  "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--vi",
+  "lang": "vi",
+  "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+  "author": "Luke Algers",
+  "title": "Ba trụ cột bảo mật của MailCripty: mã hóa lai, mã nguồn mở và chữ ký kép",
+  "description": "Tại sao mã hóa RSA-OAEP + ML-KEM-768, mô-đun mật mã mở đồng bộ với ứng dụng và chữ ký kép cho các bản cập nhật máy tính để bàn lại bảo vệ những phần khác nhau của cùng một nền tảng.",
+  "date": "2027-01-31",
+  "dateLabel": "31 tháng 1 năm 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Mã hóa lai kết hợp RSA-OAEP và ML-KEM-768 để bảo vệ các khóa nội dung khi người nhận có khóa lai.",
+    "Mô-đun mật mã mở được tạo từ chính mã nguồn của ứng dụng: tính minh bạch cần phải xác minh được.",
+    "Các bản cập nhật máy tính để bàn yêu cầu hai chữ ký Ed25519 hợp lệ từ các vai trò tách biệt với các khóa riêng biệt được ghim trong ứng dụng.",
+    "Tính bảo mật, tính khả kiểm và tính xác thực giải quyết các rủi ro khác nhau; không yếu tố nào thay thế được yếu tố còn lại.",
+    "Email SMTP thông thường, nội dung cũ hơn và các bản cài đặt máy tính để bàn cũ hơn có những giới hạn khác nhau."
+  ],
+  "sections": [
+    {
+      "id": "together",
+      "title": "Tại sao một nền tảng liên lạc lại cần ba biện pháp bảo vệ khác nhau?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Một tin nhắn bí mật chỉ nên đọc được bởi những người được ủy quyền. Người dùng cũng cần có khả năng kiểm tra cơ chế bảo vệ của tin nhắn và ngăn chặn bản cập nhật giả mạo xâm phạm ứng dụng mở tin nhắn đó. Mã hóa lai, mã mật mã mở và chữ ký kép trên máy tính để bàn của MailCripty giải quyết các nhu cầu bổ trợ này."
+        },
+        {
+          "type": "p",
+          "text": "Bảo mật không phải là một thuật toán hay một nhãn mác đơn lẻ. Đó là một chuỗi bao gồm bảo vệ nội dung, quản lý khóa, đánh giá triển khai và phân phối phần mềm đáng tin cậy. Một mắt xích yếu trong một bước có thể làm suy giảm giá trị của các bước khác."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Biện pháp bảo vệ",
+            "Câu hỏi được giải đáp",
+            "Lợi ích cho người dùng"
+          ],
+          "rows": [
+            [
+              "Mã hóa lai",
+              "Các khóa nội dung được bảo vệ như thế nào?",
+              "Hai cơ chế mật mã thay vì một"
+            ],
+            [
+              "Mô-đun nguồn mở đồng bộ",
+              "Chúng ta có thể kiểm tra quá trình triển khai không?",
+              "Mã nguồn sẵn sàng để kiểm tra và so sánh"
+            ],
+            [
+              "Chữ ký kép trên máy tính để bàn",
+              "Ai là người cấp quyền cho bản cập nhật?",
+              "Hai phê duyệt mật mã độc lập"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "title": "Tại sao mã hóa lai RSA-OAEP + ML-KEM-768 lại quan trọng?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Mã hóa lai kết hợp một cơ chế cổ điển, RSA-OAEP, với ML-KEM-768, được thiết kế để chống lại các cuộc tấn công liên quan đến máy tính lượng tử. Mục tiêu là giảm sự phụ thuộc vào một họ thuật toán duy nhất, đặc biệt đối với các liên lạc cần duy trì tính bảo mật trong nhiều năm."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty vẫn mã hóa nội dung bằng AES-256-GCM. Lớp lai bảo vệ khóa AES: hai bí mật độc lập, một được phân phối qua RSA-OAEP và một qua ML-KEM, được kết hợp bằng cách sử dụng HKDF-SHA-256 để phái sinh khóa bao bọc nó. Việc mở một phong bì lai yêu cầu cả hai thành phần."
+        },
+        {
+          "type": "p",
+          "text": "Cơ chế này áp dụng cho nội dung mã hóa mới, bao gồm tin nhắn và trò chuyện, khi khóa của người nhận hỗ trợ ML-KEM. Nếu không, định dạng RSA trước đó vẫn khả dụng. Các tin nhắn đã lưu trữ không tự động chuyển thành dạng lai: khả năng tương thích ngược bảo toàn quyền truy cập mà không biến các định dạng cũ thành định dạng mới."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Hỗ trợ tính bảo mật lâu dài cho các thỏa thuận riêng tư và thông tin chuyên môn.",
+            "Bổ sung cơ chế hậu lượng tử bên cạnh biện pháp bảo vệ cổ điển mà không thay thế mã hóa nội dung đã được xác thực.",
+            "Giữ Master Password và tài liệu riêng tư dưới sự bảo vệ cục bộ; Recovery Kit cần được lưu giữ an toàn."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Đây không phải là sự an toàn tuyệt đối hay miễn nhiễm trước mọi cuộc tấn công. Việc bảo vệ còn phụ thuộc vào việc triển khai, các khóa và thiết bị. Email SMTP thông thường được trao đổi với các nhà cung cấp khác không tự động trở thành mã hóa đầu cuối chỉ vì nền tảng hỗ trợ ML-KEM."
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Tại sao mô-đun nguồn mở cần phải khớp với ứng dụng?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Xuất bản một ví dụ mã hóa là chưa đủ nếu ứng dụng sử dụng mã nguồn khác. MailCripty cung cấp lõi mật mã để kiểm tra và tạo mô-đun nguồn mở từ các tệp của ứng dụng, với các bước kiểm tra tự động để đảm bảo tính đồng bộ."
+        },
+        {
+          "type": "p",
+          "text": "Phạm vi bao gồm tin nhắn, tệp đính kèm và quản lý khóa, bảo vệ lai, trò chuyện và phái sinh Argon2id cho Master Password. Người đọc có chuyên môn kỹ thuật có thể kiểm tra và so sánh mã nguồn thay vì chỉ dựa vào mô tả thương mại."
+        },
+        {
+          "type": "p",
+          "text": "Tính minh bạch hỗ trợ việc phân tích độc lập, thảo luận kỹ thuật và phát hiện lỗi. Đây không phải là chứng nhận hay bằng chứng cho thấy đã có cuộc kiểm toán từ bên thứ ba, và nó không làm cho toàn bộ nền tảng trở thành nguồn mở. Sự đồng bộ mã nguồn đơn thuần không chứng minh rằng mọi gói phân phối đều có thể tái tạo."
+        }
+      ]
+    },
+    {
+      "id": "signatures",
+      "title": "Chữ ký kép bảo vệ các bản cập nhật máy tính để bàn như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Quá trình phân phối phần mềm có thể trở thành điểm xâm nhập của các cuộc tấn công: ai đó kiểm soát quá trình này có thể cố gắng thay thế một chương trình đáng tin cậy bằng một tệp đã bị thay đổi. Do đó, việc kiểm tra xem quá trình tải xuống hoàn tất mà không có lỗi truyền tải là chưa đủ."
+        },
+        {
+          "type": "p",
+          "text": "Quy trình xác minh bản cập nhật máy tính để bàn của MailCripty yêu cầu một chữ ký Ed25519 hợp lệ cho vai trò phát hành và một chữ ký khác cho vai trò phê duyệt. Các khóa này phải tách biệt và các khóa công khai đáng tin cậy được ghim trong ứng dụng: máy chủ không thể đưa vào các khóa đáng tin cậy mới chỉ bằng cách gửi chúng."
+        },
+        {
+          "type": "p",
+          "text": "Việc tách biệt quyền hạn làm giảm rủi ro liên quan đến việc đánh cắp một khóa duy nhất. Khóa phê duyệt được thiết kế để lưu giữ ngoại tuyến; lợi ích về mặt tổ chức phụ thuộc vào việc giữ tách biệt các khóa và quy trình. Hai chữ ký được tạo bằng cùng một khóa bí mật sẽ không mang lại mức độ bảo vệ tương tự."
+        },
+        {
+          "type": "p",
+          "text": "Bước kiểm tra này áp dụng cho các bản cài đặt máy tính để bàn có chứa cả hai khóa và logic xác minh. Nó không áp dụng hồi tố cho các ứng dụng cũ hơn, không chứng nhận rằng phần mềm không có lỗi, hoặc không thay thế chữ ký của hệ điều hành và các kiểm tra của cửa hàng ứng dụng. Không nên nhầm lẫn một gói tải xuống với một bản cập nhật đã được cả hai chữ ký phê duyệt."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Những biện pháp phòng ngừa nào vẫn luôn thiết yếu?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Những biện pháp bảo vệ này củng cố nền tảng nhưng không loại bỏ rủi ro từ thiết bị hoặc tài khoản. Phần mềm độc hại có thể quan sát văn bản trong khi bạn đọc, và một Recovery Kit bị lộ có thể đe dọa quyền truy cập nội dung. Địa chỉ, dấu thời gian và siêu dữ liệu khác không tự động được ẩn đi nhờ tính năng mã hóa tin nhắn."
+        },
+        {
+          "type": "p",
+          "text": "Sử dụng MailCripty một cách có trách nhiệm đồng nghĩa với việc phân biệt liên lạc được mã hóa với SMTP thông thường, bảo vệ an toàn cho Master Password và tài liệu khôi phục, luôn cập nhật ứng dụng và tham khảo thông tin kỹ thuật. Khi đó, tính bảo mật, tính minh bạch và tính xác thực sẽ trở thành các tiêu chí thực tế thay vì chỉ là khẩu hiệu."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ML-KEM có mã hóa trực tiếp văn bản tin nhắn không?",
+      "a": "Không. AES-256-GCM mã hóa nội dung; ML-KEM-768 và RSA-OAEP góp phần bảo vệ khóa AES thông qua quá trình phái sinh HKDF-SHA-256."
+    },
+    {
+      "q": "Có phải mọi email MailCripty đều là dạng lai?",
+      "a": "Không. Phong bì lai yêu cầu khóa người nhận tương thích. Nội dung cũ hơn vẫn có thể đọc được ở định dạng hiện có và email SMTP thông thường không tự động trở thành mã hóa đầu cuối."
+    },
+    {
+      "q": "Mô-đun mở có làm cho toàn bộ nền tảng trở thành nguồn mở không?",
+      "a": "Không. Nó bao gồm lõi mật mã được mô tả ở đây. Mã nguồn có thể kiểm tra không đồng nghĩa với chứng nhận hay một cuộc kiểm toán độc lập."
+    },
+    {
+      "q": "Một chữ ký có đủ cho bản cập nhật máy tính để bàn không?",
+      "a": "Không áp dụng cho các ứng dụng được cấu hình với cả hai vai trò: cần có chữ ký phát hành hợp lệ và chữ ký phê duyệt từ các khóa riêng biệt. Các ứng dụng cũ hơn không nhận được quy trình kiểm tra này theo cách hồi tố."
+    }
+  ],
+  "checklist": {
+    "title": "Danh sách kiểm tra: sử dụng các biện pháp bảo vệ này một cách có trách nhiệm",
+    "items": [
+      "Phân biệt nội dung mã hóa nội bộ với email SMTP thông thường.",
+      "Bảo mật Master Password và Recovery Kit.",
+      "Xem xét phạm vi của mô-đun mật mã mở mà không nhầm lẫn nó với một cuộc kiểm toán.",
+      "Sử dụng ứng dụng máy tính để bàn có bao gồm tính năng xác minh chữ ký kép.",
+      "Bảo vệ thiết bị: mã hóa không loại bỏ mối đe dọa từ phần mềm độc hại cục bộ."
+    ]
+  }
+}

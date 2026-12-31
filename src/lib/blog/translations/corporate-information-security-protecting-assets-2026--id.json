@@ -1,0 +1,199 @@
+{
+  "slug": "corporate-information-security-protecting-assets-2026--id",
+  "lang": "id",
+  "alternate": "corporate-information-security-protecting-assets-2026",
+  "author": "Luke Algers",
+  "title": "Keamanan Informasi Perusahaan: Melindungi Data Anda di Tahun 2026",
+  "description": "Dari pertahanan perimeter hingga enkripsi zero-knowledge: cara melindungi kontrak, faktur, dan data pajak dengan enkripsi sisi klien, kode yang dapat diverifikasi, dan bukti kriptografi untuk GDPR.",
+  "date": "2026-11-01",
+  "dateLabel": "1 November 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Adopsi arsitektur zero-knowledge: bahkan jika server dibobol, data tetap menjadi blok yang tidak dapat dibaca.",
+    "Alihkan fokus Anda dari perimeter jaringan ke enkripsi setiap dokumen secara individual dengan AES-256-GCM dan RSA-OAEP 2048.",
+    "Simpan Master Password dan kunci privat Anda hanya di perangkat, tidak pernah di server penyedia.",
+    "Verifikasi kode dari alat keamanan Anda untuk menyingkirkan pelacakan tersembunyi dan tetap patuh pada GDPR.",
+    "Bedakan keamanan siber dari keamanan informasi: yang terpenting adalah integritas dan kerahasiaan data, bukan hanya perangkat keras."
+  ],
+  "sections": [
+    {
+      "id": "integrity",
+      "title": "Keamanan informasi dimulai dari integritas data",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Melindungi data perusahaan berarti menjamin kerahasiaan, integritas, dan ketersediaannya. Kerahasiaan menjauhkan informasi dari pihak yang tidak berwenang; integritas memastikan informasi tidak diubah selama penyimpanan atau transmisi; ketersediaan memungkinkan pihak yang berwenang mengaksesnya saat dibutuhkan."
+        },
+        {
+          "type": "p",
+          "text": "Anda memerlukan kontrol teknis (firewall, autentikasi multifaktor, deteksi ancaman otomatis) serta aturan organisasi yang jelas tentang cara membagikan, menyimpan, dan menghapus data. Aturannya harus sederhana dan dapat diterapkan, jika tidak, kesalahan manusia akan menggagalkan perlindungan teknis tersebut."
+        },
+        {
+          "type": "p",
+          "text": "Arsitektur zero-knowledge mengenkripsi data secara langsung di perangkat pengguna sebelum mencapai server. Kunci dibuat dan disimpan secara lokal: penyedia tidak dapat mendekripsi apa pun dan tidak dapat dipaksa untuk menyerahkan apa yang tidak dapat dibacanya."
+        },
+        {
+          "type": "p",
+          "text": "Sistem zero-knowledge tetap kuat hanya jika lingkungan lokal juga kuat: Master Password yang lemah atau perangkat yang disusupi membuka pintu bagi serangan. Pasangkan enkripsi dengan persyaratan kata sandi minimum dan perlindungan perangkat."
+        }
+      ]
+    },
+    {
+      "id": "client-side-encryption",
+      "title": "Enkripsi sisi klien menciptakan batasan yang tidak dapat dilintasi penyedia",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dalam arsitektur zero-knowledge, modul kriptografi berjalan sepenuhnya di peramban atau aplikasi desktop. Email dan lampiran dienkripsi dengan AES-256-GCM sebelum meninggalkan perangkat: enkripsi terautentikasi dan cepat yang juga menjamin integritas konten dalam transit dan pada disk penyedia."
+        },
+        {
+          "type": "p",
+          "text": "Layanan email tradisional seperti Gmail, Zoho, atau Fastmail sebaliknya bekerja dengan model kepercayaan: mereka mengenkripsi lalu lintas, tetapi mereka mengelola kunci dan dapat membaca konten di server mereka sendiri untuk mengindeks atau menganalisisnya. Hal ini membuatnya dapat diakses oleh administrator internal dan dapat diserahkan dalam teks biasa jika ada permintaan hukum."
+        },
+        {
+          "type": "p",
+          "text": "Dengan enkripsi sisi klien, penyedia menjadi kustodian buta: penyedia menyimpan blok terenkripsi tetapi tidak memiliki kunci untuk membacanya. Bahkan jika terjadi pembobolan server total, data yang dicuri tetap tidak dapat digunakan. Cara kerja modul ini didokumentasikan di halaman kode kriptografi MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Fitur",
+            "Email tradisional (Zoho/Fastmail)",
+            "Email zero-knowledge (MailCripty)"
+          ],
+          "rows": [
+            [
+              "Lokasi enkripsi terjadi",
+              "Di server (kunci penyedia)",
+              "Di perangkat (kunci pengguna)"
+            ],
+            [
+              "Akses ke data",
+              "Penyedia dapat mendekripsi",
+              "Penyedia tidak dapat melihat teks"
+            ],
+            [
+              "Algoritma utama",
+              "TLS dalam transit, AES yang dikelola server saat istirahat",
+              "AES-256-GCM yang dikelola klien"
+            ],
+            [
+              "Permintaan otoritas",
+              "Dapat menyerahkan konten dalam teks biasa",
+              "Hanya dapat menyerahkan data terenkripsi"
+            ],
+            [
+              "Ancaman orang dalam",
+              "Staf dapat mengakses",
+              "Staf tidak dapat membaca"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verifiable-code",
+      "title": "Kode yang dapat diverifikasi menghilangkan biaya tersembunyi dari pelacakan",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "«Nol pelacakan» sering kali hanyalah slogan, sampai kode yang berjalan di peramban dapat diperiksa. Tanpa dapat memeriksa skrip sisi klien, perusahaan tidak dapat mengetahui apakah metadata atau kunci dikumpulkan secara diam-diam."
+        },
+        {
+          "type": "p",
+          "text": "Transparansi implementasi kriptografi adalah cara objektif untuk membedakan layanan yang aman dari sekadar fasad pemasaran. Layanan email terenkripsi yang serius menyatakan dan menunjukkan parameternya: MailCripty, misalnya, menurunkan kunci dari Master Password dengan Argon2id (64 MiB, 3 lintasan), sehingga para profesional keamanan dapat memverifikasi ketahanan terhadap serangan brute-force dan bahwa enkripsi terjadi secara lokal."
+        },
+        {
+          "type": "p",
+          "text": "Jika penyedia menolak untuk menunjukkan kode sisi kliennya, janji kerahasiaan tersebut adalah ajakan untuk mempercayai kotak hitam. Tuntutlah alat yang memungkinkan verifikasi independen atas klaim kriptografi mereka."
+        }
+      ]
+    },
+    {
+      "id": "fiscal-documents",
+      "title": "Faktur dan dokumen pajak memerlukan isolasi tingkat dokumen",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Akuntan dan konsultan menangani kontrak yang ditandatangani, faktur, dan data pajak: target utama spionase dan pencurian identitas. Rangkaian aplikasi perkantoran umum lebih mengutamakan kenyamanan daripada isolasi kriptografi."
+        },
+        {
+          "type": "p",
+          "text": "Menumpuk file-file ini di cloud biasa berarti satu kredensial yang dicuri dapat mengungkap riwayat keuangan bertahun-tahun, karena penyedia mengelola kuncinya."
+        },
+        {
+          "type": "p",
+          "text": "Email terenkripsi end-to-end mengubah setiap pesan menjadi wadah terisolasi: dienkripsi di perangkat pengirim, hanya didekripsi di perangkat penerima. Jika server disusupi, pesan dan lampiran tetap menjadi string yang tidak dapat dibaca, dan pelanggaran terhadap satu komunikasi tidak membahayakan seluruh arsip. Periksa halaman paket untuk penyimpanan yang tersedia sesuai kebutuhan retensi Anda."
+        }
+      ]
+    },
+    {
+      "id": "enterprises",
+      "title": "Di atas 100 pengguna, Anda memerlukan aturan, bukan pilihan individu",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Di atas ukuran tertentu, keamanan tidak dapat bergantung pada niat baik individu: akses, pembagian, dan retensi data harus diatur secara terpusat, sehingga perlindungan menjadi fungsi dari infrastruktur."
+        },
+        {
+          "type": "p",
+          "text": "Dalam sistem zero-knowledge, hanya pengguna yang memegang kunci untuk kotak surat mereka sendiri. Ini melindungi dari serangan eksternal, tetapi juga berarti tidak ada seorang pun — bahkan penyedia — yang dapat memulihkan Master Password yang terlupa. MailCripty tidak memiliki pintu belakang: itulah sebabnya setiap pengguna menghasilkan Recovery Kit pribadi untuk disimpan secara offline."
+        },
+        {
+          "type": "p",
+          "text": "Dalam sebuah organisasi, kelangsungan bisnis direncanakan sebelumnya: tentukan prosedur untuk menyimpan Recovery Kit di tempat yang aman dan offline, dan gunakan panel domain perusahaan untuk mengelola alamat dan anggota tim. Selalu hindari «pintu belakang»: hal itu melemahkan keamanan semua orang."
+        }
+      ]
+    },
+    {
+      "id": "gdpr",
+      "title": "Kepatuhan beralih dari kotak centang ke bukti kriptografi",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Perjanjian pemrosesan data tetap wajib, tetapi tidak lagi cukup sebagai bukti utama selama inspeksi: auditor meminta Anda untuk menunjukkan bahwa arsitektur itu sendiri mencegah akses yang tidak sah."
+        },
+        {
+          "type": "p",
+          "text": "GDPR menghargai perlindungan data sejak perancangan (pasal 25): jika penyedia tidak memiliki sarana teknis untuk membaca data, pemrosesan yang tidak sah menjadi tidak mungkin, bukan hanya sekadar dilarang. Penyedia keluar dari perimeter kepercayaan dan cakupan audit menyusut."
+        },
+        {
+          "type": "p",
+          "text": "Dokumentasikan alur enkripsi Anda dan pilih penyedia dengan skema kriptografi yang transparan, dapat diverifikasi tanpa mengakses data. Mengevaluasi kepatuhan GDPR suatu layanan saat ini berarti memeriksa kemampuan zero-knowledge dan manajemen kuncinya."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa itu keamanan informasi, dalam istilah sederhana?",
+      "a": "Ini adalah serangkaian praktik yang melindungi data dari akses, penggunaan, pengungkapan, modifikasi, atau penghancuran yang tidak sah, menjaga data tetap rahasia, utuh, dan tersedia bagi mereka yang berhak."
+    },
+    {
+      "q": "Mengapa keamanan informasi itu penting?",
+      "a": "Ini mencegah kerugian finansial, denda, dan kerusakan reputasi jika terjadi pelanggaran, serta menjamin kelangsungan bisnis dengan melindungi data yang menjadi tumpuan perusahaan Anda setiap hari."
+    },
+    {
+      "q": "Apakah keamanan informasi dan keamanan siber adalah hal yang sama?",
+      "a": "Tidak. Keamanan informasi melindungi data dalam segala bentuk, termasuk kertas; keamanan siber berkaitan dengan data digital dan sistem yang menyimpannya. Strategi perusahaan yang baik mengintegrasikan keduanya."
+    },
+    {
+      "q": "Apa saja 4 jenis keamanan informasi?",
+      "a": "Yang biasanya disebut adalah keamanan jaringan, keamanan cloud, keamanan aplikasi, dan keamanan infrastruktur: masing-masing mencakup lapisan yang berbeda dari lingkungan perusahaan."
+    },
+    {
+      "q": "Bisakah MailCripty memulihkan Master Password saya?",
+      "a": "Tidak. Dengan arsitektur zero-knowledge, Master Password tidak pernah meninggalkan perangkat Anda. Itulah sebabnya MailCripty meminta Anda membuat Recovery Kit pribadi untuk disimpan di tempat yang aman."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa: memilih infrastruktur untuk kedaulatan data",
+    "items": [
+      "Verifikasi batas akses: dapatkah penyedia cloud Anda mendekripsi data perusahaan tanpa izin Anda?",
+      "Verifikasi kode: apakah alat yang Anda pilih memungkinkan Anda memeriksa kodenya untuk menyingkirkan pelacakan tersembunyi?",
+      "Nilai isolasi: apakah faktur dan dokumen berharga dienkripsi secara individual, sehingga satu kebocoran tidak membahayakan seluruh arsip?",
+      "Periksa aturan: di bagian mana Anda masih bergantung pada kebijaksanaan karyawan alih-alih kebijakan kriptografi otomatis?",
+      "Uji kepatuhan: apakah laporan Anda didasarkan pada kotak yang dicentang atau pada bukti kriptografi yang dapat diverifikasi?"
+    ]
+  }
+}

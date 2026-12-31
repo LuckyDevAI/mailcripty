@@ -1,0 +1,199 @@
+{
+  "slug": "corporate-information-security-protecting-assets-2026--vi",
+  "lang": "vi",
+  "alternate": "corporate-information-security-protecting-assets-2026",
+  "author": "Luke Algers",
+  "title": "An toàn thông tin doanh nghiệp: Bảo vệ dữ liệu của bạn trong năm 2026",
+  "description": "Từ phòng thủ chu vi đến mã hóa zero-knowledge: cách bảo vệ hợp đồng, hóa đơn và dữ liệu thuế bằng mã hóa phía máy khách, mã nguồn có thể xác minh và bằng chứng mật mã cho GDPR.",
+  "date": "2026-11-01",
+  "dateLabel": "Ngày 1 tháng 11 năm 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Áp dụng kiến trúc zero-knowledge: ngay cả khi máy chủ bị xâm nhập, dữ liệu vẫn là một khối không thể đọc được.",
+    "Chuyển trọng tâm từ chu vi mạng sang mã hóa từng tài liệu riêng lẻ bằng AES-256-GCM và RSA-OAEP 2048.",
+    "Chỉ lưu giữ Master Password và các khóa riêng tư trên thiết bị, tuyệt đối không lưu trên máy chủ của nhà cung cấp.",
+    "Xác minh mã nguồn của các công cụ bảo mật để loại trừ hoạt động theo dõi ẩn và duy trì tuân thủ GDPR.",
+    "Phân biệt an ninh mạng với an toàn thông tin: điều quan trọng là tính toàn vẹn và bảo mật của dữ liệu, chứ không chỉ riêng phần cứng."
+  ],
+  "sections": [
+    {
+      "id": "integrity",
+      "title": "An toàn thông tin bắt đầu từ tính toàn vẹn dữ liệu",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bảo vệ dữ liệu doanh nghiệp đồng nghĩa với việc bảo đảm tính bảo mật, tính toàn vẹn và tính khả dụng của dữ liệu. Tính bảo mật giúp thông tin không bị tiếp cận bởi các bên không được phép; tính toàn vẹn đảm bảo dữ liệu không bị sửa đổi trong quá trình lưu trữ hoặc truyền tải; tính khả dụng cho phép những người được ủy quyền truy cập khi cần."
+        },
+        {
+          "type": "p",
+          "text": "Bạn cần cả các biện pháp kiểm soát kỹ thuật (tường lửa, xác thực đa yếu tố, phát hiện mối đe dọa tự động) và các quy định tổ chức rõ ràng về cách chia sẻ, lưu trữ và xóa dữ liệu. Các quy định phải đơn giản và có tính khả thi, nếu không lỗi con người sẽ vô hiệu hóa các biện pháp bảo vệ kỹ thuật."
+        },
+        {
+          "type": "p",
+          "text": "Kiến trúc zero-knowledge mã hóa dữ liệu trực tiếp trên thiết bị của người dùng trước khi dữ liệu đến máy chủ. Các khóa được tạo và lưu trữ cục bộ: nhà cung cấp không thể giải mã bất cứ thứ gì và không thể bị ép buộc bàn giao những gì họ không thể đọc."
+        },
+        {
+          "type": "p",
+          "text": "Một hệ thống zero-knowledge chỉ duy trì được độ tin cậy nếu môi trường cục bộ cũng được bảo vệ vững chắc: một Master Password yếu hoặc một thiết bị bị xâm nhập sẽ mở đường cho các cuộc tấn công. Hãy kết hợp mã hóa với các yêu cầu tối thiểu về mật khẩu và các biện pháp bảo vệ thiết bị."
+        }
+      ]
+    },
+    {
+      "id": "client-side-encryption",
+      "title": "Mã hóa phía máy khách tạo ra ranh giới mà nhà cung cấp không thể vượt qua",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Trong kiến trúc zero-knowledge, mô-đun mật mã hoạt động hoàn toàn trong trình duyệt hoặc ứng dụng máy tính. Email và tệp đính kèm được mã hóa bằng AES-256-GCM trước khi rời khỏi thiết bị: giải pháp mã hóa nhanh, có xác thực và đảm bảo tính toàn vẹn nội dung khi truyền tải cũng như trên các ổ đĩa của nhà cung cấp."
+        },
+        {
+          "type": "p",
+          "text": "Các dịch vụ email truyền thống như Gmail, Zoho hoặc Fastmail lại hoạt động dựa trên mô hình tin cậy: họ mã hóa lưu lượng truyền tải, nhưng họ quản lý các khóa và có thể đọc nội dung trên chính máy chủ của mình để lập chỉ mục hoặc phân tích. Điều này khiến dữ liệu có thể bị quản trị viên nội bộ tiếp cận và có thể bị bàn giao dưới dạng văn bản thuần khi có yêu cầu pháp lý."
+        },
+        {
+          "type": "p",
+          "text": "Với mã hóa phía máy khách, nhà cung cấp trở thành người giám hộ mù: lưu trữ các khối đã mã hóa nhưng không nắm giữ khóa nào để đọc chúng. Ngay cả trong trường hợp máy chủ bị xâm nhập hoàn toàn, dữ liệu bị đánh cắp vẫn không thể sử dụng được. Cách thức hoạt động của mô-đun được ghi nhận chi tiết trên trang mã mật mã của MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Tính năng",
+            "Email truyền thống (Zoho/Fastmail)",
+            "Email zero-knowledge (MailCripty)"
+          ],
+          "rows": [
+            [
+              "Nơi thực hiện mã hóa",
+              "Trên máy chủ (khóa của nhà cung cấp)",
+              "Trên thiết bị (khóa của người dùng)"
+            ],
+            [
+              "Quyền truy cập dữ liệu",
+              "Nhà cung cấp có thể giải mã",
+              "Nhà cung cấp không thể xem nội dung"
+            ],
+            [
+              "Thuật toán chính",
+              "TLS khi truyền tải, AES do máy chủ quản lý khi lưu trữ",
+              "AES-256-GCM do máy khách quản lý"
+            ],
+            [
+              "Yêu cầu từ cơ quan chức năng",
+              "Có thể bàn giao nội dung dưới dạng văn bản thuần",
+              "Chỉ có thể bàn giao dữ liệu đã mã hóa"
+            ],
+            [
+              "Mối đe dọa nội bộ",
+              "Nhân viên có thể truy cập",
+              "Nhân viên không thể đọc"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verifiable-code",
+      "title": "Mã nguồn có thể xác minh loại bỏ chi phí tiềm ẩn của việc theo dõi",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "«Không theo dõi» thường chỉ là khẩu hiệu, cho đến khi mã nguồn chạy trong trình duyệt có thể kiểm tra được. Nếu không thể kiểm tra các tập lệnh phía máy khách, doanh nghiệp không thể biết liệu siêu dữ liệu hoặc khóa có đang bị thu thập lén lút hay không."
+        },
+        {
+          "type": "p",
+          "text": "Tính minh bạch của việc triển khai mật mã là thước đo khách quan để phân biệt một dịch vụ an toàn với một chiêu trò tiếp thị bề nổi. Một dịch vụ email mã hóa nghiêm túc luôn công bố và thể hiện rõ các tham số của mình: ví dụ, MailCripty dẫn xuất khóa từ Master Password bằng Argon2id (64 MiB, 3 lượt), nhờ đó các chuyên gia bảo mật có thể xác minh khả năng chống lại các cuộc tấn công dò quét mật khẩu và việc mã hóa diễn ra cục bộ."
+        },
+        {
+          "type": "p",
+          "text": "Nếu một nhà cung cấp từ chối hiển thị mã nguồn phía máy khách, lời hứa về tính bảo mật chẳng khác nào lời mời gọi đặt niềm tin vào một chiếc hộp đen. Hãy yêu cầu các công cụ cho phép xác minh độc lập những tuyên bố về mật mã của họ."
+        }
+      ]
+    },
+    {
+      "id": "fiscal-documents",
+      "title": "Hóa đơn và tài liệu thuế đòi hỏi sự cô lập ở cấp độ tài liệu",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Kế toán và chuyên viên tư vấn xử lý các hợp đồng đã ký, hóa đơn và dữ liệu thuế: mục tiêu hàng đầu của các hành vi gián điệp và đánh cắp danh tính. Các bộ ứng dụng văn phòng thông thường thường ưu tiên sự tiện lợi hơn là tính cô lập bằng mật mã."
+        },
+        {
+          "type": "p",
+          "text": "Việc tích tụ các tệp này trên một đám mây thông thường đồng nghĩa với việc chỉ một thông tin đăng nhập bị đánh cắp có thể làm lộ dữ liệu tài chính nhiều năm, bởi nhà cung cấp là bên quản lý các khóa."
+        },
+        {
+          "type": "p",
+          "text": "Email mã hóa đầu cuối biến mỗi thư thành một vùng chứa cô lập: được mã hóa trên thiết bị của người gửi, chỉ được giải mã trên thiết bị của người nhận. Nếu máy chủ bị xâm nhập, thư và tệp đính kèm vẫn là những chuỗi ký tự không thể đọc được, và việc rò rỉ một cuộc trao đổi không làm tổn hại đến toàn bộ kho lưu trữ. Hãy xem trang các gói dịch vụ để biết dung lượng lưu trữ đáp ứng nhu cầu lưu giữ dữ liệu của bạn."
+        }
+      ]
+    },
+    {
+      "id": "enterprises",
+      "title": "Trên 100 người dùng, bạn cần các quy tắc chứ không phải sự lựa chọn cá nhân",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Vượt quá một quy mô nhất định, bảo mật không thể phụ thuộc vào thiện chí cá nhân: quyền truy cập, chia sẻ và lưu giữ dữ liệu phải được quản trị tập trung, để việc bảo vệ trở thành một chức năng của cơ sở hạ tầng."
+        },
+        {
+          "type": "p",
+          "text": "Trong các hệ thống zero-knowledge, chỉ người dùng mới nắm giữ khóa mở hộp thư của chính họ. Điều này giúp bảo vệ trước các cuộc tấn công bên ngoài, nhưng cũng có nghĩa là không ai — kể cả nhà cung cấp — có thể khôi phục Master Password bị quên. MailCripty không có cửa sau: đó là lý do mỗi người dùng đều tạo một Recovery Kit cá nhân để lưu giữ ngoại tuyến."
+        },
+        {
+          "type": "p",
+          "text": "Trong một tổ chức, tính liên tục trong kinh doanh phải được lên kế hoạch trước: hãy xác định quy trình lưu giữ các Recovery Kit ở nơi an toàn, ngoại tuyến, và sử dụng bảng điều khiển tên miền công ty để quản lý địa chỉ cùng các thành viên trong nhóm. Luôn tránh các «cửa sau»: chúng làm suy yếu an ninh của tất cả mọi người."
+        }
+      ]
+    },
+    {
+      "id": "gdpr",
+      "title": "Sự tuân thủ chuyển từ các ô tích chọn sang bằng chứng mật mã",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Các thỏa thuận xử lý dữ liệu vẫn là bắt buộc, nhưng chúng không còn đủ để làm bằng chứng chính trong các cuộc thanh tra: kiểm toán viên yêu cầu bạn chứng minh rằng chính kiến trúc hệ thống ngăn chặn việc truy cập trái phép."
+        },
+        {
+          "type": "p",
+          "text": "GDPR khuyến khích bảo vệ dữ liệu ngay từ khâu thiết kế (điều 25): nếu nhà cung cấp không có phương tiện kỹ thuật để đọc dữ liệu, việc xử lý trái phép sẽ trở nên bất khả thi, chứ không đơn thuần chỉ bị cấm. Nhà cung cấp nằm ngoài phạm vi tin cậy và phạm vi kiểm toán được thu hẹp lại."
+        },
+        {
+          "type": "p",
+          "text": "Hãy lập tài liệu về các luồng mã hóa của bạn và lựa chọn các nhà cung cấp có lược đồ mật mã minh bạch, có thể xác minh mà không cần truy cập vào dữ liệu. Đánh giá mức độ tuân thủ GDPR của một dịch vụ hiện nay đồng nghĩa với việc kiểm tra khả năng zero-knowledge và cách quản lý khóa của dịch vụ đó."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "An toàn thông tin là gì, theo cách hiểu đơn giản?",
+      "a": "Đó là tập hợp các phương pháp nhằm bảo vệ dữ liệu khỏi bị truy cập, sử dụng, tiết lộ, sửa đổi hoặc phá hủy trái phép, đảm bảo dữ liệu luôn được bảo mật, nguyên vẹn và sẵn sàng phục vụ những người có quyền truy cập."
+    },
+    {
+      "q": "Tại sao an toàn thông tin lại quan trọng?",
+      "a": "Nó giúp ngăn ngừa thiệt hại tài chính, các khoản phạt và tổn hại danh tiếng khi xảy ra vi phạm, đồng thời bảo đảm tính liên tục của doanh nghiệp bằng cách bảo vệ dữ liệu mà công ty bạn phụ thuộc vào mỗi ngày."
+    },
+    {
+      "q": "An toàn thông tin và an ninh mạng có giống nhau không?",
+      "a": "Không. An toàn thông tin bảo vệ dữ liệu ở mọi hình thức, bao gồm cả tài liệu giấy; an ninh mạng liên quan đến dữ liệu kỹ thuật số và các hệ thống lưu trữ dữ liệu đó. Một chiến lược doanh nghiệp tốt sẽ tích hợp cả hai."
+    },
+    {
+      "q": "4 loại hình an toàn thông tin là gì?",
+      "a": "Những loại thường được nhắc đến là an ninh mạng, an ninh đám mây, an ninh ứng dụng và an ninh cơ sở hạ tầng: mỗi loại bao quát một tầng khác nhau trong môi trường doanh nghiệp."
+    },
+    {
+      "q": "MailCripty có thể khôi phục Master Password của tôi không?",
+      "a": "Không. Với kiến trúc zero-knowledge, Master Password không bao giờ rời khỏi thiết bị của bạn. Đó là lý do MailCripty yêu cầu bạn tạo một Recovery Kit cá nhân để lưu giữ ở nơi an toàn."
+    }
+  ],
+  "checklist": {
+    "title": "Danh sách kiểm tra: lựa chọn cơ sở hạ tầng cho chủ quyền dữ liệu",
+    "items": [
+      "Xác minh ranh giới truy cập: nhà cung cấp đám mây của bạn có thể giải mã dữ liệu doanh nghiệp mà không cần sự cho phép của bạn không?",
+      "Xác minh mã nguồn: công cụ bạn chọn có cho phép bạn kiểm tra mã nguồn để loại trừ hoạt động theo dõi ẩn không?",
+      "Đánh giá tính cô lập: các hóa đơn và tài liệu quan trọng có được mã hóa riêng lẻ để việc rò rỉ một phần không làm ảnh hưởng đến toàn bộ kho lưu trữ không?",
+      "Kiểm tra các quy định: những điểm nào bạn vẫn còn phụ thuộc vào quyết định cảm tính của nhân viên thay vì các chính sách mật mã tự động?",
+      "Kiểm tra sự tuân thủ: các báo cáo của bạn dựa trên những ô đã được tích chọn hay dựa trên bằng chứng mật mã có thể xác minh?"
+    ]
+  }
+}

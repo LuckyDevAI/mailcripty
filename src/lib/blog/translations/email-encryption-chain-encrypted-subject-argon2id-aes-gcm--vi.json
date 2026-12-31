@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--vi",
+  "lang": "vi",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "Chuỗi mã hóa của MailCripty: tại sao và cách chúng tôi mã hóa cả tiêu đề Email",
+  "description": "Từ Master Password đến khóa riêng tư, từ AES-256-GCM đến RSA-OAEP: cách MailCripty bảo vệ tiêu đề và nội dung, và ranh giới kết thúc của mã hóa đầu cuối.",
+  "date": "2027-01-16",
+  "dateLabel": "Ngày 16 tháng 1 năm 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Trong các thư nội bộ được mã hóa, tiêu đề và nội dung thư được kết hợp thành một tải trọng duy nhất và được mã hóa trên thiết bị trước khi gửi.",
+    "AES-256-GCM bảo vệ nội dung; RSA-OAEP 2048-bit bảo vệ khóa AES dành cho người nhận.",
+    "Master Password mở khóa kho lưu trữ thông qua Argon2id: đây không phải là mật khẩu đăng nhập và không được gửi đến máy chủ.",
+    "Đối với người nhận bên ngoài, kho lưu trữ an toàn sử dụng một liên kết và một mã OTP riêng biệt; tiêu đề và nội dung thư vẫn được mã hóa.",
+    "Thư SMTP thông thường gửi đến hoặc gửi từ các nhà cung cấp khác không phải là E2EE: tiêu đề và một số siêu dữ liệu có thể vẫn đọc được."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "Tại sao tiêu đề Email cũng xứng đáng được bảo vệ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tiêu đề thoạt nhìn như một chi tiết nhỏ, nhưng nó thường tiết lộ sẵn nội dung: «hợp đồng đã ký», «kết quả khám bệnh», «báo giá bảo mật» hoặc «thay đổi thông tin ngân hàng» có thể làm lộ các mối quan hệ, ý định và hoạt động riêng tư. Việc chỉ bảo vệ phần nội dung sẽ khiến một phần nhạy cảm của thư bị phơi bày."
+        },
+        {
+          "type": "p",
+          "text": "Tại MailCripty, câu trả lời phụ thuộc vào lộ trình gửi thư. Trong các thư nội bộ được mã hóa, tiêu đề không được lưu trữ dưới dạng văn bản thuần có thể đọc được: nó nằm trong cùng một tải trọng được mã hóa với phần nội dung. Tuy nhiên, trong thư SMTP thông thường, tiêu đề là một tiêu đề thư và không thể được bảo vệ như một liên lạc E2EE giữa những người dùng MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Lộ trình",
+            "Tiêu đề",
+            "Nội dung",
+            "Những gì vẫn hiển thị"
+          ],
+          "rows": [
+            [
+              "Thư nội bộ được mã hóa",
+              "Được mã hóa cùng với nội dung",
+              "Được mã hóa trên thiết bị",
+              "Siêu dữ liệu kỹ thuật cần thiết cho việc gửi thư"
+            ],
+            [
+              "Kho lưu trữ an toàn cho người nhận bên ngoài",
+              "Được mã hóa bằng khóa bắt nguồn từ OTP",
+              "Được mã hóa riêng biệt bằng cùng một khóa",
+              "Liên kết, thời hạn hết hạn và dữ liệu kỹ thuật cần thiết"
+            ],
+            [
+              "Email SMTP thông thường",
+              "Tiêu đề có thể đọc được",
+              "Không phải E2EE",
+              "Tiêu đề và nội dung tùy thuộc vào lộ trình của thư"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Chuỗi mã hóa hoạt động như thế nào đối với các thư nội bộ được mã hóa?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Khi bạn viết thư cho một người dùng MailCripty khác, trình duyệt sẽ chuẩn bị một tải trọng chứa cả tiêu đề và nội dung. Quá trình mã hóa diễn ra trước khi tải trọng đó rời khỏi thiết bị: máy chủ nhận được một phong bì đã mã hóa, chứ không phải tiêu đề và nội dung mà nó có thể đọc được."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Trình duyệt tạo một khóa AES ngẫu nhiên cho thư.",
+            "AES-256-GCM mã hóa tải trọng bằng một vectơ khởi tạo ngẫu nhiên 12 byte và đồng thời xác minh tính toàn vẹn của dữ liệu.",
+            "Khóa AES được niêm phong bằng khóa công khai RSA-OAEP 2048-bit của người nhận, sử dụng SHA-256.",
+            "Dấu vân tay khóa của người nhận được liên kết với dữ liệu đã xác thực của phong bì: việc chuyển phong bì sang một khóa khác sẽ không thể mở được.",
+            "Người nhận sử dụng khóa riêng tư của họ để khôi phục khóa AES và giải mã tiêu đề cùng nội dung trên thiết bị của họ."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Do đó, AES và RSA đảm nhận các nhiệm vụ khác nhau. AES hiệu quả trong việc mã hóa nội dung; RSA-OAEP chuyển giao khóa đối xứng cho người nhận mà không làm lộ khóa riêng tư. Chúng không thay thế cho nhau: chúng hoạt động theo trình tự."
+        },
+        {
+          "type": "p",
+          "text": "Lớp bảo vệ này bao bọc nội dung bên trong phong bì. Địa chỉ, dấu thời gian, kích thước và các dữ liệu khác cần thiết để vận hành dịch vụ thư không tự động trở thành bí mật: chúng phải được đánh giá như các siêu dữ liệu riêng biệt."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Làm thế nào để đi từ Master Password đến khóa riêng tư?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Master Password không phải là mật khẩu bạn dùng để đăng nhập. Mật khẩu đăng nhập bảo vệ quyền truy cập tài khoản; Master Password bảo vệ dữ liệu mật mã dùng để mở kho lưu trữ. Sinh trắc học và Passkey có thể giúp việc truy cập ứng dụng dễ dàng hơn, nhưng chúng không thay thế Master Password."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty tạo lớp bảo vệ khóa bằng Argon2id sử dụng 64 MiB bộ nhớ, 3 lượt chạy và độ song song 1. Phép tính diễn ra trên thiết bị, trong một Web Worker khi khả dụng. Argon2id khiến việc đoán mật khẩu trở nên tốn kém vì mỗi lần thử đều đòi hỏi thời gian và bộ nhớ."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Master Password không được gửi đến máy chủ để xác minh.",
+            "Sau khi mở khóa, khóa riêng tư được trình duyệt sử dụng sẽ được cấu hình là không thể xuất: nó có thể giải mã, nhưng không thể sao chép thành tệp.",
+            "Recovery Kit phải được tạo và lưu trữ ngoại tuyến: nếu không có Master Password và một phương thức khôi phục khả dụng, nội dung được mã hóa có thể không thể phục hồi được."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Một khóa không thể xuất giúp giảm nguy cơ bị đánh cắp khóa, nhưng nó không làm cho một thiết bị đã bị xâm phạm trở nên an toàn. Nếu máy tính hoặc điện thoại bị nhiễm mã độc, phần mềm độc hại có thể theo dõi những gì bạn đọc hoặc gõ trong khi kho lưu trữ đang mở."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "Điều gì thay đổi đối với người nhận không sử dụng MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Đối với người nhận bên ngoài, không tự động có sẵn khóa công khai MailCripty để tạo phong bì nội bộ. Do đó, việc gửi thư mã hóa sẽ sử dụng một kho lưu trữ an toàn: thư được bảo vệ bằng một liên kết và một mã truy cập OTP được chia sẻ riêng biệt."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Trình duyệt tạo một mã thông báo liên kết, một mã OTP gồm 8 ký tự và một giá trị salt ngẫu nhiên.",
+            "Một khóa được tạo từ OTP và salt bằng cách sử dụng PBKDF2-HMAC-SHA-256 với 250.000 lần lặp.",
+            "Tiêu đề và nội dung được mã hóa bằng AES-256-GCM sử dụng khóa đó; máy chủ lưu trữ dữ liệu đã mã hóa và các dấu vân tay cần thiết cho việc xác minh.",
+            "Email thông báo chứa liên kết và thời hạn hết hạn, chứ không chứa tiêu đề thư được bảo vệ."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Mã OTP nên được chia sẻ qua một kênh khác với Email chứa liên kết. Người chỉ có liên kết sẽ không thể mở được nội dung; người chỉ có mã OTP sẽ không có đường dẫn đầy đủ đến nội dung đó. Kho lưu trữ an toàn có thời hạn hết hạn và không giống như một cuộc trò chuyện E2EE giữa hai tài khoản MailCripty."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Mã hóa đầu cuối kết thúc ở đâu?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Một Email SMTP thông thường gửi đến nhà cung cấp khác không thể trở thành mã hóa đầu cuối chỉ vì MailCripty xử lý nó cẩn thận. Khi gửi ra bên ngoài thông thường, tiêu đề và nội dung được chuyển đi như một Email truyền thống; đây là lý do ứng dụng yêu cầu xác nhận rõ ràng trước khi gửi thư không mã hóa."
+        },
+        {
+          "type": "p",
+          "text": "Điều tương tự cũng áp dụng cho thư từ bên ngoài nhận được mà không có E2EE. Các biện pháp bảo vệ được áp dụng trong quá trình lưu trữ có thể giảm thiểu nguy cơ bị lộ sau đó, nhưng chúng không xóa bỏ được hành trình mà thư đã đi qua hoặc biến SMTP thành mã hóa đầu cuối theo cách hồi tố."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Biện pháp bảo vệ",
+            "Tác dụng",
+            "Những gì không cam kết"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "Bảo vệ kết nối giữa hai điểm",
+              "Không làm cho nhà cung cấp mất khả năng đọc nội dung"
+            ],
+            [
+              "Mã hóa khi lưu trữ",
+              "Bảo vệ dữ liệu được lưu trữ",
+              "Không phải là E2EE nếu nhà cung cấp nắm giữ các khóa"
+            ],
+            [
+              "E2EE nội bộ",
+              "Giữ cho nội dung chỉ có thể đọc được bằng khóa của người dùng",
+              "Không tự động ẩn siêu dữ liệu hoặc bảo vệ thiết bị đã bị xâm phạm"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Do đó, việc tuyên bố «chúng tôi cũng mã hóa cả tiêu đề» chỉ chính xác khi lộ trình gửi thư được nêu rõ: trong thư nội bộ được mã hóa và kho lưu trữ an toàn thì có; trong thư SMTP thông thường thì không. Sự phân biệt này là một phần của bảo mật, chứ không phải là một ghi chú phụ."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Làm thế nào để bạn đánh giá một chuỗi mã hóa vượt ra ngoài những khẩu hiệu?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hãy luôn hỏi mỗi bước diễn ra ở đâu và dữ liệu nào vẫn khả dụng đối với nhà cung cấp. Một danh sách các thuật toán là chưa đủ: việc tạo khóa, lưu trữ, bảo vệ Master Password, người nhận và loại hình gửi thư đều rất quan trọng."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Kiến trúc bảo mật của MailCripty: các tham số và giới hạn E2EE"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Quyền riêng tư và mã hóa: so sánh giữa Đức và Thụy Sĩ"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MailCripty có thực sự mã hóa cả tiêu đề không?",
+      "a": "Có. Trong các thư nội bộ được mã hóa, tiêu đề được đưa vào tải trọng mã hóa cùng với nội dung. Trong kho lưu trữ an toàn cho người nhận bên ngoài, tiêu đề cũng được mã hóa bằng khóa bắt nguồn từ OTP. Tuy nhiên, trong Email SMTP thông thường, tiêu đề vẫn là một tiêu đề thư không có E2EE."
+    },
+    {
+      "q": "Tại sao MailCripty sử dụng kết hợp AES và RSA?",
+      "a": "AES-256-GCM mã hóa nội dung hiệu quả và xác minh tính toàn vẹn của nội dung; RSA-OAEP bảo vệ khóa AES dành cho người nhận. Thuật toán đầu tiên bảo vệ thư, thuật toán thứ hai bảo vệ quá trình chuyển giao khóa."
+    },
+    {
+      "q": "Máy chủ có thể đọc được tiêu đề và nội dung của một thư nội bộ không?",
+      "a": "Không thể khi thư sử dụng phong bì E2EE theo thiết kế: máy chủ chỉ nhận được dữ liệu đã mã hóa và không nắm giữ khóa riêng tư của người nhận. Siêu dữ liệu, thư thông thường gửi ra ngoài và tính bảo mật của thiết bị vẫn phải được đánh giá riêng biệt."
+    },
+    {
+      "q": "Sự khác biệt giữa Master Password và OTP là gì?",
+      "a": "Master Password bảo vệ kho lưu trữ và các khóa tài khoản. OTP là một mã riêng biệt để mở kho lưu trữ an toàn được chia sẻ với người nhận bên ngoài; nó không thay thế Master Password."
+    },
+    {
+      "q": "Nếu tôi mất Master Password, tôi có thể khôi phục các Email đã mã hóa không?",
+      "a": "Bạn không thể làm điều đó bằng cách yêu cầu bộ phận hỗ trợ: dịch vụ không thể khôi phục mật khẩu này. Bạn có thể mở lại kho lưu trữ bằng Recovery Kit được lưu giữ ngoại tuyến; nếu không có Master Password và một phương thức khôi phục khả dụng, nội dung được mã hóa có thể sẽ không thể truy cập được."
+    }
+  ],
+  "checklist": {
+    "title": "Danh sách kiểm tra: sáu bước kiểm tra cho một chuỗi mã hóa",
+    "items": [
+      "Kiểm tra xem tiêu đề và nội dung có được mã hóa cùng nhau hay chỉ có phần nội dung được bảo vệ.",
+      "Kiểm tra xem khóa AES được tạo ở đâu và ai nắm giữ khóa riêng tư RSA.",
+      "Yêu cầu cung cấp các tham số và vị trí thực hiện việc dẫn xuất khóa Master Password.",
+      "Phân biệt kho lưu trữ an toàn bằng OTP với thư SMTP thông thường.",
+      "Xem xét lại những siêu dữ liệu nào vẫn có thể đọc được và trong bao lâu.",
+      "Lưu giữ Recovery Kit ngoại tuyến và bảo vệ các thiết bị được dùng để đọc thư."
+    ]
+  }
+}

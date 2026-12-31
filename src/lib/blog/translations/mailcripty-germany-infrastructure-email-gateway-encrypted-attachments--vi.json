@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--vi",
+  "lang": "vi",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "MailCripty tại Đức: cổng email chiều đến và tệp đính kèm mã hóa tại Nuremberg",
+  "description": "Cổng MX thử nghiệm mới và bộ nhớ lưu trữ cho các tệp đính kèm mã hóa mới của chúng tôi đặt tại Nuremberg. Những điểm thay đổi, những gì vẫn đi qua Cloudflare, và lý do dịch vụ gửi đi vẫn là một dịch vụ riêng biệt.",
+  "date": "2026-12-23",
+  "dateLabel": "23 tháng 12 năm 2026",
+  "readMinutes": 6,
+  "takeaways": [
+    "mx1.mailcripty.com đã đi vào hoạt động tại Nuremberg: việc tiếp nhận đã được thử nghiệm trên tên miền phụ mxtest, chưa được di chuyển cho toàn bộ tên miền chính.",
+    "Các tệp đính kèm mã hóa mới được lưu trữ trong bộ chứa riêng tư của MailCripty tại Nuremberg; các tệp trước đó vẫn nằm trên đường dẫn lưu trữ cũ.",
+    "Tính đến ngày 23 tháng 12 năm 2026, các bản ghi MX của mailcripty.com vẫn trỏ về Cloudflare Email Routing: chúng tôi chưa công bố hoàn tất việc di chuyển.",
+    "Email gửi đi tới các nhà cung cấp bên ngoài vẫn sử dụng API email được quản lý của Lovable, tách biệt khỏi cổng chiều đến Hetzner.",
+    "TLS, mã hóa tệp đính kèm và mã hóa đầu cuối mang lại các mức độ bảo vệ khác nhau: email SMTP thông thường vẫn không phải là E2EE."
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "Hiện tại những gì đang hoạt động tại Đức?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Vào ngày 23 tháng 12 năm 2026, MailCripty bổ sung hai thành phần cụ thể vào cơ sở hạ tầng của mình: một cổng email chiều đến độc lập trên Hetzner Cloud và bộ nhớ lưu trữ cho các tệp đính kèm mã hóa mới trên Hetzner Object Storage. Cả hai đều đặt tại Nuremberg. Đây không phải là việc di chuyển toàn bộ máy chủ của MailCripty, cũng không phải là việc ra mắt máy chủ SMTP chiều gửi đi."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Thành phần",
+            "Trạng thái vào ngày 23 tháng 12",
+            "Phạm vi thay đổi"
+          ],
+          "rows": [
+            [
+              "Cổng mx1.mailcripty.com",
+              "Đã cài đặt; việc gửi thư thực tế đã thành công trên tên miền mxtest",
+              "Thử nghiệm tiếp nhận, không áp dụng cho chiều gửi đi"
+            ],
+            [
+              "Tệp đính kèm mã hóa mới",
+              "Bộ chứa mailcripty-vault riêng tư tại Nuremberg",
+              "Các tệp tải lên mới; không di chuyển các tệp cũ"
+            ],
+            [
+              "Bản ghi MX cho mailcripty.com",
+              "Vẫn là Cloudflare Email Routing",
+              "Việc di chuyển sang cổng độc lập vẫn đang chờ hoàn tất"
+            ],
+            [
+              "Email gửi đi",
+              "API email được quản lý của Lovable",
+              "Chưa chuyển sang VPS của Hetzner"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Một thử nghiệm thực tế đã xác nhận việc tiếp nhận qua TLS, sự chấp nhận từ API của MailCripty với phản hồi 200, và phản hồi xác nhận SMTP 250 gửi đến máy chủ gửi. Bộ nhớ lưu trữ đã được kiểm tra bằng cách tải lên, đọc và xóa một đối tượng thử nghiệm đã được mã hóa. Các kiểm tra này xác định những luồng xử lý đã được thử nghiệm: chúng không thay thế cho một cuộc kiểm toán độc lập hay việc xác minh mọi trường hợp sử dụng."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "Cổng chiều đến hoạt động như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Máy chủ gửi kết nối tới mx1.mailcripty.com. Cổng tiếp nhận thư MIME, thực hiện các bước kiểm tra xác thực SPF, DKIM và DMARC, sau đó chuyển thư qua HTTPS tới API chiều đến của MailCripty. Việc xác minh DMARC có thể từ chối thư theo chính sách của tên miền gửi; đây không phải là biện pháp bảo đảm tuyệt đối chống thư rác hoặc lừa đảo giả mạo."
+        },
+        {
+          "type": "p",
+          "text": "Cổng chỉ xác nhận việc gửi thư sau khi API báo cáo thành công. Nếu không thể kết nối tới API, cổng sẽ trả về lỗi tạm thời, cho phép máy chủ gửi thử lại. Cổng không duy trì hàng đợi thư trên đĩa cục bộ. Điều này giúp giảm việc lưu giữ nội dung cục bộ, nhưng không loại bỏ thực tế rằng email thông thường từ bên ngoài vẫn được xử lý dưới dạng văn bản thuần trong quá trình tiếp nhận."
+        },
+        {
+          "type": "p",
+          "text": "Nút đã cài đặt là cổng đầu tiên, chưa phải là một cặp máy chủ dự phòng. Một nút MX thứ hai, việc kiểm tra đường truyền dự phòng và thay đổi bản ghi MX chính là các bước riêng biệt cần hoàn thành trước khi tuyên bố hoàn tất việc di chuyển."
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "Bộ nhớ lưu trữ tệp đính kèm mới bảo vệ những gì?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Đối với các tệp đính kèm nội bộ, quá trình mã hóa AES-256-GCM diễn ra trên thiết bị trước khi tải lên. Máy chủ lưu trữ đối tượng đã mã hóa trong bộ chứa riêng tư tại Nuremberg; thông tin xác thực S3 vẫn nằm trên máy chủ và không được gửi về trình duyệt. Việc đọc dữ liệu phải thông qua các bước kiểm tra quyền truy cập của MailCripty: việc biết tên bộ chứa hoặc tham chiếu tệp không cấp quyền tải xuống."
+        },
+        {
+          "type": "p",
+          "text": "Các tệp đính kèm nhận từ người gửi SMTP bên ngoài đi theo một lộ trình khác: nội dung của chúng đến hệ thống tiếp nhận và được mã hóa tại đó bằng khóa công khai của người nhận trước khi lưu trữ. Đây là hình thức bảo vệ sau khi tiếp nhận, không phải là mã hóa đầu cuối từ thiết bị của người gửi."
+        },
+        {
+          "type": "p",
+          "text": "Các tệp đính kèm cũ hơn không được tự động di chuyển và vẫn có thể đọc được từ vị trí lưu trữ trước đó. Ngoài ra, không nên nhầm lẫn việc xóa thư vĩnh viễn với việc tự động dọn dẹp mọi đối tượng S3: vòng đời dọn dẹp đó vẫn cần được phát triển thêm. Chúng tôi không cam kết xóa ngay lập tức mọi tệp đã lưu trữ."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "TLS và E2EE có bảo vệ cùng một thứ không?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Không. TLS bảo vệ kết nối truyền tải khi được thương lượng; nó không làm cho thư trở nên không thể đọc được đối với các máy chủ tiếp nhận. Ngược lại, trong các trao đổi nội bộ của MailCripty, nội dung được mã hóa trên thiết bị của người gửi và giải mã trên thiết bị của người nhận. Việc đặt cổng tại Đức không thay đổi các ranh giới mật mã này."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Email SMTP chiều đến thông thường vẫn được gắn nhãn là không được mã hóa đầu cuối. Tiêu đề và nội dung văn bản thuần của thư được lưu trữ dưới dạng văn bản thuần trên đường dẫn này; mã HTML gốc, khi có thể giữ lại, và các tệp đính kèm nhận được sự bảo vệ riêng biệt.",
+            "Các địa chỉ cần thiết cho việc định tuyến, dấu thời gian và một số dữ liệu kỹ thuật vẫn hiển thị đối với các hệ thống liên quan. Việc thay đổi trung tâm dữ liệu tự nó không loại bỏ được siêu dữ liệu giao thức.",
+            "Email gửi đi không đi qua MX mới: nó vẫn sử dụng dịch vụ gửi thư được quản lý. Chúng tôi không quy định một vị trí tại Đức chưa được xác minh cho dịch vụ đó.",
+            "Việc có một cổng và một bộ chứa tại Đức không chứng minh rằng trang web, quá trình xác thực và mọi nhà cung cấp đều hoạt động độc quyền tại EU. Việc đặt hai thành phần tại đó không đồng nghĩa với chứng nhận GDPR cho toàn bộ nền tảng."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Làm thế nào để kiểm tra việc định tuyến mà không phụ thuộc vào khẩu hiệu?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Việc xác minh phải phân biệt giữa tên miền chính và tên miền thử nghiệm. Tính đến ngày 23 tháng 12 năm 2026, truy vấn MX cho mxtest.mailcripty.com trả về mx1.mailcripty.com với độ ưu tiên 10; truy vấn cho mailcripty.com vẫn trả về các nút route1, route2 và route3 của Cloudflare. Bản ghi A của mx1 và bản ghi PTR của địa chỉ IP cho phép kiểm tra sự tương ứng về tên của cổng."
+        },
+        {
+          "type": "p",
+          "text": "Các tiêu đề Received và Authentication-Results của thư có thể giúp tái hiện lộ trình của thư và các bước kiểm tra do máy chủ thêm chúng thực hiện. Không phải tiêu đề nào cũng đáng tin cậy: các tiêu đề do người gửi cung cấp có thể bị giả mạo. Việc xác minh TLS cũng đòi hỏi phải kiểm tra chứng chỉ và tên nút; bản thân các bản ghi MX không chứng minh được E2EE cũng như vị trí thực tế của mọi hệ thống liên quan."
+        },
+        {
+          "type": "p",
+          "text": "Bản cập nhật này bổ sung cho kiến trúc đã được mô tả vào ngày 18 tháng 12: Argon2id cho Master Password, khóa riêng tư không thể xuất sau khi mở khóa, và các thư nội bộ được liên kết với khóa của người nhận. Đây là các biện pháp bảo vệ bổ trợ, không phải là lý do để bỏ qua những giới hạn của email bên ngoài."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Kiến trúc bảo mật: các thông số đã công bố và giới hạn của E2EE"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "Quyền riêng tư của email: siêu dữ liệu và quyền tài phán"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "An toàn thông tin doanh nghiệp"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có phải tất cả email của MailCripty đã chuyển thẳng đến Hetzner chưa?",
+      "a": "Chưa. Cổng hiện đang hoạt động trên tên miền mxtest. Tính đến ngày 23 tháng 12 năm 2026, các bản ghi MX của tên miền chính mailcripty.com vẫn trỏ về Cloudflare Email Routing."
+    },
+    {
+      "q": "MailCripty có gửi email ra bên ngoài từ máy chủ tại Đức không?",
+      "a": "Không. mx1 là cổng chiều đến. Email gửi đi vẫn sử dụng API email được quản lý của Lovable."
+    },
+    {
+      "q": "Email nhận được từ Gmail có trở thành email được mã hóa đầu cuối không?",
+      "a": "Không. Việc tiếp nhận SMTP thông thường không phải là E2EE. Mã HTML gốc và các tệp đính kèm có thể được bảo vệ sau khi tiếp nhận, nhưng thư từ bên ngoài vẫn giữ nguyên trạng thái không phải E2EE."
+    },
+    {
+      "q": "Các tệp đính kèm hiện có đã được chuyển đến Nuremberg chưa?",
+      "a": "Chưa. Bộ nhớ lưu trữ mới chỉ áp dụng cho các tệp đính kèm mã hóa mới; các tệp trước đó vẫn có thể truy cập được qua đường dẫn cũ."
+    },
+    {
+      "q": "Liệu chỉ riêng trung tâm dữ liệu tại Đức có đảm bảo tuân thủ GDPR không?",
+      "a": "Không. Các vai trò, hợp đồng, mục đích, quyền truy cập, thời gian lưu giữ và mọi nhà cung cấp liên quan cũng cần được đánh giá. Vị trí của một cổng và một bộ chứa không chứng nhận cho toàn bộ dịch vụ."
+    }
+  ],
+  "checklist": {
+    "title": "Danh sách kiểm tra: xác minh bản cập nhật cơ sở hạ tầng",
+    "items": [
+      "Phân biệt việc tiếp nhận, gửi, ứng dụng web và bộ nhớ lưu trữ: chúng không phải là cùng một dịch vụ.",
+      "So sánh các bản ghi MX của tên miền chính với tên miền thử nghiệm.",
+      "Xác minh TLS và xác thực người gửi mà không nhầm lẫn chúng với E2EE.",
+      "Kiểm tra xem tệp nào là tệp mới và tệp nào vẫn nằm trong bộ nhớ lưu trữ cũ.",
+      "Tìm hiểu xem những bước nào vẫn đang chờ thực hiện: tính dự phòng, di chuyển MX và vòng đời xóa."
+    ]
+  }
+}

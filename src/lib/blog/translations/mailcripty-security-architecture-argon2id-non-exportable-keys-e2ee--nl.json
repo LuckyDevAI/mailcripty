@@ -1,0 +1,266 @@
+{
+  "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--nl",
+  "lang": "nl",
+  "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+  "author": "Luke Algers",
+  "title": "MailCripty-beveiligingsarchitectuur: Argon2id, niet-exporteerbare sleutels en end-to-end-versleuteling uitgelegd",
+  "description": "Hoe MailCripty het Master Password beschermt met Argon2id, de privésleutel niet-exporteerbaar houdt in de browser, elk bericht koppelt aan de sleutel van de ontvanger en trackingpixels blokkeert. Met gedeclareerde parameters en duidelijke vermelding van de beperkingen.",
+  "date": "2026-12-18",
+  "dateLabel": "18 december 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Het Master Password wordt beschermd met Argon2id: 64 MiB geheugen, 3 doorgangen, parallellisme 1, berekend op uw apparaat.",
+    "Na het ontgrendelen blijft de privésleutel in de browser als een niet-exporteerbare sleutel: deze kan worden gebruikt om te ontsleutelen, niet om te worden gekopieerd.",
+    "Elk nieuw intern bericht is gekoppeld aan de vingerafdruk van de sleutel van de ontvanger: een envelop die naar een andere sleutel wordt verplaatst, opent niet.",
+    "Externe afbeeldingen worden geblokkeerd voor elke nieuwe afzender, zodat trackingpixels niet kunnen bevestigen dat u een e-mail hebt geopend.",
+    "Gewone e-mail van en naar andere providers is niet end-to-end versleuteld en sommige metadata blijft leesbaar: dat zeggen we ronduit."
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Hoe beschermt MailCripty berichten in het kort?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tussen MailCripty-gebruikers wordt een bericht versleuteld in de browser van de afzender en opent het alleen in die van de ontvanger. De tekst wordt versleuteld met AES-256-GCM met behulp van een willekeurige sleutel die voor elk bericht verschilt; die sleutel wordt vervolgens verzegeld met de 2048-bits RSA-OAEP openbare sleutel van de ontvanger. Alleen het versleutelde resultaat bereikt de servers."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Element",
+            "Wat we gebruiken",
+            "Waar het gebeurt"
+          ],
+          "rows": [
+            [
+              "Interne tekst en bijlagen",
+              "AES-256-GCM, willekeurige sleutel per bericht, initialisatievector van 12 bytes",
+              "Op het apparaat"
+            ],
+            [
+              "Sleuteluitwisseling",
+              "2048-bits RSA-OAEP met SHA-256",
+              "Op het apparaat"
+            ],
+            [
+              "Bescherming van privésleutel",
+              "Argon2id (64 MiB, 3 doorgangen, parallellisme 1) + AES-256-GCM",
+              "Op het apparaat, in een afzonderlijk proces"
+            ],
+            [
+              "Sleutelidentiteit",
+              "SHA-256-vingerafdruk van de openbare sleutel (RFC 7638)",
+              "Op het apparaat"
+            ],
+            [
+              "Externe HTML-e-mails",
+              "Opschoning van code, geïsoleerd frame, afbeeldingen geblokkeerd",
+              "Op het apparaat"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Elke bewerking maakt gebruik van de Web Crypto API van de browser, de cryptografische functies die door de browser zelf worden geleverd, en niet van cryptografische code die door ons is geschreven."
+        }
+      ]
+    },
+    {
+      "id": "argon2id",
+      "title": "Waarom wordt het Master Password beschermd met Argon2id in plaats van PBKDF2?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Omdat Argon2id elke poging om het wachtwoord te raden kostbaar maakt in zowel tijd als geheugen. PBKDF2 vereist alleen rekenkracht, en een aanvaller kan pogingen vermenigvuldigen met grafische kaarten of speciale chips. Argon2id dwingt af dat er voor elke afzonderlijke poging 64 MiB aan geheugen wordt gereserveerd, waardoor veel pogingen tegelijkertijd veel duurder worden."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Gedeclareerde parameters: 64 MiB geheugen, 3 doorgangen, parallellisme 1, afgeleide sleutel van 32 bytes, een willekeurige salt van 16 bytes voor elke mailbox.",
+            "De berekening wordt uitgevoerd in een Web Worker, een proces dat gescheiden is van de pagina: de interface blijft responsief en de Worker wordt gesloten zodra deze klaar is.",
+            "De parameters worden opgeslagen bij de versleutelde gegevens en daaraan gekoppeld: als iemand ze verlaagt om een aanval eenvoudiger te maken, mislukt de ontgrendeling.",
+            "Waarden onder het door OWASP aanbevolen minimum (19 MiB) of buiten het bereik worden afgewezen voordat er iets begint."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Mailboxen die vóór deze update zijn aangemaakt, werden beschermd met PBKDF2-HMAC-SHA-256. U hoeft niets te doen: bij de eerste succesvolle ontgrendeling wordt de sleutel opnieuw verzegeld met Argon2id, en het oude formaat wordt pas vervangen na controle of het nieuwe correct opent."
+        },
+        {
+          "type": "p",
+          "text": "In onze tests op een computer duurt ontgrendelen minder dan een seconde. Op tragere smartphones kan het enkele seconden duren: dat is de beoogde prijs voor een bescherming die vooral aanvallers vertraagt."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Wat betekent een niet-exporteerbare privésleutel?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Het betekent dat de browser na het ontgrendelen de privésleutel bewaart en toestaat dat deze wordt gebruikt om te ontsleutelen, maar niemand de bytes ervan laat lezen. Zelfs de eigen code van de pagina kan deze nergens anders naartoe kopiëren."
+        },
+        {
+          "type": "p",
+          "text": "Dit beperkt de schade die een kwaadaardig script kan aanrichten: het kan de sleutel niet meenemen en het hele archief op zijn gemak ontsleutelen. Het is een risicovermindering, geen immuniteit: zolang de mailbox ontgrendeld is, kan vijandige code die op de pagina draait de browser nog steeds vragen om te ontsleutelen. Daarom vergrendelt de mailbox zichzelf na een paar uur en vraagt deze opnieuw om het Master Password."
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "title": "Hoe wordt een bericht gekoppeld aan de sleutel van de ontvanger?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Elk nieuw intern bericht bevat de vingerafdruk van de openbare sleutel waarvoor het bestemd is, en die vingerafdruk wordt opgenomen in de geauthenticeerde gegevens van AES-GCM. In de praktijk «weet» de versleuteling zelf voor welke sleutel deze is gemaakt: als de envelop wordt verplaatst, gekopieerd naar een andere sleutel of als de vingerafdruk wordt gewijzigd, mislukt de ontsleuteling in plaats van verkeerde inhoud terug te geven."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "De vingerafdruk is de SHA-256 van de openbare sleutel in canonieke vorm (RFC 7638), 64 hexadecimale tekens.",
+            "De database wijst ongeldige vingerafdrukken af en voorkomt, zodra een bericht is verzonden, wijzigingen aan de versleutelde inhoud en de vingerafdruk.",
+            "Berichten die al in het vorige formaat zijn opgeslagen, blijven leesbaar: er hoeft niets handmatig te worden herschreven."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Hoe worden trackingpixels en gevaarlijke inhoud in e-mails geblokkeerd?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Voor elke nieuwe afzender worden externe afbeeldingen niet gedownload. Een trackingpixel is een onzichtbare afbeelding die, wanneer deze wordt geladen, de afzender laat weten dat u de e-mail hebt geopend, wanneer, en vanaf welk netwerkadres: als deze nooit wordt gedownload, verraadt deze niets."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Boven de tekst staan twee schakelaars op één regel: «Afbeeldingen downloaden» en «Platte tekst / HTML».",
+            "Als u afbeeldingen inschakelt voor een afzender, wordt deze keuze opgeslagen in uw account en toegepast op latere e-mails van deze afzender; u kunt dit op elk gewenst moment intrekken.",
+            "De keuze is van toepassing op het exacte adres van de afzender, nooit op het hele domein.",
+            "De HTML-code wordt opgeschoond en getoond in een frame dat geïsoleerd is van de rest van de app: geen scripts, geen formulieren, geen externe stijlbladen of lettertypen."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Lokale vertaling van e-mails volgt dezelfde regels: het vervangt alleen de tekst en toont het resultaat in hetzelfde geïsoleerde frame."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Wat beschermt het account, behalve versleuteling?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Het inlogwachtwoord en het Master Password zijn gescheiden: met het eerste logt u in, het tweede opent de mailbox en verlaat het apparaat nooit.",
+            "Tweestapsverificatie beschermt, wanneer ingeschakeld, ook gegevens en bewerkingen, niet alleen het inlogscherm.",
+            "Biometrie en passkeys versnellen de toegang tot de app, maar vervangen het Master Password niet.",
+            "Locatie van het datacenter: standaard Europese Unie. Het selecteren van Globaal vereist het Master Password en een tweede expliciete bevestiging. Momenteel is dit een voorkeur: gegevens worden niet verplaatst.",
+            "De Recovery Kit is de enige manier om de mailbox opnieuw te openen als u het Master Password bent vergeten."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Wat wordt niet beschermd door end-to-end-versleuteling?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Een dienst die «end-to-end» vermeldt, moet ook aangeven waar die bescherming ophoudt. Dit zijn de reële beperkingen van vandaag."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspect",
+            "Situatie"
+          ],
+          "rows": [
+            [
+              "Gewone e-mail van en naar andere providers",
+              "Deze is niet end-to-end versleuteld: hij verplaatst zich zoals elke e-mail. De app labelt deze als «Niet versleuteld»."
+            ],
+            [
+              "Externe ontvangers",
+              "Gebruik voor vertrouwelijke inhoud versleutelde verzending met een beveiligde, vervallende link; onversleutelde verzending vraagt altijd om bevestiging."
+            ],
+            [
+              "Metadata",
+              "Afzender, ontvangers, datums en groottes zijn nodig om e-mail te bezorgen en zijn niet end-to-end versleuteld."
+            ],
+            [
+              "Web-app-code",
+              "Deze wordt bij elk bezoek vanaf de server geladen: de bescherming gaat ervan uit dat de server intact blijft. Dit is een beperking van alle cryptografie in de browser."
+            ],
+            [
+              "Gecompromitteerd apparaat",
+              "Malware op de computer ziet wat u ziet en typt: geen enkele versleuteling kan dat voorkomen."
+            ],
+            [
+              "Postkwantumcryptografie",
+              "Ingevoerd voor sleuteluitwisseling: in nieuwe berichten en chats tussen bijgewerkte accounts wordt RSA gekoppeld aan ML-KEM-768. Handtekeningen zijn nog niet postkwantum."
+            ],
+            [
+              "Onafhankelijke audit",
+              "We hebben er nog geen gepubliceerd. De cryptografische code kan worden ingezien op de pagina Code."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "Wat betekent zero-knowledge in de praktijk?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Het betekent dat wij niet beschikken over wat nodig is om uw versleutelde e-mail te lezen. Het Master Password wordt nooit verzonden, de privésleutel bereikt de servers alleen reeds versleuteld en er is geen achterdeurtje om deze te herstellen."
+        },
+        {
+          "type": "p",
+          "text": "Het gevolg moet duidelijk worden benoemd: als u zowel het Master Password als de Recovery Kit verliest, kunnen versleutelde e-mails niet meer worden hersteld, ook niet door ons. Het offline bewaren van de Kit op een veilige plek maakt net zozeer deel uit van de beveiliging als de versleuteling."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat is Argon2id?",
+      "a": "Het is een functie die een wachtwoord omzet in een encryptiesleutel terwijl opzettelijk tijd en geheugen worden verbruikt. Het won de Password Hashing Competition in 2015 en is gestandaardiseerd in RFC 9106. MailCripty gebruikt het met 64 MiB geheugen en 3 doorgangen."
+    },
+    {
+      "q": "Moet ik iets doen om over te stappen op Argon2id?",
+      "a": "Nee. Nieuwe mailboxen beginnen met Argon2id; bestaande mailboxen worden automatisch bijgewerkt bij de eerste succesvolle ontgrendeling met het Master Password."
+    },
+    {
+      "q": "Kan MailCripty mijn e-mails lezen?",
+      "a": "Niet de e-mails die end-to-end versleuteld zijn tussen MailCripty-gebruikers: de servers bevatten alleen cijfertekst en de sleutel om deze te openen blijft op uw apparaat. Gewone e-mail die met andere providers wordt uitgewisseld, is echter niet end-to-end versleuteld."
+    },
+    {
+      "q": "Als ik het Master Password vergeet, kan ik het dan herstellen?",
+      "a": "Nee. U kunt de mailbox alleen opnieuw openen met de Recovery Kit, die moet worden gedownload en offline moet worden bewaard. Zonder het Master Password en de Kit blijven versleutelde berichten voor iedereen onleesbaar."
+    },
+    {
+      "q": "Waarom kan ik de afbeeldingen in een e-mail niet zien?",
+      "a": "Omdat externe afbeeldingen worden geblokkeerd voor elke nieuwe afzender, om trackingpixels te voorkomen. De schakelaar «Afbeeldingen downloaden» toont ze, en de keuze blijft opgeslagen voor die afzender."
+    },
+    {
+      "q": "Beschermt een niet-exporteerbare sleutel mij tegen een virus op mijn computer?",
+      "a": "Nee. Het voorkomt dat een script de sleutel kopieert, maar een gecompromitteerd apparaat blijft een risico: houd het systeem en de browser up-to-date en vergrendel de mailbox wanneer u deze niet gebruikt."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: 7 vragen om te stellen aan een «veilige» e-mailprovider",
+    "items": [
+      "Welke functie beschermt het wachtwoord dat de gegevens opent, en met welke gedeclareerde parameters?",
+      "Kan de privésleutel vanuit de browser of app worden gekopieerd?",
+      "Wat blijft leesbaar op de servers: onderwerp, ontvangers, datums?",
+      "Wat gebeurt er als ik naar iemand bij een andere provider schrijf?",
+      "Worden externe afbeeldingen geblokkeerd totdat ik ze toesta?",
+      "Kan de provider mijn wachtwoord herstellen? Zo ja, dan kan deze ook mijn gegevens lezen.",
+      "Is de cryptografische code beschikbaar om in te zien, en is er een kanaal voor het melden van kwetsbaarheden?"
+    ]
+  }
+}
