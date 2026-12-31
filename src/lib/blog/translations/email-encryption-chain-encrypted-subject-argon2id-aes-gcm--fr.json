@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--fr",
+  "lang": "fr",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "La chaîne de chiffrement de MailCripty : pourquoi et comment nous chiffrons aussi l'objet de l'e-mail",
+  "description": "Du Master Password à la clé privée, d'AES-256-GCM à RSA-OAEP : comment MailCripty protège l'objet et le contenu, et où s'arrête le chiffrement de bout en bout.",
+  "date": "2027-01-16",
+  "dateLabel": "16 janvier 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Dans les messages internes chiffrés, l'objet et le corps sont combinés en une seule charge utile et chiffrés sur l'appareil avant l'envoi.",
+    "AES-256-GCM protège le contenu ; RSA-OAEP 2048 bits protège la clé AES destinée au destinataire.",
+    "Le Master Password déverrouille le coffre-fort grâce à Argon2id : il ne s'agit pas du mot de passe de connexion et il n'est pas envoyé au serveur.",
+    "Pour un destinataire externe, le coffre-fort sécurisé utilise un lien et un code OTP distinct ; l'objet et le corps restent chiffrés.",
+    "Les e-mails SMTP ordinaires vers ou depuis d'autres fournisseurs ne sont pas E2EE : l'objet et certaines métadonnées peuvent rester lisibles."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "Pourquoi l'objet de l'e-mail mérite-t-il lui aussi d'être protégé ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "L'objet ressemble à un détail mineur, mais il révèle souvent déjà le contenu : « contrat signé », « rapport médical », « offre confidentielle » ou « modification des coordonnées bancaires » peuvent exposer des relations, des intentions et des activités privées. Ne protéger que le corps laisserait exposée une partie sensible du message."
+        },
+        {
+          "type": "p",
+          "text": "Chez MailCripty, la réponse dépend du canal d'acheminement. Dans les messages internes chiffrés, l'objet n'est pas stocké sous forme de texte lisible distinct : il rejoint la même charge utile chiffrée que le corps. En revanche, dans un e-mail SMTP ordinaire, l'objet est un en-tête de message et ne peut pas être protégé comme une communication E2EE entre utilisateurs de MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Canal",
+            "Objet",
+            "Corps",
+            "Ce qui reste visible"
+          ],
+          "rows": [
+            [
+              "Message interne chiffré",
+              "Chiffré avec le contenu",
+              "Chiffré sur l'appareil",
+              "Métadonnées techniques nécessaires à la distribution"
+            ],
+            [
+              "Coffre-fort sécurisé pour destinataires externes",
+              "Chiffré avec une clé dérivée de l'OTP",
+              "Chiffré séparément avec la même clé",
+              "Lien, expiration et données techniques nécessaires"
+            ],
+            [
+              "E-mail SMTP ordinaire",
+              "En-tête lisible",
+              "Non E2EE",
+              "En-têtes et contenu selon le parcours du message"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Comment fonctionne la chaîne pour les messages internes chiffrés ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lorsque vous écrivez à un autre utilisateur de MailCripty, le navigateur prépare une charge utile contenant l'objet et le corps. Le chiffrement intervient avant que cette charge utile ne quitte l'appareil : le serveur reçoit une enveloppe chiffrée, et non un objet et un corps qu'il pourrait lire."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Le navigateur génère une clé AES aléatoire pour le message.",
+            "AES-256-GCM chiffre la charge utile avec un vecteur d'initialisation aléatoire de 12 octets et vérifie également l'intégrité des données.",
+            "La clé AES est scellée avec la clé publique RSA-OAEP 2048 bits du destinataire, à l'aide de SHA-256.",
+            "L'empreinte de la clé du destinataire est liée aux données authentifiées de l'enveloppe : la transférer vers une autre clé ne permet pas de l'ouvrir.",
+            "Le destinataire utilise sa clé privée pour récupérer la clé AES et déchiffrer l'objet et le corps sur son appareil."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "AES et RSA ont donc des rôles différents. AES est efficace pour chiffrer le contenu ; RSA-OAEP transmet la clé symétrique au destinataire sans exposer la clé privée. Il ne s'agit pas d'alternatives : ils fonctionnent en séquence."
+        },
+        {
+          "type": "p",
+          "text": "Cette protection couvre le contenu situé à l'intérieur de l'enveloppe. Les adresses, horodatages, tailles et autres données nécessaires au fonctionnement du service de messagerie ne deviennent pas automatiquement secrets : ils doivent être évalués comme des métadonnées distinctes."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Comment passe-t-on du Master Password à la clé privée ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le Master Password n'est pas le mot de passe que vous utilisez pour vous connecter. Le mot de passe de connexion protège l'accès au compte ; le Master Password protège le matériel cryptographique qui ouvre le coffre-fort. La biométrie et les Passkey peuvent faciliter l'accès à l'application, mais elles ne remplacent pas le Master Password."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty dérive la protection des clés avec Argon2id en utilisant 64 MiB de mémoire, 3 passes et un parallélisme de 1. Le calcul s'effectue sur l'appareil, dans un Web Worker lorsqu'il est disponible. Argon2id rend la recherche de mot de passe par force brute coûteuse car chaque tentative exige du temps et de la mémoire."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Le Master Password n'est pas envoyé au serveur pour vérification.",
+            "Après le déverrouillage, la clé privée utilisée par le navigateur est configurée comme non exportable : elle peut déchiffrer, mais ne peut pas être copiée sous forme de fichier.",
+            "Le Recovery Kit doit être généré et conservé hors ligne : sans le Master Password et une méthode de récupération utilisable, les contenus chiffrés peuvent devenir irrécupérables."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Une clé non exportable réduit le risque de vol de clé, mais elle ne rend pas sûr un appareil compromis. Si l'ordinateur ou le téléphone est infecté, un logiciel malveillant peut observer ce que vous lisez ou tapez pendant que le coffre-fort est ouvert."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "Qu'est-ce qui change pour un destinataire qui n'utilise pas MailCripty ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pour un destinataire externe, il n'existe pas automatiquement de clé publique MailCripty permettant de construire l'enveloppe interne. L'envoi chiffré s'appuie donc sur un coffre-fort sécurisé : le message est protégé par un lien et un code d'accès OTP à partager séparément."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Le navigateur génère un jeton de lien, un code OTP de 8 caractères et un sel aléatoire.",
+            "Une clé est dérivée de l'OTP et du sel à l'aide de PBKDF2-HMAC-SHA-256 avec 250 000 itérations.",
+            "L'objet et le corps sont chiffrés avec AES-256-GCM à l'aide de cette clé ; le serveur stocke les données chiffrées et les empreintes nécessaires à la vérification.",
+            "L'e-mail de notification contient le lien et la date d'expiration, et non l'objet du message protégé."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Le code doit être partagé via un canal différent de l'e-mail contenant le lien. Une personne ne disposant que du lien ne doit pas pouvoir ouvrir le contenu ; une personne ne disposant que du code n'a pas le chemin complet pour y accéder. Le coffre-fort sécurisé expire et n'équivaut pas à une conversation E2EE entre deux comptes MailCripty."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Où s'arrête le chiffrement de bout en bout ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Un e-mail SMTP ordinaire envoyé à un autre fournisseur ne devient pas chiffré de bout en bout simplement parce que MailCripty le traite avec soin. Lors d'un envoi externe ordinaire, l'objet et le corps sont remis comme un e-mail traditionnel ; c'est pourquoi l'application demande une confirmation explicite avant tout envoi non chiffré."
+        },
+        {
+          "type": "p",
+          "text": "Il en va de même pour un message externe reçu sans E2EE. Les protections appliquées pendant le stockage peuvent réduire l'exposition ultérieure, mais elles n'effacent pas le trajet que le message a déjà parcouru et ne transforment pas rétroactivement SMTP en chiffrement de bout en bout."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Protection",
+            "Ce qu'elle fait",
+            "Ce qu'elle ne promet pas"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "Protège une connexion entre deux points",
+              "Elle n'empêche pas le fournisseur de lire le contenu"
+            ],
+            [
+              "Chiffrement au repos",
+              "Protège les données stockées",
+              "Ce n'est pas du E2EE si le fournisseur détient les clés"
+            ],
+            [
+              "E2EE interne",
+              "Maintient le contenu lisible uniquement avec les clés des utilisateurs",
+              "Elle ne masque pas automatiquement les métadonnées ni ne protège contre les appareils compromis"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Affirmer « nous chiffrons aussi l'objet » n'est donc exact que lorsque le canal est précisé : oui pour les messages internes chiffrés et le coffre-fort sécurisé ; non pour les e-mails SMTP ordinaires. Cette distinction relève de la sécurité, ce n'est pas une simple note de bas de page."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Comment évaluer une chaîne de chiffrement au-delà des slogans ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Demandez-vous toujours où chaque étape se déroule et quelles données restent accessibles au fournisseur. Une liste d'algorithmes ne suffit pas : la génération des clés, leur stockage, la protection du Master Password, le destinataire et le mode de distribution ont tous leur importance."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Architecture de sécurité de MailCripty : paramètres et limites du E2EE"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Confidentialité et chiffrement : comparaison entre l'Allemagne et la Suisse"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MailCripty chiffre-t-il vraiment aussi l'objet ?",
+      "a": "Oui. Dans les messages internes chiffrés, l'objet est inclus dans la charge utile chiffrée avec le corps. Dans le coffre-fort sécurisé pour les destinataires externes, l'objet est également chiffré avec une clé dérivée de l'OTP. En revanche, dans un e-mail SMTP ordinaire, l'objet reste un en-tête non chiffré de bout en bout."
+    },
+    {
+      "q": "Pourquoi MailCripty utilise-t-il AES et RSA ensemble ?",
+      "a": "AES-256-GCM chiffre efficacement le contenu et vérifie son intégrité ; RSA-OAEP protège la clé AES pour le destinataire. Le premier protège le message, le second protège la transmission de la clé."
+    },
+    {
+      "q": "Le serveur peut-il lire l'objet et le corps d'un message interne ?",
+      "a": "Non lorsque le message utilise l'enveloppe E2EE prévue : le serveur reçoit des données chiffrées et ne détient pas la clé privée du destinataire. Les métadonnées, le courrier externe ordinaire et la sécurité des appareils doivent toujours être évalués séparément."
+    },
+    {
+      "q": "Quelle est la différence entre le Master Password et l'OTP ?",
+      "a": "Le Master Password protège le coffre-fort et les clés du compte. L'OTP est un code distinct servant à ouvrir un coffre-fort sécurisé partagé avec un destinataire externe ; il ne remplace pas le Master Password."
+    },
+    {
+      "q": "Si je perds mon Master Password, puis-je récupérer mes e-mails chiffrés ?",
+      "a": "Pas en vous adressant au support : le service ne peut pas le récupérer. Vous pouvez rouvrir le coffre-fort à l'aide du Recovery Kit conservé hors ligne ; sans le Master Password et sans méthode de récupération utilisable, les contenus chiffrés peuvent rester inaccessibles."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist : six vérifications pour une chaîne de chiffrement",
+    "items": [
+      "Vérifiez si l'objet et le corps sont chiffrés ensemble ou si seul le corps est protégé.",
+      "Vérifiez où la clé AES est créée et qui détient la clé privée RSA.",
+      "Renseignez-vous sur les paramètres et l'emplacement de la dérivation de clé du Master Password.",
+      "Distinguez le coffre-fort sécurisé avec OTP du courrier SMTP ordinaire.",
+      "Examinez quelles métadonnées restent lisibles et pendant combien de temps.",
+      "Conservez le Recovery Kit hors ligne et protégez les appareils utilisés pour lire vos e-mails."
+    ]
+  }
+}

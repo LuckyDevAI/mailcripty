@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--tr",
+  "lang": "tr",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "MailCripty'nin şifreleme zinciri: E-posta konusunu da neden ve nasıl şifreliyoruz",
+  "description": "Master Password'den özel anahtara, AES-256-GCM'den RSA-OAEP'ye: MailCripty konuyu ve içeriği nasıl korur ve uçtan uca şifreleme nerede sona erer.",
+  "date": "2027-01-16",
+  "dateLabel": "16 Ocak 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Şifreli dahili iletilerde konu ve gövde tek bir veri yükünde birleştirilir ve gönderilmeden önce cihazda şifrelenir.",
+    "AES-256-GCM içeriği korur; 2048 bit RSA-OAEP ise alıcı için tasarlanan AES anahtarını korur.",
+    "Master Password, kasayı Argon2id aracılığıyla açar: oturum açma parolası değildir ve sunucuya gönderilmez.",
+    "Dış alıcılar için güvenli kasa bir bağlantı ve ayrı bir OTP kodu kullanır; konu ve gövde şifreli kalır.",
+    "Diğer sağlayıcılara giden veya oralardan gelen sıradan SMTP postaları E2EE değildir: konu ve bazı meta veriler okunabilir kalabilir."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "E-posta konusu neden korunmayı hak ediyor?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Konu küçük bir ayrıntı gibi görünebilir, ancak çoğu zaman içeriği daha baştan ele verir: «imzalanmış sözleşme», «tıbbi rapor», «gizli teklif» veya «banka bilgileri değişikliği» gibi ifadeler ilişkileri, niyetleri ve özel etkinlikleri açığa çıkarabilir. Yalnızca gövdeyi korumak, iletinin hassas bir bölümünü korumasız bırakacaktır."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty'de yanıt iletim yoluna bağlıdır. Şifreli dahili iletilerde konu, ayrı bir okunabilir metin olarak saklanmaz: gövdeyle aynı şifrelenmiş veri yüküne dahil edilir. Ancak sıradan SMTP postalarında konu bir ileti üstbilgisidir ve MailCripty kullanıcıları arasındaki bir E2EE iletişimi gibi korunamaz."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Yol",
+            "Konu",
+            "Gövde",
+            "Görünür kalanlar"
+          ],
+          "rows": [
+            [
+              "Şifreli dahili ileti",
+              "İçerikle birlikte şifrelenmiş",
+              "Cihazda şifrelenmiş",
+              "İletim için gerekli teknik meta veriler"
+            ],
+            [
+              "Dış alıcılar için güvenli kasa",
+              "OTP'den türetilen bir anahtarla şifrelenmiş",
+              "Aynı anahtarla ayrı olarak şifrelenmiş",
+              "Bağlantı, geçerlilik süresi ve gerekli teknik veriler"
+            ],
+            [
+              "Sıradan SMTP E-postası",
+              "Okunabilir üstbilgi",
+              "E2EE değil",
+              "İleti yoluna göre üstbilgiler ve içerik"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Zincir, şifreli dahili iletiler için nasıl çalışır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Başka bir MailCripty kullanıcısına yazdığınızda, tarayıcı konuyu ve gövdeyi içeren bir veri yükü hazırlar. Şifreleme, bu veri yükü cihazdan ayrılmadan önce gerçekleşir: sunucu, okuyabileceği bir konu ve gövde değil, şifrelenmiş bir zarf alır."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Tarayıcı, ileti için rastgele bir AES anahtarı oluşturur.",
+            "AES-256-GCM, veri yükünü rastgele 12 baytlık bir başlatma vektörüyle şifreler ve ayrıca veri bütünlüğünü doğrular.",
+            "AES anahtarı, alıcının 2048 bit RSA-OAEP genel anahtarıyla, SHA-256 kullanılarak mühürlenir.",
+            "Alıcı anahtar parmak izi, zarfın kimliği doğrulanmış verilerine bağlanır: başka bir anahtara taşınması zarfın açılmasını sağlamaz.",
+            "Alıcı, AES anahtarını geri almak ve cihazında konuyu ve gövdeyi deşifre etmek için kendi özel anahtarını kullanır."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Bu nedenle AES ve RSA'nın farklı görevleri vardır. AES, içeriği şifrelemek için verimlidir; RSA-OAEP ise simetrik anahtarı özel anahtarı açığa çıkarmadan alıcıya ulaştırır. Birbirlerinin alternatifi değillerdir: sırayla birlikte çalışırlar."
+        },
+        {
+          "type": "p",
+          "text": "Bu koruma zarfın içindeki içeriği kapsar. E-posta hizmetini çalıştırmak için gereken adresler, zaman damgaları, boyutlar ve diğer veriler otomatik olarak gizli hale gelmez: bunların ayrı meta veriler olarak değerlendirilmesi gerekir."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Master Password'den özel anahtara nasıl ulaşılır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Master Password, oturum açmak için kullandığınız parola değildir. Oturum açma parolası hesap erişimini korur; Master Password ise kasayı açan kriptografik materyali korur. Biyometri ve Passkey uygulama erişimini kolaylaştırabilir, ancak Master Password'ün yerini almazlar."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty, anahtar korumasını 64 MiB bellek, 3 geçiş ve 1 paralellik kullanarak Argon2id ile türetir. Hesaplama cihaz üzerinde, uygun olduğunda bir Web Worker içinde gerçekleşir. Argon2id, her deneme zaman ve bellek gerektirdiğinden parola tahminini maliyetli hale getirir."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Master Password, doğrulama için sunucuya gönderilmez.",
+            "Kilit açıldıktan sonra, tarayıcı tarafından kullanılan özel anahtar dışa aktarılamaz olarak yapılandırılır: şifre çözebilir, ancak dosya olarak kopyalanamaz.",
+            "Recovery Kit oluşturulmalı ve çevrimdışı tutulmalıdır: Master Password ve kullanılabilir bir kurtarma yöntemi olmadan, şifrelenmiş içerik kurtarılamaz hale gelebilir."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Dışa aktarılamaz bir anahtar, anahtar hırsızlığı riskini azaltır, ancak güvenliği ihlal edilmiş bir cihazı güvenli kılmaz. Bilgisayara veya telefona kötü amaçlı yazılım bulaşmışsa, kasa açıkken okuduğunuz veya yazdığınız şeyleri izleyebilir."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "MailCripty kullanmayan bir alıcı için neler değişir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dış bir alıcı için, dahili zarfın oluşturulabileceği bir MailCripty genel anahtarı otomatik olarak bulunmaz. Bu nedenle şifreli gönderim güvenli bir kasa kullanır: ileti bir bağlantı ve ayrı olarak paylaşılacak bir OTP erişim kodu ile korunur."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Tarayıcı bir bağlantı belirteci, 8 karakterli bir OTP kodu ve rastgele bir tuz üretir.",
+            "OTP ve tuzdan, 250.000 yineleme ile PBKDF2-HMAC-SHA-256 kullanılarak bir anahtar türetilir.",
+            "Konu ve gövde, bu anahtar kullanılarak AES-256-GCM ile şifrelenir; sunucu şifrelenmiş verileri ve doğrulama için gereken parmak izlerini saklar.",
+            "Bildirim E-postası, korunan ileti konusunu değil, bağlantıyı ve geçerlilik süresini içerir."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Kod, bağlantıyı taşıyan E-postadan farklı bir kanal üzerinden paylaşılmalıdır. Yalnızca bağlantıya sahip olan biri içeriği açamamalıdır; yalnızca koda sahip olan biri ise içeriğe giden tam yola sahip değildir. Güvenli kasanın süresi dolar ve iki MailCripty hesabı arasındaki bir E2EE görüşmesiyle aynı şey değildir."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Uçtan uca şifreleme nerede sona erer?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Başka bir sağlayıcıya gönderilen sıradan bir SMTP E-postası, MailCripty onu dikkatli işliyor diye uçtan uca şifreli hale gelmez. Sıradan harici gönderimlerde konu ve gövde geleneksel bir E-posta olarak iletilir; uygulamanın şifrelenmemiş gönderimden önce açık onay istemesinin nedeni budur."
+        },
+        {
+          "type": "p",
+          "text": "Aynı durum, E2EE olmadan alınan harici bir ileti için de geçerlidir. Depolama sırasında uygulanan korumalar sonraki maruziyeti azaltabilir, ancak iletinin önceden katettiği yolu silmez veya SMTP'yi geriye dönük olarak uçtan uca şifrelemeye dönüştürmez."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Koruma",
+            "Ne yapar",
+            "Neyi taahhüt etmez"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "İki nokta arasındaki bağlantıyı korur",
+              "Sağlayıcının içeriği okumasını engellemez"
+            ],
+            [
+              "Bekleme sırasında şifreleme",
+              "Depolanan verileri korur",
+              "Anahtarlar sağlayıcıdaysa E2EE değildir"
+            ],
+            [
+              "Dahili E2EE",
+              "İçeriğin yalnızca kullanıcıların anahtarlarıyla okunabilir kalmasını sağlar",
+              "Meta verileri veya güvenliği ihlal edilmiş cihazları otomatik olarak gizlemez"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Bu nedenle «konuyu da şifreliyoruz» demek ancak yol belirtildiğinde doğrudur: şifreli dahili iletilerde ve güvenli kasada evet; sıradan SMTP postalarında hayır. Bu ayrım güvenliğin bir parçasıdır, önemsiz bir dipnot değildir."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Bir şifreleme zincirini sloganların ötesinde nasıl değerlendirmelisiniz?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Her adımın nerede gerçekleştiğini ve hangi verilerin sağlayıcı için erişilebilir kaldığını her zaman sorgulayın. Yalnızca bir algoritma listesi yeterli değildir: anahtar üretimi, depolama, Master Password koruması, alıcı ve iletim türü gibi unsurların hepsi önemlidir."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "MailCripty güvenlik mimarisi: parametreler ve E2EE sınırları"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Gizlilik ve şifreleme: Almanya ve İsviçre karşılaştırması"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MailCripty gerçekten konuyu da şifreliyor mu?",
+      "a": "Evet. Şifreli dahili iletilerde konu, gövde ile birlikte şifrelenmiş veri yüküne dahil edilir. Dış alıcılar için güvenli kasada konu, yine OTP'den türetilen bir anahtarla şifrelenir. Ancak sıradan SMTP E-postalarında konu E2EE olmayan bir üstbilgi olarak kalır."
+    },
+    {
+      "q": "MailCripty neden AES ve RSA'yı birlikte kullanıyor?",
+      "a": "AES-256-GCM içeriği verimli bir şekilde şifreler ve bütünlüğünü doğrular; RSA-OAEP ise alıcı için AES anahtarını korur. İlki iletiyi korur, ikincisi ise anahtarın iletimini korur."
+    },
+    {
+      "q": "Sunucu dahili bir iletinin konusunu ve gövdesini okuyabilir mi?",
+      "a": "İleti hedeflenen E2EE zarfını kullandığında hayır: sunucu şifrelenmiş verileri alır ve alıcının özel anahtarına sahip değildir. Meta veriler, sıradan harici postalar ve cihaz güvenliği yine de ayrı olarak değerlendirilmelidir."
+    },
+    {
+      "q": "Master Password ile OTP arasındaki fark nedir?",
+      "a": "Master Password kasayı ve hesap anahtarlarını korur. OTP ise harici bir alıcıyla paylaşılan güvenli bir kasayı açmak için kullanılan ayrı bir koddur; Master Password'ün yerini almaz."
+    },
+    {
+      "q": "Master Password'ümü kaybedersem şifreli E-postaları kurtarabilir miyim?",
+      "a": "Destek ekibinden talep ederek kurtaramazsınız: hizmet bunu kurtaramaz. Kasayı çevrimdışı tutulan Recovery Kit ile yeniden açabilirsiniz; Master Password ve kullanılabilir bir kurtarma yöntemi olmadan şifrelenmiş içerik erişilemez kalabilir."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: bir şifreleme zinciri için altı denetim",
+    "items": [
+      "Konu ve gövdenin birlikte mi şifrelendiğini yoksa yalnızca gövdenin mi korunduğunu kontrol edin.",
+      "AES anahtarının nerede oluşturulduğunu ve RSA özel anahtarını kimin tuttuğunu kontrol edin.",
+      "Master Password anahtar türetiminin parametrelerini ve konumunu sorun.",
+      "OTP güvenli kasasını sıradan SMTP postasından ayırt edin.",
+      "Hangi meta verilerin ne kadar süreyle okunabilir kaldığını inceleyin.",
+      "Recovery Kit'i çevrimdışı tutun ve posta okumak için kullanılan cihazları koruyun."
+    ]
+  }
+}

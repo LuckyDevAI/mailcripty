@@ -1,0 +1,238 @@
+{
+  "slug": "eu-ai-act-email-encryption-ai-training-2026--tr",
+  "lang": "tr",
+  "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+  "author": "Luke Algers",
+  "title": "AB Yapay Zekâ Yasası (2024/1689 Sayılı Yönetmelik): E-postanız için ne anlama geliyor ve uçtan uca şifreleme iletilerinizi yapay zekâ eğitiminden neden uzak tutar",
+  "description": "E-posta kullanıcıları için açıklanan AB Yapay Zekâ Yasası: risk seviyeleri, 2026 Digital Omnibus sonrası tarihler, Madde 50 şeffaflık yükümlülüğü ve MailCripty'nin yapay zekâyı nerede kullanıp nerede kullanmadığı.",
+  "date": "2026-12-04",
+  "dateLabel": "4 Aralık 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Yapay Zekâ Yasası ((AB) 2024/1689 Sayılı Yönetmelik) yapay zekâ sistemlerini riske göre sınıflandırır: yasaklı, yüksek riskli, şeffaflık yükümlülükleri, asgari risk.",
+    "Madde 50 şeffaflık kuralları 2 Ağustos 2026 tarihinden itibaren geçerlidir: insanlar bir yapay zekâ ile konuştuklarını bilmelidir.",
+    "2026 Digital Omnibus ((AB) 2026/1744 Sayılı Yönetmelik) yüksek riskli kuralları 2 Aralık 2027 ve 2 Ağustos 2028 tarihlerine erteledi.",
+    "Uçtan uca şifrelenmiş iletiler sunucuya zaten okunamaz halde ulaşır, bu nedenle kimse bunları analiz edemez veya üzerlerinde bir model eğitemez.",
+    "Ciddi bir sağlayıcı yapay zekâyı tam olarak nerede kullandığını belirtir. MailCripty bunu üç noktada kullanır ve bunları listeler."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "title": "Yapay Zekâ Yasası yalın bir dille nedir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Yapay Zekâ Yasası olarak bilinen (AB) 2024/1689 Sayılı Yönetmelik, Avrupa Birliği'nin yapay zekâya ilişkin kanunudur. Bir teknolojiyi doğrudan düzenlemez: bir yapay zekâ sisteminin ne amaçla kullanıldığını düzenler ve insanlar için risk arttıkça daha fazla güvence talep eder."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Risk seviyesi",
+            "Kapsamı",
+            "Kanunun gerektirdiği"
+          ],
+          "rows": [
+            [
+              "Kabul edilemez",
+              "Sosyal puanlama, manipülatif teknikler, bazı biyometrik kullanımlar, rıza dışı mahrem içerik üreten yapay zekâ",
+              "Yasaklı"
+            ],
+            [
+              "Yüksek",
+              "İstihdam, kredi, eğitim, temel hizmetler, kolluk kuvvetleri gibi alanlarda kullanılan yapay zekâ",
+              "Risk yönetimi, belgelendirme, insan gözetimi, tescil"
+            ],
+            [
+              "Şeffaflık",
+              "Sohbet robotları, yapay zekâ tarafından üretilen veya manipüle edilen içerik, deepfake",
+              "İnsanlara yapay zekâ veya yapay zekâ ürünü içerikle muhatap oldukları bildirilmelidir"
+            ],
+            [
+              "Asgari",
+              "Spam filtreleri, yazım denetleyiciler, çeviri araçları ve çoğu günlük yazılım",
+              "Özel bir yükümlülük yok"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "2026 Digital Omnibus sonrasında hangi tarihler önem taşıyor?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Yapay Zekâ Yasası 1 Ağustos 2024 tarihinde yürürlüğe girdi ve aşamalı olarak uygulanmaktadır. Temmuz 2026'da yapay zekâya ilişkin Digital Omnibus ((AB) 2026/1744 Sayılı Yönetmelik) takvimin bir kısmını değiştirdi; EUR-Lex üzerindeki konsolide metin 27 Temmuz 2026 tarihlidir."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Tarih",
+            "Uygulanan düzenleme"
+          ],
+          "rows": [
+            [
+              "1 Ağustos 2024",
+              "Yönetmelik yürürlüğe girer"
+            ],
+            [
+              "2 Şubat 2025",
+              "Yasaklanan uygulamalar ve tanımlar"
+            ],
+            [
+              "2 Ağustos 2025",
+              "Genel amaçlı yapay zekâ modelleri için yönetişim ve yükümlülükler"
+            ],
+            [
+              "2 Ağustos 2026",
+              "Madde 50 şeffaflık kuralları; yaptırımlar başlar"
+            ],
+            [
+              "2 Aralık 2026",
+              "Piyasada halihazırda bulunan sistemlerde yapay zekâ ürünü içeriğin işaretlenmesine ilişkin ek sürenin sonu"
+            ],
+            [
+              "2 Aralık 2027",
+              "Ek III'te listelenen yüksek riskli sistemler"
+            ],
+            [
+              "2 Ağustos 2028",
+              "Düzenlemeye tabi ürünlere entegre edilmiş yüksek riskli yapay zekâ (Ek I)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "Yapay zekânın e-posta ile ne ilgisi var?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bir e-posta kutusu, bir kişinin sahip olduğu en zengin kişisel veri koleksiyonlarından biridir: sözleşmeler, faturalar, sağlık raporları, özel yazışmalar. Depolanan e-postaları okuyabilen bir sağlayıcı, bunları otomatik olarak da analiz edebilir: sınıflandırmak, yanıt önermek, reklam profilleri oluşturmak veya kendi modellerini geliştirmek için."
+        },
+        {
+          "type": "p",
+          "text": "Yapay Zekâ Yasası bu kullanımları genel olarak yasaklamaz. Şeffaflık ve genel amaçlı modeller için eğitimde kullanılan içeriğin kamuya açık bir özetini şart koşar. Kişisel verilerinizin kullanımına itiraz etme hakkı esas olarak halen GDPR kaynaklıdır. Dolayısıyla kullanıcı için pratik soru tekniktir: Sağlayıcım iletilerimi hiç okuyabiliyor mu?"
+        }
+      ]
+    },
+    {
+      "id": "e2ee",
+      "title": "Cihaz üzerinde şifreleme yanıtı neden değiştirir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty kullanıcıları arasında her ileti, gönderenin cihazında AES-256-GCM ile şifrelenir ve oturum anahtarı alıcının RSA-OAEP 2048 genel anahtarı ile sarılır. Sunucu yalnızca şifreli metin alır. Okunamayan bir içerik; bizim tarafımızdan veya veritabanının bir kopyasını elde eden herhangi biri tarafından analiz edilemez, özetlenemez ya da bir modeli eğitmek için kullanılamaz."
+        },
+        {
+          "type": "p",
+          "text": "Açıkça belirttiğimiz tek bir sınır vardır. Gmail veya Outlook gibi diğer sağlayıcılardan gelen normal e-postalar uçtan uca şifrelenmez, çünkü gönderen bizim anahtarlarımızı kullanmaz. Bu tür e-postalar, diğer tüm hizmetlerde olduğu gibi teslim anında okunabilirdir."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Soru",
+            "Geleneksel e-posta",
+            "MailCripty kullanıcıları arasında uçtan uca şifrelenmiş e-posta"
+          ],
+          "rows": [
+            [
+              "Sağlayıcı depolanan iletileri okuyabilir mi?",
+              "Evet",
+              "Hayır"
+            ],
+            [
+              "İçerik sunucuda otomatik olarak analiz edilebilir mi?",
+              "Evet",
+              "Hayır"
+            ],
+            [
+              "İçerik reklamcılığı veya model eğitimini besleyebilir mi?",
+              "Teknik olarak evet; sağlayıcının politikasına bağlıdır",
+              "Teknik olarak hayır"
+            ],
+            [
+              "Sizi ne korur?",
+              "Hizmet şartlarındaki bir taahhüt",
+              "Matematik ve buna ek olarak hizmet şartları"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "title": "MailCripty yapay zekâyı gerçekte nerede kullanıyor?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Şeffaflık, daha az konforlu olanlar da dahil olmak üzere her vakayı tek tek belirtmek anlamına gelir. MailCripty otomatik yapay zekâ sistemlerini üç yerde kullanır."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "E-postaların çevirisi: tek seferlik indirilen bir modelle cihazınızda çalışır. Metin hiçbir hizmete gönderilmez.",
+            "Destek asistanı: sitedeki yardım penceresine bir insan değil, bir yapay zekâ sistemi yanıt verir. Yalnızca o pencereye yazdığınız içeriği alır, posta kutunuzu asla görmez.",
+            "Spam filtresi: dışarıdan gelen normal e-postalar, yalnızca spam olup olmadığına karar vermek amacıyla yapay zekâ modelleri de dahil olmak üzere otomatik olarak denetlenir. Yaptığınız «spam» ve «spam değil» bildirimleri, filtreye benzer kampanyaları tanımayı öğretir. Uçtan uca şifrelenmiş iletiler analiz edilemez."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Her üçü de Yapay Zekâ Yasası'nın asgari risk veya şeffaflık katmanlarına girer. Aynı liste /trasparenza sayfasında da yayımlanmaktadır."
+        }
+      ]
+    },
+    {
+      "id": "not",
+      "title": "MailCripty ne yapmaz?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "E-postalarınızı, eklerinizi, kişilerinizi veya sohbetlerinizi genel amaçlı yapay zekâ modellerini eğitmek için kullanmayız.",
+            "İçerikten reklam profilleri oluşturmayız ve verileri satmayız.",
+            "Biyometrik tanıma, duygu tanıma veya kişileri puanlama yöntemlerini kullanmayız.",
+            "Kullanıcılar üzerinde hukuki sonuçlar doğuran otomatik kararlar almayız."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Yapay Zekâ Yasası e-postalar üzerinde yapay zekâ eğitilmesini yasaklar mı?",
+      "a": "Hayır. Yapay Zekâ Yasası şeffaflık ve belgelendirme gerektirir; buna genel amaçlı modeller için eğitim içeriğinin kamuya açık bir özeti de dahildir. Kişisel verilerinizin kullanılıp kullanılamayacağı esas olarak GDPR tarafından belirlenir. Uçtan uca şifreleme, sağlayıcı iletileri okuyamadığı için şifrelenmiş iletiler açısından bu soruyu geçersiz kılar."
+    },
+    {
+      "q": "MailCripty e-postalarımı yapay zekâ modellerini eğitmek için kullanır mı?",
+      "a": "Hayır. MailCripty kullanıcıları arasındaki iletiler cihaz üzerinde şifrelenir ve bizim için okunamaz durumdadır. Gelen normal e-postalar spam filtresi tarafından yalnızca spam tespiti amacıyla denetlenir ve spam bildirimleriniz bu filtreyi geliştirir; hiçbir içerik genel amaçlı modelleri eğitmek veya reklamcılık için kullanılmaz."
+    },
+    {
+      "q": "Destek asistanı bir yapay zekâ mı?",
+      "a": "Evet. Destek penceresi bir yapay zekâ sistemi tarafından yanıtlanır ve yalnızca oraya yazdığınız metni alır. Bir insandan yanıt almak için info@mailcripty.com adresine yazın veya iletişim formunu kullanın: 24 saat içinde yanıt veriyoruz."
+    },
+    {
+      "q": "Çevirici metnimi harici sunuculara gönderir mi?",
+      "a": "Hayır. Çeviri, tek seferlik indirilen yerel bir modelle cihazınızda çalışır."
+    },
+    {
+      "q": "Yapay Zekâ Yasası GDPR'ın yerine mi geçiyor?",
+      "a": "Hayır. Birlikte uygulanırlar: GDPR kişisel verileri korur, Yapay Zekâ Yasası ise yapay zekâ sistemlerini risklerine göre düzenler."
+    },
+    {
+      "q": "Şeffaflık kuralları ne zaman uygulanmaya başlandı?",
+      "a": "Madde 50, 2 Ağustos 2026 tarihinden bu yana uygulanmaktadır. 2026 Digital Omnibus, yüksek riskli sistemlere ilişkin kuralları 2 Aralık 2027 (Ek III) ve 2 Ağustos 2028 (düzenlemeye tabi ürünler) tarihlerine ertelemiştir."
+    }
+  ],
+  "checklist": {
+    "title": "E-posta sağlayıcınıza yapay zekâ hakkında sorulacak 5 soru",
+    "items": [
+      "Depolanan iletilerimi okuyabiliyor musunuz, yoksa iletilerim cihazımda şifreleniyor mu?",
+      "Hangi otomatik veya yapay zekâ sistemleri e-postalarımı hangi amaçla analiz ediyor?",
+      "Herhangi bir içerik modelleri eğitmek veya reklam profilleri oluşturmak için kullanılıyor mu?",
+      "Asistanınız bir yapay zekâ mı ve hangi verileri alıyor?",
+      "Bu bilgiler kamuya açık ve tarih içeren bir sayfada nerede yazılı?"
+    ]
+  }
+}

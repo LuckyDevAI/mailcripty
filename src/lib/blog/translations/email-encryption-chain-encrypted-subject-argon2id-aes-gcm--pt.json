@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--pt",
+  "lang": "pt",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "A cadeia de cifragem do MailCripty: por que e como ciframos também o assunto do e-mail",
+  "description": "Da Master Password à chave privada, do AES-256-GCM ao RSA-OAEP: como o MailCripty protege o assunto e o conteúdo, e onde termina a cifragem de ponta a ponta.",
+  "date": "2027-01-16",
+  "dateLabel": "16 de janeiro de 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Nas mensagens internas cifradas, o assunto e o corpo são combinados num único payload e cifrados no dispositivo antes do envio.",
+    "O AES-256-GCM protege o conteúdo; o RSA-OAEP de 2048 bits protege a chave AES destinada ao destinatário.",
+    "A Master Password desbloqueia o cofre através do Argon2id: não é a palavra-passe de início de sessão e não é enviada para o servidor.",
+    "Para um destinatário externo, o cofre seguro utiliza uma ligação e um código OTP separado; o assunto e o corpo permanecem cifrados.",
+    "O correio SMTP comum de ou para outros fornecedores não é E2EE: o assunto e alguns metadados podem permanecer legíveis."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "Por que razão o assunto do e-mail também merece proteção?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O assunto parece um pequeno detalhe, mas muitas vezes já revela o conteúdo: «contrato assinado», «relatório médico», «proposta confidencial» ou «alteração de dados bancários» podem expor relações, intenções e atividades privadas. Proteger apenas o corpo deixaria uma parte sensível da mensagem exposta."
+        },
+        {
+          "type": "p",
+          "text": "No MailCripty a resposta depende do percurso de entrega. Nas mensagens internas cifradas, o assunto não é guardado como texto legível separado: entra no mesmo payload cifrado que o corpo. No correio SMTP comum, no entanto, o assunto é um cabeçalho de mensagem e não pode ser protegido como uma comunicação E2EE entre utilizadores do MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Percurso",
+            "Assunto",
+            "Corpo",
+            "O que permanece visível"
+          ],
+          "rows": [
+            [
+              "Mensagem interna cifrada",
+              "Cifrado com o conteúdo",
+              "Cifrado no dispositivo",
+              "Metadados técnicos necessários para a entrega"
+            ],
+            [
+              "Cofre seguro para destinatários externos",
+              "Cifrado com uma chave derivada do OTP",
+              "Cifrado separadamente com a mesma chave",
+              "Ligação, validade e dados técnicos necessários"
+            ],
+            [
+              "E-mail SMTP comum",
+              "Cabeçalho legível",
+              "Não E2EE",
+              "Cabeçalhos e conteúdo de acordo com o percurso da mensagem"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Como funciona a cadeia para mensagens internas cifradas?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Quando escreve para outro utilizador do MailCripty, o navegador prepara um payload que contém o assunto e o corpo. A cifragem acontece antes de esse payload sair do dispositivo: o servidor recebe um envelope cifrado, e não um assunto e corpo que possa ler."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "O navegador gera uma chave AES aleatória para a mensagem.",
+            "O AES-256-GCM cifra o payload com um vetor de inicialização aleatório de 12 bytes e também verifica a integridade dos dados.",
+            "A chave AES é selada com a chave pública RSA-OAEP de 2048 bits do destinatário, utilizando SHA-256.",
+            "A impressão digital da chave do destinatário é vinculada aos dados autenticados do envelope: transferi-lo para outra chave não permite a sua abertura.",
+            "O destinatário utiliza a sua chave privada para recuperar a chave AES e decifrar o assunto e o corpo no seu dispositivo."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "O AES e o RSA têm, portanto, funções diferentes. O AES é eficiente para cifrar conteúdo; o RSA-OAEP entrega a chave simétrica ao destinatário sem expor a chave privada. Não são alternativas: funcionam em sequência."
+        },
+        {
+          "type": "p",
+          "text": "Esta proteção abrange o conteúdo dentro do envelope. Endereços, registos de data e hora, tamanhos e outros dados necessários para operar o serviço de correio não se tornam automaticamente secretos: devem ser avaliados como metadados separados."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Como se passa da Master Password para a chave privada?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A Master Password não é a palavra-passe que utiliza para iniciar sessão. A palavra-passe de início de sessão protege o acesso à conta; a Master Password protege o material criptográfico que abre o cofre. A biometria e as passkeys podem facilitar o acesso à aplicação, mas não substituem a Master Password."
+        },
+        {
+          "type": "p",
+          "text": "O MailCripty deriva a proteção da chave com Argon2id utilizando 64 MiB de memória, 3 passagens e paralelismo 1. O cálculo ocorre no dispositivo, num Web Worker quando disponível. O Argon2id torna a adivinhação de palavras-passe dispendiosa porque cada tentativa exige tempo e memória."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "A Master Password não é enviada para o servidor para verificação.",
+            "Após o desbloqueio, a chave privada utilizada pelo navegador é configurada como não exportável: pode decifrar, mas não pode ser copiada como um ficheiro.",
+            "O Recovery Kit deve ser gerado e mantido offline: sem a Master Password e um método de recuperação utilizável, o conteúdo cifrado pode tornar-se irrecuperável."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Uma chave não exportável reduz o risco de roubo de chaves, mas não torna seguro um dispositivo comprometido. Se o computador ou telemóvel estiver infetado, um malware pode observar o que lê ou escreve enquanto o cofre estiver aberto."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "O que muda para um destinatário que não utiliza o MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Para um destinatário externo não existe automaticamente uma chave pública do MailCripty com a qual construir o envelope interno. O envio cifrado utiliza, portanto, um cofre seguro: a mensagem é protegida com uma ligação e um código de acesso OTP para partilhar separadamente."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "O navegador gera um token de ligação, um código OTP de 8 carateres e um salt aleatório.",
+            "Uma chave é derivada do OTP e do salt utilizando PBKDF2-HMAC-SHA-256 com 250.000 iterações.",
+            "O assunto e o corpo são cifrados com AES-256-GCM utilizando essa chave; o servidor armazena os dados cifrados e as impressões digitais necessárias para a verificação.",
+            "O e-mail de notificação contém a ligação e o prazo de validade, não o assunto da mensagem protegida."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "O código deve ser partilhado através de um canal diferente do e-mail que transporta a ligação. Alguém que tenha apenas a ligação não deve conseguir abrir o conteúdo; alguém que tenha apenas o código não tem o caminho completo para ele. O cofre seguro expira e não é o mesmo que uma conversa E2EE entre duas contas do MailCripty."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Onde termina a cifragem de ponta a ponta?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Um e-mail SMTP comum para outro fornecedor não se torna cifrado de ponta a ponta pelo facto de o MailCripty o tratar com cuidado. No envio externo comum, o assunto e o corpo são entregues como um e-mail tradicional; é por isso que a aplicação solicita uma confirmação explícita antes do envio não cifrado."
+        },
+        {
+          "type": "p",
+          "text": "O mesmo se aplica a uma mensagem externa recebida sem E2EE. As proteções aplicadas durante o armazenamento podem reduzir a exposição subsequente, mas não apagam o trajeto que a mensagem já percorreu nem transformam retroativamente o SMTP em cifragem de ponta a ponta."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Proteção",
+            "O que faz",
+            "O que não promete"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "Protege uma ligação entre dois pontos",
+              "Não impede que o fornecedor leia o conteúdo"
+            ],
+            [
+              "Cifragem em repouso",
+              "Protege os dados armazenados",
+              "Não é E2EE se o fornecedor detiver as chaves"
+            ],
+            [
+              "E2EE interno",
+              "Mantém o conteúdo legível apenas com as chaves dos utilizadores",
+              "Não oculta automaticamente metadados nem protege dispositivos comprometidos"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Dizer «ciframos também o assunto» só é, portanto, exato quando o percurso é especificado: nas mensagens internas cifradas e no cofre seguro, sim; no correio SMTP comum, não. Esta distinção faz parte da segurança, não é uma nota de rodapé."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Como deve avaliar uma cadeia de cifragem para além dos slogans?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pergunte sempre onde ocorre cada etapa e que dados permanecem disponíveis para o fornecedor. Uma lista de algoritmos não é suficiente: a geração de chaves, o armazenamento, a proteção da Master Password, o destinatário e o tipo de entrega são todos importantes."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Arquitetura de segurança do MailCripty: parâmetros e limites de E2EE"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Privacidade e cifragem: Alemanha e Suíça em comparação"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O MailCripty cifra realmente também o assunto?",
+      "a": "Sim. Nas mensagens internas cifradas, o assunto é incluído no payload cifrado juntamente com o corpo. No cofre seguro para destinatários externos, o assunto também é cifrado com uma chave derivada do OTP. No entanto, no e-mail SMTP comum, o assunto continua a ser um cabeçalho não E2EE."
+    },
+    {
+      "q": "Por que razão o MailCripty utiliza AES e RSA em conjunto?",
+      "a": "O AES-256-GCM cifra eficientemente o conteúdo e verifica a sua integridade; o RSA-OAEP protege a chave AES para o destinatário. O primeiro protege a mensagem, o segundo protege a entrega da chave."
+    },
+    {
+      "q": "O servidor pode ler o assunto e o corpo de uma mensagem interna?",
+      "a": "Não quando a mensagem utiliza o envelope E2EE previsto: o servidor recebe dados cifrados e não detém a chave privada do destinatário. Os metadados, o correio externo comum e a segurança do dispositivo ainda devem ser avaliados separadamente."
+    },
+    {
+      "q": "Qual é a diferença entre a Master Password e o OTP?",
+      "a": "A Master Password protege o cofre e as chaves da conta. O OTP é um código separado para abrir um cofre seguro partilhado com um destinatário externo; não substitui a Master Password."
+    },
+    {
+      "q": "Se eu perder a minha Master Password, posso recuperar os e-mails cifrados?",
+      "a": "Não através de um pedido ao suporte: o serviço não a pode recuperar. Pode reabrir o cofre com o Recovery Kit mantido offline; sem a Master Password e um método de recuperação utilizável, o conteúdo cifrado pode permanecer inacessível."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificação: seis verificações para uma cadeia de cifragem",
+    "items": [
+      "Verifique se o assunto e o corpo são cifrados em conjunto ou se apenas o corpo está protegido.",
+      "Verifique onde a chave AES é criada e quem detém a chave privada RSA.",
+      "Peça os parâmetros e o local da derivação de chaves da Master Password.",
+      "Distinga o cofre seguro com OTP do correio SMTP comum.",
+      "Analise quais os metadados que permanecem legíveis e durante quanto tempo.",
+      "Mantenha o Recovery Kit offline e proteja os dispositivos utilizados para ler o correio."
+    ]
+  }
+}

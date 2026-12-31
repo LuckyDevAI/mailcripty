@@ -1,0 +1,240 @@
+{
+  "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--id",
+  "lang": "id",
+  "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+  "author": "Luke Algers",
+  "title": "Privasi dan enkripsi: Perbandingan Jerman dan Swiss untuk perlindungan email",
+  "description": "GDPR Jerman atau undang-undang perlindungan data federal Swiss? Bantuan hukum, metadata, kewajiban enkripsi, dan alasan mengapa enkripsi zero-knowledge melindungi melampaui geografi server.",
+  "date": "2027-01-07",
+  "dateLabel": "7 Januari 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Jerman menerapkan GDPR bersama dengan BDSG federal; Swiss menerapkan Federal Act on Data Protection (FADP) miliknya sendiri, yang versi revisinya mulai berlaku pada tahun 2023.",
+    "Permintaan otoritas mengikuti prosedur yang berbeda: kerja sama Eropa menggunakan instrumen bersama, sementara permintaan yang melibatkan Swiss mungkin memerlukan bantuan hukum timbal balik dan peninjauan berdasarkan hukum Swiss.",
+    "Tidak ada yurisdiksi yang secara otomatis membuat layanan kebal dari permintaan yang sah menurut hukum; ciphertext, metadata, dan informasi akun juga dapat dikenakan kewajiban pengungkapan.",
+    "Enkripsi end-to-end tidak menghapus metadata dan tidak mengubah email SMTP eksternal biasa menjadi komunikasi E2EE.",
+    "Perlindungan terkuat menggabungkan yurisdiksi, minimisasi data, dan kunci enkripsi yang tidak dimiliki oleh penyedia layanan."
+  ],
+  "sections": [
+    {
+      "id": "framework",
+      "title": "Apakah Jerman dan Swiss menerapkan aturan privasi yang sama?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tidak. Kedua negara memperlakukan perlindungan data pribadi dengan serius, namun menggunakan kerangka hukum yang berbeda. Jerman adalah negara anggota Uni Eropa: General Data Protection Regulation (GDPR), Undang-Undang Perlindungan Data Federal Jerman (BDSG), serta aturan sektoral nasional dan Eropa yang berlaku diterapkan. Swiss berada di luar Uni Eropa dan menerapkan Federal Act on Data Protection (FADP), yang versi revisinya mulai berlaku pada 1 September 2023."
+        },
+        {
+          "type": "p",
+          "text": "Kesimpulan praktisnya bukanlah bahwa satu sistem selalu lebih aman. Otoritas yang berwenang, instrumen kerja sama, sanksi, dan beberapa prosedur berbeda. Oleh karena itu, mengevaluasi layanan email memerlukan penilaian terhadap penyedia secara keseluruhan: pendirian hukum, pusat data, subprosesor, retensi log, dan kemampuan teknis untuk mengakses konten."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspek",
+            "Jerman",
+            "Swiss"
+          ],
+          "rows": [
+            [
+              "Kerangka kerja utama",
+              "GDPR, BDSG, dan aturan sektoral yang berlaku",
+              "FADP federal dan aturan sektoral yang berlaku"
+            ],
+            [
+              "Otoritas perlindungan data",
+              "BfDI dan otoritas negara bagian, tergantung pada kasusnya",
+              "Federal Data Protection and Information Commissioner (FDPIC)"
+            ],
+            [
+              "Sanksi",
+              "Dalam kasus paling serius, GDPR mengatur denda administratif hingga €20 juta atau 4% dari omzet tahunan global",
+              "FADP mengatur sanksi pidana untuk pelanggaran disengaja tertentu terhadap individu yang bertanggung jawab; undang-undang ini tidak menerapkan model denda berbasis omzet yang sama"
+            ],
+            [
+              "Kerja sama otoritas",
+              "Instrumen Eropa dan prosedur kerja sama antarnegara anggota",
+              "Bantuan yudisial dan administratif berdasarkan perjanjian, hukum Swiss, dan perlindungan hukum nasional"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Sumber utama mencakup Regulasi (EU) 2016/679, teks BDSG terkini, FADP Swiss, serta panduan dari otoritas yang berwenang. Artikel ini merupakan perbandingan informatif, bukan nasihat hukum untuk kasus tertentu."
+        }
+      ]
+    },
+    {
+      "id": "authorities",
+      "title": "Apa yang berubah ketika otoritas meminta data?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Permintaan yang sah menurut hukum tidak secara otomatis berarti menyerahkan setiap bagian informasi. Otoritas harus memiliki kewenangan, dasar hukum, dan perintah yang sah; penerima harus menilai ruang lingkup, proporsionalitas, dan data yang benar-benar tersedia. Hal ini berlaku baik di Jerman maupun di Swiss."
+        },
+        {
+          "type": "p",
+          "text": "Di dalam Uni Eropa, kerja sama yudisial dapat menggunakan instrumen bersama seperti European Investigation Order untuk kasus-kasus yang ditentukan. Permintaan dari negara asing yang ditujukan ke Swiss sebaliknya mungkin memerlukan bantuan yudisial atau administratif, dengan peninjauan berdasarkan hukum Swiss. Menggambarkan Swiss sebagai tempat di mana permintaan asing mustahil dilakukan adalah tidak akurat: permintaan tersebut tunduk pada proses hukumnya sendiri."
+        },
+        {
+          "type": "p",
+          "text": "Bahkan penyedia layanan yang tidak memegang kunci privat pengguna mungkin harus mengungkapkan apa yang disimpannya: ciphertext, informasi akun, catatan pembayaran, metadata yang tersedia, atau log yang diwajibkan oleh hukum dan kebijakannya. Enkripsi mengurangi jumlah konten yang dapat dibaca yang dapat disediakan oleh penyedia layanan, tetapi enkripsi tidak menghapus kewajiban hukum atau menjamin anonimitas."
+        }
+      ]
+    },
+    {
+      "id": "encryption",
+      "title": "Dapatkah hukum mewajibkan penyedia layanan untuk merusak enkripsi?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tidak ada aturan umum bahwa setiap layanan email Jerman atau Swiss harus memasang pintu belakang (backdoor). Kewajiban nyata bergantung pada hukum yang berlaku, klasifikasi hukum layanan, dan perintah spesifik yang diterbitkan. Putusan pengadilan yang melibatkan layanan komunikasi terenkripsi tidak dapat diartikan sebagai pengecualian universal untuk setiap penyedia."
+        },
+        {
+          "type": "p",
+          "text": "Di Jerman, yurisprudensi konstitusional mengakui perlindungan terhadap kerahasiaan dan integritas sistem teknologi informasi; di Swiss, FADP dan aturan federal lainnya menetapkan hak dan kewajiban yang berbeda dari hak dan kewajiban di Uni Eropa. Tidak satu pun dari perlindungan ini berarti bahwa pengadilan tidak akan pernah dapat menerbitkan perintah akses atau penyimpanan dalam kasus-kasus yang diatur oleh hukum."
+        },
+        {
+          "type": "p",
+          "text": "Poin teknis yang menentukan berbeda: jika penyedia layanan tidak memegang kunci privat yang diperlukan, penyedia tidak dapat mendekripsi konten yang dienkripsi end-to-end hanya karena diperintahkan untuk melakukannya. Penyedia mungkin masih harus mengungkapkan ciphertext dan data lain yang tersedia. Ini adalah keterbatasan teknis terhadap apa yang dapat diberikan, bukan kekebalan dari hukum."
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "title": "Apa yang tetap terlihat bahkan dengan enkripsi end-to-end?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Mengenkripsi konten tidak membuat setiap jejak menghilang. Pengiriman email memerlukan informasi perutean dan pengelolaan teknis. Bergantung pada jalur dan konfigurasi, alamat pengirim dan penerima, cap waktu, ukuran, pengidentifikasi teknis, data akses, atau informasi yang diperlukan untuk pencegahan penyalahgunaan mungkin tetap tersedia."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Elemen",
+            "Apa yang dapat dilindungi oleh E2EE",
+            "Apa yang memerlukan penilaian terpisah"
+          ],
+          "rows": [
+            [
+              "Konten internal terenkripsi",
+              "Penyedia layanan tidak memegang kunci yang diperlukan untuk membacanya",
+              "Perangkat yang disusupi dan penerima yang berwenang"
+            ],
+            [
+              "Metadata",
+              "Enkripsi konten tidak serta-merta menyembunyikannya",
+              "Kebijakan retensi, log, dan kewajiban hukum"
+            ],
+            [
+              "Email SMTP eksternal biasa",
+              "Tidak secara retroaktif menjadi E2EE karena dilindungi setelah penerimaan",
+              "Server pengirim, transit, dan pemrosesan masuk"
+            ],
+            [
+              "Cadangan dan pemulihan",
+              "Kunci tetap berada di bawah kendali pengguna",
+              "Penyimpanan Recovery Kit dan kelangsungan bisnis"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Inilah mengapa TLS, enkripsi at-rest, dan E2EE harus dibedakan. TLS melindungi koneksi; enkripsi at-rest melindungi data yang disimpan; E2EE mencegah penyedia layanan membaca konten yang dilindungi ketika kunci tetap berada secara eksklusif pada pengguna. Ketiganya merupakan perlindungan yang saling melengkapi, bukan sinonim."
+        }
+      ]
+    },
+    {
+      "id": "mailcripty",
+      "title": "Apa yang sebenarnya dilindungi oleh arsitektur MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Untuk pesan internal terenkripsi, MailCripty menggabungkan data pesan dan mengenkripsinya di perangkat sebelum diunggah. Enkripsi konten menggunakan AES-256-GCM; kunci simetris dilindungi untuk penerima menggunakan RSA-OAEP. Master Password melindungi akses ke kunci melalui derivasi Argon2id dan, setelah dibuka kuncinya, kunci privat yang digunakan oleh peramban dikonfigurasi sebagai non-exportable."
+        },
+        {
+          "type": "p",
+          "text": "Akibatnya, layanan ini menyimpan blok terenkripsi dan metadata yang diperlukan untuk pengoperasian, bukan kunci privat pengguna. Dalam hal adanya permintaan yang sah menurut hukum atau kompromi pada lapisan penyimpanan saja, konten yang dicakup oleh skema ini tetap tidak dapat dibaca tanpa kunci yang benar. Tidak ada administrator MailCripty yang dapat memulihkan Master Password yang terlupa, itulah sebabnya Recovery Kit pribadi harus disimpan secara luring."
+        },
+        {
+          "type": "p",
+          "text": "Komponen Jerman yang terdokumentasi mencakup gateway masuk mx1 dan penyimpanan untuk lampiran terenkripsi baru di Nuremberg. Lokasi ini tidak membuktikan bahwa setiap layanan yang terhubung beroperasi secara eksklusif di Jerman atau Uni Eropa, dan hal ini bukan merupakan sertifikasi GDPR dengan sendirinya. Pengiriman keluar dan email SMTP biasa juga memiliki batas teknis yang berbeda."
+        },
+        {
+          "type": "p",
+          "text": "Secara khusus, email eksternal yang diterima tanpa E2EE tidak menjadi terenkripsi end-to-end setelah tiba. Perlindungan yang diterapkan selama penyimpanan dapat mengurangi paparan berikutnya, tetapi tidak menghapus fakta bahwa pesan tersebut telah diproses oleh jalur penerimaan. Oleh karena itu, penilaian privasi harus mencakup konten sekaligus rute yang dilalui sebelum pengiriman."
+        }
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "Bagaimana sebaiknya Anda memilih antara yurisdiksi Jerman dan Swiss?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pilihan tersebut tidak boleh dimulai dengan pemeringkatan abstrak antarnegara. Bagi bisnis atau profesional, faktor-faktor yang relevan meliputi pihak lawan yang terlibat, pendirian hukum penyedia, transfer internasional, kontrak, periode retensi, dan konsekuensi praktis dari permintaan yang sah menurut hukum. Pusat data Swiss tidak menghapus kewajiban Eropa ketika kewajiban tersebut berlaku; pusat data Jerman tidak secara otomatis membuat layanan patuh atau tidak patuh."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Periksa siapa yang dapat mendekripsi konten dan di mana kunci enkripsi dibuat.",
+            "Tanyakan metadata apa yang disimpan, untuk berapa lama, dan untuk tujuan apa.",
+            "Tinjau pendirian hukum, subprosesor, dan transfer, bukan hanya lokasi satu server.",
+            "Bedakan pesan E2EE internal dari email eksternal biasa dan brankas aman dengan akses terlindungi.",
+            "Untuk keputusan yang mengikat, mintalah kasus tersebut dinilai oleh pengacara yang memahami yurisdiksi dan sektor terkait."
+          ]
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+              "text": "Infrastruktur Jerman MailCripty: gateway dan lampiran terenkripsi"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "Privasi email: metadata, yurisdiksi, dan perlindungan konten"
+            },
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Arsitektur keamanan MailCripty dan batasan E2EE"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah Swiss menawarkan perlindungan privasi yang lebih kuat daripada Jerman?",
+      "a": "Tidak dalam arti mutlak. Swiss memiliki kerangka kerja berdaulat yang terpisah dari Uni Eropa; Jerman menggabungkan GDPR, BDSG, dan perlindungan konstitusional. Perlindungan aktual bergantung pada penyedia layanan, data yang disimpan, prosedur yang berlaku, dan arsitektur teknis."
+    },
+    {
+      "q": "Dapatkah hakim Swiss atau Jerman memerintahkan dekripsi email MailCripty?",
+      "a": "Otoritas dapat menerbitkan perintah yang diatur oleh hukum, tetapi MailCripty tidak dapat memberikan konten E2EE dalam bentuk teks biasa (plaintext) yang secara teknis tidak mampu didekripsinya. Ciphertext dan data lain yang tersedia mungkin masih dapat diminta."
+    },
+    {
+      "q": "Data apa yang dapat diminta oleh otoritas?",
+      "a": "Hal ini bergantung pada perintah dan apa yang disimpan oleh layanan: ciphertext, informasi akun, metadata, log, atau catatan administratif mungkin disertakan. E2EE melindungi konten yang dicakup; E2EE tidak membuat setiap catatan lainnya menjadi tidak ada."
+    },
+    {
+      "q": "Apakah server Jerman MailCripty secara otomatis mematuhi GDPR?",
+      "a": "Tidak. Lokasi gateway atau sistem penyimpanan hanyalah salah satu elemen. Kepatuhan juga memerlukan peran, kontrak, tujuan, keamanan, retensi, dan pengelolaan yang tepat dari setiap penyedia yang terlibat."
+    },
+    {
+      "q": "Apakah memindahkan server ke Swiss membuat semua email terenkripsi end-to-end?",
+      "a": "Tidak. Lokasi geografis tidak mengubah protokol yang digunakan untuk mengirim pesan. Email SMTP eksternal biasa tetap non-E2EE; enkripsi setelah penerimaan melindungi penyimpanan, bukan perjalanan yang telah diselesaikan."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa: menilai privasi, yurisdiksi, dan enkripsi",
+    "items": [
+      "Verifikasi di mana kunci enkripsi dibuat dan disimpan: pada perangkat atau pada server.",
+      "Tinjau retensi log, metadata, data administratif, dan catatan pembayaran.",
+      "Bedakan TLS, enkripsi at-rest, dan E2EE zero-knowledge.",
+      "Petakan pendirian hukum, pusat data, subprosesor, dan transfer internasional.",
+      "Pisahkan konten yang benar-benar terenkripsi dari email SMTP eksternal biasa.",
+      "Konsultasikan dengan pengacara mengenai permintaan data, kewajiban spesifik sektor, dan kasus konkret."
+    ]
+  }
+}

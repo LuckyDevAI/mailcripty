@@ -1,0 +1,199 @@
+{
+  "slug": "corporate-information-security-protecting-assets-2026--pl",
+  "lang": "pl",
+  "alternate": "corporate-information-security-protecting-assets-2026",
+  "author": "Luke Algers",
+  "title": "Bezpieczeństwo informacji w firmie: ochrona danych w 2026 roku",
+  "description": "Od ochrony obwodowej po szyfrowanie zero-knowledge: jak chronić umowy, faktury i dane podatkowe za pomocą szyfrowania po stronie klienta, weryfikowalnego kodu i kryptograficznych dowodów dla GDPR.",
+  "date": "2026-11-01",
+  "dateLabel": "1 listopada 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Wdróż architekturę zero-knowledge: nawet w przypadku naruszenia serwera dane pozostają nieczytelnym blokiem.",
+    "Przenieś punkt ciężkości z obwodu sieci na szyfrowanie każdego pojedynczego dokumentu za pomocą AES-256-GCM i RSA-OAEP 2048.",
+    "Przechowuj Master Password i klucze prywatne wyłącznie na urządzeniu, nigdy na serwerach dostawcy.",
+    "Weryfikuj kod narzędzi bezpieczeństwa, aby wykluczyć ukryte śledzenie i zachować zgodność z GDPR.",
+    "Odróżniaj cyberbezpieczeństwo od bezpieczeństwa informacji: liczy się integralność i poufność danych, a nie tylko sam sprzęt."
+  ],
+  "sections": [
+    {
+      "id": "integrity",
+      "title": "Bezpieczeństwo informacji zaczyna się od integralności danych",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ochrona danych firmowych oznacza zagwarantowanie ich poufności, integralności i dostępności. Poufność chroni informacje przed nieuprawnionymi stronami; integralność zapewnia, że nie zostaną one zmodyfikowane podczas przechowywania lub transmisji; dostępność pozwala uprawnionym osobom sięgnąć po nie w razie potrzeby."
+        },
+        {
+          "type": "p",
+          "text": "Wymagane są zarówno środki techniczne (zapory sieciowe, uwierzytelnianie wieloskładnikowe, automatyczne wykrywanie zagrożeń), jak i jasne zasady organizacyjne dotyczące udostępniania, przechowywania i usuwania danych. Zasady muszą być proste i wykonalne, w przeciwnym razie błąd ludzki zniweczy zabezpieczenia techniczne."
+        },
+        {
+          "type": "p",
+          "text": "Architektura zero-knowledge szyfruje dane bezpośrednio na urządzeniu użytkownika, zanim trafią one na serwer. Klucze są generowane i przechowywane lokalnie: dostawca nie może niczego odszyfrować ani nie może zostać zmuszony do wydania tego, czego nie jest w stanie odczytać."
+        },
+        {
+          "type": "p",
+          "text": "System zero-knowledge pozostaje bezpieczny tylko wtedy, gdy bezpieczne jest także środowisko lokalne: słabe Master Password lub zainfekowane urządzenie otwiera drogę do ataków. Połącz szyfrowanie z minimalnymi wymaganiami dotyczącymi haseł i ochroną urządzeń."
+        }
+      ]
+    },
+    {
+      "id": "client-side-encryption",
+      "title": "Szyfrowanie po stronie klienta tworzy barierę, której dostawca nie może przekroczyć",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "W architekturze zero-knowledge moduł kryptograficzny działa całkowicie w przeglądarce lub aplikacji desktopowej. Wiadomości e-mail i załączniki są szyfrowane za pomocą AES-256-GCM, zanim opuszczą urządzenie: jest to uwierzytelnione, szybkie szyfrowanie, które gwarantuje również integralność treści podczas transmisji oraz na dyskach dostawcy."
+        },
+        {
+          "type": "p",
+          "text": "Tradycyjne usługi pocztowe, takie jak Gmail, Zoho czy Fastmail, opierają się na modelu zaufania: szyfrują ruch, lecz zarządzają kluczami i mogą odczytywać treści na własnych serwerach w celu ich indeksowania lub analizy. To sprawia, że dane są dostępne dla wewnętrznych administratorów i mogą zostać wydane w formie jawnego tekstu w przypadku wniosku prawnego."
+        },
+        {
+          "type": "p",
+          "text": "Dzięki szyfrowaniu po stronie klienta dostawca staje się ślepym powiernikiem: przechowuje zaszyfrowane bloki, lecz nie posiada kluczy do ich odczytania. Nawet w przypadku całkowitego naruszenia serwera skradzione dane pozostają bezużyteczne. Działanie tego modułu zostało udokumentowane na stronie z kodem kryptograficznym MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Funkcja",
+            "Tradycyjna poczta e-mail (Zoho/Fastmail)",
+            "Poczta e-mail zero-knowledge (MailCripty)"
+          ],
+          "rows": [
+            [
+              "Gdzie odbywa się szyfrowanie",
+              "Na serwerze (klucze dostawcy)",
+              "Na urządzeniu (klucze użytkownika)"
+            ],
+            [
+              "Dostęp do danych",
+              "Dostawca może odszyfrować",
+              "Dostawca nie widzi tekstu"
+            ],
+            [
+              "Główny algorytm",
+              "TLS w transmisji, AES zarządzany przez serwer w spoczynku",
+              "AES-256-GCM zarządzany przez klienta"
+            ],
+            [
+              "Wnioski organów ścigania",
+              "Może wydać treść w jawnym tekście",
+              "Może wydać wyłącznie zaszyfrowane dane"
+            ],
+            [
+              "Zagrożenie wewnętrzne",
+              "Personel ma dostęp",
+              "Personel nie może odczytać"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verifiable-code",
+      "title": "Weryfikowalny kod eliminuje ukryty koszt śledzenia",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hasło «zero śledzenia» to często tylko slogan, dopóki kod działający w przeglądarce nie jest dostępny do wglądu. Bez możliwości weryfikacji skryptów po stronie klienta firma nie jest w stanie stwierdzić, czy metadane lub klucze nie są potajemnie gromadzone."
+        },
+        {
+          "type": "p",
+          "text": "Przejrzystość implementacji kryptograficznej to obiektywny sposób na odróżnienie bezpiecznej usługi od fasady marketingowej. Poważna usługa szyfrowanej poczty e-mail deklaruje i udostępnia swoje parametry: MailCripty na przykład wyprowadza klucz z Master Password za pomocą Argon2id (64 MiB, 3 przebiegi), dzięki czemu specjaliści ds. bezpieczeństwa mogą zweryfikować odporność na ataki brute-force oraz potwierdzić, że szyfrowanie odbywa się lokalnie."
+        },
+        {
+          "type": "p",
+          "text": "Jeśli dostawca odmawia pokazania swojego kodu po stronie klienta, obietnica poufności staje się wezwaniem do zaufania czarnej skrzynce. Wymagaj narzędzi, które umożliwiają niezależną weryfikację deklaracji kryptograficznych."
+        }
+      ]
+    },
+    {
+      "id": "fiscal-documents",
+      "title": "Faktury i dokumenty podatkowe wymagają izolacji na poziomie dokumentu",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Księgowi i doradcy przetwarzają podpisane umowy, faktury oraz dane podatkowe: to główny cel szpiegostwa i kradzieży tożsamości. Uniwersalne pakiety biurowe przedkładają wygodę nad izolację kryptograficzną."
+        },
+        {
+          "type": "p",
+          "text": "Gromadzenie tych plików w standardowej chmurze oznacza, że pojedyncze skradzione dane uwierzytelniające mogą ujawnić wieloletnią historię finansową, ponieważ to dostawca zarządza kluczami."
+        },
+        {
+          "type": "p",
+          "text": "Poczta e-mail szyfrowana end-to-end przekształca każdą wiadomość w odizolowany kontener: zaszyfrowany na urządzeniu nadawcy i odszyfrowywany wyłącznie na urządzeniu odbiorcy. Jeśli dojdzie do naruszenia serwera, wiadomości i załączniki pozostają nieczytelnymi ciągami znaków, a wyciek jednej korespondencji nie narusza całego archiwum. Sprawdź stronę z planami, aby dobrać pojemność dyskową do swoich potrzeb w zakresie retencji."
+        }
+      ]
+    },
+    {
+      "id": "enterprises",
+      "title": "Powyżej 100 użytkowników potrzebujesz reguł, a nie indywidualnych decyzji",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Powyżej pewnej skali bezpieczeństwo nie może zależeć od dobrej woli pojedynczych osób: dostęp, udostępnianie i retencja danych muszą być zarządzane centralnie, aby ochrona stała się integralną cechą infrastruktury."
+        },
+        {
+          "type": "p",
+          "text": "W systemach zero-knowledge wyłącznie użytkownik posiada klucz do własnej skrzynki pocztowej. Chroni to przed atakami zewnętrznymi, ale oznacza również, że nikt — nawet dostawca — nie może odzyskać zapomnianego Master Password. MailCripty nie ma tylnych furtek: dlatego każdy użytkownik generuje osobisty Recovery Kit do przechowywania w trybie offline."
+        },
+        {
+          "type": "p",
+          "text": "W organizacji ciągłość działania planuje się z wyprzedzeniem: zdefiniuj procedurę przechowywania Recovery Kit w bezpiecznym miejscu offline i korzystaj z panelu domen firmowych do zarządzania adresami oraz członkami zespołu. Zawsze unikaj «tylnych furtek»: osłabiają one bezpieczeństwo wszystkich użytkowników."
+        }
+      ]
+    },
+    {
+      "id": "gdpr",
+      "title": "Zgodność z przepisami przenosi się z pól wyboru na dowody kryptograficzne",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Umowy powierzenia przetwarzania danych pozostają obowiązkowe, lecz nie wystarczają już jako główny dowód podczas kontroli: audytorzy oczekują wykazania, że sama architektura uniemożliwia nieuprawniony dostęp."
+        },
+        {
+          "type": "p",
+          "text": "GDPR nagradza ochronę danych w fazie projektowania (art. 25): jeśli dostawca nie posiada technicznych środków do odczytania danych, nieuprawnione przetwarzanie staje się niemożliwe, a nie tylko zabronione. Dostawca opuszcza obwód zaufania, a zakres audytu ulega zawężeniu."
+        },
+        {
+          "type": "p",
+          "text": "Dokumentuj przepływy szyfrowania i wybieraj dostawców z przejrzystymi schematami kryptograficznymi, weryfikowalnymi bez konieczności dostępu do danych. Ocena zgodności usługi z GDPR oznacza dziś zbadanie jej możliwości zero-knowledge oraz sposobu zarządzania kluczami."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czym w prostych słowach jest bezpieczeństwo informacji?",
+      "a": "To zbiór praktyk chroniących dane przed nieuprawnionym dostępem, użyciem, ujawnieniem, modyfikacją lub zniszczeniem, zapewniający ich poufność, nienaruszalność oraz dostępność dla uprawnionych osób."
+    },
+    {
+      "q": "Dlaczego bezpieczeństwo informacji jest ważne?",
+      "a": "Zapobiega stratom finansowym, karom i szkodom wizerunkowym w przypadku naruszenia oraz gwarantuje ciągłość działania biznesu poprzez ochronę danych, od których firma zależy każdego dnia."
+    },
+    {
+      "q": "Czy bezpieczeństwo informacji i cyberbezpieczeństwo to to samo?",
+      "a": "Nie. Bezpieczeństwo informacji chroni dane w każdej postaci, w tym papierowej; cyberbezpieczeństwo dotyczy danych cyfrowych oraz systemów, które je przechowują. Dobra strategia firmowa łączy oba te obszary."
+    },
+    {
+      "q": "Jakie są 4 rodzaje bezpieczeństwa informacji?",
+      "a": "Zazwyczaj wymienia się bezpieczeństwo sieci, bezpieczeństwo chmury, bezpieczeństwo aplikacji oraz bezpieczeństwo infrastruktury: każde z nich obejmuje inną warstwę środowiska firmowego."
+    },
+    {
+      "q": "Czy MailCripty może odzyskać moje Master Password?",
+      "a": "Nie. W architekturze zero-knowledge Master Password nigdy nie opuszcza Twojego urządzenia. Z tego względu MailCripty wymaga wygenerowania osobistego Recovery Kit, który należy przechowywać w bezpiecznym miejscu."
+    }
+  ],
+  "checklist": {
+    "title": "Lista kontrolna: wybór infrastruktury dla suwerenności danych",
+    "items": [
+      "Zweryfikuj granice dostępu: czy Twój dostawca chmury może odszyfrować dane firmowe bez Twojej zgody?",
+      "Sprawdź kod: czy wybrane narzędzie pozwala na inspekcję kodu w celu wykluczenia ukrytego śledzenia?",
+      "Oceń poziom izolacji: czy faktury i cenne dokumenty są szyfrowane indywidualnie, aby pojedyncze naruszenie nie zagroziło całemu archiwum?",
+      "Zweryfikuj procedury: w jakich obszarach nadal polegasz na uznaniowości pracowników zamiast na automatycznych politykach kryptograficznych?",
+      "Sprawdź zgodność: czy Twoje raporty opierają się na odznaczonych polach wyboru, czy na weryfikowalnych dowodach kryptograficznych?"
+    ]
+  }
+}

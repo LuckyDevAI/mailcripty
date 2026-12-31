@@ -1,0 +1,240 @@
+{
+  "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--de",
+  "lang": "de",
+  "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+  "author": "Luke Algers",
+  "title": "Datenschutz und Verschlüsselung: Deutschland und die Schweiz im Vergleich beim E-Mail-Schutz",
+  "description": "Deutsches GDPR oder Schweizer Bundesgesetz über den Datenschutz? Rechtshilfe, Metadaten, Verschlüsselungspflichten und warum Zero-Knowledge-Verschlüsselung über die Servergeografie hinaus schützt.",
+  "date": "2027-01-07",
+  "dateLabel": "7. Januar 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Deutschland wendet das GDPR zusammen mit dem Bundesdatenschutzgesetz (BDSG) an; die Schweiz wendet ihr eigenes Bundesgesetz über den Datenschutz (DSG) an, dessen revidierte Fassung 2023 in Kraft getreten ist.",
+    "Behördenanfragen folgen unterschiedlichen Verfahren: Die europäische Zusammenarbeit nutzt gemeinsame Instrumente, während Anfragen mit Bezug zur Schweiz Rechtshilfe und eine Prüfung nach Schweizer Recht erfordern können.",
+    "Keine der beiden Rechtsordnungen macht einen Dienst automatisch immun gegen rechtmässige Anfragen; Geheimtext, Metadaten und Kontoinformationen können ebenfalls offengelegt werden müssen.",
+    "Ende-zu-Ende-Verschlüsselung beseitigt keine Metadaten und verwandelt gewöhnliche externe SMTP-E-Mails nicht in eine E2EE-Kommunikation.",
+    "Der stärkste Schutz kombiniert Rechtsordnung, Datenminimierung und kryptografische Schlüssel, über die der Anbieter nicht verfügt."
+  ],
+  "sections": [
+    {
+      "id": "framework",
+      "title": "Wenden Deutschland und die Schweiz dieselben Datenschutzregeln an?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nein. Beide Länder nehmen den Schutz personenbezogener Daten sehr ernst, nutzen jedoch unterschiedliche rechtliche Rahmenbedingungen. Deutschland ist ein EU-Mitgliedstaat: Es gelten das GDPR, das Bundesdatenschutzgesetz (BDSG) sowie anwendbare nationale und europäische sektorale Vorschriften. Die Schweiz liegt ausserhalb der EU und wendet das Bundesgesetz über den Datenschutz (DSG) an, dessen revidierte Fassung am 1. September 2023 in Kraft getreten ist."
+        },
+        {
+          "type": "p",
+          "text": "Die praktische Schlussfolgerung lautet nicht, dass ein System grundsätzlich sicherer ist. Zuständige Behörden, Instrumente der Zusammenarbeit, Sanktionen und einige Verfahren unterscheiden sich. Die Bewertung eines E-Mail-Dienstes erfordert daher die Betrachtung des Anbieters als Ganzes: rechtliche Niederlassung, Rechenzentren, Unterauftragsverarbeiter, Protokollspeicherung und die technische Möglichkeit, auf Inhalte zuzugreifen."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspekt",
+            "Deutschland",
+            "Schweiz"
+          ],
+          "rows": [
+            [
+              "Hauptregelwerk",
+              "GDPR, BDSG und anwendbare sektorale Vorschriften",
+              "Bundesgesetz über den Datenschutz (DSG) und anwendbare sektorale Vorschriften"
+            ],
+            [
+              "Datenschutzbehörden",
+              "BfDI und Landesbehörden, je nach Fall",
+              "Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB)"
+            ],
+            [
+              "Sanktionen",
+              "In den schwersten Fällen sieht das GDPR Geldbussen von bis zu 20 Millionen Euro oder 4 % des weltweiten Jahresumsatzes vor",
+              "Das DSG sieht strafrechtliche Sanktionen für bestimmte vorsätzliche Verstösse gegen verantwortliche Personen vor; es übernimmt nicht dasselbe umsatzbasierte Bussgeldmodell"
+            ],
+            [
+              "Behördenzusammenarbeit",
+              "Europäische Instrumente und Kooperationsverfahren zwischen Mitgliedstaaten",
+              "Rechts- und Amtshilfe gemäss Verträgen, Schweizer Recht und nationalen Schutzgarantien"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Zu den Primärquellen gehören die Verordnung (EU) 2016/679, der aktuelle BDSG-Text, das Schweizer DSG sowie Leitlinien der zuständigen Behörden. Dieser Artikel ist ein informativer Vergleich und keine Rechtsberatung für einen Einzelfall."
+        }
+      ]
+    },
+    {
+      "id": "authorities",
+      "title": "Was ändert sich, wenn eine Behörde Daten anfordert?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Eine rechtmässige Anfrage bedeutet nicht automatisch die Herausgabe aller Informationen. Die Behörde muss zuständig sein, eine Rechtsgrundlage und eine gültige Anordnung haben; der Empfänger muss Umfang, Verhältnismässigkeit und die tatsächlich verfügbaren Daten prüfen. Dies gilt sowohl in Deutschland als auch in der Schweiz."
+        },
+        {
+          "type": "p",
+          "text": "Innerhalb der Europäischen Union kann die justizielle Zusammenarbeit gemeinsame Instrumente wie die Europäische Ermittlungsanordnung in den dafür vorgesehenen Fällen nutzen. Ein an die Schweiz gerichtetes Ersuchen eines ausländischen Staates kann hingegen Rechts- oder Amtshilfe erfordern, einschliesslich einer Prüfung nach Schweizer Recht. Es wäre unzutreffend, die Schweiz als einen Ort darzustellen, an dem ausländische Ersuchen unmöglich sind: Sie unterliegen einem eigenen rechtlichen Verfahren."
+        },
+        {
+          "type": "p",
+          "text": "Selbst ein Anbieter, der keine privaten Schlüssel der Nutzer besitzt, muss möglicherweise offenlegen, was er speichert: Geheimtext, Kontoinformationen, Zahlungsaufzeichnungen, verfügbare Metadaten oder Protokolle, die gesetzlich und gemäss seinen Richtlinien vorgeschrieben sind. Verschlüsselung reduziert den Umfang lesbarer Inhalte, die ein Anbieter bereitstellen kann, beseitigt jedoch keine gesetzlichen Verpflichtungen und garantiert keine Anonymität."
+        }
+      ]
+    },
+    {
+      "id": "encryption",
+      "title": "Kann das Gesetz einen Anbieter verpflichten, die Verschlüsselung zu brechen?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Es gibt keine allgemeine Regel, wonach jeder deutsche oder schweizerische E-Mail-Dienst eine Hintertür installieren muss. Konkrete Pflichten hängen vom anwendbaren Recht, der rechtlichen Einstufung des Dienstes und der spezifischen Anordnung ab. Gerichtsverfahren, an denen verschlüsselte Kommunikationsdienste beteiligt waren, können nicht als universelle Freistellung für jeden Anbieter verstanden werden."
+        },
+        {
+          "type": "p",
+          "text": "In Deutschland anerkennt die verfassungsgerichtliche Rechtsprechung den Schutz der Vertraulichkeit und Integrität informationstechnischer Systeme; in der Schweiz begründen das DSG und andere Bundesgesetze Rechte und Pflichten, die sich von jenen der EU unterscheiden. Keine dieser Schutzgarantien bedeutet, dass ein Gericht in gesetzlich vorgesehenen Fällen niemals eine Zugriffs- oder Aufbewahrungsanordnung erlassen kann."
+        },
+        {
+          "type": "p",
+          "text": "Der entscheidende technische Punkt ist ein anderer: Besitzt der Anbieter nicht den erforderlichen privaten Schlüssel, kann er Ende-zu-Ende-verschlüsselte Inhalte nicht einfach deshalb entschlüsseln, weil er dazu angewiesen wird. Er muss möglicherweise dennoch Geheimtext und andere verfügbare Daten offenlegen. Dies ist eine technische Einschränkung dessen, was vorgelegt werden kann, keine Immunität vor dem Gesetz."
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "title": "Was bleibt selbst bei Ende-zu-Ende-Verschlüsselung sichtbar?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Das Verschlüsseln von Inhalten lässt nicht jede Spur verschwinden. Die Zustellung von E-Mails erfordert Routing- und technische Verwaltungsinformationen. Je nach Übertragungsweg und Konfiguration können Absender- und Empfängeradressen, Zeitstempel, Grössen, technische Kennungen, Zugriffsdaten oder für die Missbrauchsprävention erforderliche Informationen verfügbar bleiben."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Element",
+            "Was E2EE schützen kann",
+            "Was eine gesonderte Prüfung erfordert"
+          ],
+          "rows": [
+            [
+              "Verschlüsselter interner Inhalt",
+              "Der Anbieter besitzt nicht die zum Lesen erforderlichen Schlüssel",
+              "Kompromittierte Geräte und der autorisierte Empfänger"
+            ],
+            [
+              "Metadaten",
+              "Inhaltsverschlüsselung verbirgt sie nicht zwingend",
+              "Aufbewahrungsrichtlinien, Protokolle und rechtliche Verpflichtungen"
+            ],
+            [
+              "Gewöhnliche externe SMTP-E-Mail",
+              "Sie wird nicht rückwirkend zu E2EE, weil sie nach dem Empfang geschützt wird",
+              "Absendende Server, Transit und Verarbeitung beim Eingang"
+            ],
+            [
+              "Backup und Wiederherstellung",
+              "Schlüssel verbleiben unter der Kontrolle des Nutzers",
+              "Aufbewahrung des Recovery Kit und Geschäftskontinuität"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Deshalb muss zwischen TLS, Verschlüsselung im Ruhezustand und E2EE unterschieden werden. TLS schützt eine Verbindung; Verschlüsselung im Ruhezustand schützt gespeicherte Daten; E2EE verhindert, dass der Anbieter erfasste Inhalte lesen kann, wenn die Schlüssel ausschliesslich bei den Nutzern verbleiben. Es handelt sich um einander ergänzende Schutzmechanismen, nicht um Synonyme."
+        }
+      ]
+    },
+    {
+      "id": "mailcripty",
+      "title": "Was schützt die Architektur von MailCripty tatsächlich?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Für verschlüsselte interne Nachrichten fasst MailCripty die Nachrichtendaten zusammen und verschlüsselt sie vor dem Upload auf dem Gerät. Die Inhaltsverschlüsselung verwendet AES-256-GCM; der symmetrische Schlüssel wird für den Empfänger mit RSA-OAEP geschützt. Das Master Password schützt den Zugriff auf die Schlüssel über eine Argon2id-Ableitung, und nach dem Entsperren ist der vom Browser verwendete private Schlüssel als nicht exportierbar konfiguriert."
+        },
+        {
+          "type": "p",
+          "text": "Infolgedessen speichert der Dienst verschlüsselte Blöcke und die für den Betrieb erforderlichen Metadaten, nicht jedoch die privaten Schlüssel der Nutzer. Im Falle einer rechtmässigen Anfrage oder einer Kompromittierung allein der Speicherebene bleiben die durch dieses Verfahren erfassten Inhalte ohne die richtigen Schlüssel unlesbar. Kein Administrator von MailCripty kann ein vergessenes Master Password wiederherstellen, weshalb das persönliche Recovery Kit offline aufbewahrt werden muss."
+        },
+        {
+          "type": "p",
+          "text": "Zu den dokumentierten deutschen Komponenten gehören das Inbound-Gateway mx1 und der Speicher für neue verschlüsselte Anhänge in Nürnberg. Dieser Standort begründet nicht, dass jeder angebundene Dienst ausschliesslich in Deutschland oder der EU betrieben wird, und stellt für sich genommen keine GDPR-Zertifizierung dar. Auch der ausgehende Versand und gewöhnliche SMTP-E-Mails weisen unterschiedliche technische Grenzen auf."
+        },
+        {
+          "type": "p",
+          "text": "Insbesondere wird eine externe E-Mail, die ohne E2EE empfangen wurde, nach dem Eintreffen nicht zu einer Ende-zu-Ende-verschlüsselten Nachricht. Schutzmassnahmen, die während der Speicherung angewendet werden, können eine spätere Exposition verringern, sie löschen jedoch nicht die Tatsache, dass die Nachricht den empfangenden Verarbeitungspfad durchlaufen hat. Eine Datenschutzbewertung muss daher sowohl den Inhalt als auch den Weg vor der Zustellung berücksichtigen."
+        }
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "Wie sollten Sie zwischen der deutschen und der schweizerischen Rechtsordnung wählen?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Die Entscheidung sollte nicht mit einer abstrakten Rangliste zwischen Ländern beginnen. Für ein Unternehmen oder eine Fachkraft zählen massgebliche Faktoren wie die beteiligten Gegenparteien, die rechtliche Niederlassung des Anbieters, internationale Übermittlungen, Verträge, Aufbewahrungsfristen und die praktischen Folgen einer rechtmässigen Anfrage. Ein Schweizer Rechenzentrum entbindet nicht von europäischen Pflichten, wenn diese anwendbar sind; ein deutsches Rechenzentrum macht einen Dienst nicht automatisch konform oder nicht konform."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Prüfen Sie, wer Inhalte entschlüsseln kann und wo kryptografische Schlüssel generiert werden.",
+            "Fragen Sie nach, welche Metadaten gespeichert werden, wie lange und zu welchen Zwecken.",
+            "Prüfen Sie die rechtliche Niederlassung, Unterauftragsverarbeiter und Datenübermittlungen, nicht nur den Standort eines einzelnen Servers.",
+            "Unterscheiden Sie interne E2EE-Nachrichten von gewöhnlichen externen E-Mails und zugriffsgeschützten sicheren Tresoren.",
+            "Lassen Sie den Fall für verbindliche Entscheidungen von einer Rechtsanwältin oder einem Rechtsanwalt prüfen, die mit den relevanten Rechtsordnungen und der Branche vertraut sind."
+          ]
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+              "text": "Die deutsche Infrastruktur von MailCripty: Gateway und verschlüsselte Anhänge"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "E-Mail-Datenschutz: Metadaten, Rechtsordnung und Inhaltsschutz"
+            },
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Sicherheitsarchitektur von MailCripty und Grenzen von E2EE"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bietet die Schweiz einen stärkeren Datenschutz als Deutschland?",
+      "a": "Nicht pauschal. Die Schweiz verfügt über einen souveränen, von der EU getrennten Rahmen; Deutschland kombiniert das GDPR, das BDSG und verfassungsrechtliche Schutzgarantien. Der tatsächliche Schutz hängt vom Anbieter, den gespeicherten Daten, den anwendbaren Verfahren und der technischen Architektur ab."
+    },
+    {
+      "q": "Kann ein Schweizer oder deutscher Richter die Entschlüsselung einer MailCripty-E-Mail anordnen?",
+      "a": "Eine Behörde kann gesetzlich vorgesehene Anordnungen erlassen, MailCripty kann jedoch keine Klartext-E2EE-Inhalte bereitstellen, die das Unternehmen technisch nicht entschlüsseln kann. Geheimtext und andere verfügbare Daten können dennoch angefordert werden."
+    },
+    {
+      "q": "Welche Daten können Behörden anfordern?",
+      "a": "Das hängt von der Anordnung und dem ab, was der Dienst speichert: Geheimtext, Kontoinformationen, Metadaten, Protokolle oder administrative Aufzeichnungen können enthalten sein. E2EE schützt erfasste Inhalte; sie führt nicht dazu, dass alle anderen Datensätze nicht existieren."
+    },
+    {
+      "q": "Sind die deutschen Server von MailCripty automatisch GDPR-konform?",
+      "a": "Nein. Der Standort eines Gateways oder Speichersystems ist nur ein Element. Zur Konformität gehören auch angemessene Rollen, Verträge, Zwecke, Sicherheitsmassnahmen, Aufbewahrungsfristen und das Management jedes beteiligten Anbieters."
+    },
+    {
+      "q": "Macht der Umzug eines Servers in die Schweiz alle E-Mails zu Ende-zu-Ende-verschlüsselten Nachrichten?",
+      "a": "Nein. Der geografische Standort ändert nichts am Protokoll, das zum Versenden einer Nachricht verwendet wird. Gewöhnliche externe SMTP-E-Mails bleiben ohne E2EE; eine Verschlüsselung nach dem Empfang schützt die Speicherung, nicht den bereits zurückgelegten Weg."
+    }
+  ],
+  "checklist": {
+    "title": "Checkliste: Datenschutz, Rechtsordnung und Verschlüsselung bewerten",
+    "items": [
+      "Prüfen Sie, wo kryptografische Schlüssel generiert und gespeichert werden: auf dem Gerät oder auf dem Server.",
+      "Überprüfen Sie die Aufbewahrung von Protokollen, Metadaten, administrativen Daten und Zahlungsaufzeichnungen.",
+      "Unterscheiden Sie zwischen TLS, Verschlüsselung im Ruhezustand und Zero-Knowledge-E2EE.",
+      "Erfassen Sie die rechtliche Niederlassung, Rechenzentren, Unterauftragsverarbeiter und internationale Datenübermittlungen.",
+      "Trennen Sie echt verschlüsselte Inhalte von gewöhnlichen externen SMTP-E-Mails.",
+      "Konsultieren Sie eine Rechtsberatung zu Anfragen, branchenspezifischen Pflichten und konkreten Fällen."
+    ]
+  }
+}

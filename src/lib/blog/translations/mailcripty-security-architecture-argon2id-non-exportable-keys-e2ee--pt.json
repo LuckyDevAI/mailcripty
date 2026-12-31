@@ -1,0 +1,266 @@
+{
+  "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--pt",
+  "lang": "pt",
+  "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+  "author": "Luke Algers",
+  "title": "Arquitetura de segurança do MailCripty: Argon2id, chaves não exportáveis e encriptação ponta a ponta explicados",
+  "description": "Como o MailCripty protege a Master Password com Argon2id, mantém a chave privada não exportável no navegador, vincula cada mensagem à chave do destinatário e bloqueia píxeis de rastreamento. Com parâmetros declarados e os limites expostos com clareza.",
+  "date": "2026-12-18",
+  "dateLabel": "18 de dezembro de 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "A Master Password é protegida com Argon2id: 64 MiB de memória, 3 passagens, paralelismo 1, calculado no seu dispositivo.",
+    "Após o desbloqueio, a chave privada permanece no navegador como uma chave não exportável: pode ser utilizada para desencriptar, não copiada.",
+    "Cada nova mensagem interna é vinculada à impressão digital da chave do destinatário: um envelope movido para outra chave não se abre.",
+    "As imagens remotas são bloqueadas para cada novo remetente, para que os píxeis de rastreamento não possam confirmar que abriu um Email.",
+    "O correio normal de e para outros fornecedores não é encriptado ponta a ponta, e alguns metadados permanecem legíveis: dizemo-lo com clareza."
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Como o MailCripty protege as mensagens, em resumo?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Entre utilizadores do MailCripty, uma mensagem é encriptada no navegador do remetente e abre-se apenas no do destinatário. O texto é encriptado com AES-256-GCM utilizando uma chave aleatória que é diferente para cada mensagem; essa chave é então selada com a chave pública RSA-OAEP de 2048 bits do destinatário. Apenas o resultado encriptado chega aos servidores."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Elemento",
+            "O que utilizamos",
+            "Onde acontece"
+          ],
+          "rows": [
+            [
+              "Texto e anexos internos",
+              "AES-256-GCM, chave aleatória por mensagem, vetor de inicialização de 12 bytes",
+              "No dispositivo"
+            ],
+            [
+              "Troca de chaves",
+              "RSA-OAEP de 2048 bits com SHA-256",
+              "No dispositivo"
+            ],
+            [
+              "Proteção da chave privada",
+              "Argon2id (64 MiB, 3 passagens, paralelismo 1) + AES-256-GCM",
+              "No dispositivo, num processo separado"
+            ],
+            [
+              "Identidade da chave",
+              "Impressão digital SHA-256 da chave pública (RFC 7638)",
+              "No dispositivo"
+            ],
+            [
+              "Emails HTML externos",
+              "Limpeza de código, frame isolada, imagens bloqueadas",
+              "No dispositivo"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Cada operação utiliza a Web Crypto API do navegador, as funções criptográficas fornecidas pelo próprio navegador, e não código criptográfico escrito por nós."
+        }
+      ]
+    },
+    {
+      "id": "argon2id",
+      "title": "Por que razão a Master Password é protegida com Argon2id em vez de PBKDF2?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Porque o Argon2id torna cada tentativa de adivinhar a palavra-passe dispendiosa tanto em tempo como em memória. O PBKDF2 requer apenas computação, e um atacante pode multiplicar tentativas com placas gráficas ou chips dedicados. O Argon2id obriga a comprometer 64 MiB de memória para cada tentativa individual, pelo que muitas tentativas em paralelo se tornam muito mais onerosas."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Parâmetros declarados: 64 MiB de memória, 3 passagens, paralelismo 1, chave derivada de 32 bytes, um salt aleatório de 16 bytes para cada caixa de correio.",
+            "O cálculo é executado num Web Worker, um processo separado da página: a interface permanece responsiva e o Worker é encerrado assim que termina.",
+            "Os parâmetros são armazenados com os dados encriptados e vinculados a eles: se alguém os reduzir para facilitar um ataque, o desbloqueio falha.",
+            "Valores abaixo do mínimo recomendado pela OWASP (19 MiB) ou fora do intervalo são rejeitados antes de qualquer operação começar."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "As caixas de correio criadas antes desta atualização eram protegidas com PBKDF2-HMAC-SHA-256. Não há nada a fazer: no primeiro desbloqueio bem-sucedido, a chave é selada novamente com Argon2id, e o formato antigo só é substituído após verificar que o novo abre corretamente."
+        },
+        {
+          "type": "p",
+          "text": "Nos nossos testes num computador, o desbloqueio demora menos de um segundo. Em smartphones mais lentos pode demorar alguns segundos: esse é o preço pretendido de uma proteção que abranda, acima de tudo, os atacantes."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "O que significa uma chave privada não exportável?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Significa que, após o desbloqueio, o navegador retém a chave privada e permite que seja utilizada para desencriptar, mas não permite que ninguém leia os seus bytes. Nem mesmo o código da própria página a pode copiar para outro local."
+        },
+        {
+          "type": "p",
+          "text": "Isto limita os danos que um script malicioso poderia causar: não pode levar a chave consigo e desencriptar todo o arquivo tranquilamente. É uma redução de risco, não imunidade: enquanto a caixa de correio estiver desbloqueada, código hostil em execução na página poderia ainda pedir ao navegador para desencriptar. É por isso que a caixa de correio se bloqueia automaticamente após algumas horas e solicita a Master Password novamente."
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "title": "Como é uma mensagem vinculada à chave do destinatário?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Cada nova mensagem interna transporta a impressão digital da chave pública a que se destina, e essa impressão digital entra nos dados autenticados do AES-GCM. Na prática, a própria encriptação «sabe» para que chave foi criada: se o envelope for movido, copiado para outra chave ou a impressão digital for alterada, a desencriptação falha em vez de devolver o conteúdo errado."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "A impressão digital é o SHA-256 da chave pública na forma canónica (RFC 7638), com 64 caracteres hexadecimais.",
+            "A base de dados rejeita impressões digitais malformadas e, assim que uma mensagem é enviada, impede alterações ao conteúdo encriptado e à impressão digital.",
+            "As mensagens já armazenadas no formato anterior permanecem legíveis: nada tem de ser reescrito manualmente."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Como são bloqueados píxeis de rastreamento e conteúdos perigosos nos Emails?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Para cada novo remetente, as imagens remotas não são descarregadas. Um pixel de rastreamento é uma imagem invisível que, quando carregada, informa o remetente de que abriu o Email, quando e a partir de que endereço de rede: se nunca for descarregada, não informa nada."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Acima do texto existem dois seletores numa única linha: «Descarregar imagens» e «Texto simples / HTML».",
+            "Se ativar as imagens para um remetente, a escolha é guardada na sua conta e aplica-se aos seus Emails posteriores; pode revogá-la a qualquer momento.",
+            "A escolha aplica-se ao endereço exato do remetente, nunca a todo o domínio.",
+            "O código HTML é limpo e apresentado numa frame isolada do resto da aplicação: sem scripts, sem formulários, sem folhas de estilo ou tipos de letra remotos."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A tradução local de Emails segue as mesmas regras: substitui apenas o texto e apresenta o resultado na mesma frame isolada."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "O que protege a conta, para além da encriptação?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "A palavra-passe de início de sessão e a Master Password são separadas: a primeira dá-lhe acesso, a segunda abre a caixa de correio e nunca sai do dispositivo.",
+            "A verificação em dois passos, quando ativada, também protege dados e operações, não apenas o ecrã de início de sessão.",
+            "A biometria e as passkeys aceleram o acesso à aplicação, mas não substituem a Master Password.",
+            "Localização do centro de dados: União Europeia por predefinição. Selecionar Global requer a Master Password e uma segunda confirmação explícita. Hoje é uma preferência: não move dados.",
+            "O Recovery Kit é a única forma de reabrir a caixa de correio se esquecer a Master Password."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "O que não é protegido pela encriptação ponta a ponta?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Um serviço que escreve «ponta a ponta» também deve dizer onde essa proteção termina. Estes são os limites reais hoje."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspeto",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Correio normal de e para outros fornecedores",
+              "Não é encriptado ponta a ponta: viaja como qualquer Email. A aplicação rotula-o como «Não encriptado»."
+            ],
+            [
+              "Destinatários externos",
+              "Para conteúdo confidencial utilize o envio encriptado com uma ligação protegida e com prazo de validade; o envio não encriptado pede sempre confirmação."
+            ],
+            [
+              "Metadados",
+              "Remetente, destinatários, datas e tamanhos são necessários para entregar o correio e não são encriptados ponta a ponta."
+            ],
+            [
+              "Código da aplicação web",
+              "Chega do servidor a cada visita: a proteção assume que o servidor permanece intacto. Este é um limite de toda a criptografia no navegador."
+            ],
+            [
+              "Dispositivo comprometido",
+              "Malware no computador vê o que você vê e digita: nenhuma encriptação impede isso."
+            ],
+            [
+              "Criptografia pós-quântica",
+              "Adotada para troca de chaves: em novas mensagens e conversas entre contas atualizadas, o RSA é emparelhado com ML-KEM-768. As assinaturas ainda não são pós-quânticas."
+            ],
+            [
+              "Auditoria independente",
+              "Ainda não publicámos nenhuma. O código criptográfico pode ser lido na página Código."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "O que significa zero-knowledge na prática?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Significa que não detemos o que é necessário para ler o seu correio encriptado. A Master Password nunca é enviada, a chave privada chega aos servidores apenas já encriptada, e não existe porta de serviço para a recuperar."
+        },
+        {
+          "type": "p",
+          "text": "A consequência deve ser afirmada com clareza: se perder tanto a Master Password como o Recovery Kit, os Emails encriptados já não podem ser recuperados, nem mesmo por nós. Manter o Kit offline num local seguro é tão parte da segurança como a encriptação."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O que é o Argon2id?",
+      "a": "É uma função que transforma uma palavra-passe numa chave de encriptação enquanto consome deliberadamente tempo e memória. Venceu a Password Hashing Competition em 2015 e está padronizada na RFC 9106. O MailCripty utiliza-a com 64 MiB de memória e 3 passagens."
+    },
+    {
+      "q": "Tenho de fazer algo para mudar para o Argon2id?",
+      "a": "Não. As novas caixas de correio começam com Argon2id; as existentes são atualizadas automaticamente no primeiro desbloqueio bem-sucedido com a Master Password."
+    },
+    {
+      "q": "O MailCripty pode ler os meus Emails?",
+      "a": "Não os que estão encriptados ponta a ponta entre utilizadores do MailCripty: os servidores guardam apenas texto cifrado e a chave para o abrir fica no seu dispositivo. O correio normal trocado com outros fornecedores, no entanto, não é encriptado ponta a ponta."
+    },
+    {
+      "q": "Se eu esquecer a Master Password, posso recuperá-la?",
+      "a": "Não. Só pode reabrir a caixa de correio com o Recovery Kit, que deve ser descarregado e mantido offline. Sem a Master Password e o Kit, as mensagens encriptadas permanecem ilegíveis para todos."
+    },
+    {
+      "q": "Por que razão não consigo ver as imagens num Email?",
+      "a": "Porque as imagens remotas são bloqueadas para cada novo remetente, para evitar píxeis de rastreamento. O seletor «Descarregar imagens» mostra-as, e a escolha fica guardada para esse remetente."
+    },
+    {
+      "q": "Uma chave não exportável protege-me contra um vírus no meu computador?",
+      "a": "Não. Impede que um script copie a chave, mas um dispositivo comprometido continua a ser um risco: mantenha o sistema e o navegador atualizados e bloqueie a caixa de correio quando não a estiver a utilizar."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificação: 7 perguntas a fazer a um fornecedor de Email «seguro»",
+    "items": [
+      "Qual função protege a palavra-passe que abre os dados, e com que parâmetros declarados?",
+      "A chave privada pode ser copiada para fora do navegador ou da aplicação?",
+      "O que permanece legível nos servidores: assunto, destinatários, datas?",
+      "O que acontece quando escrevo para alguém noutro fornecedor?",
+      "As imagens remotas são bloqueadas até que eu as autorize?",
+      "O fornecedor pode recuperar a minha palavra-passe? Se sim, também pode ler os meus dados.",
+      "O código criptográfico está disponível para leitura e existe um canal para reportar vulnerabilidades?"
+    ]
+  }
+}

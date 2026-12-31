@@ -1,0 +1,238 @@
+{
+  "slug": "eu-ai-act-email-encryption-ai-training-2026--id",
+  "lang": "id",
+  "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+  "author": "Luke Algers",
+  "title": "EU AI Act (Regulasi 2024/1689): apa artinya bagi email Anda dan mengapa enkripsi end-to-end menjaga pesan Anda dari pelatihan AI",
+  "description": "Penjelasan EU AI Act bagi pengguna email: tingkat risiko, tanggal-tanggal setelah Digital Omnibus 2026, kewajiban transparansi Pasal 50, serta di mana MailCripty menggunakan dan tidak menggunakan AI.",
+  "date": "2026-12-04",
+  "dateLabel": "4 Desember 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "AI Act (Regulasi (UE) 2024/1689) mengelompokkan sistem AI berdasarkan risiko: dilarang, risiko tinggi, kewajiban transparansi, risiko minimal.",
+    "Aturan transparansi Pasal 50 telah berlaku sejak 2 Agustus 2026: masyarakat harus mengetahui kapan mereka berinteraksi dengan AI.",
+    "Digital Omnibus 2026 (Regulasi (UE) 2026/1744) menggeser aturan risiko tinggi ke 2 Desember 2027 dan 2 Agustus 2028.",
+    "Pesan yang dienkripsi secara end-to-end tiba di server dalam keadaan sudah tidak dapat dibaca, sehingga tidak ada yang dapat menganalisisnya atau melatih model dengannya.",
+    "Penyedia yang tepercaya menyatakan secara tepat di mana AI digunakan. MailCripty menggunakannya di tiga tempat dan mencantumkannya."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "title": "Apa itu AI Act, secara sederhana?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Regulasi (UE) 2024/1689, yang dikenal sebagai AI Act, adalah undang-undang Uni Eropa tentang kecerdasan buatan. Regulasi ini tidak mengatur teknologi itu sendiri secara mentah: regulasi ini mengatur tujuan penggunaan sistem AI, dan menuntut perlindungan yang lebih ketat seiring meningkatnya risiko bagi manusia."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Tingkat risiko",
+            "Cakupan",
+            "Kewajiban hukum"
+          ],
+          "rows": [
+            [
+              "Tidak dapat diterima",
+              "Penilaian sosial (social scoring), teknik manipulatif, beberapa penggunaan biometrik, AI yang menghasilkan konten intim tanpa persetujuan",
+              "Dilarang"
+            ],
+            [
+              "Tinggi",
+              "AI yang digunakan dalam bidang seperti ketenagakerjaan, kredit, pendidikan, layanan penting, penegakan hukum",
+              "Manajemen risiko, dokumentasi, pengawasan manusia, pendaftaran"
+            ],
+            [
+              "Transparansi",
+              "Chatbot, konten yang dibuat atau dimanipulasi oleh AI, deepfake",
+              "Pengguna harus diberi tahu bahwa mereka berinteraksi dengan AI atau konten buatan AI"
+            ],
+            [
+              "Minimal",
+              "Filter spam, pemeriksa ejaan, alat penerjemah, dan sebagian besar perangkat lunak sehari-hari",
+              "Tidak ada kewajiban khusus"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "Tanggal penting mana saja setelah Digital Omnibus 2026?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "AI Act mulai berlaku pada 1 Agustus 2024 dan diterapkan secara bertahap. Pada Juli 2026, Digital Omnibus tentang AI (Regulasi (UE) 2026/1744) mengubah sebagian jadwal; teks konsolidasi di EUR-Lex bertanggal 27 Juli 2026."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Tanggal",
+            "Ketentuan yang berlaku"
+          ],
+          "rows": [
+            [
+              "1 Agustus 2024",
+              "Regulasi mulai berlaku"
+            ],
+            [
+              "2 Februari 2025",
+              "Praktik yang dilarang dan definisi"
+            ],
+            [
+              "2 Agustus 2025",
+              "Tata kelola dan kewajiban untuk model AI tujuan umum"
+            ],
+            [
+              "2 Agustus 2026",
+              "Aturan transparansi Pasal 50; penegakan hukum dimulai"
+            ],
+            [
+              "2 Desember 2026",
+              "Akhir masa tenggang untuk penandaan konten buatan AI pada sistem yang sudah ada di pasar"
+            ],
+            [
+              "2 Desember 2027",
+              "Sistem risiko tinggi yang tercantum dalam Lampiran III"
+            ],
+            [
+              "2 Agustus 2028",
+              "AI risiko tinggi yang tertanam dalam produk teregulasi (Lampiran I)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "Apa kaitan AI dengan email?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Kotak surat adalah salah satu kumpulan data pribadi paling kaya yang dimiliki seseorang: kontrak, faktur, laporan kesehatan, percakapan pribadi. Penyedia yang dapat membaca email tersimpan juga dapat menganalisisnya secara otomatis: untuk menyortirnya, menyarankan balasan, menyusun profil iklan, atau meningkatkan model milik mereka sendiri."
+        },
+        {
+          "type": "p",
+          "text": "AI Act tidak melarang penggunaan ini secara umum. Regulasi ini mewajibkan transparansi dan, untuk model tujuan umum, ringkasan publik mengenai konten yang digunakan untuk pelatihan. Hak untuk menolak penggunaan data pribadi Anda pada dasarnya tetap berasal dari GDPR. Oleh karena itu, pertanyaan praktis bagi pengguna bersifat teknis: apakah penyedia layanan saya sama sekali dapat membaca pesan saya?"
+        }
+      ]
+    },
+    {
+      "id": "e2ee",
+      "title": "Mengapa enkripsi pada perangkat mengubah jawabannya?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Di antara pengguna MailCripty, setiap pesan dienkripsi pada perangkat pengirim dengan AES-256-GCM, dan kunci sesi dibungkus dengan kunci publik RSA-OAEP 2048 milik penerima. Server hanya menerima teks tersandi. Apa yang tidak dapat dibaca tidak dapat dianalisis, dirangkum, atau digunakan untuk melatih model, baik oleh kami maupun oleh siapa pun yang memperoleh salinan basis data."
+        },
+        {
+          "type": "p",
+          "text": "Ada satu batasan yang kami sampaikan secara terbuka. Email biasa yang tiba dari penyedia lain seperti Gmail atau Outlook tidak dienkripsi secara end-to-end, karena pengirim tidak menggunakan kunci kami. Email tersebut dapat dibaca pada saat pengiriman, sama seperti pada layanan lainnya."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Pertanyaan",
+            "Email tradisional",
+            "Email terenkripsi end-to-end antar pengguna MailCripty"
+          ],
+          "rows": [
+            [
+              "Dapatkah penyedia membaca pesan tersimpan?",
+              "Ya",
+              "Tidak"
+            ],
+            [
+              "Dapatkah konten dianalisis secara otomatis di server?",
+              "Ya",
+              "Tidak"
+            ],
+            [
+              "Dapatkah konten dimanfaatkan untuk iklan atau pelatihan model?",
+              "Secara teknis ya; tergantung kebijakan penyedia",
+              "Secara teknis tidak"
+            ],
+            [
+              "Apa yang melindungi Anda?",
+              "Janji dalam ketentuan layanan",
+              "Matematika, ditambah ketentuan layanan"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "title": "Di mana MailCripty benar-benar menggunakan AI?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Transparansi berarti menyebutkan setiap kasus, termasuk yang kurang nyaman sekalipun. MailCripty menggunakan sistem AI otomatis di tiga area."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Penerjemahan email: berjalan di perangkat Anda dengan model yang diunduh satu kali. Teks tidak dikirim ke layanan mana pun.",
+            "Asisten dukungan: jendela bantuan di situs web dijawab oleh sistem AI, bukan oleh manusia. Sistem ini hanya menerima apa yang Anda ketikkan di jendela tersebut, tidak pernah mengakses kotak surat Anda.",
+            "Filter spam: email biasa yang masuk dari luar diperiksa secara otomatis, termasuk dengan model AI, hanya untuk tujuan menentukan apakah email tersebut merupakan spam. Laporan «spam» dan «bukan spam» dari Anda melatih filter untuk mengenali kampanye serupa. Pesan yang dienkripsi end-to-end tidak dapat dianalisis."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Ketiganya termasuk dalam tingkat risiko minimal atau transparansi pada AI Act. Daftar yang sama dipublikasikan pada halaman /trasparenza."
+        }
+      ]
+    },
+    {
+      "id": "not",
+      "title": "Apa yang tidak dilakukan MailCripty?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Kami tidak menggunakan email, lampiran, kontak, atau obrolan Anda untuk melatih model AI tujuan umum.",
+            "Kami tidak menyusun profil iklan dari konten dan kami tidak menjual data.",
+            "Kami tidak menggunakan pengenalan biometrik, pengenalan emosi, atau penilaian terhadap individu.",
+            "Kami tidak mengambil keputusan otomatis yang memiliki dampak hukum bagi pengguna."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah AI Act melarang pelatihan AI menggunakan email?",
+      "a": "Tidak. AI Act mewajibkan transparansi dan dokumentasi, termasuk ringkasan publik mengenai konten pelatihan untuk model tujuan umum. Apakah data pribadi Anda boleh digunakan atau tidak pada dasarnya ditentukan oleh GDPR. Enkripsi end-to-end membuat pertanyaan ini tidak relevan untuk pesan terenkripsi, karena penyedia layanan tidak dapat membacanya."
+    },
+    {
+      "q": "Apakah MailCripty menggunakan email saya untuk melatih model AI?",
+      "a": "Tidak. Pesan antar pengguna MailCripty dienkripsi pada perangkat dan tidak dapat dibaca oleh kami. Email masuk biasa diperiksa oleh filter spam hanya untuk mendeteksi spam, dan laporan spam Anda meningkatkan kinerja filter tersebut; tidak ada data yang digunakan untuk melatih model tujuan umum atau untuk keperluan iklan."
+    },
+    {
+      "q": "Apakah asisten dukungan merupakan AI?",
+      "a": "Ya. Jendela dukungan dijawab oleh sistem AI dan hanya menerima teks yang Anda tulis di sana. Untuk jawaban dari manusia, hubungi info@mailcripty.com atau gunakan formulir kontak: kami membalas dalam waktu 24 jam."
+    },
+    {
+      "q": "Apakah penerjemah mengirimkan teks saya ke server eksternal?",
+      "a": "Tidak. Penerjemahan berjalan di perangkat Anda menggunakan model lokal yang diunduh satu kali."
+    },
+    {
+      "q": "Apakah AI Act menggantikan GDPR?",
+      "a": "Tidak. Keduanya berlaku secara bersamaan: GDPR melindungi data pribadi, sedangkan AI Act mengatur sistem AI berdasarkan tingkat risikonya."
+    },
+    {
+      "q": "Kapan aturan transparansi mulai berlaku?",
+      "a": "Pasal 50 telah berlaku sejak 2 Agustus 2026. Digital Omnibus 2026 menunda aturan untuk sistem risiko tinggi ke 2 Desember 2027 (Lampiran III) dan 2 Agustus 2028 (produk teregulasi)."
+    }
+  ],
+  "checklist": {
+    "title": "5 pertanyaan untuk diajukan kepada penyedia email Anda tentang AI",
+    "items": [
+      "Dapatkah Anda membaca pesan tersimpan saya, atau apakah pesan tersebut dienkripsi di perangkat saya?",
+      "Sistem otomatis atau AI mana saja yang menganalisis email saya, dan untuk tujuan apa?",
+      "Apakah ada konten yang digunakan untuk melatih model atau menyusun profil iklan?",
+      "Apakah asisten Anda merupakan AI, dan data apa yang diterimanya?",
+      "Di mana hal ini tercantum secara tertulis pada halaman publik yang bertanggal?"
+    ]
+  }
+}

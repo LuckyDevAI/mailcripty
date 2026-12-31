@@ -1,0 +1,158 @@
+{
+  "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--tr",
+  "lang": "tr",
+  "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+  "author": "Luke Algers",
+  "title": "Uzaktan Çalışan Ekipler İçin Kurumsal Düzeyde E-posta Şifreleme: 2026 Rehberi",
+  "description": "Dağıtık ekiplerin 2026'da hassas e-postaları nasıl koruduğu: sıfır bilgi mimarisi, istemci tarafı anahtarlar, doğrulanabilir bir kriptografik modül ve başlıca sağlayıcıların karşılaştırması.",
+  "date": "2026-11-25",
+  "dateLabel": "25 Kasım 2026",
+  "readMinutes": 16,
+  "takeaways": [
+    "Uzaktan çalışan ekipler, bir ileti cihazdan ayrılmadan önce doğrudan cihaz üzerinde gerçekleşen şifrelemeye ihtiyaç duyar.",
+    "Sıfır bilgi, sağlayıcının okunabilir anahtarları veya içeriği hiçbir zaman tutmadığı anlamına gelir.",
+    "Doğrulanabilir bir kriptografik modül, pazarlama iddialarından daha önemlidir.",
+    "Masaüstü uygulamaları, yalnızca tarayıcı üzerinden kullanılan web postalarının saldırı yüzeyini azaltır."
+  ],
+  "sections": [
+    {
+      "id": "why",
+      "title": "Uzaktan çalışan ekipler neden kurumsal şifrelemeye ihtiyaç duyar?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dağıtık ekipler; sözleşmeleri, faturaları, sağlık verilerini ve kimlik bilgilerini ev ağları, ortak çalışma alanı Wi-Fi ağları ve kişisel cihazlar üzerinden paylaşır. Taşıma katmanı şifrelemesi (TLS) bağlantıyı korur, ancak sağlayıcı depolanan postaları yine de okuyabilir. Kurumsal düzeyde koruma, anahtarların istemci tarafından kontrol edildiği uçtan uca şifreleme gerektirir."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "2026 kısa listesi",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Sağlayıcı",
+            "Platformlar",
+            "Anahtar mülkiyeti",
+            "Kod şeffaflığı"
+          ],
+          "rows": [
+            [
+              "MailCripty",
+              "Web, Windows (MSIX), macOS, Linux, Android, iOS",
+              "İstemci tarafı, sıfır bilgi",
+              "Kriptografik modül /codice adresinde incelenebilir"
+            ],
+            [
+              "Proton Mail",
+              "Web, masaüstü, mobil",
+              "İstemci tarafı",
+              "Açık kaynaklı istemciler"
+            ],
+            [
+              "Tuta",
+              "Web, masaüstü, mobil",
+              "İstemci tarafı",
+              "Açık kaynaklı istemciler"
+            ],
+            [
+              "Mailfence",
+              "Web, mobil",
+              "İstemci tarafı OpenPGP",
+              "Kısmen belgelenmiş"
+            ],
+            [
+              "StartMail",
+              "Web, mobil",
+              "OpenPGP",
+              "Kapalı kaynak"
+            ],
+            [
+              "Hushmail",
+              "Web, mobil",
+              "OpenPGP",
+              "Kapalı kaynak"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Kriptografik modülü doğrulama",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Her sağlayıcıya şifrelemenin nerede gerçekleştiğini ve bu kodu inceleyip inceleyemeyeceğinizi sorun. MailCripty; içerik için AES-256-GCM, anahtar paketleme için RSA-OAEP ve Ed25519 imzaları kullanır; bunların tümü tarayıcıda veya masaüstü uygulamasında yürütülür ve modül /codice sayfasında incelenebilir."
+        }
+      ]
+    },
+    {
+      "id": "zero-knowledge",
+      "title": "Sıfır bilgi mimarisi ve hesap verebilirlik",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Özel anahtarlar, sunucuya hiçbir zaman ulaşmayan bir Master Password ile korunur ve acil durumlar için bir Recovery Kit bulunur. Sunucu yalnızca şifreli metni ve teslimat için gereken meta verileri depolar; bu da içeriği ifşa etmeden GDPR kapsamındaki hesap verebilirliği destekler."
+        }
+      ]
+    },
+    {
+      "id": "tco",
+      "title": "100 kullanıcının üzerinde toplam sahip olma maliyeti",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Yalnızca lisans ücretlerini değil; ilk katılım süresini, anahtar kurtarmayı ve desteği de hesaba katın.",
+            "Şirket alan adlarını, paylaşılan takma adları ve merkezi yönetimi tercih edin.",
+            "100 kullanıcının üzerindeki ekipler için MailCripty Enterprise fiyat teklifi talep üzerine sunulur."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "Masaüstü uygulamaları ile tarayıcı riskleri",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tarayıcı uzantıları ve paylaşılan oturumlar saldırı yüzeyini genişletir. İmzalı bir masaüstü uygulaması, Windows, macOS ve Linux genelinde aynı sıfır bilgi modelini korurken posta kutusunu diğer sekmelerden yalıtır."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "PGP sıfır bilgi ile aynı şey midir?",
+      "a": "Hayır. PGP bir şifreleme standardıdır; sıfır bilgi ise okunabilir anahtarları veya içeriği hiçbir zaman tutmayan bir hizmeti tanımlar. Bir sağlayıcı PGP kullanıp anahtarları yine de sunucularında tutabilir."
+    },
+    {
+      "q": "Uçtan uca şifreleme uzaktan çalışan ekipleri yavaşlatır mı?",
+      "a": "İstemci tarafı otomasyonu ile yavaşlatmaz: Şifreleme ve şifre çözme işlemleri uygulama içinde şeffaf bir şekilde gerçekleşir, böylece kullanıcılar postaları her zamanki gibi yazar ve okur."
+    },
+    {
+      "q": "Bir sağlayıcının şifrelemesini nasıl doğrulayabilirim?",
+      "a": "Anahtarların nerede oluşturulup depolandığını ve kriptografik kodun incelenebilir olup olmadığını kontrol edin. MailCripty, modülünü /codice adresinde yayımlar."
+    },
+    {
+      "q": "Şifreli e-posta GDPR ile uyumlu mudur?",
+      "a": "Şifreleme, GDPR Madde 32 kapsamında önerilen bir teknik önlemdir; MailCripty %100 Avrupa altyapısı üzerinde çalışır."
+    },
+    {
+      "q": "Bir kullanıcı Master Password bilgisini unutursa ne olur?",
+      "a": "Recovery Kit anahtarlara erişimi geri yükler. Bu olmadan, tasarım gereği şifrelenmiş iletilerin şifresi çözülemez."
+    }
+  ],
+  "checklist": {
+    "title": "Uzaktan çalışan ekip şifreleme kontrol listesi",
+    "items": [
+      "İstemcide oluşturulan ve depolanan anahtarlar",
+      "İncelenebilir kriptografik modül",
+      "Master Password ve Recovery Kit politikası",
+      "Şirket alan adları ve paylaşılan takma adlar",
+      "Günlük çalışmalar için masaüstü uygulaması"
+    ]
+  }
+}

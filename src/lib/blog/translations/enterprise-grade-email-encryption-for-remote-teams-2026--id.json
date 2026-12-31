@@ -1,0 +1,158 @@
+{
+  "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--id",
+  "lang": "id",
+  "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+  "author": "Luke Algers",
+  "title": "Enkripsi Email Tingkat Enterprise untuk Tim Jarak Jauh: Panduan 2026",
+  "description": "Cara tim terdistribusi melindungi email sensitif pada tahun 2026: arsitektur zero-knowledge, kunci sisi klien, modul kriptografi yang dapat diverifikasi, dan perbandingan penyedia utama.",
+  "date": "2026-11-25",
+  "dateLabel": "25 November 2026",
+  "readMinutes": 16,
+  "takeaways": [
+    "Tim jarak jauh membutuhkan enkripsi yang terjadi di perangkat, sebelum pesan keluar darinya.",
+    "Zero-knowledge berarti penyedia tidak pernah menyimpan kunci atau konten yang dapat dibaca.",
+    "Modul kriptografi yang dapat diverifikasi lebih penting daripada klaim pemasaran.",
+    "Aplikasi desktop mengurangi permukaan serangan webmail yang hanya berbasis peramban."
+  ],
+  "sections": [
+    {
+      "id": "why",
+      "title": "Mengapa tim jarak jauh membutuhkan enkripsi tingkat enterprise",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tim terdistribusi bertukar kontrak, faktur, data kesehatan, dan kredensial melalui jaringan rumah, Wi-Fi coworking, serta perangkat pribadi. Enkripsi transport (TLS) melindungi koneksi, namun penyedia tetap dapat membaca email yang tersimpan. Perlindungan tingkat enterprise memerlukan enkripsi end-to-end dengan kunci yang dikontrol oleh klien."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Daftar pilihan tahun 2026",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Penyedia",
+            "Platform",
+            "Kepemilikan kunci",
+            "Transparansi kode"
+          ],
+          "rows": [
+            [
+              "MailCripty",
+              "Web, Windows (MSIX), macOS, Linux, Android, iOS",
+              "Sisi klien, zero-knowledge",
+              "Modul kriptografi dapat diinspeksi di /codice"
+            ],
+            [
+              "Proton Mail",
+              "Web, desktop, seluler",
+              "Sisi klien",
+              "Klien sumber terbuka"
+            ],
+            [
+              "Tuta",
+              "Web, desktop, seluler",
+              "Sisi klien",
+              "Klien sumber terbuka"
+            ],
+            [
+              "Mailfence",
+              "Web, seluler",
+              "OpenPGP sisi klien",
+              "Terdokumentasi sebagian"
+            ],
+            [
+              "StartMail",
+              "Web, seluler",
+              "OpenPGP",
+              "Sumber tertutup"
+            ],
+            [
+              "Hushmail",
+              "Web, seluler",
+              "OpenPGP",
+              "Sumber tertutup"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Memverifikasi modul kriptografi",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tanyakan kepada setiap vendor di mana enkripsi berlangsung dan apakah Anda dapat membaca kode tersebut. MailCripty menggunakan AES-256-GCM untuk konten, RSA-OAEP untuk pembungkusan kunci, dan tanda tangan Ed25519, yang semuanya dijalankan di peramban atau aplikasi desktop; modul ini dapat diinspeksi di halaman /codice."
+        }
+      ]
+    },
+    {
+      "id": "zero-knowledge",
+      "title": "Arsitektur zero-knowledge dan akuntabilitas",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Kunci privat dilindungi oleh Master Password yang tidak pernah dikirim ke server, dengan Recovery Kit untuk keadaan darurat. Server hanya menyimpan ciphertext dan metadata yang diperlukan untuk pengiriman, yang mendukung akuntabilitas GDPR tanpa mengekspos konten."
+        }
+      ]
+    },
+    {
+      "id": "tco",
+      "title": "Total biaya kepemilikan di atas 100 pengguna",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Hitung waktu orientasi (onboarding), pemulihan kunci, dan dukungan, bukan hanya biaya lisensi.",
+            "Pilih domain perusahaan, alias bersama, dan administrasi terpusat.",
+            "MailCripty Enterprise dihargai berdasarkan permintaan untuk tim di atas 100 pengguna."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "Aplikasi desktop versus paparan peramban",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ekstensi peramban dan sesi bersama memperluas permukaan serangan. Aplikasi desktop yang ditandatangani mengisolasi kotak surat dari tab lain sambil tetap mempertahankan model zero-knowledge yang sama di Windows, macOS, dan Linux."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah PGP sama dengan zero-knowledge?",
+      "a": "Tidak. PGP adalah standar enkripsi; zero-knowledge menggambarkan layanan yang tidak pernah menyimpan kunci atau konten yang dapat dibaca. Penyedia dapat menggunakan PGP namun tetap menyimpan kunci di servernya."
+    },
+    {
+      "q": "Apakah enkripsi end-to-end memperlambat tim jarak jauh?",
+      "a": "Tidak dengan otomatisasi sisi klien: enkripsi dan dekripsi berlangsung secara transparan di aplikasi, sehingga pengguna dapat menulis dan membaca email seperti biasa."
+    },
+    {
+      "q": "Bagaimana cara memverifikasi enkripsi penyedia?",
+      "a": "Periksa di mana kunci dibuat dan disimpan serta apakah kode kriptografi dapat diinspeksi. MailCripty memublikasikan modulnya di /codice."
+    },
+    {
+      "q": "Apakah email terenkripsi mematuhi GDPR?",
+      "a": "Enkripsi adalah langkah teknis yang direkomendasikan berdasarkan Pasal 32 GDPR; MailCripty beroperasi di atas 100% infrastruktur Eropa."
+    },
+    {
+      "q": "Apa yang terjadi jika pengguna lupa Master Password?",
+      "a": "Recovery Kit memulihkan akses ke kunci. Tanpanya, pesan terenkripsi tidak dapat didekripsi, sesuai dengan rancangannya."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa enkripsi tim jarak jauh",
+    "items": [
+      "Kunci dibuat dan disimpan di sisi klien",
+      "Modul kriptografi yang dapat diinspeksi",
+      "Kebijakan Master Password dan Recovery Kit",
+      "Domain perusahaan dan alias bersama",
+      "Aplikasi desktop untuk pekerjaan harian"
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--pt",
+  "lang": "pt",
+  "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+  "author": "Luke Algers",
+  "title": "Criptografia de email de nível empresarial para equipas remotas: Guia de 2026",
+  "description": "Como as equipas distribuídas protegem emails confidenciais em 2026: arquitetura zero-knowledge, chaves no lado do cliente, um módulo criptográfico verificável e uma comparação dos principais fornecedores.",
+  "date": "2026-11-25",
+  "dateLabel": "25 de novembro de 2026",
+  "readMinutes": 16,
+  "takeaways": [
+    "As equipas remotas precisam de criptografia realizada no dispositivo, antes de a mensagem sair dele.",
+    "Zero-knowledge significa que o fornecedor nunca detém chaves ou conteúdos legíveis.",
+    "Um módulo criptográfico verificável é mais importante do que afirmações de marketing.",
+    "As aplicações de desktop reduzem a superfície de ataque do webmail exclusivo no navegador."
+  ],
+  "sections": [
+    {
+      "id": "why",
+      "title": "Por que as equipas remotas precisam de criptografia empresarial",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "As equipas distribuídas trocam contratos, faturas, dados de saúde e credenciais através de redes domésticas, Wi-Fi de espaços de coworking e dispositivos pessoais. A criptografia de transporte (TLS) protege a ligação, mas o fornecedor ainda pode ler os emails armazenados. A proteção de nível empresarial requer criptografia ponta a ponta com chaves controladas pelo cliente."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "A lista restrita de 2026",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Fornecedor",
+            "Plataformas",
+            "Propriedade das chaves",
+            "Transparência do código"
+          ],
+          "rows": [
+            [
+              "MailCripty",
+              "Web, Windows (MSIX), macOS, Linux, Android, iOS",
+              "Lado do cliente, zero-knowledge",
+              "Módulo criptográfico inspecionável em /codice"
+            ],
+            [
+              "Proton Mail",
+              "Web, desktop, móvel",
+              "Lado do cliente",
+              "Clientes de código aberto"
+            ],
+            [
+              "Tuta",
+              "Web, desktop, móvel",
+              "Lado do cliente",
+              "Clientes de código aberto"
+            ],
+            [
+              "Mailfence",
+              "Web, móvel",
+              "OpenPGP no lado do cliente",
+              "Parcialmente documentado"
+            ],
+            [
+              "StartMail",
+              "Web, móvel",
+              "OpenPGP",
+              "Código fechado"
+            ],
+            [
+              "Hushmail",
+              "Web, móvel",
+              "OpenPGP",
+              "Código fechado"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verificação do módulo criptográfico",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pergunte a cada fornecedor onde ocorre a criptografia e se pode ler esse código. O MailCripty utiliza AES-256-GCM para o conteúdo, RSA-OAEP para o encapsulamento de chaves e assinaturas Ed25519, tudo executado no navegador ou na aplicação de desktop; o módulo pode ser inspecionado na página /codice."
+        }
+      ]
+    },
+    {
+      "id": "zero-knowledge",
+      "title": "Arquitetura zero-knowledge e responsabilização",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "As chaves privadas são protegidas por uma Master Password que nunca chega ao servidor, com um Recovery Kit para emergências. O servidor armazena apenas texto cifrado e os metadados necessários para a entrega, o que apoia a responsabilização nos termos do GDPR sem expor o conteúdo."
+        }
+      ]
+    },
+    {
+      "id": "tco",
+      "title": "Custo total de propriedade acima de 100 utilizadores",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Considere o tempo de integração, a recuperação de chaves e o suporte, e não apenas os custos de licenciamento.",
+            "Dê preferência a domínios da empresa, aliases partilhados e administração centralizada.",
+            "O MailCripty Enterprise tem orçamento sob consulta para equipas com mais de 100 utilizadores."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "Aplicações de desktop versus exposição no navegador",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "As extensões do navegador e as sessões partilhadas aumentam a superfície de ataque. Uma aplicação de desktop assinada isola a caixa de correio de outros separadores, mantendo o mesmo modelo zero-knowledge no Windows, macOS e Linux."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O PGP é o mesmo que zero-knowledge?",
+      "a": "Não. O PGP é um padrão de criptografia; zero-knowledge descreve um serviço que nunca detém chaves ou conteúdos legíveis. Um fornecedor pode utilizar PGP e, ainda assim, manter as chaves nos seus servidores."
+    },
+    {
+      "q": "A criptografia ponta a ponta atrasa o trabalho das equipas remotas?",
+      "a": "Não com a automação no lado do cliente: a criptografia e a descriptografia acontecem de forma transparente na aplicação, pelo que os utilizadores escrevem e leem emails como habitualmente."
+    },
+    {
+      "q": "Como posso verificar a criptografia de um fornecedor?",
+      "a": "Verifique onde as chaves são geradas e armazenadas e se o código criptográfico é inspecionável. O MailCripty publica o seu módulo em /codice."
+    },
+    {
+      "q": "O email criptografado está em conformidade com o GDPR?",
+      "a": "A criptografia é uma medida técnica recomendada nos termos do Artigo 32 do GDPR; o MailCripty funciona em infraestrutura 100% europeia."
+    },
+    {
+      "q": "O que acontece se um utilizador esquecer a Master Password?",
+      "a": "O Recovery Kit restaura o acesso às chaves. Sem ele, as mensagens criptografadas não podem ser descriptografadas, por conceção."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificação de criptografia para equipas remotas",
+    "items": [
+      "Chaves geradas e armazenadas no cliente",
+      "Módulo criptográfico inspecionável",
+      "Política de Master Password e Recovery Kit",
+      "Domínios da empresa e aliases partilhados",
+      "Aplicação de desktop para o trabalho diário"
+    ]
+  }
+}

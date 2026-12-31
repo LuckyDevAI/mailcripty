@@ -1,0 +1,158 @@
+{
+  "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--de",
+  "lang": "de",
+  "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+  "author": "Luke Algers",
+  "title": "E-Mail-Verschlüsselung auf Enterprise-Niveau für Remote-Teams: Leitfaden 2026",
+  "description": "Wie verteilte Teams vertrauliche E-Mails im Jahr 2026 schützen: Zero-Knowledge-Architektur, clientseitige Schlüssel, ein überprüfbares kryptografisches Modul und ein Vergleich der wichtigsten Anbieter.",
+  "date": "2026-11-25",
+  "dateLabel": "25. November 2026",
+  "readMinutes": 16,
+  "takeaways": [
+    "Remote-Teams benötigen eine Verschlüsselung, die direkt auf dem Gerät stattfindet, bevor eine Nachricht dieses verlässt.",
+    "Zero-Knowledge bedeutet, dass der Anbieter niemals lesbare Schlüssel oder Inhalte besitzt.",
+    "Ein überprüfbares kryptografisches Modul ist wichtiger als Marketingversprechen.",
+    "Desktop-Apps verringern die Angriffsfläche von rein browserbasiertem Webmail."
+  ],
+  "sections": [
+    {
+      "id": "why",
+      "title": "Warum Remote-Teams Enterprise-Verschlüsselung benötigen",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Verteilte Teams tauschen Verträge, Rechnungen, Gesundheitsdaten und Zugangsdaten über Heimnetzwerke, Coworking-WLANs und persönliche Geräte aus. Die Transportverschlüsselung (TLS) schützt die Verbindung, doch der Anbieter kann gespeicherte E-Mails weiterhin lesen. Schutz auf Enterprise-Niveau erfordert eine Ende-zu-Ende-Verschlüsselung mit Schlüsseln, die unter der Kontrolle des Clients liegen."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Die engere Auswahl für 2026",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Anbieter",
+            "Plattformen",
+            "Schlüsselbesitz",
+            "Code-Transparenz"
+          ],
+          "rows": [
+            [
+              "MailCripty",
+              "Web, Windows (MSIX), macOS, Linux, Android, iOS",
+              "Clientseitig, Zero-Knowledge",
+              "Kryptografisches Modul einsehbar unter /codice"
+            ],
+            [
+              "Proton Mail",
+              "Web, Desktop, Mobilgeräte",
+              "Clientseitig",
+              "Open-Source-Clients"
+            ],
+            [
+              "Tuta",
+              "Web, Desktop, Mobilgeräte",
+              "Clientseitig",
+              "Open-Source-Clients"
+            ],
+            [
+              "Mailfence",
+              "Web, Mobilgeräte",
+              "Clientseitiges OpenPGP",
+              "Teilweise dokumentiert"
+            ],
+            [
+              "StartMail",
+              "Web, Mobilgeräte",
+              "OpenPGP",
+              "Closed Source"
+            ],
+            [
+              "Hushmail",
+              "Web, Mobilgeräte",
+              "OpenPGP",
+              "Closed Source"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Überprüfung des kryptografischen Moduls",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Fragen Sie jeden Anbieter, wo die Verschlüsselung stattfindet und ob Sie diesen Code einsehen können. MailCripty verwendet AES-256-GCM für Inhalte, RSA-OAEP für das Key Wrapping und Ed25519-Signaturen, die alle im Browser oder in der Desktop-App ausgeführt werden; das Modul kann auf der Seite /codice überprüft werden."
+        }
+      ]
+    },
+    {
+      "id": "zero-knowledge",
+      "title": "Zero-Knowledge-Architektur und Rechenschaftspflicht",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Private Schlüssel werden durch ein Master Password geschützt, das den Server niemals erreicht, ergänzt durch ein Recovery Kit für Notfälle. Der Server speichert ausschließlich Chiffretext und die für die Zustellung erforderlichen Metadaten, was die Rechenschaftspflicht gemäß GDPR unterstützt, ohne Inhalte offenzulegen."
+        }
+      ]
+    },
+    {
+      "id": "tco",
+      "title": "Gesamtbetriebskosten bei mehr als 100 Benutzern",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Berücksichtigen Sie Onboarding-Zeit, Schlüsselwiederherstellung und Support, nicht nur die Lizenzgebühren.",
+            "Bevorzugen Sie Unternehmensdomains, geteilte Aliase und eine zentrale Verwaltung.",
+            "MailCripty Enterprise wird für Teams mit mehr als 100 Benutzern auf Anfrage angeboten."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "Desktop-Apps im Vergleich zur Browser-Exposition",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Browser-Erweiterungen und geteilte Sitzungen vergrößern die Angriffsfläche. Eine signierte Desktop-App isoliert das Postfach von anderen Tabs und behält dabei dasselbe Zero-Knowledge-Modell unter Windows, macOS und Linux bei."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ist PGP dasselbe wie Zero-Knowledge?",
+      "a": "Nein. PGP ist ein Verschlüsselungsstandard; Zero-Knowledge beschreibt einen Dienst, der zu keinem Zeitpunkt lesbare Schlüssel oder Inhalte besitzt. Ein Anbieter kann PGP verwenden und dennoch Schlüssel auf seinen Servern speichern."
+    },
+    {
+      "q": "Verlangsamt Ende-zu-Ende-Verschlüsselung Remote-Teams?",
+      "a": "Nicht bei clientseitiger Automatisierung: Verschlüsselung und Entschlüsselung erfolgen transparent in der App, sodass Benutzer E-Mails wie gewohnt verfassen und lesen können."
+    },
+    {
+      "q": "Wie kann ich die Verschlüsselung eines Anbieters überprüfen?",
+      "a": "Prüfen Sie, wo Schlüssel generiert und gespeichert werden und ob der kryptografische Code einsehbar ist. MailCripty veröffentlicht sein Modul unter /codice."
+    },
+    {
+      "q": "Ist verschlüsselte E-Mail GDPR-konform?",
+      "a": "Verschlüsselung ist eine empfohlene technische Maßnahme gemäß Artikel 32 GDPR; MailCripty wird auf einer zu 100 % europäischen Infrastruktur betrieben."
+    },
+    {
+      "q": "Was passiert, wenn ein Benutzer das Master Password vergisst?",
+      "a": "Das Recovery Kit stellt den Zugriff auf die Schlüssel wieder her. Ohne dieses können verschlüsselte Nachrichten konstruktionsbedingt nicht entschlüsselt werden."
+    }
+  ],
+  "checklist": {
+    "title": "Checkliste für die Verschlüsselung in Remote-Teams",
+    "items": [
+      "Schlüssel werden auf dem Client generiert und gespeichert",
+      "Einsehbares kryptografisches Modul",
+      "Richtlinie für Master Password und Recovery Kit",
+      "Unternehmensdomains und geteilte Aliase",
+      "Desktop-App für die tägliche Arbeit"
+    ]
+  }
+}

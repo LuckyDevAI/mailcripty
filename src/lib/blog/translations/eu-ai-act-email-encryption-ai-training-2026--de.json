@@ -1,0 +1,238 @@
+{
+  "slug": "eu-ai-act-email-encryption-ai-training-2026--de",
+  "lang": "de",
+  "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+  "author": "Luke Algers",
+  "title": "EU AI Act (Verordnung 2024/1689): Was er für Ihre E-Mails bedeutet und warum Ende-zu-Ende-Verschlüsselung Ihre Nachrichten vor KI-Training schützt",
+  "description": "Der EU AI Act für E-Mail-Nutzer erklärt: Risikostufen, die Fristen nach dem Digital Omnibus 2026, die Transparenzpflicht nach Artikel 50 und wo MailCripty KI einsetzt und wo nicht.",
+  "date": "2026-12-04",
+  "dateLabel": "4. Dezember 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Der AI Act (Verordnung (EU) 2024/1689) unterteilt KI-Systeme nach Risiko: verboten, Hochrisiko, Transparenzpflichten, minimales Risiko.",
+    "Die Transparenzregeln nach Artikel 50 gelten seit dem 2. August 2026: Menschen müssen wissen, wann sie mit einer KI interagieren.",
+    "Der Digital Omnibus von 2026 (Verordnung (EU) 2026/1744) hat die Hochrisiko-Regeln auf den 2. Dezember 2027 und den 2. August 2028 verschoben.",
+    "Ende-zu-Ende-verschlüsselte Nachrichten kommen bereits unlesbar auf dem Server an, sodass niemand sie analysieren oder ein Modell damit trainieren kann.",
+    "Ein seriöser Anbieter legt genau dar, wo er KI einsetzt. MailCripty nutzt sie an drei Stellen und führt diese transparent auf."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "title": "Was ist der AI Act in einfachen Worten?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Die Verordnung (EU) 2024/1689, bekannt als AI Act, ist das Gesetz der Europäischen Union über künstliche Intelligenz. Sie reguliert keine Technologie als solche: Sie regelt, wofür ein KI-System verwendet wird, und verlangt strengere Schutzmaßnahmen, je größer das Risiko für Menschen ist."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Risikostufe",
+            "Was darunter fällt",
+            "Was das Gesetz verlangt"
+          ],
+          "rows": [
+            [
+              "Inakzeptabel",
+              "Social Scoring, manipulative Techniken, bestimmte biometrische Nutzungen, KI, die nicht einvernehmliche intime Inhalte erzeugt",
+              "Verboten"
+            ],
+            [
+              "Hoch",
+              "KI-Einsatz in Bereichen wie Beschäftigung, Kreditvergabe, Bildung, wesentliche Dienste, Strafverfolgung",
+              "Risikomanagement, Dokumentation, menschliche Aufsicht, Registrierung"
+            ],
+            [
+              "Transparenz",
+              "Chatbots, KI-generierte oder manipulierte Inhalte, Deepfakes",
+              "Personen müssen darüber informiert werden, dass sie es mit KI oder KI-erstellten Inhalten zu tun haben"
+            ],
+            [
+              "Minimal",
+              "Spamfilter, Rechtschreibprüfungen, Übersetzungstools und die meiste alltägliche Software",
+              "Keine spezifische Verpflichtung"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "Welche Fristen sind nach dem Digital Omnibus 2026 maßgeblich?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Der AI Act trat am 1. August 2024 in Kraft und gilt stufenweise. Im Juli 2026 änderte der Digital Omnibus zur KI (Verordnung (EU) 2026/1744) einen Teil des Zeitplans; der konsolidierte Text auf EUR-Lex trägt das Datum vom 27. Juli 2026."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Datum",
+            "Was gilt"
+          ],
+          "rows": [
+            [
+              "1. August 2024",
+              "Inkrafttreten der Verordnung"
+            ],
+            [
+              "2. Februar 2025",
+              "Verbotene Praktiken und Begriffsbestimmungen"
+            ],
+            [
+              "2. August 2025",
+              "Governance und Pflichten für KI-Modelle mit allgemeinem Verwendungszweck"
+            ],
+            [
+              "2. August 2026",
+              "Transparenzregeln nach Artikel 50; Beginn der Durchsetzung"
+            ],
+            [
+              "2. Dezember 2026",
+              "Ende der Übergangsfrist für die Kennzeichnung KI-generierter Inhalte bei bereits im Markt befindlichen Systemen"
+            ],
+            [
+              "2. Dezember 2027",
+              "Hochrisiko-Systeme gemäß Anhang III"
+            ],
+            [
+              "2. August 2028",
+              "Hochrisiko-KI, die in regulierte Produkte eingebettet ist (Anhang I)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "Was hat KI mit E-Mails zu tun?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ein E-Mail-Postfach ist eine der reichhaltigsten Sammlungen persönlicher Daten, die eine Person besitzt: Verträge, Rechnungen, medizinische Befunde, private Unterhaltungen. Ein Anbieter, der gespeicherte E-Mails mitlesen kann, kann diese auch automatisiert analysieren: um sie zu sortieren, Antworten vorzuschlagen, Werbeprofile zu erstellen oder eigene Modelle zu verbessern."
+        },
+        {
+          "type": "p",
+          "text": "Der AI Act verbietet diese Nutzungen nicht pauschal. Er verlangt Transparenz und bei Modellen mit allgemeinem Verwendungszweck eine öffentliche Zusammenfassung der für das Training genutzten Inhalte. Das Recht, der Nutzung eigener personenbezogener Daten zu widersprechen, ergibt sich weiterhin primär aus der GDPR. Die praktische Frage für Nutzer ist daher technischer Natur: Kann mein Anbieter meine Nachrichten überhaupt lesen?"
+        }
+      ]
+    },
+    {
+      "id": "e2ee",
+      "title": "Warum ändert die Verschlüsselung auf dem Gerät die Antwort?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Zwischen MailCripty-Nutzern wird jede Nachricht auf dem Gerät des Absenders mit AES-256-GCM verschlüsselt, und der Sitzungsschlüssel wird mit dem öffentlichen RSA-OAEP-2048-Schlüssel des Empfängers geschützt. Der Server empfängt ausschließlich Geheimtext. Was nicht gelesen werden kann, kann weder analysiert noch zusammengefasst oder zum Trainieren eines Modells verwendet werden – weder von uns noch von Personen, die sich eine Kopie der Datenbank beschaffen sollten."
+        },
+        {
+          "type": "p",
+          "text": "Es gibt eine Grenze, die wir offen benennen. Gewöhnliche E-Mails, die von anderen Anbietern wie Gmail oder Outlook eingehen, sind nicht Ende-zu-Ende-verschlüsselt, da der Absender unsere Schlüssel nicht verwendet. Diese E-Mails sind im Moment der Zustellung lesbar, genau wie bei jedem anderen Dienst."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Frage",
+            "Herkömmliche E-Mail",
+            "Ende-zu-Ende-verschlüsselte E-Mail zwischen MailCripty-Nutzern"
+          ],
+          "rows": [
+            [
+              "Kann der Anbieter gespeicherte Nachrichten lesen?",
+              "Ja",
+              "Nein"
+            ],
+            [
+              "Können Inhalte auf dem Server automatisiert analysiert werden?",
+              "Ja",
+              "Nein"
+            ],
+            [
+              "Können Inhalte in Werbung oder das Modelltraining einfließen?",
+              "Technisch ja; hängt von den Richtlinien des Anbieters ab",
+              "Technisch nein"
+            ],
+            [
+              "Was schützt Sie?",
+              "Ein Versprechen in den Nutzungsbedingungen",
+              "Mathematik, plus die Nutzungsbedingungen"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "title": "Wo setzt MailCripty tatsächlich KI ein?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Transparenz bedeutet, jeden Einzelfall zu benennen, auch die weniger bequemen. MailCripty setzt automatisierte KI-Systeme an drei Stellen ein."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Übersetzung von E-Mails: Sie läuft direkt auf Ihrem Gerät mit einem einmalig heruntergeladenen Modell. Der Text wird an keinen Dienst übertragen.",
+            "Support-Assistent: Das Hilfefenster auf der Website wird von einem KI-System beantwortet, nicht von einer Person. Es erhält nur das, was Sie in dieses Fenster eingeben, niemals Ihr Postfach.",
+            "Spamfilter: Von außen eingehende Standard-E-Mails werden automatisiert geprüft, auch mit KI-Modellen, ausschließlich zu dem Zweck zu entscheiden, ob es sich um Spam handelt. Ihre Meldungen «Spam» und «Kein Spam» trainieren den Filter darin, ähnliche Kampagnen zu erkennen. Ende-zu-Ende-verschlüsselte Nachrichten können nicht analysiert werden."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Alle drei Fälle fallen unter die Stufen für minimales Risiko oder Transparenz des AI Act. Dieselbe Liste ist auf der Seite /trasparenza veröffentlicht."
+        }
+      ]
+    },
+    {
+      "id": "not",
+      "title": "Was tut MailCripty nicht?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Wir verwenden Ihre E-Mails, Anhänge, Kontakte oder Chats nicht zum Trainieren von KI-Modellen mit allgemeinem Verwendungszweck.",
+            "Wir erstellen keine Werbeprofile aus Inhalten und verkaufen keine Daten.",
+            "Wir nutzen keine biometrische Erkennung, keine Emotionserkennung und kein Scoring von Personen.",
+            "Wir treffen keine automatisierten Entscheidungen mit rechtlicher Wirkung für die Nutzer."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Verbietet der AI Act das Trainieren von KI mit E-Mails?",
+      "a": "Nein. Der AI Act verlangt Transparenz und Dokumentation, einschließlich einer öffentlichen Zusammenfassung der Trainingsinhalte bei Modellen mit allgemeinem Verwendungszweck. Ob Ihre personenbezogenen Daten verwendet werden dürfen, bestimmt sich primär nach der GDPR. Durch Ende-zu-Ende-Verschlüsselung erübrigt sich die Frage für verschlüsselte Nachrichten, da der Anbieter sie schlicht nicht lesen kann."
+    },
+    {
+      "q": "Nutzt MailCripty meine E-Mails zum Trainieren von KI-Modellen?",
+      "a": "Nein. Nachrichten zwischen MailCripty-Nutzern werden auf dem Gerät verschlüsselt und sind für uns unlesbar. Gewöhnliche eingehende E-Mails werden vom Spamfilter ausschließlich zur Spam-Erkennung analysiert, und Ihre Spam-Meldungen verbessern diesen Filter; nichts davon wird für das Training universeller Modelle oder für Werbezwecke verwendet."
+    },
+    {
+      "q": "Ist der Support-Assistent eine KI?",
+      "a": "Ja. Das Support-Fenster wird von einem KI-System betreut und empfängt ausschließlich den Text, den Sie dort eingeben. Für eine Antwort durch einen Menschen schreiben Sie an info@mailcripty.com oder nutzen Sie das Kontaktformular: Wir antworten innerhalb von 24 Stunden."
+    },
+    {
+      "q": "Sendet die Übersetzungsfunktion meinen Text an externe Server?",
+      "a": "Nein. Die Übersetzung erfolgt lokal auf Ihrem Gerät mit einem einmalig heruntergeladenen Modell."
+    },
+    {
+      "q": "Ersetzt der AI Act die GDPR?",
+      "a": "Nein. Beide Regelwerke gelten parallel: Die GDPR schützt personenbezogene Daten, der AI Act reguliert KI-Systeme anhand ihres Risikos."
+    },
+    {
+      "q": "Seit wann gelten die Transparenzvorschriften?",
+      "a": "Artikel 50 gilt seit dem 2. August 2026. Der Digital Omnibus von 2026 hat die Regeln für Hochrisiko-Systeme auf den 2. Dezember 2027 (Anhang III) und den 2. August 2028 (regulierte Produkte) verschoben."
+    }
+  ],
+  "checklist": {
+    "title": "5 Fragen zur KI, die Sie Ihrem E-Mail-Anbieter stellen sollten",
+    "items": [
+      "Können Sie meine gespeicherten Nachrichten lesen, oder sind sie auf meinem Gerät verschlüsselt?",
+      "Welche automatisierten Systeme oder KI-Systeme analysieren meine E-Mails und zu welchem Zweck?",
+      "Werden Inhalte zum Trainieren von Modellen oder zum Erstellen von Werbeprofilen verwendet?",
+      "Handelt es sich bei Ihrem Assistenten um eine KI und welche Daten erhält er?",
+      "Wo ist dies auf einer öffentlichen, datierten Seite verbindlich festgehalten?"
+    ]
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--de",
+  "lang": "de",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "MailCriptys Verschlüsselungskette: Warum und wie wir auch den E-Mail-Betreff verschlüsseln",
+  "description": "Vom Master Password zum privaten Schlüssel, von AES-256-GCM zu RSA-OAEP: Wie MailCripty Betreff und Inhalt schützt und wo die Ende-zu-Ende-Verschlüsselung endet.",
+  "date": "2027-01-16",
+  "dateLabel": "16. Januar 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Bei verschlüsselten internen Nachrichten werden Betreff und Textkörper zu einer einzigen Payload zusammengefasst und vor dem Senden auf dem Gerät verschlüsselt.",
+    "AES-256-GCM schützt den Inhalt; 2048-Bit-RSA-OAEP schützt den für den Empfänger bestimmten AES-Schlüssel.",
+    "Das Master Password entsperrt den Tresor über Argon2id: Es ist nicht das Anmeldepasswort und wird nicht an den Server gesendet.",
+    "Für externe Empfänger nutzt der sichere Tresor einen Link und einen separaten OTP-Code; Betreff und Textkörper bleiben verschlüsselt.",
+    "Gewöhnliche SMTP-E-Mails an andere oder von anderen Anbietern sind nicht E2EE: Der Betreff und einige Metadaten können lesbar bleiben."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "Warum verdient auch der E-Mail-Betreff Schutz?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Der Betreff wirkt wie ein kleines Detail, verrät aber oft schon den Inhalt: «Unterzeichneter Vertrag», «Arztbericht», «Vertrauliches Angebot» oder «Änderung der Bankverbindung» können Beziehungen, Absichten und private Aktivitäten offenlegen. Nur den Textkörper zu schützen, würde einen sensiblen Teil der Nachricht ungeschützt lassen."
+        },
+        {
+          "type": "p",
+          "text": "Bei MailCripty hängt die Antwort vom Zustellweg ab. Bei verschlüsselten internen Nachrichten wird der Betreff nicht als separater lesbarer Text gespeichert: Er fließt in dieselbe verschlüsselte Payload ein wie der Textkörper. Bei gewöhnlichen SMTP-E-Mails hingegen ist der Betreff ein Nachrichten-Header und kann nicht wie eine E2EE-Kommunikation zwischen MailCripty-Benutzern geschützt werden."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Pfad",
+            "Betreff",
+            "Textkörper",
+            "Was sichtbar bleibt"
+          ],
+          "rows": [
+            [
+              "Verschlüsselte interne Nachricht",
+              "Zusammen mit dem Inhalt verschlüsselt",
+              "Auf dem Gerät verschlüsselt",
+              "Für die Zustellung erforderliche technische Metadaten"
+            ],
+            [
+              "Sicherer Tresor für externe Empfänger",
+              "Mit einem vom OTP abgeleiteten Schlüssel verschlüsselt",
+              "Separat mit demselben Schlüssel verschlüsselt",
+              "Link, Ablaufdatum und notwendige technische Daten"
+            ],
+            [
+              "Gewöhnliche SMTP-E-Mail",
+              "Lesbarer Header",
+              "Nicht E2EE",
+              "Header und Inhalt gemäß dem Nachrichtenpfad"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Wie funktioniert die Kette bei verschlüsselten internen Nachrichten?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Wenn Sie einem anderen MailCripty-Benutzer schreiben, bereitet der Browser eine Payload vor, die Betreff und Textkörper enthält. Die Verschlüsselung erfolgt, bevor diese Payload das Gerät verlässt: Der Server empfängt einen verschlüsselten Umschlag, keinen lesbaren Betreff und Textkörper."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Der Browser generiert einen zufälligen AES-Schlüssel für die Nachricht.",
+            "AES-256-GCM verschlüsselt die Payload mit einem zufälligen 12-Byte-Initialisierungsvektor und überprüft zudem die Datenintegrität.",
+            "Der AES-Schlüssel wird mit dem öffentlichen 2048-Bit-RSA-OAEP-Schlüssel des Empfängers unter Verwendung von SHA-256 versiegelt.",
+            "Der Fingerabdruck des Empfängerschlüssels ist an die authentifizierten Daten des Umschlags gebunden: Die Übertragung auf einen anderen Schlüssel führt nicht dazu, dass er geöffnet werden kann.",
+            "Der Empfänger verwendet seinen privaten Schlüssel, um den AES-Schlüssel wiederherzustellen und Betreff sowie Textkörper auf seinem Gerät zu entschlüsseln."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "AES und RSA haben daher unterschiedliche Aufgaben. AES eignet sich effizient für die Verschlüsselung von Inhalten; RSA-OAEP übergibt den symmetrischen Schlüssel an den Empfänger, ohne den privaten Schlüssel offenzulegen. Sie sind keine Alternativen zueinander: Sie arbeiten nacheinander."
+        },
+        {
+          "type": "p",
+          "text": "Dieser Schutz gilt für den Inhalt innerhalb des Umschlags. Adressen, Zeitstempel, Größen und andere für den Betrieb des E-Mail-Dienstes erforderliche Daten werden nicht automatisch geheim: Sie müssen als separate Metadaten bewertet werden."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Wie gelangt man vom Master Password zum privaten Schlüssel?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Das Master Password ist nicht das Passwort, das Sie zur Anmeldung verwenden. Das Anmeldepasswort schützt den Kontozugang; das Master Password schützt das kryptografische Material, das den Tresor öffnet. Biometrie und Passkeys können den App-Zugriff erleichtern, ersetzen das Master Password jedoch nicht."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty leitet den Schlüsselschutz mit Argon2id unter Verwendung von 64 MiB Speicher, 3 Durchläufen und Parallelität 1 ab. Die Berechnung erfolgt auf dem Gerät, wenn verfügbar in einem Web Worker. Argon2id macht das Erraten von Passwörtern aufwendig, da jeder Versuch Zeit und Speicher erfordert."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Das Master Password wird zur Verifizierung nicht an den Server gesendet.",
+            "Nach dem Entsperren wird der vom Browser verwendete private Schlüssel als nicht exportierbar konfiguriert: Er kann entschlüsseln, aber nicht als Datei kopiert werden.",
+            "Das Recovery Kit muss generiert und offline aufbewahrt werden: Ohne das Master Password und eine nutzbare Wiederherstellungsmethode können verschlüsselte Inhalte unwiederbringlich verloren sein."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Ein nicht exportierbarer Schlüssel verringert das Risiko eines Schlüsseldiebstahls, macht ein kompromittiertes Gerät jedoch nicht sicher. Wenn der Computer oder das Telefon infiziert ist, kann Schadsoftware beobachten, was Sie lesen oder eingeben, während der Tresor geöffnet ist."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "Was ändert sich für einen Empfänger, der MailCripty nicht nutzt?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Für einen externen Empfänger gibt es nicht automatisch einen öffentlichen MailCripty-Schlüssel, mit dem der interne Umschlag erstellt werden kann. Der verschlüsselte Versand nutzt daher einen sicheren Tresor: Die Nachricht wird durch einen Link und einen separat zu teilenden OTP-Zugangscode geschützt."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Der Browser generiert ein Link-Token, einen 8-stelligen OTP-Code und ein zufälliges Salt.",
+            "Ein Schlüssel wird aus dem OTP und dem Salt mittels PBKDF2-HMAC-SHA-256 mit 250.000 Iterationen abgeleitet.",
+            "Betreff und Textkörper werden mit AES-256-GCM unter Verwendung dieses Schlüssels verschlüsselt; der Server speichert die verschlüsselten Daten und die für die Verifizierung erforderlichen Fingerabdrücke.",
+            "Die Benachrichtigungs-E-Mail enthält den Link und das Ablaufdatum, nicht den geschützten Nachrichtenbetreff."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Der Code sollte über einen anderen Kanal als die E-Mail mit dem Link geteilt werden. Jemand, der nur den Link besitzt, sollte den Inhalt nicht öffnen können; jemand, der nur den Code hat, besitzt nicht den vollständigen Pfad dorthin. Der sichere Tresor läuft ab und entspricht nicht einer E2EE-Konversation zwischen zwei MailCripty-Konten."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Wo endet die Ende-zu-Ende-Verschlüsselung?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Eine gewöhnliche SMTP-E-Mail an einen anderen Anbieter wird nicht dadurch Ende-zu-Ende-verschlüsselt, dass MailCripty sorgfältig damit umgeht. Beim gewöhnlichen externen Versand werden Betreff und Textkörper als herkömmliche E-Mail zugestellt; deshalb verlangt die App vor dem unverschlüsselten Senden eine ausdrückliche Bestätigung."
+        },
+        {
+          "type": "p",
+          "text": "Dasselbe gilt für eine externe Nachricht, die ohne E2EE empfangen wurde. Schutzmaßnahmen bei der Speicherung können eine spätere Offenlegung verringern, sie löschen jedoch nicht den Weg, den die Nachricht bereits zurückgelegt hat, und verwandeln SMTP nicht rückwirkend in eine Ende-zu-Ende-Verschlüsselung."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Schutzmaßnahme",
+            "Was sie leistet",
+            "Was sie nicht verspricht"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "Schützt eine Verbindung zwischen zwei Punkten",
+              "Macht den Anbieter nicht unfähig, Inhalte zu lesen"
+            ],
+            [
+              "Verschlüsselung im Ruhezustand",
+              "Schützt gespeicherte Daten",
+              "Ist keine E2EE, wenn der Anbieter die Schlüssel hält"
+            ],
+            [
+              "Interne E2EE",
+              "Hält Inhalte nur mit den Schlüsseln der Benutzer lesbar",
+              "Verbirgt nicht automatisch Metadaten oder schützt vor kompromittierten Geräten"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Die Aussage «Wir verschlüsseln auch den Betreff» ist daher nur dann zutreffend, wenn der Pfad genau angegeben wird: bei verschlüsselten internen Nachrichten und im sicheren Tresor ja; bei gewöhnlichen SMTP-E-Mails nein. Diese Unterscheidung ist Teil der Sicherheit, keine bloße Fußnote."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Wie sollte man eine Verschlüsselungskette jenseits von Slogans beurteilen?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Fragen Sie immer, wo jeder Schritt stattfindet und welche Daten dem Anbieter zur Verfügung stehen. Eine Liste von Algorithmen reicht nicht aus: Schlüsselerzeugung, Speicherung, Schutz des Master Password, der Empfänger und die Zustellungsart spielen alle eine Rolle."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "MailCripty-Sicherheitsarchitektur: Parameter und E2EE-Grenzen"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Datenschutz und Verschlüsselung: Deutschland und die Schweiz im Vergleich"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Verschlüsselt MailCripty wirklich auch den Betreff?",
+      "a": "Ja. Bei verschlüsselten internen Nachrichten ist der Betreff zusammen mit dem Textkörper in der verschlüsselten Payload enthalten. Im sicheren Tresor für externe Empfänger wird der Betreff ebenfalls mit einem vom OTP abgeleiteten Schlüssel verschlüsselt. Bei gewöhnlichen SMTP-E-Mails bleibt der Betreff jedoch ein nicht E2EE-geschützter Header."
+    },
+    {
+      "q": "Warum verwendet MailCripty AES und RSA zusammen?",
+      "a": "AES-256-GCM verschlüsselt Inhalte effizient und überprüft deren Integrität; RSA-OAEP schützt den AES-Schlüssel für den Empfänger. Das erste schützt die Nachricht, das zweite schützt die Zustellung des Schlüssels."
+    },
+    {
+      "q": "Kann der Server Betreff und Textkörper einer internen Nachricht lesen?",
+      "a": "Nicht, wenn die Nachricht den vorgesehenen E2EE-Umschlag verwendet: Der Server empfängt verschlüsselte Daten und besitzt nicht den privaten Schlüssel des Empfängers. Metadaten, gewöhnliche externe E-Mails und die Gerätesicherheit müssen dennoch separat beurteilt werden."
+    },
+    {
+      "q": "Was ist der Unterschied zwischen dem Master Password und dem OTP?",
+      "a": "Das Master Password schützt den Tresor und die Kontoschlüssel. Das OTP ist ein separater Code zum Öffnen eines sicheren Tresors, der mit einem externen Empfänger geteilt wird; es ersetzt das Master Password nicht."
+    },
+    {
+      "q": "Kann ich verschlüsselte E-Mails wiederherstellen, wenn ich mein Master Password verliere?",
+      "a": "Nicht über den Support: Der Dienst kann es nicht wiederherstellen. Sie können den Tresor mit dem offline aufbewahrten Recovery Kit wieder öffnen; ohne das Master Password und eine nutzbare Wiederherstellungsmethode können verschlüsselte Inhalte unzugänglich bleiben."
+    }
+  ],
+  "checklist": {
+    "title": "Checkliste: Sechs Prüfpunkte für eine Verschlüsselungskette",
+    "items": [
+      "Prüfen Sie, ob Betreff und Textkörper zusammen verschlüsselt werden oder nur der Textkörper geschützt ist.",
+      "Prüfen Sie, wo der AES-Schlüssel erzeugt wird und wer den privaten RSA-Schlüssel besitzt.",
+      "Erfragen Sie die Parameter und den Ausführungsort der Schlüsselableitung für das Master Password.",
+      "Unterscheiden Sie den sicheren OTP-Tresor von gewöhnlichen SMTP-E-Mails.",
+      "Überprüfen Sie, welche Metadaten lesbar bleiben und für wie lange.",
+      "Bewahren Sie das Recovery Kit offline auf und schützen Sie die zum Lesen von E-Mails verwendeten Geräte."
+    ]
+  }
+}

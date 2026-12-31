@@ -1,0 +1,266 @@
+{
+  "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--pl",
+  "lang": "pl",
+  "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+  "author": "Luke Algers",
+  "title": "Architektura bezpieczeństwa MailCripty: wyjaśnienie Argon2id, nieeksportowalnych kluczy i szyfrowania end-to-end",
+  "description": "Jak MailCripty chroni Master Password za pomocą Argon2id, utrzymuje klucz prywatny jako nieeksportowalny w przeglądarce, wiąże każdą wiadomość z kluczem odbiorcy i blokuje piksele śledzące. Ze zadeklarowanymi parametrami i jasno określonymi ograniczeniami.",
+  "date": "2026-12-18",
+  "dateLabel": "18 grudnia 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Master Password jest chronione przez Argon2id: 64 MiB pamięci, 3 przebiegi, równoległość 1, obliczane na Twoim urządzeniu.",
+    "Po odblokowaniu klucz prywatny pozostaje w przeglądarce jako klucz nieeksportowalny: można go użyć do deszyfrowania, ale nie można go skopiować.",
+    "Każda nowa wiadomość wewnętrzna jest powiązana z odciskiem palca klucza odbiorcy: koperta przeniesiona do innego klucza się nie otworzy.",
+    "Zdalne obrazy są blokowane dla każdego nowego nadawcy, dzięki czemu piksele śledzące nie mogą potwierdzić otwarcia wiadomości Email.",
+    "Zwykła poczta do i od innych dostawców nie jest szyfrowana end-to-end, a część metadanych pozostaje czytelna: mówimy o tym wprost."
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Jak w skrócie MailCripty chroni wiadomości?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Między użytkownikami MailCripty wiadomość jest szyfrowana w przeglądarce nadawcy i otwiera się wyłącznie w przeglądarce odbiorcy. Tekst jest szyfrowany za pomocą AES-256-GCM przy użyciu losowego klucza, innego dla każdej wiadomości; klucz ten jest następnie zabezpieczany 2048-bitowym kluczem publicznym RSA-OAEP odbiorcy. Na serwery trafia wyłącznie zaszyfrowany wynik."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Element",
+            "Czego używamy",
+            "Gdzie się to odbywa"
+          ],
+          "rows": [
+            [
+              "Wewnętrzny tekst i załączniki",
+              "AES-256-GCM, losowy klucz dla każdej wiadomości, 12-bajtowy wektor inicjalizacyjny",
+              "Na urządzeniu"
+            ],
+            [
+              "Wymiana kluczy",
+              "2048-bitowy RSA-OAEP z SHA-256",
+              "Na urządzeniu"
+            ],
+            [
+              "Ochrona klucza prywatnego",
+              "Argon2id (64 MiB, 3 przebiegi, równoległość 1) + AES-256-GCM",
+              "Na urządzeniu, w osobnym procesie"
+            ],
+            [
+              "Tożsamość klucza",
+              "Odcisk palca SHA-256 klucza publicznego (RFC 7638)",
+              "Na urządzeniu"
+            ],
+            [
+              "Zewnętrzne wiadomości Email w formacie HTML",
+              "Oczyszczanie kodu, izolowana ramka, zablokowane obrazy",
+              "Na urządzeniu"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Każda operacja korzysta z interfejsu Web Crypto API przeglądarki, czyli funkcji kryptograficznych dostarczanych przez samą przeglądarkę, a nie z kodu kryptograficznego napisanego przez nas."
+        }
+      ]
+    },
+    {
+      "id": "argon2id",
+      "title": "Dlaczego Master Password jest chronione za pomocą Argon2id zamiast PBKDF2?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ponieważ Argon2id sprawia, że każda próba odgadnięcia hasła jest kosztowna zarówno pod względem czasu, jak i pamięci. PBKDF2 wymaga jedynie mocy obliczeniowej, a atakujący może zwielokrotnić próby za pomocą kart graficznych lub dedykowanych układów scalonych. Argon2id wymusza przydzielenie 64 MiB pamięci dla każdej pojedynczej próby, przez co wiele równoległych prób staje się znacznie bardziej kosztownych."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Zadeklarowane parametry: 64 MiB pamięci, 3 przebiegi, równoległość 1, 32-bajtowy klucz pochodny, losowa 16-bajtowa sól dla każdej skrzynki pocztowej.",
+            "Obliczenia są wykonywane w procesie Web Worker, odrębnym od strony: interfejs pozostaje responsywny, a Worker jest zamykany natychmiast po zakończeniu pracy.",
+            "Parametry są przechowywane wraz z zaszyfrowanymi danymi i z nimi powiązane: jeśli ktoś je obniży, aby ułatwić atak, odblokowanie zakończy się niepowodzeniem.",
+            "Wartości poniżej minimum zalecanego przez OWASP (19 MiB) lub spoza dozwolonego zakresu są odrzucane przed rozpoczęciem jakichkolwiek działań."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Skrzynki pocztowe utworzone przed tą aktualizacją były chronione za pomocą PBKDF2-HMAC-SHA-256. Nie trzeba nic robić: przy pierwszym udanym odblokowaniu klucz jest ponownie zabezpieczany za pomocą Argon2id, a stary format zostaje zastąpiony dopiero po sprawdzeniu, czy nowy otwiera się poprawnie."
+        },
+        {
+          "type": "p",
+          "text": "W naszych testach na komputerze odblokowanie zajmuje mniej niż sekundę. Na wolniejszych smartfonach może to potrwać kilka sekund: to zamierzony koszt zabezpieczenia, które najbardziej spowalnia właśnie atakujących."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Co oznacza nieeksportowalny klucz prywatny?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Oznacza to, że po odblokowaniu przeglądarka przechowuje klucz prywatny i pozwala na używanie go do deszyfrowania, ale nie pozwala nikomu na odczytanie jego bajtów. Nawet kod samej strony nie może skopiować go w inne miejsce."
+        },
+        {
+          "type": "p",
+          "text": "Ogranicza to szkody, jakie mógłby wyrządzić złośliwy skrypt: nie może on wykraść klucza i spokojnie odszyfrować całego archiwum w innym miejscu. Jest to redukcja ryzyka, a nie całkowita odporność: dopóki skrzynka pocztowa jest odblokowana, wrogi kod działający na stronie mógłby nadal żądać od przeglądarki odszyfrowania danych. Właśnie dlatego skrzynka pocztowa blokuje się automatycznie po kilku godzinach i ponownie prosi o Master Password."
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "title": "Jak wiadomość jest wiązana z kluczem odbiorcy?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Każda nowa wiadomość wewnętrzna zawiera odcisk palca klucza publicznego, dla którego jest przeznaczona, a ten odcisk trafia do uwierzytelnionych danych AES-GCM. W praktyce samo szyfrowanie «wie», dla jakiego klucza zostało wykonane: jeśli koperta zostanie przeniesiona, skopiowana na inny klucz lub odcisk palca zostanie zmieniony, deszyfrowanie zakończy się błędem zamiast zwrócenia nieprawidłowej zawartości."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Odcisk palca to skrót SHA-256 klucza publicznego w postaci kanonicznej (RFC 7638), liczący 64 znaki szesnastkowe.",
+            "Baza danych odrzuca nieprawidłowo sformatowane odciski palców, a po wysłaniu wiadomości uniemożliwia modyfikację zaszyfrowanej zawartości i odcisku palca.",
+            "Wiadomości zapisane wcześniej w poprzednim formacie pozostają czytelne: niczego nie trzeba przepisywać ręcznie."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Jak w wiadomościach Email blokowane są piksele śledzące i niebezpieczne treści?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dla każdego nowego nadawcy zdalne obrazy nie są pobierane. Piksel śledzący to niewidoczny obraz, który po załadowaniu informuje nadawcę o tym, że wiadomość Email została otwarta, kiedy to nastąpiło i z jakiego adresu sieciowego: jeśli nigdy nie zostanie pobrany, nie ujawnia niczego."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Nad tekstem znajdują się dwa przełączniki w jednej linii: «Pobierz obrazy» oraz «Zwykły tekst / HTML».",
+            "Jeśli włączysz obrazy dla danego nadawcy, wybór zostanie zapisany na Twoim koncie i zastosowany do jego kolejnych wiadomości Email; możesz go cofnąć w dowolnym momencie.",
+            "Wybór dotyczy dokładnego adresu nadawcy, nigdy całej domeny.",
+            "Kod HTML jest oczyszczany i wyświetlany w ramce odizolowanej od reszty aplikacji: bez skryptów, bez formularzy, bez zdalnych arkuszy stylów czy czcionek."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Lokalne tłumaczenie wiadomości Email podlega tym samym regułom: zastępuje wyłącznie tekst i wyświetla wynik w tej samej odizolowanej ramce."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Co chroni konto poza szyfrowaniem?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Hasło logowania i Master Password są rozdzielone: pierwsze pozwala wejść na konto, drugie otwiera skrzynkę pocztową i nigdy nie opuszcza urządzenia.",
+            "Weryfikacja dwuetapowa, gdy jest włączona, chroni również dane i operacje, a nie tylko ekran logowania.",
+            "Biometria i klucze Passkey przyspieszają dostęp do aplikacji, ale nie zastępują Master Password.",
+            "Lokalizacja centrum danych: domyślnie Unia Europejska. Wybór opcji Global wymaga podania Master Password i drugiego, wyraźnego potwierdzenia. Obecnie jest to preferencja: nie przenosi danych.",
+            "Recovery Kit to jedyny sposób na ponowne otwarcie skrzynki pocztowej w przypadku zapomnienia Master Password."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Co nie jest chronione przez szyfrowanie end-to-end?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Usługa, która deklaruje ochronę «end-to-end», musi również otwarcie powiedzieć, gdzie ta ochrona się kończy. Oto rzeczywiste ograniczenia na dzień dzisiejszy."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspekt",
+            "Sytuacja"
+          ],
+          "rows": [
+            [
+              "Zwykła poczta do i od innych dostawców",
+              "Nie jest szyfrowana end-to-end: przesyła się jak każda zwykła wiadomość Email. Aplikacja oznacza ją jako «Nieszyfrowana»."
+            ],
+            [
+              "Odbiorcy zewnętrzni",
+              "W przypadku treści poufnych należy korzystać z wysyłki szyfrowanej z chronionym linkiem o ograniczonym czasie ważności; wysyłka nieszyfrowana zawsze wymaga potwierdzenia."
+            ],
+            [
+              "Metadane",
+              "Nadawca, odbiorcy, daty i rozmiary są niezbędne do doręczenia poczty i nie są szyfrowane end-to-end."
+            ],
+            [
+              "Kod aplikacji internetowej",
+              "Pobiera się z serwera przy każdej wizycie: ochrona zakłada, że serwer pozostaje nienaruszony. Jest to ograniczenie wszelkiej kryptografii działającej w przeglądarce."
+            ],
+            [
+              "Zainfekowane urządzenie",
+              "Złośliwe oprogramowanie na komputerze widzi to, co Ty widzisz i wpisujesz: żadne szyfrowanie temu nie zapobiegnie."
+            ],
+            [
+              "Kryptografia postkwantowa",
+              "Wdrożona do wymiany kluczy: w nowych wiadomościach i czatach między zaktualizowanymi kontami RSA działa w parze z ML-KEM-768. Podpisy nie są jeszcze postkwantowe."
+            ],
+            [
+              "Niezależny audyt",
+              "Jeszcze go nie opublikowaliśmy. Kod kryptograficzny można przejrzeć na stronie Kod."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "Co w praktyce oznacza zasada zero-knowledge?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Oznacza to, że nie posiadamy danych niezbędnych do odczytania Twojej zaszyfrowanej poczty. Master Password nigdy nie jest wysyłane, klucz prywatny trafia na serwery wyłącznie w postaci już zaszyfrowanej i nie ma żadnej tylnej furtki serwisowej, aby go odzyskać."
+        },
+        {
+          "type": "p",
+          "text": "Konsekwencję należy przedstawić jasno: jeśli zgubisz zarówno Master Password, jak i Recovery Kit, zaszyfrowanych wiadomości Email nie będzie można już odzyskać – nawet przez nas. Przechowywanie pakietu Kit offline w bezpiecznym miejscu jest tak samo istotnym elementem bezpieczeństwa, jak samo szyfrowanie."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czym jest Argon2id?",
+      "a": "Jest to funkcja, która przekształca hasło w klucz szyfrujący, celowo zużywając przy tym czas i pamięć. Wygrała konkurs Password Hashing Competition w 2015 roku i jest standaryzowana w dokumencie RFC 9106. MailCripty używa jej z 64 MiB pamięci i 3 przebiegami."
+    },
+    {
+      "q": "Czy muszę cokolwiek zrobić, aby przejść na Argon2id?",
+      "a": "Nie. Nowe skrzynki pocztowe od początku korzystają z Argon2id; istniejące są aktualizowane automatycznie przy pierwszym udanym odblokowaniu za pomocą Master Password."
+    },
+    {
+      "q": "Czy MailCripty może czytać moje wiadomości Email?",
+      "a": "Nie te, które są szyfrowane end-to-end między użytkownikami MailCripty: serwery przechowują wyłącznie szyfrogram, a klucz do jego otwarcia pozostaje na Twoim urządzeniu. Zwykła poczta wymieniana z innymi dostawcami nie jest jednak szyfrowana end-to-end."
+    },
+    {
+      "q": "Czy jeśli zapomnę Master Password, mogę je odzyskać?",
+      "a": "Nie. Skrzynkę pocztową można otworzyć ponownie wyłącznie za pomocą Recovery Kit, który należy pobrać i przechowywać w trybie offline. Bez Master Password i pakietu Kit zaszyfrowane wiadomości pozostają nieczytelne dla każdego."
+    },
+    {
+      "q": "Dlaczego nie widzę obrazów w wiadomości Email?",
+      "a": "Ponieważ zdalne obrazy są blokowane dla każdego nowego nadawcy, aby zapobiec działaniu pikseli śledzących. Przełącznik «Pobierz obrazy» umożliwia ich wyświetlenie, a wybór pozostaje zapisany dla danego nadawcy."
+    },
+    {
+      "q": "Czy nieeksportowalny klucz chroni mnie przed wirusem na komputerze?",
+      "a": "Nie. Uniemożliwia on skryptowi skopiowanie klucza, jednak zainfekowane urządzenie nadal stanowi zagrożenie: dbaj o aktualność systemu oraz przeglądarki i blokuj skrzynkę pocztową, gdy z niej nie korzystasz."
+    }
+  ],
+  "checklist": {
+    "title": "Lista kontrolna: 7 pytań, które warto zadać «bezpiecznemu» dostawcy poczty Email",
+    "items": [
+      "Jaka funkcja chroni hasło otwierające dane i przy jakich zadeklarowanych parametrach?",
+      "Czy klucz prywatny może zostać skopiowany poza przeglądarkę lub aplikację?",
+      "Co pozostaje czytelne na serwerach: temat, odbiorcy, daty?",
+      "Co się dzieje, gdy piszę do kogoś korzystającego z usług innego dostawcy?",
+      "Czy zdalne obrazy są blokowane, dopóki na nie nie zezwolę?",
+      "Czy dostawca może odzyskać moje hasło? Jeśli tak, może również odczytać moje dane.",
+      "Czy kod kryptograficzny jest dostępny do wglądu i czy istnieje kanał zgłaszania podatności?"
+    ]
+  }
+}

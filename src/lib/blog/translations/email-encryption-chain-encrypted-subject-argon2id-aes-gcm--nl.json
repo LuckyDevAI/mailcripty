@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--nl",
+  "lang": "nl",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "MailCripty's versleutelingsketen: waarom en hoe we ook het e-mailonderwerp versleutelen",
+  "description": "Van Master Password tot privésleutel, van AES-256-GCM tot RSA-OAEP: hoe MailCripty onderwerp en inhoud beschermt, en waar end-to-end-versleuteling eindigt.",
+  "date": "2027-01-16",
+  "dateLabel": "16 januari 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "In versleutelde interne berichten worden het onderwerp en de hoofdtekst gecombineerd in één payload en vóór verzending op het apparaat versleuteld.",
+    "AES-256-GCM beschermt de inhoud; 2048-bits RSA-OAEP beschermt de AES-sleutel die voor de ontvanger is bestemd.",
+    "Het Master Password ontgrendelt de kluis via Argon2id: het is niet het inlogwachtwoord en wordt niet naar de server verzonden.",
+    "Voor een externe ontvanger gebruikt de beveiligde kluis een link en een afzonderlijke OTP-code; onderwerp en hoofdtekst blijven versleuteld.",
+    "Gewone SMTP-e-mail naar of van andere providers is niet E2EE: het onderwerp en bepaalde metadata kunnen leesbaar blijven."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "Waarom verdient ook het e-mailonderwerp bescherming?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Het onderwerp lijkt een klein detail, maar het onthult vaak al de inhoud: «ondertekend contract», «medisch rapport», «vertrouwelijke offerte» of «wijziging bankgegevens» kunnen relaties, intenties en privéactiviteiten blootleggen. Alleen de hoofdtekst beschermen zou een gevoelig deel van het bericht onbeschermd laten."
+        },
+        {
+          "type": "p",
+          "text": "Bij MailCripty hangt het antwoord af van het bezorgtraject. In versleutelde interne berichten wordt het onderwerp niet opgeslagen als afzonderlijke leesbare tekst: het wordt opgenomen in dezelfde versleutelde payload als de hoofdtekst. Bij gewone SMTP-e-mail is het onderwerp echter een berichtheader en kan het niet worden beschermd zoals een E2EE-communicatie tussen MailCripty-gebruikers."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Traject",
+            "Onderwerp",
+            "Hoofdtekst",
+            "Wat zichtbaar blijft"
+          ],
+          "rows": [
+            [
+              "Versleuteld intern bericht",
+              "Versleuteld met de inhoud",
+              "Versleuteld op het apparaat",
+              "Technische metadata die nodig is voor bezorging"
+            ],
+            [
+              "Beveiligde kluis voor externe ontvangers",
+              "Versleuteld met een sleutel afgeleid van de OTP",
+              "Afzonderlijk versleuteld met dezelfde sleutel",
+              "Link, vervaldatum en noodzakelijke technische gegevens"
+            ],
+            [
+              "Gewone SMTP-e-mail",
+              "Leesbare header",
+              "Niet E2EE",
+              "Headers en inhoud volgens het berichttraject"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Hoe werkt de keten voor versleutelde interne berichten?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Wanneer u naar een andere MailCripty-gebruiker schrijft, bereidt de browser een payload voor die het onderwerp en de hoofdtekst bevat. De versleuteling vindt plaats voordat die payload het apparaat verlaat: de server ontvangt een versleutelde envelop, geen onderwerp en hoofdtekst die hij kan lezen."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "De browser genereert een willekeurige AES-sleutel voor het bericht.",
+            "AES-256-GCM versleutelt de payload met een willekeurige initialisatievector van 12 bytes en verifieert tevens de gegevensintegriteit.",
+            "De AES-sleutel wordt verzegeld met de 2048-bits openbare RSA-OAEP-sleutel van de ontvanger, met behulp van SHA-256.",
+            "De vingerafdruk van de sleutel van de ontvanger is gebonden aan de geauthenticeerde gegevens van de envelop: verplaatsing naar een andere sleutel maakt deze niet te openen.",
+            "De ontvanger gebruikt zijn privésleutel om de AES-sleutel te herstellen en het onderwerp en de hoofdtekst op zijn apparaat te ontsleutelen."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "AES en RSA hebben daarom verschillende taken. AES is efficiënt voor het versleutelen van inhoud; RSA-OAEP bezorgt de symmetrische sleutel aan de ontvanger zonder de privésleutel bloot te stellen. Het zijn geen alternatieven voor elkaar: ze werken opeenvolgend."
+        },
+        {
+          "type": "p",
+          "text": "Deze bescherming dekt de inhoud binnen de envelop. Adressen, tijdstempels, groottes en andere gegevens die nodig zijn om de e-maildienst te beheren, worden niet automatisch geheim: zij moeten worden beoordeeld als afzonderlijke metadata."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Hoe komt u van het Master Password tot de privésleutel?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Het Master Password is niet het wachtwoord dat u gebruikt om in te loggen. Het inlogwachtwoord beschermt de accounttoegang; het Master Password beschermt het cryptografische materiaal dat de kluis opent. Biometrie en passkeys kunnen app-toegang eenvoudiger maken, maar ze vervangen het Master Password niet."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty leidt de sleutelbescherming af met Argon2id met gebruik van 64 MiB geheugen, 3 doorgangen en parallellisme 1. De berekening vindt plaats op het apparaat, in een Web Worker wanneer deze beschikbaar is. Argon2id maakt het raden van wachtwoorden kostbaar omdat elke poging tijd en geheugen vereist."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Het Master Password wordt niet ter verificatie naar de server verzonden.",
+            "Na ontgrendeling wordt de door de browser gebruikte privésleutel geconfigureerd als niet-exporteerbaar: deze kan ontsleutelen, maar kan niet als bestand worden gekopieerd.",
+            "De Recovery Kit moet worden gegenereerd en offline worden bewaard: zonder het Master Password en een bruikbare herstelmethode kan versleutelde inhoud onherstelbaar worden."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Een niet-exporteerbare sleutel verkleint het risico op diefstal van sleutels, maar maakt een gecompromitteerd apparaat niet veilig. Als de computer of telefoon is geïnfecteerd, kan malware observeren wat u leest of typt terwijl de kluis open is."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "Wat verandert er voor een ontvanger die geen MailCripty gebruikt?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Voor een externe ontvanger is er niet automatisch een openbare sleutel van MailCripty waarmee de interne envelop kan worden samengesteld. Versleutelde verzending maakt daarom gebruik van een beveiligde kluis: het bericht wordt beschermd met een link en een OTP-toegangscode die afzonderlijk moet worden gedeeld."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "De browser genereert een linktoken, een OTP-code van 8 tekens en een willekeurige salt.",
+            "Er wordt een sleutel afgeleid van de OTP en de salt met behulp van PBKDF2-HMAC-SHA-256 met 250.000 iteraties.",
+            "Onderwerp en hoofdtekst worden versleuteld met AES-256-GCM met die sleutel; de server slaat de versleutelde gegevens en de voor verificatie benodigde vingerafdrukken op.",
+            "De meldingse-mail bevat de link en de vervaldatum, niet het beschermde berichtonderwerp."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "De code moet worden gedeeld via een ander kanaal dan de e-mail met de link. Iemand met alleen de link mag de inhoud niet kunnen openen; iemand met alleen de code heeft niet het volledige pad ernaartoe. De beveiligde kluis verloopt en is niet hetzelfde als een E2EE-gesprek tussen twee MailCripty-accounts."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Waar eindigt end-to-end-versleuteling?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Een gewone SMTP-e-mail naar een andere provider wordt niet end-to-end versleuteld omdat MailCripty er zorgvuldig mee omgaat. Bij gewone externe verzending worden onderwerp en hoofdtekst als traditionele e-mail bezorgd; daarom vraagt de app om expliciete bevestiging vóór niet-versleutelde verzending."
+        },
+        {
+          "type": "p",
+          "text": "Hetzelfde geldt voor een extern bericht dat zonder E2EE is ontvangen. Beschermingsmaatregelen die tijdens opslag worden toegepast, kunnen latere blootstelling verminderen, maar ze wissen de reis die het bericht al heeft afgelegd niet uit en maken van SMTP niet met terugwerkende kracht end-to-end-versleuteling."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Bescherming",
+            "Wat het doet",
+            "Wat het niet belooft"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "Beschermt een verbinding tussen twee punten",
+              "Maakt de provider niet onbekwaam om inhoud te lezen"
+            ],
+            [
+              "Versleuteling in rust",
+              "Beschermt opgeslagen gegevens",
+              "Het is geen E2EE als de provider de sleutels bezit"
+            ],
+            [
+              "Interne E2EE",
+              "Houdt inhoud alleen leesbaar met sleutels van gebruikers",
+              "Verbergt niet automatisch metadata of gecompromitteerde apparaten"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Zeggen «we versleutelen ook het onderwerp» is daarom alleen accuraat wanneer het traject wordt gespecificeerd: in versleutelde interne berichten en de beveiligde kluis, ja; in gewone SMTP-e-mail, nee. Dit onderscheid maakt deel uit van de beveiliging, het is geen voetnoot."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Hoe moet u een versleutelingsketen beoordelen voorbij slogans?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Vraag altijd waar elke stap plaatsvindt en welke gegevens beschikbaar blijven voor de provider. Een lijst met algoritmen is niet voldoende: sleutelgeneratie, opslag, bescherming van het Master Password, de ontvanger en het type bezorging doen er allemaal toe."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Beveiligingsarchitectuur van MailCripty: parameters en E2EE-limieten"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Privacy en versleuteling: Duitsland en Zwitserland vergeleken"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Versleutelt MailCripty echt ook het onderwerp?",
+      "a": "Ja. In versleutelde interne berichten wordt het onderwerp samen met de hoofdtekst opgenomen in de versleutelde payload. In de beveiligde kluis voor externe ontvangers wordt het onderwerp eveneens versleuteld met een sleutel die is afgeleid van de OTP. In gewone SMTP-e-mail blijft het onderwerp daarentegen een niet-E2EE-header."
+    },
+    {
+      "q": "Waarom gebruikt MailCripty AES en RSA samen?",
+      "a": "AES-256-GCM versleutelt inhoud efficiënt en verifieert de integriteit ervan; RSA-OAEP beschermt de AES-sleutel voor de ontvanger. Het eerste beschermt het bericht, het tweede beschermt de bezorging van de sleutel."
+    },
+    {
+      "q": "Kan de server het onderwerp en de hoofdtekst van een intern bericht lezen?",
+      "a": "Niet wanneer het bericht de beoogde E2EE-envelop gebruikt: de server ontvangt versleutelde gegevens en beschikt niet over de privésleutel van de ontvanger. Metadata, gewone externe e-mail en apparaatbeveiliging moeten nog steeds afzonderlijk worden beoordeeld."
+    },
+    {
+      "q": "Wat is het verschil tussen het Master Password en de OTP?",
+      "a": "Het Master Password beschermt de kluis en de accountsleutels. De OTP is een afzonderlijke code voor het openen van een beveiligde kluis die wordt gedeeld met een externe ontvanger; het vervangt het Master Password niet."
+    },
+    {
+      "q": "Als ik mijn Master Password verlies, kan ik dan versleutelde e-mails herstellen?",
+      "a": "Niet door contact op te nemen met de ondersteuning: de dienst kan dit niet herstellen. U kunt de kluis heropenen met de Recovery Kit die offline wordt bewaard; zonder het Master Password en een bruikbare herstelmethode kan versleutelde inhoud ontoegankelijk blijven."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: zes controles voor een versleutelingsketen",
+    "items": [
+      "Controleer of onderwerp en hoofdtekst samen worden versleuteld of dat alleen de hoofdtekst wordt beschermd.",
+      "Controleer waar de AES-sleutel wordt aangemaakt en wie de RSA-privésleutel bezit.",
+      "Vraag naar de parameters en de locatie van de sleutelafleiding voor het Master Password.",
+      "Onderscheid de beveiligde OTP-kluis van gewone SMTP-e-mail.",
+      "Bekijk welke metadata leesbaar blijft en voor hoelang.",
+      "Bewaar de Recovery Kit offline en bescherm de apparaten die worden gebruikt om e-mail te lezen."
+    ]
+  }
+}

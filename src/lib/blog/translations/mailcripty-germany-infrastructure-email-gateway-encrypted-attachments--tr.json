@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--tr",
+  "lang": "tr",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "Almanya'da MailCripty: Nürnberg'de gelen e-posta ağ geçidi ve şifreli ekler",
+  "description": "Yeni test MX ağ geçidimiz ve yeni şifreli ekler için depolama alanımız Nürnberg'de yer alıyor. Nelerin değiştiği, nelerin hâlâ Cloudflare üzerinden geçtiği ve giden teslimatın neden ayrı bir hizmet olarak kaldığı.",
+  "date": "2026-12-23",
+  "dateLabel": "23 Aralık 2026",
+  "readMinutes": 6,
+  "takeaways": [
+    "mx1.mailcripty.com Nürnberg'de faaliyete geçti: e-posta alımı mxtest alt alan adında test edildi, henüz birincil alan adının tamamı için taşınmadı.",
+    "Yeni şifreli ekler, MailCripty'nin Nürnberg'deki özel depolama alanında (bucket) saklanıyor; önceki dosyalar eski depolama yolunda kalmaya devam ediyor.",
+    "23 Aralık 2026 itibarıyla mailcripty.com için MX kayıtları hâlâ Cloudflare Email Routing'e işaret ediyor: tamamlanmış bir geçiş duyurusu yapmıyoruz.",
+    "Harici sağlayıcılara giden e-postalar, Hetzner gelen ağ geçidinden ayrı olarak Lovable'ın yönetilen e-posta API'sini kullanmaya devam ediyor.",
+    "TLS, ek şifreleme ve uçtan uca şifreleme farklı korumalar sağlar: sıradan SMTP e-postaları uçtan uca şifrelenmemiş (E2EE olmayan) olarak kalır."
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "Bugün Almanya'da neler çalışıyor?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "23 Aralık 2026'da MailCripty, altyapısına iki somut bileşen ekliyor: Hetzner Cloud üzerinde bağımsız bir gelen e-posta ağ geçidi ve Hetzner Object Storage üzerinde yeni şifreli ekler için depolama alanı. Her ikisi de Nürnberg'de bulunuyor. Bu, tüm MailCripty sunucularının taşınması veya giden bir SMTP sunucusunun kullanıma sunulması anlamına gelmez."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Bileşen",
+            "23 Aralık itibarıyla durum",
+            "Değişikliğin kapsamı"
+          ],
+          "rows": [
+            [
+              "mx1.mailcripty.com ağ geçidi",
+              "Kuruldu; mxtest alan adında gerçek teslimat başarılı oldu",
+              "Test alımı, giden teslimat değil"
+            ],
+            [
+              "Yeni şifreli ekler",
+              "Nürnberg'deki özel mailcripty-vault bucket'ı",
+              "Yeni yüklemeler; eski dosyaların taşınması söz konusu değil"
+            ],
+            [
+              "mailcripty.com için MX kayıtları",
+              "Hâlâ Cloudflare Email Routing",
+              "Bağımsız ağ geçidine geçiş henüz tamamlanmadı"
+            ],
+            [
+              "Giden e-posta",
+              "Lovable'ın yönetilen e-posta API'si",
+              "Hetzner VPS'e taşınmadı"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Gerçekleştirilen gerçek bir test; TLS üzerinden alımı, MailCripty API'sinin 200 yanıtıyla kabulünü ve gönderici sunucuya iletilen SMTP 250 onayını doğruladı. Depolama alanı ise şifrelenmiş bir test nesnesinin yüklenmesi, okunması ve silinmesiyle test edildi. Bu kontroller işletilen yolları ortaya koyar; bağımsız bir denetimin veya her bir kullanım senaryosunun doğrulanmasının yerini tutmaz."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "Gelen e-posta ağ geçidi nasıl çalışır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Gönderici sunucu mx1.mailcripty.com adresine bağlanır. Ağ geçidi MIME iletisini alır, SPF, DKIM ve DMARC kimlik doğrulama kontrollerini gerçekleştirir ve HTTPS üzerinden MailCripty'nin gelen API'sine iletir. DMARC doğrulaması, gönderici alan adının ilkesine göre bir iletiyi reddedebilir; ancak bu, spam veya kimlik avına (phishing) karşı mutlak bir garanti değildir."
+        },
+        {
+          "type": "p",
+          "text": "Ağ geçidi, teslimatı yalnızca API başarı bildirdikten sonra onaylar. API'ye ulaşılamıyorsa, gönderici sunucunun yeniden denemesine olanak tanıyan geçici bir hata döndürür. Disk üzerinde bir ileti kuyruğu tutmaz. Bu, yerel içerik kalıcılığını azaltır; ancak sıradan harici e-postaların alım sırasında düz metin (plaintext) olarak işlendiği gerçeğini ortadan kaldırmaz."
+        },
+        {
+          "type": "p",
+          "text": "Kurulan düğüm, yedekli bir sunucu çifti değil, ilk ağ geçididir. İkinci bir MX düğümü, yedek yol kontrolleri ve birincil MX kayıtlarındaki değişiklik, geçişin tamamlandığını ilan etmeden önce bitirilmesi gereken ayrı adımlardır."
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "Yeni ek depolama alanı neleri korur?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dahili ekler için AES-256-GCM şifreleme, yüklemeden önce cihaz üzerinde gerçekleşir. Sunucu, şifrelenmiş nesneyi Nürnberg'deki özel bucket içinde saklar; S3 kimlik bilgileri sunucuda kalır ve tarayıcıya iletilmez. Okuma işlemi MailCripty'nin erişim kontrollerinden geçer: bir bucket adını veya dosya referansını bilmek indirme yetkisi sağlamaz."
+        },
+        {
+          "type": "p",
+          "text": "Harici bir SMTP göndericisinden alınan ekler farklı bir yol izler: içerikleri alıcı sisteme ulaşır ve depolanmadan önce orada alıcının genel anahtarıyla şifrelenir. Bu, alım sonrası bir korumadır; göndericinin cihazından başlayan bir uçtan uca şifreleme değildir."
+        },
+        {
+          "type": "p",
+          "text": "Daha eski ekler otomatik olarak taşınmaz ve önceki depolama konumlarından okunabilir kalmaya devam eder. Ayrıca iletilerin kalıcı olarak silinmesi, her S3 nesnesinin otomatik temizlenmesiyle karıştırılmamalıdır: bu temizleme yaşam döngüsü hâlâ özel bir çalışma gerektirir. Saklanan her dosyanın anında silineceğini taahhüt etmiyoruz."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "TLS ve E2EE aynı şeyi mi korur?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hayır. TLS, anlaşıldığı durumlarda bir aktarım bağlantısını korur; bir iletiyi onu alan sunucular için okunamaz hale getirmez. MailCripty'nin dahili yazışmalarında ise içerik, göndericinin cihazında şifrelenir ve alıcının cihazında çözülür. Ağ geçidinin Almanya'da konumlandırılması bu kriptografik sınırları değiştirmez."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Gelen sıradan SMTP e-postaları, uçtan uca şifrelenmemiş olarak etiketlenmeye devam eder. Bu yolda e-postanın konusu ve düz metin gövdesi açık metin olarak saklanır; korunabildiği durumlarda orijinal HTML ve ekler ayrı bir koruma alır.",
+            "Yönlendirme için gereken adresler, zaman damgaları ve bazı teknik veriler ilgili sistemler tarafından görünür kalır. Veri merkezlerini değiştirmek tek başına protokol meta verilerini ortadan kaldırmaz.",
+            "Giden e-postalar yeni MX üzerinden geçmez: hâlâ yönetilen teslimat hizmetini kullanır. Bu hizmete doğrulanmamış bir Almanya konumu atfetmiyoruz.",
+            "Almanya'da bir ağ geçidi ve bir depolama alanının bulunması, web sitesinin, kimlik doğrulamanın ve tüm sağlayıcıların yalnızca AB içinde faaliyet gösterdiğini kanıtlamaz. İki bileşenin orada bulunması, platformun tamamının GDPR sertifikasyonu anlamına gelmez."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Yönlendirme bir slogana güvenmeden nasıl kontrol edilebilir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Doğrulama işlemi, birincil alan adını test alan adından ayırt etmelidir. 23 Aralık 2026 itibarıyla mxtest.mailcripty.com için yapılan MX sorgusu, 10 önceliğiyle mx1.mailcripty.com sonucunu döndürür; mailcripty.com sorgusu ise hâlâ Cloudflare'in route1, route2 ve route3 düğümlerini döndürmektedir. mx1 için A kaydı ve IP adresinin PTR kaydı, ağ geçidinin adlandırma eşleşmesinin kontrol edilmesini sağlar."
+        },
+        {
+          "type": "p",
+          "text": "Bir iletinin Received ve Authentication-Results üstbilgileri, iletinin izlediği yolu ve bunları ekleyen sunucu tarafından gerçekleştirilen kontrolleri yeniden yapılandırmaya yardımcı olabilir. Her üstbilgi güvenilir değildir: gönderici tarafından sağlanan üstbilgiler taklit edilebilir. TLS doğrulaması ayrıca sertifikanın ve düğüm adının kontrol edilmesini gerektirir; tek başına MX kayıtları ne E2EE'yi ne de ilgili her sistemin fiziksel konumunu kanıtlar."
+        },
+        {
+          "type": "p",
+          "text": "Bu güncelleme, 18 Aralık'ta açıklanan mimariyi tamamlar: Master Password için Argon2id, kilit açıldıktan sonra dışa aktarılamayan özel anahtarlar ve alıcının anahtarına bağlı dahili iletiler. Bunlar tamamlayıcı korumalardır; harici e-postanın sınırlarını göz ardı etmek için bir neden değildir."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Güvenlik mimarisi: beyan edilen parametreler ve E2EE sınırları"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "E-posta gizliliği: meta veriler ve yargı yetkisi"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "Kurumsal bilgi güvenliği"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tüm MailCripty e-postaları doğrudan Hetzner'e mi ulaşıyor?",
+      "a": "Hayır. Ağ geçidi mxtest alan adında faaliyettedir. 23 Aralık 2026 itibarıyla birincil mailcripty.com alan adının MX kayıtları hâlâ Cloudflare Email Routing'e işaret etmektedir."
+    },
+    {
+      "q": "MailCripty harici e-postaları Almanya'daki sunucudan mı gönderiyor?",
+      "a": "Hayır. mx1 bir gelen ağ geçididir. Giden e-postalar hâlâ Lovable'ın yönetilen e-posta API'sini kullanmaktadır."
+    },
+    {
+      "q": "Gmail'den alınan e-postalar uçtan uca şifrelenmiş hale gelir mi?",
+      "a": "Hayır. Sıradan SMTP alımı E2EE değildir. Orijinal HTML ve ekler alımdan sonra korunabilir, ancak harici ileti E2EE olmayan durumunu korur."
+    },
+    {
+      "q": "Mevcut ekler Nürnberg'e taşındı mı?",
+      "a": "Hayır. Yeni depolama alanı yeni şifreli ekler için geçerlidir; önceki ekler eski yolları üzerinden erişilebilir kalmaya devam eder."
+    },
+    {
+      "q": "Tek başına bir Alman veri merkezi GDPR uyumluluğunu garanti eder mi?",
+      "a": "Hayır. Roller, sözleşmeler, amaçlar, erişim, saklama ve ilgili her sağlayıcının da değerlendirilmesi gerekir. Bir ağ geçidinin ve bir depolama alanının konumu tüm hizmeti onaylamaz."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: bir altyapı güncellemesini doğrulama",
+    "items": [
+      "Alım, gönderim, web uygulaması ve depolamayı birbirinden ayırt edin: bunlar aynı hizmet değildir.",
+      "Birincil alan adının MX kayıtlarını test alan adının kayıtlarıyla karşılaştırın.",
+      "TLS ve gönderici kimlik doğrulamasını E2EE ile karıştırmadan doğrulayın.",
+      "Hangi dosyaların yeni olduğunu ve hangilerinin eski depolamada kaldığını kontrol edin.",
+      "Hangi adımların hâlâ tamamlanmadığını sorgulayın: yedeklilik, MX geçişi ve silme yaşam döngüsü."
+    ]
+  }
+}

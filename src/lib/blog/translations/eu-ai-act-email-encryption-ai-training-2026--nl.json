@@ -1,0 +1,238 @@
+{
+  "slug": "eu-ai-act-email-encryption-ai-training-2026--nl",
+  "lang": "nl",
+  "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+  "author": "Luke Algers",
+  "title": "EU AI Act (Verordening 2024/1689): wat het betekent voor uw e-mail en waarom end-to-end-versleuteling uw berichten buiten AI-training houdt",
+  "description": "De EU AI Act uitgelegd voor e-mailgebruikers: risiconiveaus, de data na de Digital Omnibus van 2026, de transparantieplicht van artikel 50 en waar MailCripty wel en geen AI gebruikt.",
+  "date": "2026-12-04",
+  "dateLabel": "4 december 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "De AI Act (Verordening (EU) 2024/1689) deelt AI-systemen in op risico: verboden, hoog risico, transparantieverplichtingen, minimaal risico.",
+    "De transparantieregels van artikel 50 zijn van toepassing sinds 2 augustus 2026: mensen moeten weten wanneer ze met een AI communiceren.",
+    "De Digital Omnibus van 2026 (Verordening (EU) 2026/1744) heeft de regels voor hoog risico verplaatst naar 2 december 2027 en 2 augustus 2028.",
+    "End-to-end versleutelde berichten komen al onleesbaar aan op de server, zodat niemand ze kan analyseren of er een model op kan trainen.",
+    "Een serieuze provider vermeldt precies waar hij AI gebruikt. MailCripty gebruikt het op drie plekken en somt deze op."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "title": "Wat is de AI Act, in duidelijke bewoordingen?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Verordening (EU) 2024/1689, bekend als de AI Act, is de wet van de Europese Unie over kunstmatige intelligentie. Deze reguleert niet een technologie als zodanig: zij reguleert waarvoor een AI-systeem wordt gebruikt en eist meer waarborgen naarmate het risico voor mensen toeneemt."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Risiconiveau",
+            "Wat het omvat",
+            "Wat de wet vereist"
+          ],
+          "rows": [
+            [
+              "Onaanvaardbaar",
+              "Social scoring, manipulatieve technieken, sommige biometrische toepassingen, AI die niet-consensuele intieme inhoud genereert",
+              "Verboden"
+            ],
+            [
+              "Hoog",
+              "AI gebruikt op gebieden zoals werkgelegenheid, kredietverlening, onderwijs, essentiële diensten, wetshandhaving",
+              "Risicobeheer, documentatie, menselijk toezicht, registratie"
+            ],
+            [
+              "Transparantie",
+              "Chatbots, door AI gegenereerde of gemanipuleerde inhoud, deepfakes",
+              "Mensen moeten worden geïnformeerd dat ze te maken hebben met AI of door AI gemaakte inhoud"
+            ],
+            [
+              "Minimaal",
+              "Spamfilters, spellingcontroles, vertaaltools en de meeste alledaagse software",
+              "Geen specifieke verplichting"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "Welke data zijn van belang na de Digital Omnibus van 2026?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "De AI Act trad in werking op 1 augustus 2024 en wordt gefaseerd van toepassing. In juli 2026 wijzigde de Digital Omnibus over AI (Verordening (EU) 2026/1744) een deel van de tijdlijn; de geconsolideerde tekst op EUR-Lex dateert van 27 juli 2026."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Datum",
+            "Wat van toepassing wordt"
+          ],
+          "rows": [
+            [
+              "1 augustus 2024",
+              "De verordening treedt in werking"
+            ],
+            [
+              "2 februari 2025",
+              "Verboden praktijken en definities"
+            ],
+            [
+              "2 augustus 2025",
+              "Governance en verplichtingen voor AI-modellen voor algemene doeleinden"
+            ],
+            [
+              "2 augustus 2026",
+              "Transparantieregels van artikel 50; handhaving begint"
+            ],
+            [
+              "2 december 2026",
+              "Einde van de overgangsperiode voor het markeren van door AI gegenereerde inhoud op reeds op de markt gebrachte systemen"
+            ],
+            [
+              "2 december 2027",
+              "Hoogrisicosystemen vermeld in bijlage III"
+            ],
+            [
+              "2 augustus 2028",
+              "Hoogrisico-AI ingebed in gereguleerde producten (bijlage I)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "Wat heeft AI te maken met e-mail?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Een mailbox is een van de rijkste verzamelingen persoonsgegevens die een persoon bezit: contracten, facturen, medische verslagen, privégesprekken. Een provider die opgeslagen e-mail kan lezen, kan deze ook automatisch analyseren: om te sorteren, antwoorden voor te stellen, advertentieprofielen op te bouwen of de eigen modellen te verbeteren."
+        },
+        {
+          "type": "p",
+          "text": "De AI Act verbiedt deze toepassingen niet in het algemeen. Het vereist transparantie en, voor modellen voor algemene doeleinden, een openbare samenvatting van de inhoud die is gebruikt voor training. Het recht om bezwaar te maken tegen het gebruik van uw persoonsgegevens vloeit nog steeds voornamelijk voort uit de GDPR. De praktische vraag voor een gebruiker is daarom technisch: kan mijn provider mijn berichten überhaupt lezen?"
+        }
+      ]
+    },
+    {
+      "id": "e2ee",
+      "title": "Waarom verandert versleuteling op het apparaat het antwoord?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tussen MailCripty-gebruikers wordt elk bericht versleuteld op het apparaat van de afzender met AES-256-GCM, en de sessiesleutel wordt verpakt met de openbare RSA-OAEP 2048-sleutel van de ontvanger. De server ontvangt uitsluitend cijfertekst. Wat niet kan worden gelezen, kan niet worden geanalyseerd, samengevat of gebruikt om een model te trainen, noch door ons, noch door iemand die een kopie van de database zou bemachtigen."
+        },
+        {
+          "type": "p",
+          "text": "Er is één beperking die we openlijk vermelden. Reguliere e-mail die binnenkomt van andere providers zoals Gmail of Outlook is niet end-to-end versleuteld, omdat de afzender onze sleutels niet gebruikt. Die e-mail is leesbaar op het moment van aflevering, net als bij elke andere dienst."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Vraag",
+            "Traditionele e-mail",
+            "End-to-end versleutelde e-mail tussen MailCripty-gebruikers"
+          ],
+          "rows": [
+            [
+              "Kan de provider opgeslagen berichten lezen?",
+              "Ja",
+              "Nee"
+            ],
+            [
+              "Kan inhoud automatisch worden geanalyseerd op de server?",
+              "Ja",
+              "Nee"
+            ],
+            [
+              "Kan inhoud reclame of modeltraining voeden?",
+              "Technisch gezien ja; het hangt af van het beleid van de provider",
+              "Technisch gezien nee"
+            ],
+            [
+              "Wat beschermt u?",
+              "Een belofte in de servicevoorwaarden",
+              "Wiskunde, plus de servicevoorwaarden"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "title": "Waar gebruikt MailCripty daadwerkelijk AI?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Transparantie betekent elk geval benoemen, inclusief de minder comfortabele. MailCripty gebruikt geautomatiseerde AI-systemen op drie plekken."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Vertaling van e-mails: dit draait op uw apparaat met een model dat eenmalig wordt gedownload. De tekst wordt naar geen enkele dienst verzonden.",
+            "Ondersteuningsassistent: het hulpvenster op de site wordt beantwoord door een AI-systeem, niet door een persoon. Het ontvangt alleen wat u in dat venster typt, nooit uw mailbox.",
+            "Spamfilter: reguliere e-mail die van buitenaf binnenkomt, wordt automatisch gecontroleerd, ook met AI-modellen, uitsluitend met het doel te bepalen of het spam is. Uw meldingen van «spam» en «geen spam» leren het filter soortgelijke campagnes te herkennen. End-to-end versleutelde berichten kunnen niet worden geanalyseerd."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Alle drie vallen onder de categorieën met minimaal risico of transparantieverplichtingen van de AI Act. Dezelfde lijst is gepubliceerd op de pagina /trasparenza."
+        }
+      ]
+    },
+    {
+      "id": "not",
+      "title": "Wat doet MailCripty niet?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "We gebruiken uw e-mails, bijlagen, contacten of chats niet om AI-modellen voor algemene doeleinden te trainen.",
+            "We bouwen geen advertentieprofielen op basis van inhoud en we verkopen geen gegevens.",
+            "We gebruiken geen biometrische herkenning, emotieherkenning of profilering/scoring van mensen.",
+            "We nemen geen geautomatiseerde besluiten met rechtsgevolgen voor gebruikers."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Verbiedt de AI Act het trainen van AI op e-mails?",
+      "a": "Nee. De AI Act vereist transparantie en documentatie, inclusief een openbare samenvatting van trainingsinhoud voor modellen voor algemene doeleinden. Of uw persoonsgegevens mogen worden gebruikt, wordt voornamelijk bepaald door de GDPR. End-to-end-versleuteling maakt de vraag irrelevant voor versleutelde berichten, omdat de provider ze niet kan lezen."
+    },
+    {
+      "q": "Gebruikt MailCripty mijn e-mails om AI-modellen te trainen?",
+      "a": "Nee. Berichten tussen MailCripty-gebruikers worden versleuteld op het apparaat en zijn onleesbaar voor ons. Reguliere inkomende e-mail wordt uitsluitend door het spamfilter gecontroleerd om spam te detecteren, en uw spammeldingen verbeteren dat filter; er wordt niets gebruikt om modellen voor algemene doeleinden te trainen of voor reclamedoeleinden."
+    },
+    {
+      "q": "Is de ondersteuningsassistent een AI?",
+      "a": "Ja. Het ondersteuningsvenster wordt beantwoord door een AI-systeem en ontvangt alleen de tekst die u daar schrijft. Voor een menselijk antwoord kunt u schrijven naar info@mailcripty.com of het contactformulier gebruiken: we antwoorden binnen 24 uur."
+    },
+    {
+      "q": "Stuurt de vertaler mijn tekst naar externe servers?",
+      "a": "Nee. Vertaling draait op uw apparaat met een lokaal model dat eenmalig is gedownload."
+    },
+    {
+      "q": "Vervangt de AI Act de GDPR?",
+      "a": "Nee. Ze zijn naast elkaar van toepassing: de GDPR beschermt persoonsgegevens, de AI Act reguleert AI-systemen op basis van hun risiconiveau."
+    },
+    {
+      "q": "Wanneer begonnen de transparantieregels te gelden?",
+      "a": "Artikel 50 is van toepassing sinds 2 augustus 2026. De Digital Omnibus van 2026 heeft de regels voor hoogrisicosystemen uitgesteld tot 2 december 2027 (bijlage III) en 2 augustus 2028 (gereguleerde producten)."
+    }
+  ],
+  "checklist": {
+    "title": "5 vragen om aan uw e-mailprovider te stellen over AI",
+    "items": [
+      "Kunt u mijn opgeslagen berichten lezen, of zijn ze versleuteld op mijn apparaat?",
+      "Welke geautomatiseerde of AI-systemen analyseren mijn e-mail, en met welk doel?",
+      "Wordt er inhoud gebruikt om modellen te trainen of om advertentieprofielen op te bouwen?",
+      "Is uw assistent een AI, en welke gegevens ontvangt deze?",
+      "Waar staat dit beschreven op een openbare, van een datum voorziene pagina?"
+    ]
+  }
+}

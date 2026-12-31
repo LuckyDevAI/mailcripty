@@ -1,0 +1,171 @@
+{
+  "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--tr",
+  "lang": "tr",
+  "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+  "author": "Luke Algers",
+  "title": "MailCripty güvenliğinin üç temel sütunu: hibrit şifreleme, açık kaynak kod ve çift imza",
+  "description": "RSA-OAEP + ML-KEM-768 şifrelemesinin, uygulamayla uyumlu açık bir kriptografik modülün ve masaüstü güncellemeleri için çift imzanın aynı platformun farklı bölümlerini neden koruduğu.",
+  "date": "2027-01-31",
+  "dateLabel": "31 Ocak 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Hibrit şifreleme, alıcının hibrit bir anahtarı olduğunda içerik anahtarlarını korumak için RSA-OAEP ve ML-KEM-768 yöntemlerini bir araya getirir.",
+    "Açık kaynaklı kriptografik modül, uygulamanın kendi kaynak kodlarından üretilir: şeffaflık doğrulanabilir olmalıdır.",
+    "Masaüstü güncellemeleri, uygulamaya sabitlenmiş ayrı anahtarlara sahip bağımsız rollerden iki geçerli Ed25519 imzası gerektirir.",
+    "Gizlilik, doğrulanabilirlik ve özgünlük farklı riskleri ele alır; hiçbiri diğerinin yerini tutmaz.",
+    "Standart SMTP e-postaları, eski içerikler ve eski masaüstü kurulumları farklı sınırlamalara sahiptir."
+  ],
+  "sections": [
+    {
+      "id": "together",
+      "title": "Bir iletişim platformu neden üç farklı korumaya ihtiyaç duyar?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Gizli bir mesaj yalnızca yetkili kişiler tarafından okunabilir kalmalıdır. Kullanıcılar ayrıca bu korumayı inceleyebilmeli ve sahte bir güncellemenin mesajı açan uygulamayı tehlikeye atmasını engelleyebilmelidir. MailCripty'nin hibrit şifrelemesi, açık kriptografik kodu ve masaüstü için çift imzası bu birbirini tamamlayan ihtiyaçları karşılar."
+        },
+        {
+          "type": "p",
+          "text": "Güvenlik tek bir algoritma veya etiketten ibaret değildir. İçerik koruması, anahtar yönetimi, uygulama denetimi ve güvenilir yazılım dağıtımından oluşan bir zincirdir. Bir adımdaki zayıf bir halka, diğerlerinin değerini zedeleyebilir."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Koruma",
+            "Cevapladığı soru",
+            "Kullanıcıya faydası"
+          ],
+          "rows": [
+            [
+              "Hibrit şifreleme",
+              "İçerik anahtarları nasıl korunur?",
+              "Tek bir mekanizma yerine iki kriptografik mekanizma"
+            ],
+            [
+              "Uyumlu açık kaynaklı modül",
+              "Uygulamayı inceleyebilir miyiz?",
+              "İnceleme ve karşılaştırma için erişilebilir kaynak kodlar"
+            ],
+            [
+              "Çift masaüstü imzası",
+              "Güncellemeyi kim yetkilendiriyor?",
+              "İki bağımsız kriptografik onay"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "title": "RSA-OAEP + ML-KEM-768 hibrit şifrelemesi neden önemlidir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hibrit şifreleme, klasik bir mekanizma olan RSA-OAEP ile kuantum bilgisayarları içeren saldırılara direnmek üzere tasarlanmış ML-KEM-768'i eşleştirir. Amaç, özellikle yıllarca gizli kalması gereken iletişimler için tek bir algoritma ailesine olan bağımlılığı azaltmaktır."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty içeriği yine AES-256-GCM ile şifreler. Hibrit katman AES anahtarını korur: Biri RSA-OAEP, diğeri ML-KEM aracılığıyla iletilen iki bağımsız gizli bilgi, bu anahtarı saran anahtarı türetmek için HKDF-SHA-256 kullanılarak birleştirilir. Hibrit bir zarfı açmak her iki bileşeni de gerektirir."
+        },
+        {
+          "type": "p",
+          "text": "Bu yapı, alıcının anahtarı ML-KEM'i desteklediğinde mesajlar ve sohbetler de dahil olmak üzere yeni şifrelenmiş içeriklere uygulanır. Aksi takdirde önceki RSA biçimi kullanılabilir kalır. Arşivlenen mesajlar otomatik olarak hibrit hale gelmez: geriye dönük uyumluluk, eski biçimleri yeniymiş gibi sunmadan erişimi korur."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Özel anlaşmalar ve profesyonel bilgiler için uzun vadeli gizliliği destekler.",
+            "Kimlik doğrulamalı içerik şifrelemesinin yerini almadan, klasik korumanın yanına kuantum sonrası bir mekanizma ekler.",
+            "Master Password ve özel materyalleri yerel koruma altında tutar; Recovery Kit güvenli şekilde saklanmalıdır."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Bu, mutlak bir güvenlik veya her saldırıya karşı bağışıklık anlamına gelmez. Koruma ayrıca uygulamaya, anahtarlara ve cihaza da bağlıdır. Diğer sağlayıcılarla paylaşılan standart SMTP e-postaları, yalnızca platform ML-KEM'i destekliyor diye uçtan uca şifrelenmiş hale gelmez."
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Açık kaynaklı bir modül neden uygulamayla birebir uyumlu olmalıdır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Uygulama farklı bir kod kullanıyorsa yalnızca bir şifreleme örneği yayımlamak yeterli değildir. MailCripty, kriptografik çekirdeğini incelemeye açar ve açık kaynaklı modülü, uyum için otomatik kontrollerle birlikte uygulamanın kendi dosyalarından üretir."
+        },
+        {
+          "type": "p",
+          "text": "Kapsam; mesajları, ekleri ve anahtar yönetimini, hibrit korumayı, sohbetleri ve Master Password için Argon2id türetimini içerir. Teknik bilgiye sahip okuyucular, yalnızca ticari bir açıklamaya güvenmek yerine kaynak kodları inceleyebilir ve karşılaştırabilir."
+        },
+        {
+          "type": "p",
+          "text": "Şeffaflık; bağımsız analizi, teknik tartışmayı ve kusurların tespit edilmesini destekler. Bu durum bir sertifikasyon ya da üçüncü taraf denetiminin gerçekleştiğinin kanıtı değildir ve platformun tamamını açık kaynak yapmaz. Kaynak kod uyumu tek başına, dağıtılan her paketin yeniden üretilebilir olduğunu göstermez."
+        }
+      ]
+    },
+    {
+      "id": "signatures",
+      "title": "Çift imza masaüstü güncellemelerini nasıl korur?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Yazılım dağıtımı bir saldırı giriş noktası haline gelebilir: Dağıtımı kontrol eden biri, güvenilir bir programı değiştirilmiş bir dosyayla değiştirmeye çalışabilir. Bu nedenle, bir indirmenin iletim hatası olmadan tamamlandığını kontrol etmek yeterli değildir."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty'nin masaüstü güncelleme doğrulaması, yayınlama rolü için geçerli bir Ed25519 imzası ve onaylama rolü için bir başka imza gerektirir. Anahtarlar birbirinden farklı olmalıdır ve güvenilir genel anahtarlar uygulamaya sabitlenmiştir: sunucu yalnızca yeni anahtarlar göndererek bunları güvenilir kılamaz."
+        },
+        {
+          "type": "p",
+          "text": "Yetkilerin ayrılması, tek bir anahtarın çalınmasıyla ilişkili riski azaltır. Onay anahtarı çevrimdışı muhafaza için tasarlanmıştır; kurumsal fayda, anahtarların ve prosedürlerin ayrı tutulmasına bağlıdır. Aynı gizli anahtarla atılan iki imza aynı korumayı sağlamaz."
+        },
+        {
+          "type": "p",
+          "text": "Bu denetim, her iki anahtarı ve doğrulama mantığını içeren masaüstü kurulumları için geçerlidir. Eski istemcileri geriye dönük olarak güncellemez, yazılımın hatasız olduğunu onaylamaz veya işletim sistemi imzalama ve mağaza kontrollerinin yerini almaz. İndirilebilir bir paket, her iki imza tarafından onaylanmış bir güncellemeyle karıştırılmamalıdır."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Hangi önlemler vazgeçilmez olmaya devam ediyor?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bu korumalar platformu güçlendirir ancak cihaz veya hesap risklerini ortadan kaldırmaz. Kötü amaçlı yazılımlar siz okurken metni izleyebilir ve açığa çıkan bir Recovery Kit içerik erişimini tehlikeye atabilir. Adresler, zaman damgaları ve diğer meta veriler mesaj şifrelemesiyle otomatik olarak gizlenmez."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty'yi sorumlu bir şekilde kullanmak; şifreli iletişimi standart SMTP'den ayırt etmek, Master Password'ü ve kurtarma materyallerini korumak, istemciyi güncel tutmak ve teknik bilgilere başvurmak anlamına gelir. Böylece gizlilik, şeffaflık ve özgünlük birer slogan olmaktan çıkıp pratik kriterler haline gelir."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ML-KEM mesaj metnini doğrudan şifreler mi?",
+      "a": "Hayır. İçeriği AES-256-GCM şifreler; ML-KEM-768 ve RSA-OAEP ise HKDF-SHA-256 türetimi aracılığıyla AES anahtarının korunmasına katkıda bulunur."
+    },
+    {
+      "q": "Her MailCripty e-postası hibrit midir?",
+      "a": "Hayır. Hibrit zarflar uyumlu bir alıcı anahtarı gerektirir. Eski içerikler mevcut biçimlerinde okunabilir kalır ve standart SMTP e-postaları uçtan uca şifrelenmiş hale gelmez."
+    },
+    {
+      "q": "Açık modül tüm platformu açık kaynak yapar mı?",
+      "a": "Hayır. Yalnızca burada açıklanan kriptografik çekirdeği kapsar. İncelenebilir kaynak kodlar bir sertifikasyon veya bağımsız denetim anlamına gelmez."
+    },
+    {
+      "q": "Bir masaüstü güncellemesi için tek bir imza yeterli midir?",
+      "a": "Her iki rolle yapılandırılmış istemcilerde yeterli değildir: Farklı anahtarlardan geçerli bir yayınlama imzası ve onay imzası gereklidir. Eski istemciler bu denetimi geriye dönük olarak kazanmaz."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: Bu korumaları sorumlu bir şekilde kullanın",
+    "items": [
+      "Dahili şifreli içerikleri standart SMTP e-postalarından ayırt edin.",
+      "Master Password ve Recovery Kit bileşenlerini güvende tutun.",
+      "Açık kaynaklı kriptografik modülün kapsamını bir denetimle karıştırmadan inceleyin.",
+      "Çift imza doğrulaması içeren bir masaüstü istemcisi kullanın.",
+      "Cihazı koruyun: Şifreleme, yerel kötü amaçlı yazılım tehdidini ortadan kaldırmaz."
+    ]
+  }
+}

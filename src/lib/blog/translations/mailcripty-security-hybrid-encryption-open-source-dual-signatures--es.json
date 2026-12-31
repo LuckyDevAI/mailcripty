@@ -1,0 +1,171 @@
+{
+  "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--es",
+  "lang": "es",
+  "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+  "author": "Luke Algers",
+  "title": "Tres pilares de la seguridad de MailCripty: cifrado híbrido, código abierto y doble firma",
+  "description": "Por qué el cifrado RSA-OAEP + ML-KEM-768, un módulo criptográfico abierto alineado con la aplicación y la doble firma para actualizaciones de escritorio protegen diferentes partes de una misma plataforma.",
+  "date": "2027-01-31",
+  "dateLabel": "31 de enero de 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "El cifrado híbrido combina RSA-OAEP y ML-KEM-768 para proteger las claves de contenido cuando el destinatario dispone de una clave híbrida.",
+    "El módulo criptográfico abierto se genera a partir de las propias fuentes de la aplicación: la transparencia debe ser verificable.",
+    "Las actualizaciones de escritorio requieren dos firmas Ed25519 válidas de roles separados con claves distintas fijadas en la aplicación.",
+    "La confidencialidad, la verificabilidad y la autenticidad abordan riesgos diferentes; ninguna sustituye a las demás.",
+    "El correo electrónico SMTP ordinario, el contenido antiguo y las instalaciones de escritorio anteriores tienen límites diferentes."
+  ],
+  "sections": [
+    {
+      "id": "together",
+      "title": "¿Por qué una plataforma de comunicación necesita tres protecciones distintas?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Un mensaje confidencial solo debe ser legible para las personas autorizadas. Los usuarios también deberían poder examinar su protección y evitar que una actualización falsificada comprometa la aplicación que lo abre. El cifrado híbrido, el código criptográfico abierto y la doble firma en escritorio de MailCripty responden a estas necesidades complementarias."
+        },
+        {
+          "type": "p",
+          "text": "La seguridad no es un único algoritmo ni una etiqueta. Es una cadena de protección de contenidos, gestión de claves, revisión de la implementación y distribución fiable de software. Un eslabón débil en un paso puede menoscabar el valor de los demás."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Protección",
+            "Pregunta a la que responde",
+            "Beneficio para el usuario"
+          ],
+          "rows": [
+            [
+              "Cifrado híbrido",
+              "¿Cómo se protegen las claves de contenido?",
+              "Dos mecanismos criptográficos en lugar de uno"
+            ],
+            [
+              "Módulo de código abierto alineado",
+              "¿Podemos inspeccionar la implementación?",
+              "Fuentes disponibles para inspección y comparación"
+            ],
+            [
+              "Doble firma en escritorio",
+              "¿Quién autoriza la actualización?",
+              "Dos aprobaciones criptográficas independientes"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "title": "¿Por qué es importante el cifrado híbrido RSA-OAEP + ML-KEM-768?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El cifrado híbrido combina un mecanismo clásico, RSA-OAEP, con ML-KEM-768, diseñado para resistir ataques que involucren ordenadores cuánticos. El objetivo es reducir la dependencia de una sola familia de algoritmos, en especial para comunicaciones que deben permanecer confidenciales durante años."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty sigue cifrando el contenido con AES-256-GCM. La capa híbrida protege la clave AES: dos secretos independientes, uno transmitido a través de RSA-OAEP y otro a través de ML-KEM, se combinan mediante HKDF-SHA-256 para derivar la clave que la envuelve. Abrir un sobre híbrido requiere ambos componentes."
+        },
+        {
+          "type": "p",
+          "text": "El esquema se aplica al contenido cifrado nuevo, incluidos mensajes y chats, cuando la clave del destinatario admite ML-KEM. De lo contrario, el formato RSA anterior sigue disponible. Los mensajes archivados no pasan a ser híbridos de forma automática: la compatibilidad con versiones anteriores preserva el acceso sin presentar formatos antiguos como nuevos."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Favorece la confidencialidad a largo plazo para acuerdos privados e información profesional.",
+            "Añade un mecanismo poscuántico junto a la protección clásica sin sustituir el cifrado de contenido autenticado.",
+            "Mantiene la Master Password y el material privado bajo protección local; el Recovery Kit requiere custodia segura."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Esto no constituye una seguridad absoluta ni una inmunidad frente a todo tipo de ataques. La protección también depende de la implementación, las claves y el dispositivo. El correo electrónico SMTP ordinario intercambiado con otros proveedores no pasa a estar cifrado de extremo a extremo simplemente porque la plataforma admita ML-KEM."
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "¿Por qué un módulo de código abierto debe coincidir con la aplicación?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Publicar un ejemplo de cifrado no basta si la aplicación utiliza un código diferente. MailCripty pone su núcleo criptográfico a disposición para su inspección y genera el módulo de código abierto a partir de los archivos de la aplicación, con comprobaciones automatizadas de alineación."
+        },
+        {
+          "type": "p",
+          "text": "El alcance abarca mensajes, archivos adjuntos y gestión de claves, protección híbrida, chats y derivación Argon2id para la Master Password. Los lectores con conocimientos técnicos pueden inspeccionar y comparar el código fuente en lugar de depender únicamente de una descripción comercial."
+        },
+        {
+          "type": "p",
+          "text": "La transparencia favorece el análisis independiente, el debate técnico y la detección de defectos. No constituye una certificación ni prueba de que se haya realizado una auditoría externa, y no hace que toda la plataforma sea de código abierto. La alineación de las fuentes por sí sola no demuestra que cada paquete distribuido sea reproducible."
+        }
+      ]
+    },
+    {
+      "id": "signatures",
+      "title": "¿Cómo protege la doble firma las actualizaciones de escritorio?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La distribución de software puede convertirse en un punto de entrada para ataques: quien tenga el control sobre ella podría intentar sustituir un programa de confianza por un archivo alterado. Comprobar que una descarga se haya completado sin errores de transmisión no es, por tanto, suficiente."
+        },
+        {
+          "type": "p",
+          "text": "La verificación de actualizaciones de escritorio de MailCripty requiere una firma Ed25519 válida para el rol de publicación y otra para el rol de aprobación. Las claves deben ser distintas, y las claves públicas de confianza están fijadas en la aplicación: el servidor no puede introducir nuevas claves de confianza simplemente enviándolas."
+        },
+        {
+          "type": "p",
+          "text": "Separar las autorizaciones reduce el riesgo asociado al robo de una única clave. La clave de aprobación está pensada para custodia fuera de línea; el beneficio organizativo depende de mantener separadas las claves y los procedimientos. Dos firmas realizadas con el mismo secreto no proporcionarían la misma protección."
+        },
+        {
+          "type": "p",
+          "text": "Esta comprobación se aplica a las instalaciones de escritorio que contienen ambas claves y la lógica de verificación. No actualiza de forma retroactiva a clientes antiguos, no certifica que el software esté libre de defectos ni sustituye a la firma del sistema operativo ni a las comprobaciones de las tiendas de aplicaciones. No se debe confundir un paquete descargable con una actualización aprobada por ambas firmas."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "¿Qué precauciones siguen siendo esenciales?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Estas protecciones refuerzan la plataforma, pero no eliminan los riesgos del dispositivo o de la cuenta. El malware puede observar el texto mientras se lee, y un Recovery Kit expuesto puede poner en peligro el acceso al contenido. Las direcciones, las marcas de tiempo y otros metadatos no quedan ocultos de forma automática por el cifrado de mensajes."
+        },
+        {
+          "type": "p",
+          "text": "Utilizar MailCripty de forma responsable implica distinguir la comunicación cifrada del correo SMTP ordinario, proteger la Master Password y el material de recuperación, mantener el cliente actualizado y consultar la información técnica. La confidencialidad, la transparencia y la autenticidad se convierten entonces en criterios prácticos en lugar de meros eslóganes."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Cifra ML-KEM el texto de los mensajes directamente?",
+      "a": "No. AES-256-GCM cifra el contenido; ML-KEM-768 y RSA-OAEP contribuyen a proteger la clave AES mediante la derivación HKDF-SHA-256."
+    },
+    {
+      "q": "¿Son híbridos todos los correos de MailCripty?",
+      "a": "No. Los sobres híbridos requieren una clave de destinatario compatible. El contenido anterior sigue siendo legible en su formato existente, y el correo electrónico SMTP ordinario no pasa a estar cifrado de extremo a extremo."
+    },
+    {
+      "q": "¿Hace el módulo abierto que toda la plataforma sea de código abierto?",
+      "a": "No. Cubre el núcleo criptográfico descrito aquí. Las fuentes inspeccionables no equivalen a una certificación ni a una auditoría independiente."
+    },
+    {
+      "q": "¿Es suficiente una sola firma para una actualización de escritorio?",
+      "a": "No en los clientes configurados con ambos roles: se requiere una firma de publicación válida y una firma de aprobación procedentes de claves distintas. Los clientes antiguos no adquieren esta comprobación de forma retroactiva."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificación: utilice estas protecciones de manera responsable",
+    "items": [
+      "Distinga el contenido interno cifrado del correo electrónico SMTP ordinario.",
+      "Mantenga protegidos la Master Password y el Recovery Kit.",
+      "Revise el alcance del módulo criptográfico abierto sin confundirlo con una auditoría.",
+      "Utilice un cliente de escritorio que incluya verificación de doble firma.",
+      "Proteja el dispositivo: el cifrado no elimina la amenaza del malware local."
+    ]
+  }
+}

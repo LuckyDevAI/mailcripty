@@ -1,0 +1,238 @@
+{
+  "slug": "eu-ai-act-email-encryption-ai-training-2026--es",
+  "lang": "es",
+  "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+  "author": "Luke Algers",
+  "title": "Ley de IA de la UE (Reglamento 2024/1689): qué significa para su correo electrónico y por qué el cifrado de extremo a extremo mantiene sus mensajes fuera del entrenamiento de IA",
+  "description": "La Ley de IA de la UE explicada para usuarios de correo electrónico: niveles de riesgo, las fechas tras el Digital Omnibus de 2026, la obligación de transparencia del Artículo 50 y dónde usa y no usa IA MailCripty.",
+  "date": "2026-12-04",
+  "dateLabel": "4 de diciembre de 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "La Ley de IA (Reglamento (UE) 2024/1689) clasifica los sistemas de IA por riesgo: prohibido, alto riesgo, obligaciones de transparencia y riesgo mínimo.",
+    "Las normas de transparencia del Artículo 50 se aplican desde el 2 de agosto de 2026: las personas deben saber cuándo están interactuando con una IA.",
+    "El Digital Omnibus de 2026 (Reglamento (UE) 2026/1744) trasladó las normas de alto riesgo al 2 de diciembre de 2027 y al 2 de agosto de 2028.",
+    "Los mensajes cifrados de extremo a extremo llegan al servidor ya ilegibles, por lo que nadie puede analizarlos ni entrenar un modelo con ellos.",
+    "Un proveedor serio indica con exactitud dónde utiliza IA. MailCripty la utiliza en tres lugares y los enumera."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "title": "¿Qué es la Ley de IA en pocas palabras?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El Reglamento (UE) 2024/1689, conocido como la Ley de IA, es la legislación de la Unión Europea sobre inteligencia artificial. No regula una tecnología como tal: regula para qué se utiliza un sistema de IA y exige mayores salvaguardas a medida que aumenta el riesgo para las personas."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Nivel de riesgo",
+            "Qué abarca",
+            "Qué exige la ley"
+          ],
+          "rows": [
+            [
+              "Inaceptable",
+              "Puntuación social, técnicas manipulativas, ciertos usos biométricos, IA que genera contenido íntimo no consentido",
+              "Prohibido"
+            ],
+            [
+              "Alto",
+              "IA utilizada en ámbitos como el empleo, el crédito, la educación, los servicios esenciales o la aplicación de la ley",
+              "Gestión de riesgos, documentación, supervisión humana, registro"
+            ],
+            [
+              "Transparencia",
+              "Chatbots, contenido generado o manipulado por IA, deepfakes",
+              "Se debe informar a las personas de que están interactuando con una IA o con contenido creado por IA"
+            ],
+            [
+              "Mínimo",
+              "Filtros de spam, correctores ortográficos, herramientas de traducción y la mayoría del software cotidiano",
+              "Sin obligaciones específicas"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "¿Qué fechas son relevantes tras el Digital Omnibus de 2026?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La Ley de IA entró en vigor el 1 de agosto de 2024 y se aplica por fases. En julio de 2026, el Digital Omnibus sobre IA (Reglamento (UE) 2026/1744) modificó parte del calendario; el texto consolidado en EUR-Lex tiene fecha de 27 de julio de 2026."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Fecha",
+            "Qué se aplica"
+          ],
+          "rows": [
+            [
+              "1 de agosto de 2024",
+              "Entrada en vigor del reglamento"
+            ],
+            [
+              "2 de febrero de 2025",
+              "Prácticas prohibidas y definiciones"
+            ],
+            [
+              "2 de agosto de 2025",
+              "Gobernanza y obligaciones para modelos de IA de propósito general"
+            ],
+            [
+              "2 de agosto de 2026",
+              "Normas de transparencia del Artículo 50; comienza la aplicación efectiva"
+            ],
+            [
+              "2 de diciembre de 2026",
+              "Fin del período de gracia para marcar contenido generado por IA en sistemas ya presentes en el mercado"
+            ],
+            [
+              "2 de diciembre de 2027",
+              "Sistemas de alto riesgo enumerados en el Anexo III"
+            ],
+            [
+              "2 de agosto de 2028",
+              "IA de alto riesgo integrada en productos regulados (Anexo I)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "¿Qué tiene que ver la IA con el correo electrónico?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Un buzón de correo es una de las colecciones de datos personales más ricas que posee una persona: contratos, facturas, informes médicos, conversaciones privadas. Un proveedor que puede leer el correo almacenado también puede analizarlo automáticamente: para clasificarlo, sugerir respuestas, crear perfiles publicitarios o mejorar sus propios modelos."
+        },
+        {
+          "type": "p",
+          "text": "La Ley de IA no prohíbe estos usos en general. Exige transparencia y, para los modelos de propósito general, un resumen público del contenido utilizado para el entrenamiento. El derecho a oponerse al uso de sus datos personales sigue procediendo principalmente del GDPR. La cuestión práctica para un usuario es, por tanto, técnica: ¿puede mi proveedor leer mis mensajes en absoluto?"
+        }
+      ]
+    },
+    {
+      "id": "e2ee",
+      "title": "¿Por qué el cifrado en el dispositivo cambia la respuesta?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Entre usuarios de MailCripty, cada mensaje se cifra en el dispositivo del remitente con AES-256-GCM, y la clave de sesión se envuelve con la clave pública RSA-OAEP 2048 del destinatario. El servidor solo recibe texto cifrado. Lo que no se puede leer no se puede analizar, resumir ni utilizar para entrenar un modelo, ni por nuestra parte ni por nadie que obtuviera una copia de la base de datos."
+        },
+        {
+          "type": "p",
+          "text": "Existe un límite que indicamos abiertamente. El correo ordinario que llega de otros proveedores como Gmail u Outlook no está cifrado de extremo a extremo, porque el remitente no utiliza nuestras claves. Ese correo es legible en el momento de la entrega, como en cualquier otro servicio."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Pregunta",
+            "Correo tradicional",
+            "Correo cifrado de extremo a extremo entre usuarios de MailCripty"
+          ],
+          "rows": [
+            [
+              "¿Puede el proveedor leer los mensajes almacenados?",
+              "Sí",
+              "No"
+            ],
+            [
+              "¿Se puede analizar el contenido automáticamente en el servidor?",
+              "Sí",
+              "No"
+            ],
+            [
+              "¿Puede el contenido alimentar publicidad o el entrenamiento de modelos?",
+              "Técnicamente sí; depende de la política del proveedor",
+              "Técnicamente no"
+            ],
+            [
+              "¿Qué le protege?",
+              "Una promesa en los términos del servicio",
+              "Las matemáticas, además de los términos del servicio"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "title": "¿Dónde utiliza realmente IA MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La transparencia implica nombrar cada caso, incluidos los menos cómodos. MailCripty utiliza sistemas automatizados de IA en tres lugares."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Traducción de correos electrónicos: se ejecuta en su dispositivo con un modelo que se descarga una sola vez. El texto no se envía a ningún servicio.",
+            "Asistente de soporte: la ventana de ayuda del sitio web es atendida por un sistema de IA, no por una persona. Solo recibe lo que usted escribe en esa ventana, nunca su buzón.",
+            "Filtro de spam: el correo ordinario que llega desde el exterior se analiza automáticamente, también con modelos de IA, con el único propósito de decidir si es spam. Sus avisos de «spam» y «no es spam» enseñan al filtro a reconocer campañas similares. Los mensajes cifrados de extremo a extremo no se pueden analizar."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Los tres casos corresponden a los niveles de riesgo mínimo o transparencia de la Ley de IA. Esta misma lista está publicada en la página /trasparenza."
+        }
+      ]
+    },
+    {
+      "id": "not",
+      "title": "¿Qué no hace MailCripty?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "No utilizamos sus correos electrónicos, archivos adjuntos, contactos o chats para entrenar modelos de IA de propósito general.",
+            "No elaboramos perfiles publicitarios a partir del contenido y no vendemos datos.",
+            "No utilizamos reconocimiento biométrico, reconocimiento de emociones ni puntuación de personas.",
+            "No tomamos decisiones automatizadas que produzcan efectos jurídicos sobre los usuarios."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Prohíbe la Ley de IA entrenar IA con correos electrónicos?",
+      "a": "No. La Ley de IA exige transparencia y documentación, incluido un resumen público del contenido de entrenamiento para modelos de propósito general. Si sus datos personales pueden utilizarse o no se decide principalmente según el GDPR. El cifrado de extremo a extremo deja esta cuestión sin efecto para los mensajes cifrados, ya que el proveedor no puede leerlos."
+    },
+    {
+      "q": "¿Utiliza MailCripty mis correos electrónicos para entrenar modelos de IA?",
+      "a": "No. Los mensajes entre usuarios de MailCripty se cifran en el dispositivo y son ilegibles para nosotros. El correo entrante ordinario solo es revisado por el filtro de spam para detectar correo no deseado, y sus avisos de spam mejoran dicho filtro; nada se utiliza para entrenar modelos de propósito general ni para publicidad."
+    },
+    {
+      "q": "¿Es una IA el asistente de soporte?",
+      "a": "Sí. La ventana de soporte es atendida por un sistema de IA y solo recibe el texto que usted escribe en ella. Para obtener una respuesta humana, escriba a info@mailcripty.com o utilice el formulario de contacto: respondemos en un plazo de 24 horas."
+    },
+    {
+      "q": "¿Envía el traductor mi texto a servidores externos?",
+      "a": "No. La traducción se ejecuta en su dispositivo con un modelo local que se descarga una sola vez."
+    },
+    {
+      "q": "¿Sustituye la Ley de IA al GDPR?",
+      "a": "No. Se aplican conjuntamente: el GDPR protege los datos personales, mientras que la Ley de IA regula los sistemas de IA en función de su riesgo."
+    },
+    {
+      "q": "¿Cuándo empezaron a aplicarse las normas de transparencia?",
+      "a": "El Artículo 50 se aplica desde el 2 de agosto de 2026. El Digital Omnibus de 2026 pospuso las normas para los sistemas de alto riesgo al 2 de diciembre de 2027 (Anexo III) y al 2 de agosto de 2028 (productos regulados)."
+    }
+  ],
+  "checklist": {
+    "title": "5 preguntas que hacer a su proveedor de correo sobre la IA",
+    "items": [
+      "¿Puede leer mis mensajes almacenados o están cifrados en mi dispositivo?",
+      "¿Qué sistemas automatizados o de IA analizan mi correo y con qué finalidad?",
+      "¿Se utiliza algún contenido para entrenar modelos o crear perfiles publicitarios?",
+      "¿Es su asistente una IA y qué datos recibe?",
+      "¿Dónde está especificado esto por escrito en una página pública y fechada?"
+    ]
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--id",
+  "lang": "id",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "Rantai enkripsi MailCripty: mengapa dan bagaimana kami juga mengenkripsi subjek Email",
+  "description": "Dari Master Password hingga kunci privat, dari AES-256-GCM hingga RSA-OAEP: bagaimana MailCripty melindungi subjek dan konten, serta di mana enkripsi end-to-end berakhir.",
+  "date": "2027-01-16",
+  "dateLabel": "16 Januari 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Dalam pesan internal terenkripsi, subjek dan isi digabungkan menjadi satu payload dan dienkripsi pada perangkat sebelum dikirim.",
+    "AES-256-GCM melindungi konten; RSA-OAEP 2048-bit melindungi kunci AES yang ditujukan untuk penerima.",
+    "Master Password membuka brankas melalui Argon2id: ini bukan kata sandi masuk dan tidak dikirim ke server.",
+    "Untuk penerima luar, brankas aman menggunakan tautan dan kode OTP terpisah; subjek dan isi tetap terenkripsi.",
+    "Email SMTP biasa ke atau dari penyedia lain bukan E2EE: subjek dan beberapa metadata mungkin tetap dapat dibaca."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "Mengapa subjek Email juga layak mendapatkan perlindungan?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Subjek tampak seperti detail kecil, namun sering kali sudah mengungkapkan isi pesan: «kontrak yang ditandatangani», «laporan medis», «penawaran rahasia», atau «perubahan detail bank» dapat mengekspos hubungan, niat, dan aktivitas pribadi. Hanya melindungi isi pesan akan membiarkan bagian sensitif dari pesan tetap terbuka."
+        },
+        {
+          "type": "p",
+          "text": "Di MailCripty, jawabannya bergantung pada jalur pengiriman. Dalam pesan internal terenkripsi, subjek tidak disimpan sebagai teks terpisah yang dapat dibaca: subjek dimasukkan ke dalam payload terenkripsi yang sama dengan isi pesan. Namun, dalam email SMTP biasa, subjek merupakan header pesan dan tidak dapat dilindungi seperti komunikasi E2EE antar pengguna MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Jalur",
+            "Subjek",
+            "Isi",
+            "Apa yang tetap terlihat"
+          ],
+          "rows": [
+            [
+              "Pesan internal terenkripsi",
+              "Dienkripsi bersama konten",
+              "Dienkripsi pada perangkat",
+              "Metadata teknis yang diperlukan untuk pengiriman"
+            ],
+            [
+              "Brankas aman untuk penerima luar",
+              "Dienkripsi dengan kunci yang diturunkan dari OTP",
+              "Dienkripsi secara terpisah dengan kunci yang sama",
+              "Tautan, masa berlaku, dan data teknis yang diperlukan"
+            ],
+            [
+              "Email SMTP biasa",
+              "Header yang dapat dibaca",
+              "Bukan E2EE",
+              "Header dan konten sesuai dengan jalur pesan"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Bagaimana rantai ini bekerja untuk pesan internal terenkripsi?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ketika Anda menulis pesan kepada pengguna MailCripty lain, peramban menyiapkan payload yang berisi subjek dan isi pesan. Enkripsi terjadi sebelum payload tersebut meninggalkan perangkat: server menerima amplop terenkripsi, bukan subjek dan isi yang dapat dibaca."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Peramban menghasilkan kunci AES acak untuk pesan tersebut.",
+            "AES-256-GCM mengenkripsi payload dengan vektor inisialisasi 12 bita acak dan juga memverifikasi integritas data.",
+            "Kunci AES disegel dengan kunci publik RSA-OAEP 2048-bit milik penerima, menggunakan SHA-256.",
+            "Sidik jari kunci penerima terikat pada data terautentikasi amplop: memindahkannya ke kunci lain tidak akan membuatnya terbuka.",
+            "Penerima menggunakan kunci privat mereka untuk memulihkan kunci AES dan mendekripsi subjek serta isi pesan pada perangkat mereka."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Oleh karena itu, AES dan RSA memiliki tugas yang berbeda. AES efisien untuk mengenkripsi konten; RSA-OAEP mengirimkan kunci simetris kepada penerima tanpa mengekspos kunci privat. Keduanya bukan alternatif: keduanya bekerja secara berurutan."
+        },
+        {
+          "type": "p",
+          "text": "Perlindungan ini mencakup konten di dalam amplop. Alamat, stempel waktu, ukuran, dan data lain yang diperlukan untuk mengoperasikan layanan email tidak secara otomatis menjadi rahasia: data tersebut harus dinilai sebagai metadata terpisah."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Bagaimana Anda beralih dari Master Password ke kunci privat?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Master Password bukanlah kata sandi yang Anda gunakan untuk masuk. Kata sandi masuk melindungi akses akun; Master Password melindungi materi kriptografi yang membuka brankas. Biometrik dan Passkey dapat mempermudah akses aplikasi, tetapi tidak menggantikan Master Password."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty menurunkan perlindungan kunci dengan Argon2id menggunakan memori 64 MiB, 3 putaran, dan paralelisme 1. Perhitungan terjadi pada perangkat, di dalam Web Worker jika tersedia. Argon2id membuat tebakan kata sandi menjadi mahal karena setiap percobaan membutuhkan waktu dan memori."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Master Password tidak dikirim ke server untuk verifikasi.",
+            "Setelah dibuka kuncinya, kunci privat yang digunakan oleh peramban dikonfigurasikan sebagai tidak dapat diekspor: kunci ini dapat mendekripsi, tetapi tidak dapat disalin sebagai berkas.",
+            "Recovery Kit harus dibuat dan disimpan secara luring: tanpa Master Password dan metode pemulihan yang dapat digunakan, konten terenkripsi mungkin tidak dapat dipulihkan."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Kunci yang tidak dapat diekspor mengurangi risiko pencurian kunci, tetapi tidak membuat perangkat yang disusupi menjadi aman. Jika komputer atau ponsel terinfeksi, malware dapat mengamati apa yang Anda baca atau ketik saat brankas terbuka."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "Apa yang berubah untuk penerima yang tidak menggunakan MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Untuk penerima luar, tidak tersedia kunci publik MailCripty secara otomatis untuk membangun amplop internal. Oleh karena itu, pengiriman terenkripsi menggunakan brankas aman: pesan dilindungi dengan tautan dan kode akses OTP yang dibagikan secara terpisah."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Peramban menghasilkan token tautan, kode OTP 8 karakter, dan salt acak.",
+            "Kunci diturunkan dari OTP dan salt menggunakan PBKDF2-HMAC-SHA-256 dengan 250.000 iterasi.",
+            "Subjek dan isi pesan dienkripsi dengan AES-256-GCM menggunakan kunci tersebut; server menyimpan data terenkripsi dan sidik jari yang diperlukan untuk verifikasi.",
+            "Email pemberitahuan berisi tautan dan masa berlaku, bukan subjek pesan yang dilindungi."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Kode harus dibagikan melalui saluran yang berbeda dari Email yang membawa tautan. Seseorang yang hanya memiliki tautan tidak boleh dapat membuka konten; seseorang yang hanya memiliki kode tidak memiliki jalur lengkap menuju konten tersebut. Brankas aman memiliki masa berlaku dan tidak sama dengan percakapan E2EE antara dua akun MailCripty."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Di mana enkripsi end-to-end berakhir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Email SMTP biasa ke penyedia lain tidak menjadi terenkripsi end-to-end hanya karena MailCripty menanganinya dengan cermat. Pada pengiriman eksternal biasa, subjek dan isi pesan dikirimkan sebagai Email tradisional; inilah mengapa aplikasi meminta konfirmasi eksplisit sebelum pengiriman tanpa enkripsi."
+        },
+        {
+          "type": "p",
+          "text": "Hal yang sama berlaku untuk pesan eksternal yang diterima tanpa E2EE. Perlindungan yang diterapkan selama penyimpanan dapat mengurangi paparan berikutnya, tetapi tidak menghapus perjalanan yang telah ditempuh pesan atau mengubah SMTP menjadi enkripsi end-to-end secara retroaktif."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Perlindungan",
+            "Apa yang dilakukannya",
+            "Apa yang tidak dijanjikannya"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "Melindungi koneksi antara dua titik",
+              "Tidak membuat penyedia tidak dapat membaca konten"
+            ],
+            [
+              "Enkripsi saat diam",
+              "Melindungi data yang tersimpan",
+              "Bukan E2EE jika penyedia memegang kuncinya"
+            ],
+            [
+              "E2EE internal",
+              "Menjaga konten hanya dapat dibaca dengan kunci pengguna",
+              "Tidak secara otomatis menyembunyikan metadata atau perangkat yang disusupi"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Mengatakan «kami juga mengenkripsi subjek» oleh karena itu akurat hanya jika jalurnya ditentukan: dalam pesan internal terenkripsi dan brankas aman, ya; dalam email SMTP biasa, tidak. Perbedaan ini merupakan bagian dari keamanan, bukan sekadar catatan kaki."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Bagaimana Anda harus menilai rantai enkripsi di luar slogan?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Selalu tanyakan di mana setiap langkah terjadi dan data mana yang tetap dapat diakses oleh penyedia. Daftar algoritma saja tidak cukup: pembuatan kunci, penyimpanan, perlindungan Master Password, penerima, dan jenis pengiriman semuanya penting."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Arsitektur keamanan MailCripty: parameter dan batasan E2EE"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Privasi dan enkripsi: perbandingan Jerman dan Swiss"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah MailCripty benar-benar mengenkripsi subjek juga?",
+      "a": "Ya. Dalam pesan internal terenkripsi, subjek disertakan dalam payload terenkripsi bersama dengan isi pesan. Di brankas aman untuk penerima luar, subjek juga dienkripsi dengan kunci yang diturunkan dari OTP. Namun, dalam Email SMTP biasa, subjek tetap menjadi header non-E2EE."
+    },
+    {
+      "q": "Mengapa MailCripty menggunakan AES dan RSA bersama-sama?",
+      "a": "AES-256-GCM secara efisien mengenkripsi konten dan memverifikasi integritasnya; RSA-OAEP melindungi kunci AES untuk penerima. Yang pertama melindungi pesan, yang kedua melindungi pengiriman kunci."
+    },
+    {
+      "q": "Dapatkah server membaca subjek dan isi pesan internal?",
+      "a": "Tidak jika pesan menggunakan amplop E2EE yang dimaksudkan: server menerima data terenkripsi dan tidak memegang kunci privat penerima. Metadata, email eksternal biasa, dan keamanan perangkat tetap harus dinilai secara terpisah."
+    },
+    {
+      "q": "Apa perbedaan antara Master Password dan OTP?",
+      "a": "Master Password melindungi brankas dan kunci akun. OTP adalah kode terpisah untuk membuka brankas aman yang dibagikan dengan penerima luar; kode ini tidak menggantikan Master Password."
+    },
+    {
+      "q": "Jika saya kehilangan Master Password saya, dapatkah saya memulihkan Email yang terenkripsi?",
+      "a": "Tidak dengan meminta bantuan dukungan: layanan tidak dapat memulihkannya. Anda dapat membuka kembali brankas dengan Recovery Kit yang disimpan secara luring; tanpa Master Password dan metode pemulihan yang dapat digunakan, konten terenkripsi mungkin tetap tidak dapat diakses."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa: enam pemeriksaan untuk rantai enkripsi",
+    "items": [
+      "Periksa apakah subjek dan isi pesan dienkripsi bersama atau hanya isi pesan yang dilindungi.",
+      "Periksa di mana kunci AES dibuat dan siapa yang memegang kunci privat RSA.",
+      "Tanyakan parameter dan lokasi penurunan kunci Master Password.",
+      "Bedakan brankas aman OTP dari email SMTP biasa.",
+      "Tinjau metadata mana yang tetap dapat dibaca dan untuk berapa lama.",
+      "Simpan Recovery Kit secara luring dan lindungi perangkat yang digunakan untuk membaca email."
+    ]
+  }
+}

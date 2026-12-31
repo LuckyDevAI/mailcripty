@@ -1,0 +1,199 @@
+{
+  "slug": "corporate-information-security-protecting-assets-2026--es",
+  "lang": "es",
+  "alternate": "corporate-information-security-protecting-assets-2026",
+  "author": "Luke Algers",
+  "title": "Seguridad de la información empresarial: proteja sus datos en 2026",
+  "description": "De la defensa perimetral al cifrado zero-knowledge: cómo proteger contratos, facturas y datos fiscales con cifrado del lado del cliente, código verificable y pruebas criptográficas para el GDPR.",
+  "date": "2026-11-01",
+  "dateLabel": "1 de noviembre de 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Adopte una arquitectura zero-knowledge: incluso si el servidor se ve comprometido, los datos permanecen como un bloque ilegible.",
+    "Cambie el enfoque del perímetro de red al cifrado de cada documento individual con AES-256-GCM y RSA-OAEP 2048.",
+    "Mantenga su Master Password y claves privadas únicamente en el dispositivo, nunca en los servidores del proveedor.",
+    "Verifique el código de sus herramientas de seguridad para descartar el rastreo oculto y mantener el cumplimiento del GDPR.",
+    "Distinga la ciberseguridad de la seguridad de la información: lo que importa es la integridad y confidencialidad de los datos, no solo el hardware."
+  ],
+  "sections": [
+    {
+      "id": "integrity",
+      "title": "La seguridad de la información comienza con la integridad de los datos",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Proteger los datos corporativos implica garantizar su confidencialidad, integridad y disponibilidad. La confidencialidad mantiene la información fuera del alcance de terceros no autorizados; la integridad asegura que no se altere durante el almacenamiento o la transmisión; la disponibilidad permite que las personas autorizadas accedan a ella cuando sea necesario."
+        },
+        {
+          "type": "p",
+          "text": "Se necesitan tanto controles técnicos (cortafuegos, autenticación multifactor, detección automática de amenazas) como reglas organizativas claras sobre cómo compartir, almacenar y eliminar datos. Las reglas deben ser sencillas y aplicables; de lo contrario, el error humano anula las protecciones técnicas."
+        },
+        {
+          "type": "p",
+          "text": "Una arquitectura zero-knowledge cifra los datos directamente en el dispositivo del usuario antes de que lleguen al servidor. Las claves se generan y almacenan localmente: el proveedor no puede descifrar nada y no puede ser obligado a entregar aquello que es incapaz de leer."
+        },
+        {
+          "type": "p",
+          "text": "Un sistema zero-knowledge solo se mantiene sólido si el entorno local también lo es: una Master Password débil o un dispositivo comprometido abren la puerta a ataques. Combine el cifrado con requisitos mínimos de contraseña y protecciones en los dispositivos."
+        }
+      ]
+    },
+    {
+      "id": "client-side-encryption",
+      "title": "El cifrado del lado del cliente crea un límite que el proveedor no puede cruzar",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "En una arquitectura zero-knowledge, el módulo criptográfico se ejecuta íntegramente en el navegador o en la aplicación de escritorio. Los correos electrónicos y los archivos adjuntos se cifran con AES-256-GCM antes de salir del dispositivo: un cifrado autenticado y rápido que también garantiza la integridad del contenido en tránsito y en los discos del proveedor."
+        },
+        {
+          "type": "p",
+          "text": "Los servicios tradicionales de correo electrónico como Gmail, Zoho o Fastmail funcionan, en cambio, bajo un modelo de confianza: cifran el tráfico, pero gestionan las claves y pueden leer el contenido en sus propios servidores para indexarlo o analizarlo. Esto lo hace accesible a los administradores internos y entregable en texto plano en caso de un requerimiento legal."
+        },
+        {
+          "type": "p",
+          "text": "Con el cifrado del lado del cliente, el proveedor se convierte en un custodio ciego: almacena bloques cifrados pero no posee las claves para leerlos. Incluso en caso de una brecha total del servidor, los datos robados siguen siendo inutilizables. El funcionamiento del módulo está documentado en la página del código criptográfico de MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Característica",
+            "Correo tradicional (Zoho/Fastmail)",
+            "Correo zero-knowledge (MailCripty)"
+          ],
+          "rows": [
+            [
+              "Dónde ocurre el cifrado",
+              "En el servidor (claves del proveedor)",
+              "En el dispositivo (claves del usuario)"
+            ],
+            [
+              "Acceso a los datos",
+              "El proveedor puede descifrar",
+              "El proveedor no puede ver el texto"
+            ],
+            [
+              "Algoritmo principal",
+              "TLS en tránsito, AES gestionado por el servidor en reposo",
+              "AES-256-GCM gestionado por el cliente"
+            ],
+            [
+              "Requerimientos de autoridades",
+              "Puede entregar el contenido en texto plano",
+              "Solo puede entregar datos cifrados"
+            ],
+            [
+              "Amenaza interna",
+              "El personal puede acceder",
+              "El personal no puede leer"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verifiable-code",
+      "title": "El código verificable elimina el coste oculto del rastreo",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "«Cero rastreo» suele ser solo un eslogan, a menos que el código que se ejecuta en el navegador sea inspeccionable. Sin poder comprobar los scripts del lado del cliente, una empresa no puede saber si los metadatos o las claves se están recopilando en secreto."
+        },
+        {
+          "type": "p",
+          "text": "La transparencia de la implementación criptográfica es la forma objetiva de distinguir un servicio seguro de una fachada de marketing. Un servicio de correo cifrado serio declara y muestra sus parámetros: MailCripty, por ejemplo, deriva la clave a partir de la Master Password con Argon2id (64 MiB, 3 pasadas), de modo que los profesionales de la seguridad pueden verificar la resistencia a los ataques de fuerza bruta y comprobar que el cifrado se realiza de forma local."
+        },
+        {
+          "type": "p",
+          "text": "Si un proveedor se niega a mostrar su código del lado del cliente, la promesa de confidencialidad es una invitación a confiar en una caja negra. Exija herramientas que permitan la verificación independiente de sus afirmaciones criptográficas."
+        }
+      ]
+    },
+    {
+      "id": "fiscal-documents",
+      "title": "Las facturas y los documentos fiscales requieren aislamiento a nivel de documento",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Contables y consultores manejan contratos firmados, facturas y datos fiscales: un objetivo primordial para el espionaje y el robo de identidad. Las suites ofimáticas genéricas priorizan la comodidad sobre el aislamiento criptográfico."
+        },
+        {
+          "type": "p",
+          "text": "Acumular estos archivos en una nube convencional significa que una sola credencial robada puede exponer años de historial financiero, ya que el proveedor gestiona las claves."
+        },
+        {
+          "type": "p",
+          "text": "El correo electrónico cifrado de extremo a extremo convierte cada mensaje en un contenedor aislado: cifrado en el dispositivo del remitente, descifrado únicamente en el del destinatario. Si el servidor se ve comprometido, los mensajes y archivos adjuntos permanecen como cadenas ilegibles, y la vulneración de una comunicación no compromete todo el archivo. Consulte la página de planes para ver el almacenamiento disponible según sus necesidades de retención."
+        }
+      ]
+    },
+    {
+      "id": "enterprises",
+      "title": "A partir de 100 usuarios se necesitan reglas, no decisiones individuales",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A partir de cierto tamaño, la seguridad no puede depender de la buena voluntad individual: el acceso, el uso compartido y la retención de datos deben gobernarse de manera centralizada, de modo que la protección se convierta en una función de la infraestructura."
+        },
+        {
+          "type": "p",
+          "text": "En los sistemas zero-knowledge, solo el usuario posee la clave de su propio buzón. Esto protege contra ataques externos, pero también significa que nadie —ni siquiera el proveedor— puede recuperar una Master Password olvidada. MailCripty no tiene puertas traseras: por eso cada usuario genera un Recovery Kit personal para conservarlo fuera de línea."
+        },
+        {
+          "type": "p",
+          "text": "En una organización, la continuidad del negocio se planifica con antelación: defina un procedimiento para guardar los Recovery Kits en un lugar seguro y fuera de línea, y utilice el panel de dominios corporativos para gestionar direcciones y miembros del equipo. Evite siempre las «puertas traseras»: debilitan la seguridad de todos."
+        }
+      ]
+    },
+    {
+      "id": "gdpr",
+      "title": "El cumplimiento pasa de las casillas de verificación a las pruebas criptográficas",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los acuerdos de tratamiento de datos siguen siendo obligatorios, pero ya no bastan como evidencia principal durante una inspección: los auditores le exigen demostrar que la propia arquitectura impide el acceso no autorizado."
+        },
+        {
+          "type": "p",
+          "text": "El GDPR premia la protección de datos desde el diseño (art. 25): si el proveedor carece de medios técnicos para leer los datos, el tratamiento no autorizado se vuelve imposible, no solo prohibido. El proveedor sale del perímetro de confianza y el alcance de la auditoría se reduce."
+        },
+        {
+          "type": "p",
+          "text": "Documente sus flujos de cifrado y elija proveedores con esquemas criptográficos transparentes, verificables sin acceder a los datos. Evaluar el cumplimiento del GDPR de un servicio hoy en día implica examinar sus capacidades zero-knowledge y la gestión de claves."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Qué es la seguridad de la información en términos sencillos?",
+      "a": "Es el conjunto de prácticas que protegen los datos frente al acceso, uso, divulgación, modificación o destrucción no autorizados, manteniéndolos confidenciales, íntegros y disponibles para quienes tienen derecho a ellos."
+    },
+    {
+      "q": "¿Por qué es importante la seguridad de la información?",
+      "a": "Previene pérdidas financieras, multas y daños a la reputación en caso de una brecha, y garantiza la continuidad del negocio al proteger los datos de los que depende su empresa cada día."
+    },
+    {
+      "q": "¿Son lo mismo la seguridad de la información y la ciberseguridad?",
+      "a": "No. La seguridad de la información protege los datos en cualquier formato, incluido el papel; la ciberseguridad concierne a los datos digitales y a los sistemas que los albergan. Una buena estrategia corporativa integra ambas."
+    },
+    {
+      "q": "¿Cuáles son los 4 tipos de seguridad de la información?",
+      "a": "Los que se citan habitualmente son la seguridad de red, la seguridad en la nube, la seguridad de aplicaciones y la seguridad de la infraestructura: cada una cubre una capa diferente del entorno corporativo."
+    },
+    {
+      "q": "¿Puede MailCripty recuperar mi Master Password?",
+      "a": "No. Con la arquitectura zero-knowledge, la Master Password nunca sale de su dispositivo. Por eso MailCripty le hace generar un Recovery Kit personal para guardarlo en un lugar seguro."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificación: cómo elegir una infraestructura para la soberanía de los datos",
+    "items": [
+      "Verifique los límites de acceso: ¿puede su proveedor en la nube descifrar datos corporativos sin su autorización?",
+      "Verifique el código: ¿le permite la herramienta elegida inspeccionar el código para descartar el rastreo oculto?",
+      "Evalúe el aislamiento: ¿se cifran las facturas y los documentos valiosos de forma individual, de modo que una brecha no comprometa todo el archivo?",
+      "Compruebe las reglas: ¿en qué puntos sigue dependiendo del criterio del empleado en lugar de políticas criptográficas automáticas?",
+      "Evalúe el cumplimiento: ¿se basan sus informes en casillas marcadas o en pruebas criptográficas verificables?"
+    ]
+  }
+}

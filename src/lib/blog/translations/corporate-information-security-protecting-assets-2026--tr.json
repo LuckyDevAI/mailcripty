@@ -1,0 +1,199 @@
+{
+  "slug": "corporate-information-security-protecting-assets-2026--tr",
+  "lang": "tr",
+  "alternate": "corporate-information-security-protecting-assets-2026",
+  "author": "Luke Algers",
+  "title": "Kurumsal Bilgi Güvenliği: 2026'da Verilerinizi Korumak",
+  "description": "Çevre savunmasından sıfır bilgi şifrelemesine: sözleşmeleri, faturaları ve vergi verilerini istemci tarafı şifreleme, doğrulanabilir kod ve GDPR için kriptografik kanıtlarla nasıl korursunuz.",
+  "date": "2026-11-01",
+  "dateLabel": "1 Kasım 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Sıfır bilgi mimarisini benimseyin: sunucu ihlal edilse bile veriler okunamaz bir blok olarak kalır.",
+    "Odağınızı ağ çevresinden her bir belgeyi AES-256-GCM ve RSA-OAEP 2048 ile şifrelemeye kaydırın.",
+    "Master Password ve özel anahtarlarınızı yalnızca cihazda tutun, asla sağlayıcının sunucularında değil.",
+    "Gizli izlemeleri dışlamak ve GDPR uyumlu kalmak için güvenlik araçlarınızın kodunu doğrulayın.",
+    "Siber güvenliği bilgi güvenliğinden ayırt edin: önemli olan yalnızca donanım değil, verilerin bütünlüğü ve gizliliğidir."
+  ],
+  "sections": [
+    {
+      "id": "integrity",
+      "title": "Bilgi güvenliği veri bütünlüğüyle başlar",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Kurumsal verileri korumak; gizliliğini, bütünlüğünü ve erişilebilirliğini garanti etmek anlamına gelir. Gizlilik, bilgileri yetkisiz taraflardan uzak tutar; bütünlük, depolama veya iletim sırasında değiştirilmemesini sağlar; erişilebilirlik ise yetkili kişilerin ihtiyaç duyduklarında veriye ulaşabilmesini sağlar."
+        },
+        {
+          "type": "p",
+          "text": "Hem teknik kontrollere (güvenlik duvarları, çok faktörlü kimlik doğrulama, otomatik tehdit tespiti) hem de verilerin nasıl paylaşılacağı, saklanacağı ve silineceğine dair net kurumsal kurallara ihtiyacınız vardır. Kurallar basit ve uygulanabilir olmalıdır, aksi takdirde insan hatası teknik korumaları boşa çıkarır."
+        },
+        {
+          "type": "p",
+          "text": "Sıfır bilgi mimarisi, verileri sunucuya ulaşmadan önce doğrudan kullanıcının cihazında şifreler. Anahtarlar yerel olarak üretilir ve saklanır: sağlayıcı hiçbir şeyin şifresini çözemez ve okuyamadığı verileri teslim etmeye zorlanamaz."
+        },
+        {
+          "type": "p",
+          "text": "Sıfır bilgi sistemi ancak yerel ortam da güçlü olduğunda güçlü kalır: zayıf bir Master Password veya güvenliği ihlal edilmiş bir cihaz saldırılara kapı aralar. Şifrelemeyi minimum parola gereksinimleri ve cihaz korumalarıyla eşleştirin."
+        }
+      ]
+    },
+    {
+      "id": "client-side-encryption",
+      "title": "İstemci tarafı şifreleme, sağlayıcının aşamayacağı bir sınır oluşturur",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sıfır bilgi mimarisinde kriptografik modül tamamen tarayıcıda veya masaüstü uygulamasında çalışır. E-postalar ve ekler, cihazdan ayrılmadan önce AES-256-GCM ile şifrelenir: aktarım sırasında ve sağlayıcının disklerinde içerik bütünlüğünü de garanti eden kimlik doğrulamalı ve hızlı bir şifreleme."
+        },
+        {
+          "type": "p",
+          "text": "Gmail, Zoho veya Fastmail gibi geleneksel e-posta hizmetleri ise bir güven modeli üzerinde çalışır: trafiği şifrelerler ancak anahtarları kendileri yönetir ve dizine eklemek veya analiz etmek için kendi sunucularında içeriği okuyabilirler. Bu durum, içeriği dahili yöneticiler için erişilebilir ve yasal bir talep durumunda düz metin olarak teslim edilebilir hale getirir."
+        },
+        {
+          "type": "p",
+          "text": "İstemci tarafı şifreleme ile sağlayıcı kör bir emanetçiye dönüşür: şifrelenmiş blokları depolar ancak bunları okuyacak hiçbir anahtara sahip değildir. Sunucunun tamamen ihlal edilmesi durumunda bile çalınan veriler kullanılamaz kalır. Modülün nasıl çalıştığı MailCripty kriptografik kod sayfasında belgelenmiştir."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Özellik",
+            "Geleneksel e-posta (Zoho/Fastmail)",
+            "Sıfır bilgi e-postası (MailCripty)"
+          ],
+          "rows": [
+            [
+              "Şifrelemenin gerçekleştiği yer",
+              "Sunucuda (sağlayıcının anahtarları)",
+              "Cihazda (kullanıcının anahtarları)"
+            ],
+            [
+              "Verilere erişim",
+              "Sağlayıcı şifreyi çözebilir",
+              "Sağlayıcı metni göremez"
+            ],
+            [
+              "Ana algoritma",
+              "Aktarımda TLS, beklemedeki veride sunucu yönetimli AES",
+              "İstemci yönetimli AES-256-GCM"
+            ],
+            [
+              "Yetkili makam talepleri",
+              "İçeriği düz metin olarak teslim edebilir",
+              "Yalnızca şifrelenmiş verileri teslim edebilir"
+            ],
+            [
+              "İç tehdit",
+              "Personel erişebilir",
+              "Personel okuyamaz"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verifiable-code",
+      "title": "Doğrulanabilir kod, izlemenin gizli maliyetini ortadan kaldırır",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "«Sıfır izleme», tarayıcıda çalışan kod denetlenebilir olana kadar genellikle yalnızca bir slogandan ibarettir. İstemci tarafı komut dosyalarını kontrol edemeyen bir şirket, meta verilerin veya anahtarların gizlice toplanıp toplanmadığını bilemez."
+        },
+        {
+          "type": "p",
+          "text": "Kriptografik uygulamanın şeffaflığı, güvenli bir hizmeti bir pazarlama vitrininden ayırmanın nesnel yoludur. Ciddi bir şifreli e-posta hizmeti parametrelerini beyan eder ve gösterir: Örneğin MailCripty, anahtarı Master Password'den Argon2id (64 MiB, 3 geçiş) ile türetir; böylece güvenlik uzmanları kaba kuvvet saldırılarına karşı direnci ve şifrelemenin yerel olarak gerçekleştiğini doğrulayabilir."
+        },
+        {
+          "type": "p",
+          "text": "Bir sağlayıcı istemci tarafı kodunu göstermeyi reddediyorsa, gizlilik vaadi kapalı bir kutuya güvenmeye yönelik bir davettir. Kriptografik iddialarının bağımsız olarak doğrulanmasına izin veren araçlar talep edin."
+        }
+      ]
+    },
+    {
+      "id": "fiscal-documents",
+      "title": "Faturalar ve vergi belgeleri belge düzeyinde izolasyon gerektirir",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Muhasebeciler ve danışmanlar imzalı sözleşmeler, faturalar ve vergi verileriyle ilgilenir: bu veriler casusluk ve kimlik hırsızlığı için birincil hedeftir. Genel ofis paketleri, kriptografik izolasyon yerine kullanım kolaylığını tercih eder."
+        },
+        {
+          "type": "p",
+          "text": "Bu dosyaları sıradan bir bulutta biriktirmek, çalınan tek bir kimlik bilgisinin yıllarca süren finansal geçmişi açığa çıkarabileceği anlamına gelir; çünkü anahtarları sağlayıcı yönetir."
+        },
+        {
+          "type": "p",
+          "text": "Uçtan uca şifreli e-posta, her iletiyi izole bir kapsayıcıya dönüştürür: gönderenin cihazında şifrelenir, yalnızca alıcının cihazında çözülür. Sunucu tehlikeye girse bile iletiler ve ekler okunamaz dizeler olarak kalır ve tek bir iletişimin ihlali tüm arşivi tehlikeye atmaz. Saklama ihtiyaçlarınız için mevcut depolama alanını planlar sayfasından kontrol edin."
+        }
+      ]
+    },
+    {
+      "id": "enterprises",
+      "title": "100 kullanıcının üzerinde bireysel tercihlere değil kurallara ihtiyacınız vardır",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Belirli bir büyüklüğün ötesinde güvenlik bireysel iyi niyete bırakılamaz: erişim, paylaşım ve veri saklama merkezi olarak yönetilmeli, böylece koruma altyapının bir işlevi haline gelmelidir."
+        },
+        {
+          "type": "p",
+          "text": "Sıfır bilgi sistemlerinde yalnızca kullanıcı kendi posta kutusunun anahtarına sahiptir. Bu durum dış saldırılara karşı koruma sağlar ancak aynı zamanda hiç kimsenin — sağlayıcının bile — unutulan bir Master Password'ü kurtaramayacağı anlamına gelir. MailCripty'de arka kapı yoktur: bu nedenle her kullanıcı çevrimdışı saklamak üzere kişisel bir Recovery Kit oluşturur."
+        },
+        {
+          "type": "p",
+          "text": "Bir kuruluşta iş sürekliliği önceden planlanır: Recovery Kit'leri güvenli, çevrimdışı bir yerde saklamak için bir prosedür tanımlayın ve adresleri ile ekip üyelerini yönetmek için şirket alan adları panelini kullanın. Her zaman «arka kapılardan» kaçının: bunlar herkesin güvenliğini zayıflatır."
+        }
+      ]
+    },
+    {
+      "id": "gdpr",
+      "title": "Uyumluluk, onay kutularından kriptografik kanıtlara taşınıyor",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Veri işleme sözleşmeleri zorunlu olmaya devam etmektedir ancak bir denetim sırasında birincil kanıt olarak artık yeterli değildir: denetçiler, mimarinin kendisinin yetkisiz erişimi engellediğini göstermenizi ister."
+        },
+        {
+          "type": "p",
+          "text": "GDPR, tasarımdan itibaren veri korumayı ödüllendirir (madde 25): sağlayıcının verileri okuyacak teknik bir aracı yoksa, yetkisiz işleme yalnızca yasaklanmış olmakla kalmaz, imkansız hale gelir. Sağlayıcı güven çevresinden çıkar ve denetim kapsamı daralır."
+        },
+        {
+          "type": "p",
+          "text": "Şifreleme akışlarınızı belgeleyin ve verilere erişmeden doğrulanabilen şeffaf kriptografik şemalara sahip sağlayıcıları seçin. Günümüzde bir hizmetin GDPR uyumluluğunu değerlendirmek, sıfır bilgi yeteneklerini ve anahtar yönetimini incelemek anlamına gelir."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Basit terimlerle bilgi güvenliği nedir?",
+      "a": "Verileri yetkisiz erişim, kullanım, ifşa, değiştirme veya yok edilmeye karşı koruyan; gizli, bozulmamış ve hak sahibi olanlar için erişilebilir tutan uygulamalar bütünüdür."
+    },
+    {
+      "q": "Bilgi güvenliği neden önemlidir?",
+      "a": "Bir ihlal durumunda finansal kayıpları, para cezalarını ve itibar kaybını önler ve şirketinizin her gün bağımlı olduğu verileri koruyarak iş sürekliliğini garanti eder."
+    },
+    {
+      "q": "Bilgi güvenliği ile siber güvenlik aynı şey midir?",
+      "a": "Hayır. Bilgi güvenliği, kağıt dahil olmak üzere her formdaki veriyi korur; siber güvenlik ise dijital verileri ve bu verileri barındıran sistemleri kapsar. İyi bir kurumsal strateji her ikisini de entegre eder."
+    },
+    {
+      "q": "Bilgi güvenliğinin 4 türü nedir?",
+      "a": "Genellikle belirtilenler ağ güvenliği, bulut güvenliği, uygulama güvenliği ve altyapı güvenliğidir: her biri kurumsal ortamın farklı bir katmanını kapsar."
+    },
+    {
+      "q": "MailCripty Master Password'ümü kurtarabilir mi?",
+      "a": "Hayır. Sıfır bilgi mimarisi ile Master Password cihazınızdan asla ayrılmaz. Bu nedenle MailCripty, güvenli bir yerde saklamanız için kişisel bir Recovery Kit oluşturmanızı sağlar."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: veri egemenliği için altyapı seçimi",
+    "items": [
+      "Erişim sınırlarını doğrulayın: bulut sağlayıcınız izniniz olmadan kurumsal verilerin şifresini çözebilir mi?",
+      "Kodu doğrulayın: seçtiğiniz araç, gizli izlemeleri dışlamak için kodu incelemenize izin veriyor mu?",
+      "İzolasyonu değerlendirin: faturalar ve değerli belgeler, tek bir ihlalin tüm arşivi tehlikeye atmaması için tek tek şifreleniyor mu?",
+      "Kuralları kontrol edin: otomatik kriptografik ilkeler yerine nerede hala çalışanların inisiyatifine bağımlısınız?",
+      "Uyumluluğu test edin: raporlarınız işaretlenmiş kutulara mı yoksa doğrulanabilir kriptografik kanıtlara mı dayanıyor?"
+    ]
+  }
+}

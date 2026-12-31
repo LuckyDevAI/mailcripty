@@ -1,0 +1,171 @@
+{
+  "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--pl",
+  "lang": "pl",
+  "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+  "author": "Luke Algers",
+  "title": "Trzy filary bezpieczeństwa MailCripty: szyfrowanie hybrydowe, otwarty kod i podwójne podpisy",
+  "description": "Dlaczego szyfrowanie RSA-OAEP + ML-KEM-768, otwarty moduł kryptograficzny zsynchronizowany z aplikacją oraz podwójne podpisy aktualizacji desktopowych chronią różne elementy tej samej platformy.",
+  "date": "2027-01-31",
+  "dateLabel": "31 stycznia 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Szyfrowanie hybrydowe łączy RSA-OAEP i ML-KEM-768 w celu ochrony kluczy zawartości, gdy odbiorca posiada klucz hybrydowy.",
+    "Otwarty moduł kryptograficzny jest generowany bezpośrednio ze źródeł aplikacji: przejrzystość powinna być weryfikowalna.",
+    "Aktualizacje wersji desktopowej wymagają dwóch ważnych podpisów Ed25519 od odrębnych ról z różnymi kluczami przypiętymi w aplikacji.",
+    "Poufność, weryfikowalność i autentyczność odpowiadają na różne zagrożenia; żadna z nich nie zastępuje pozostałych.",
+    "Zwykłe wiadomości email SMTP, starsze treści oraz starsze instalacje desktopowe podlegają innym ograniczeniom."
+  ],
+  "sections": [
+    {
+      "id": "together",
+      "title": "Dlaczego platforma komunikacyjna potrzebuje trzech różnych zabezpieczeń?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Poufna wiadomość powinna pozostać czytelna wyłącznie dla uprawnionych osób. Użytkownicy powinni mieć także możliwość zbadania stosowanych zabezpieczeń oraz zapobieżenia sytuacji, w której sfałszowana aktualizacja mogłaby zagrozić aplikacji służącej do jej odczytu. Szyfrowanie hybrydowe, otwarty kod kryptograficzny oraz podwójne podpisy wersji desktopowej w MailCripty odpowiadają na te wzajemnie uzupełniające się potrzeby."
+        },
+        {
+          "type": "p",
+          "text": "Bezpieczeństwo to nie pojedynczy algorytm czy etykieta. To łańcuch obejmujący ochronę zawartości, zarządzanie kluczami, audyt implementacji oraz zaufaną dystrybucję oprogramowania. Słabe ogniwo na dowolnym etapie może podważyć wartość pozostałych."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Zabezpieczenie",
+            "Pytanie, na które odpowiada",
+            "Korzyść dla użytkownika"
+          ],
+          "rows": [
+            [
+              "Szyfrowanie hybrydowe",
+              "W jaki sposób chronione są klucze zawartości?",
+              "Dwa mechanizmy kryptograficzne zamiast jednego"
+            ],
+            [
+              "Zsynchronizowany moduł open source",
+              "Czy można zweryfikować implementację?",
+              "Kody źródłowe dostępne do wglądu i porównania"
+            ],
+            [
+              "Podwójne podpisy wersji desktopowej",
+              "Kto autoryzuje aktualizację?",
+              "Dwie niezależne akceptacje kryptograficzne"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "title": "Dlaczego szyfrowanie hybrydowe RSA-OAEP + ML-KEM-768 ma znaczenie?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Szyfrowanie hybrydowe łączy klasyczny mechanizm RSA-OAEP z algorytmem ML-KEM-768, zaprojektowanym z myślą o odporności na ataki z użyciem komputerów kwantowych. Celem jest ograniczenie zależności od jednej rodziny algorytmów, szczególnie w przypadku komunikacji, która musi pozostać poufna przez wiele lat."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty nadal szyfruje zawartość za pomocą AES-256-GCM. Warstwa hybrydowa chroni klucz AES: dwa niezależne sekrety, jeden przekazywany przez RSA-OAEP, a drugi przez ML-KEM, są łączone za pomocą HKDF-SHA-256 w celu wyprowadzenia klucza opakowującego. Otwarcie hybrydowej koperty wymaga obecności obu komponentów."
+        },
+        {
+          "type": "p",
+          "text": "Mechanizm ten ma zastosowanie do nowo szyfrowanych treści, w tym wiadomości i czatów, gdy klucz odbiorcy obsługuje ML-KEM. W przeciwnym razie dostępny pozostaje dotychczasowy format RSA. Zarchiwizowane wiadomości nie stają się automatycznie hybrydowe: kompatybilność wsteczna zachowuje do nich dostęp bez prezentowania starszych formatów jako nowych."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Zapewnia długoterminową poufność prywatnych umów i informacji zawodowych.",
+            "Wprowadza mechanizm postkwantowy obok klasycznej ochrony, bez zastępowania uwierzytelnionego szyfrowania treści.",
+            "Utrzymuje Master Password i materiały prywatne pod lokalną ochroną; Recovery Kit wymaga bezpiecznego przechowywania."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Nie oznacza to bezpieczeństwa absolutnego ani odporności na każdy rodzaj ataku. Ochrona zależy również od implementacji, kluczy oraz samego urządzenia. Zwykłe wiadomości email SMTP wymieniane z innymi dostawcami nie stają się szyfrowane end-to-end tylko dlatego, że platforma obsługuje ML-KEM."
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Dlaczego moduł open source powinien odpowiadać aplikacji?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Opublikowanie przykładowego kodu szyfrowania to za mało, jeśli aplikacja korzysta z innego kodu. MailCripty udostępnia swój rdzeń kryptograficzny do wglądu i generuje moduł open source bezpośrednio z plików aplikacji, stosując zautomatyzowane kontrole zgodności."
+        },
+        {
+          "type": "p",
+          "text": "Zakres ten obejmuje wiadomości, załączniki, zarządzanie kluczami, ochronę hybrydową, czaty oraz wyprowadzanie klucza z Master Password za pomocą Argon2id. Czytelnicy posiadający wiedzę techniczną mogą samodzielnie zbadać i porównać kody źródłowe, zamiast polegać wyłącznie na opisie komercyjnym."
+        },
+        {
+          "type": "p",
+          "text": "Przejrzystość ułatwia niezależną analizę, dyskusję techniczną oraz wykrywanie ewentualnych błędów. Nie stanowi ona jednak certyfikacji ani dowodu przeprowadzenia zewnętrznego audytu, jak również nie sprawia, że cała platforma staje się oprogramowaniem open source. Sama zgodność kodu źródłowego nie dowodzi także, że każdy dystrybuowany pakiet jest w pełni powtarzalny kompilacyjnie."
+        }
+      ]
+    },
+    {
+      "id": "signatures",
+      "title": "W jaki sposób podwójne podpisy chronią aktualizacje desktopowe?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dystrybucja oprogramowania może stać się punktem wejścia dla ataku: podmiot mający nad nią kontrolę mógłby podjąć próbę zastąpienia zaufanego programu zmodyfikowanym plikiem. Sprawdzenie, czy pobieranie zakończyło się bez błędów transmisji, jest zatem niewystarczające."
+        },
+        {
+          "type": "p",
+          "text": "Weryfikacja aktualizacji desktopowych w MailCripty wymaga ważnego podpisu Ed25519 dla roli wydania oraz drugiego podpisu dla roli zatwierdzenia. Klucze muszą być różne, a zaufane klucze publiczne są przypięte bezpośrednio w aplikacji: serwer nie może wprowadzić nowych zaufanych kluczy poprzez samo ich przesłanie."
+        },
+        {
+          "type": "p",
+          "text": "Rozdzielenie uprawnień ogranicza ryzyko związane z kradzieżą pojedynczego klucza. Klucz zatwierdzający jest przeznaczony do bezpiecznego przechowywania w trybie offline; korzyść organizacyjna zależy od rygorystycznego rozdzielenia kluczy i procedur. Dwa podpisy złożone tym samym sekretem nie zapewniłyby takiego samego poziomu ochrony."
+        },
+        {
+          "type": "p",
+          "text": "Weryfikacja ta dotyczy instalacji desktopowych zawierających oba klucze oraz odpowiednią logikę sprawdzania. Nie działa ona wstecznie na starsze wersje klienta, nie zaświadcza o całkowitej bezbłędności oprogramowania ani nie zastępuje podpisów systemu operacyjnego czy weryfikacji w sklepach z aplikacjami. Zwykłego pakietu do pobrania nie należy mylić z aktualizacją zatwierdzoną oboma podpisami."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Jakie środki ostrożności pozostają kluczowe?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Wymienione zabezpieczenia wzmacniają platformę, lecz nie eliminują zagrożeń związanych z samym urządzeniem lub kontem. Złośliwe oprogramowanie może przechwycić tekst podczas jego odczytywania, a ujawniony Recovery Kit może zagrozić dostępowi do treści. Adresy, znaczniki czasu i inne metadane nie są automatycznie ukrywane przez samo szyfrowanie wiadomości."
+        },
+        {
+          "type": "p",
+          "text": "Odpowiedzialne korzystanie z MailCripty oznacza odróżnianie komunikacji szyfrowanej od zwykłego protokołu SMTP, dbanie o bezpieczeństwo Master Password oraz materiałów odzyskiwania, regularne aktualizowanie klienta i zapoznawanie się z informacjami technicznymi. Wówczas poufność, przejrzystość i autentyczność stają się praktycznymi standardami, a nie tylko hasłami."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy ML-KEM szyfruje treść wiadomości bezpośrednio?",
+      "a": "Nie. Treść jest szyfrowana za pomocą AES-256-GCM; ML-KEM-768 oraz RSA-OAEP biorą udział w zabezpieczaniu klucza AES poprzez wyprowadzanie za pomocą HKDF-SHA-256."
+    },
+    {
+      "q": "Czy każda wiadomość email w MailCripty jest hybrydowa?",
+      "a": "Nie. Koperty hybrydowe wymagają kompatybilnego klucza odbiorcy. Starsze treści pozostają czytelne w swoim dotychczasowym formacie, a zwykłe wiadomości email SMTP nie stają się szyfrowane end-to-end."
+    },
+    {
+      "q": "Czy otwarty moduł sprawia, że cała platforma staje się open source?",
+      "a": "Nie. Obejmuje on opisywany rdzeń kryptograficzny. Możliwość wglądu w źródła nie jest tożsama z formalną certyfikacją ani niezależnym audytem."
+    },
+    {
+      "q": "Czy pojedynczy podpis wystarczy do aktualizacji wersji desktopowej?",
+      "a": "Nie w przypadku klientów skonfigurowanych dla obu ról: wymagany jest ważny podpis wydania oraz podpis zatwierdzenia z odrębnych kluczy. Starsze wersje klienta nie uzyskują tej weryfikacji wstecznie."
+    }
+  ],
+  "checklist": {
+    "title": "Lista kontrolna: odpowiedzialne korzystanie z zabezpieczeń",
+    "items": [
+      "Odróżniaj wewnętrzne treści szyfrowane od zwykłych wiadomości email SMTP.",
+      "Bezpiecznie przechowuj Master Password oraz Recovery Kit.",
+      "Zapoznaj się z zakresem otwartego modułu kryptograficznego, nie myląc go z pełnym audytem.",
+      "Korzystaj z klienta desktopowego wyposażonego w mechanizm weryfikacji podwójnego podpisu.",
+      "Zadbaj o bezpieczeństwo urządzenia: szyfrowanie nie usuwa zagrożenia ze strony lokalnego złośliwego oprogramowania."
+    ]
+  }
+}

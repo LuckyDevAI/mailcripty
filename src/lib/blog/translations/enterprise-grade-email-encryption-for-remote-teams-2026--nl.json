@@ -1,0 +1,158 @@
+{
+  "slug": "enterprise-grade-email-encryption-for-remote-teams-2026--nl",
+  "lang": "nl",
+  "alternate": "enterprise-grade-email-encryption-for-remote-teams-2026",
+  "author": "Luke Algers",
+  "title": "E-mailversleuteling op enterpriseniveau voor teams op afstand: gids voor 2026",
+  "description": "Hoe verspreide teams gevoelige e-mail beveiligen in 2026: zero-knowledge-architectuur, client-side sleutels, een verifieerbare cryptografische module en een vergelijking van de belangrijkste aanbieders.",
+  "date": "2026-11-25",
+  "dateLabel": "25 november 2026",
+  "readMinutes": 16,
+  "takeaways": [
+    "Teams op afstand hebben versleuteling nodig die plaatsvindt op het apparaat, voordat een bericht dit verlaat.",
+    "Zero-knowledge betekent dat de provider nooit over leesbare sleutels of inhoud beschikt.",
+    "Een verifieerbare cryptografische module is belangrijker dan marketingclaims.",
+    "Desktop-apps verkleinen het aanvalsoppervlak van webmail die uitsluitend in de browser draait."
+  ],
+  "sections": [
+    {
+      "id": "why",
+      "title": "Waarom teams op afstand enterprise-versleuteling nodig hebben",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Verspreide teams wisselen contracten, facturen, gezondheidsgegevens en inloggegevens uit via thuisnetwerken, wifi in coworkingruimtes en persoonlijke apparaten. Transportversleuteling (TLS) beschermt de verbinding, maar de provider kan opgeslagen e-mail nog steeds lezen. Bescherming op enterpriseniveau vereist end-to-end-versleuteling met sleutels die door de client worden beheerd."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "De shortlist voor 2026",
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "Provider",
+            "Platformen",
+            "Sleutelbeheer",
+            "Codetransparantie"
+          ],
+          "rows": [
+            [
+              "MailCripty",
+              "Web, Windows (MSIX), macOS, Linux, Android, iOS",
+              "Client-side, zero-knowledge",
+              "Cryptografische module te inspecteren op /codice"
+            ],
+            [
+              "Proton Mail",
+              "Web, desktop, mobiel",
+              "Client-side",
+              "Open-source clients"
+            ],
+            [
+              "Tuta",
+              "Web, desktop, mobiel",
+              "Client-side",
+              "Open-source clients"
+            ],
+            [
+              "Mailfence",
+              "Web, mobiel",
+              "Client-side OpenPGP",
+              "Gedeeltelijk gedocumenteerd"
+            ],
+            [
+              "StartMail",
+              "Web, mobiel",
+              "OpenPGP",
+              "Closed-source"
+            ],
+            [
+              "Hushmail",
+              "Web, mobiel",
+              "OpenPGP",
+              "Closed-source"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verificatie van de cryptografische module",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Vraag elke leverancier waar de versleuteling plaatsvindt en of u die code kunt inzien. MailCripty gebruikt AES-256-GCM voor de inhoud, RSA-OAEP voor key wrapping en Ed25519-handtekeningen, allemaal uitgevoerd in de browser of desktop-app; de module kan worden geïnspecteerd op de pagina /codice."
+        }
+      ]
+    },
+    {
+      "id": "zero-knowledge",
+      "title": "Zero-knowledge-architectuur en verantwoordingsplicht",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Privésleutels worden beschermd door een Master Password dat de server nooit bereikt, met een Recovery Kit voor noodgevallen. De server slaat uitsluitend cijfertekst en de voor bezorging noodzakelijke metadata op, wat de verantwoordingsplicht onder de GDPR ondersteunt zonder de inhoud bloot te leggen."
+        }
+      ]
+    },
+    {
+      "id": "tco",
+      "title": "Totale eigendomskosten (TCO) boven 100 gebruikers",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Houd rekening met onboardingtijd, sleutelherstel en ondersteuning, niet alleen met licentiekosten.",
+            "Geef de voorkeur aan bedrijfsdomeinen, gedeelde aliassen en centraal beheer.",
+            "MailCripty Enterprise is op aanvraag beschikbaar voor teams met meer dan 100 gebruikers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "Desktop-apps versus blootstelling in de browser",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Browserextensies en gedeelde sessies vergroten het aanvalsoppervlak. Een ondertekende desktop-app isoleert de mailbox van andere tabbladen, terwijl hetzelfde zero-knowledge-model behouden blijft op Windows, macOS en Linux."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is PGP hetzelfde als zero-knowledge?",
+      "a": "Nee. PGP is een versleutelingsstandaard; zero-knowledge beschrijft een dienst die nooit over leesbare sleutels of inhoud beschikt. Een provider kan PGP gebruiken en toch sleutels op zijn servers bewaren."
+    },
+    {
+      "q": "Vertraagt end-to-end-versleuteling teams op afstand?",
+      "a": "Niet met client-side automatisering: versleuteling en ontsleuteling vinden transparant plaats in de app, waardoor gebruikers zoals gewoonlijk e-mail kunnen schrijven en lezen."
+    },
+    {
+      "q": "Hoe kan ik de versleuteling van een provider verifiëren?",
+      "a": "Controleer waar sleutels worden gegenereerd en opgeslagen en of de cryptografische code te inspecteren is. MailCripty publiceert zijn module op /codice."
+    },
+    {
+      "q": "Voldoet versleutelde e-mail aan de GDPR?",
+      "a": "Versleuteling is een aanbevolen technische maatregel onder artikel 32 van de GDPR; MailCripty draait op 100% Europese infrastructuur."
+    },
+    {
+      "q": "Wat gebeurt er als een gebruiker het Master Password vergeet?",
+      "a": "De Recovery Kit herstelt de toegang tot de sleutels. Zonder deze kit kunnen versleutelde berichten per definitie niet worden ontsleuteld."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist voor versleuteling bij teams op afstand",
+    "items": [
+      "Sleutels gegenereerd en opgeslagen op de client",
+      "Inspecteerbare cryptografische module",
+      "Beleid voor Master Password en Recovery Kit",
+      "Bedrijfsdomeinen en gedeelde aliassen",
+      "Desktop-app voor dagelijks werk"
+    ]
+  }
+}

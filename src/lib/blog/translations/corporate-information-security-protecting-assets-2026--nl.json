@@ -1,0 +1,199 @@
+{
+  "slug": "corporate-information-security-protecting-assets-2026--nl",
+  "lang": "nl",
+  "alternate": "corporate-information-security-protecting-assets-2026",
+  "author": "Luke Algers",
+  "title": "Informatiebeveiliging voor bedrijven: uw gegevens beschermen in 2026",
+  "description": "Van perimeterbeveiliging tot zero-knowledge-versleuteling: hoe u contracten, facturen en fiscale gegevens beschermt met versleuteling aan de clientzijde, verifieerbare code en cryptografisch bewijs voor de GDPR.",
+  "date": "2026-11-01",
+  "dateLabel": "1 november 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Kies voor een zero-knowledge-architectuur: zelfs als de server wordt gecompromitteerd, blijven de gegevens een onleesbaar blok.",
+    "Verleg uw focus van de netwerkperimeter naar het versleutelen van elk afzonderlijk document met AES-256-GCM en RSA-OAEP 2048.",
+    "Bewaar uw Master Password en privésleutels uitsluitend op het apparaat, nooit op de servers van de provider.",
+    "Verifieer de code van uw beveiligingstools om verborgen tracking uit te sluiten en te blijven voldoen aan de GDPR.",
+    "Maak onderscheid tussen cybersecurity en informatiebeveiliging: waar het echt om gaat is de integriteit en vertrouwelijkheid van de gegevens, niet alleen de hardware."
+  ],
+  "sections": [
+    {
+      "id": "integrity",
+      "title": "Informatiebeveiliging begint bij gegevensintegriteit",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Het beschermen van bedrijfsgegevens betekent het waarborgen van de vertrouwelijkheid, integriteit en beschikbaarheid ervan. Vertrouwelijkheid houdt informatie uit handen van onbevoegden; integriteit zorgt ervoor dat gegevens niet worden gewijzigd tijdens opslag of verzending; beschikbaarheid stelt bevoegde personen in staat erbij te kunnen wanneer dat nodig is."
+        },
+        {
+          "type": "p",
+          "text": "U hebt zowel technische controles nodig (firewalls, meervoudige verificatie, automatische dreigingsdetectie) als duidelijke organisatorische regels over het delen, opslaan en verwijderen van gegevens. De regels moeten eenvoudig en toepasbaar zijn, anders doen menselijke fouten de technische bescherming teniet."
+        },
+        {
+          "type": "p",
+          "text": "Een zero-knowledge-architectuur versleutelt gegevens direct op het apparaat van de gebruiker voordat ze de server bereiken. Sleutels worden lokaal gegenereerd en opgeslagen: de provider kan niets ontsleutelen en kan niet worden gedwongen af te dragen wat hij niet kan lezen."
+        },
+        {
+          "type": "p",
+          "text": "Een zero-knowledge-systeem blijft alleen sterk als de lokale omgeving dat ook is: een zwak Master Password of een gecompromitteerd apparaat zet de deur open voor aanvallen. Combineer versleuteling met minimale wachtwoordvereisten en apparaatbeveiliging."
+        }
+      ]
+    },
+    {
+      "id": "client-side-encryption",
+      "title": "Versleuteling aan de clientzijde creëert een grens die de provider niet kan overschrijden",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In een zero-knowledge-architectuur draait de cryptografische module volledig in de browser of de desktop-app. E-mails en bijlagen worden versleuteld met AES-256-GCM voordat ze het apparaat verlaten: geauthenticeerde, snelle versleuteling die tevens de integriteit van de inhoud tijdens overdracht en op de schijven van de provider garandeert."
+        },
+        {
+          "type": "p",
+          "text": "Traditionele e-maildiensten zoals Gmail, Zoho of Fastmail werken daarentegen volgens een vertrouwensmodel: ze versleutelen het verkeer, maar beheren de sleutels en kunnen de inhoud op hun eigen servers lezen om deze te indexeren of te analyseren. Dit maakt het toegankelijk voor interne beheerders en overhandigbaar in platte tekst bij een juridisch verzoek."
+        },
+        {
+          "type": "p",
+          "text": "Met versleuteling aan de clientzijde wordt de provider een blinde bewaarder: deze slaat versleutelde blokken op, maar heeft geen sleutels om ze te lezen. Zelfs bij een volledige serverinbreuk blijven de gestolen gegevens onbruikbaar. Hoe de module werkt, staat gedocumenteerd op de pagina met cryptografische code van MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Functie",
+            "Traditionele e-mail (Zoho/Fastmail)",
+            "Zero-knowledge-e-mail (MailCripty)"
+          ],
+          "rows": [
+            [
+              "Waar de versleuteling plaatsvindt",
+              "Op de server (sleutels van de provider)",
+              "Op het apparaat (sleutels van de gebruiker)"
+            ],
+            [
+              "Toegang tot gegevens",
+              "De provider kan ontsleutelen",
+              "De provider kan de tekst niet zien"
+            ],
+            [
+              "Belangrijkste algoritme",
+              "TLS tijdens transport, door de server beheerde AES in rust",
+              "Door de client beheerde AES-256-GCM"
+            ],
+            [
+              "Verzoeken van autoriteiten",
+              "Kan inhoud in platte tekst overhandigen",
+              "Kan uitsluitend versleutelde gegevens overhandigen"
+            ],
+            [
+              "Interne dreiging",
+              "Personeel heeft toegang",
+              "Personeel kan niet meelezen"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verifiable-code",
+      "title": "Verifieerbare code elimineert de verborgen kosten van tracking",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "«Nul tracking» is vaak slechts een slogan, totdat de code die in de browser draait inspecteerbaar is. Zonder de scripts aan de clientzijde te kunnen controleren, kan een bedrijf niet weten of metadata of sleutels heimelijk worden verzameld."
+        },
+        {
+          "type": "p",
+          "text": "Transparantie van de cryptografische implementatie is de objectieve manier om een veilige dienst te onderscheiden van een marketingfaçade. Een serieuze versleutelde e-maildienst verklaart en toont zijn parameters: MailCripty leidt de sleutel bijvoorbeeld af van het Master Password met Argon2id (64 MiB, 3 passes), zodat beveiligingsexperts de weerstand tegen brute-force-aanvallen kunnen verifiëren en kunnen nagaan dat de versleuteling lokaal plaatsvindt."
+        },
+        {
+          "type": "p",
+          "text": "Als een provider weigert zijn code aan de clientzijde te tonen, is de belofte van vertrouwelijkheid een uitnodiging om een black box te vertrouwen. Eis tools die onafhankelijke verificatie van hun cryptografische claims mogelijk maken."
+        }
+      ]
+    },
+    {
+      "id": "fiscal-documents",
+      "title": "Facturen en fiscale documenten vereisen isolatie op documentniveau",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Accountants en adviseurs verwerken ondertekende contracten, facturen en fiscale gegevens: een belangrijk doelwit voor spionage en identiteitsdiefstal. Generieke kantoorsuites geven de voorkeur aan gemak boven cryptografische isolatie."
+        },
+        {
+          "type": "p",
+          "text": "Het verzamelen van deze bestanden in een standaard cloud betekent dat een enkel gestolen inloggegeven jaren aan financiële geschiedenis kan blootleggen, omdat de provider de sleutels beheert."
+        },
+        {
+          "type": "p",
+          "text": "End-to-end versleutelde e-mail maakt van elk bericht een geïsoleerde container: versleuteld op het apparaat van de afzender, uitsluitend ontsleuteld op dat van de ontvanger. Als de server wordt gecompromitteerd, blijven berichten en bijlagen onleesbare reeksen tekens, en de inbreuk op één communicatie brengt niet het hele archief in gevaar. Bekijk de pagina met abonnementen voor de beschikbare opslagruimte die past bij uw bewaarplichten."
+        }
+      ]
+    },
+    {
+      "id": "enterprises",
+      "title": "Boven de 100 gebruikers hebt u regels nodig, geen individuele keuzes",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Boven een bepaalde omvang kan beveiliging niet afhangen van individuele goede wil: toegang, delen en gegevensbewaring moeten centraal worden geregeld, zodat bescherming een functie van de infrastructuur wordt."
+        },
+        {
+          "type": "p",
+          "text": "In zero-knowledge-systemen bezit alleen de gebruiker de sleutel tot zijn eigen mailbox. Dit beschermt tegen externe aanvallen, maar betekent ook dat niemand — zelfs de provider niet — een vergeten Master Password kan herstellen. MailCripty heeft geen achterdeurtjes: daarom genereert elke gebruiker een persoonlijk Recovery Kit om offline te bewaren."
+        },
+        {
+          "type": "p",
+          "text": "In een organisatie wordt bedrijfscontinuïteit vooraf gepland: definieer een procedure om Recovery Kits op een veilige, offline plek te bewaren en gebruik het paneel voor bedrijfsdomeinen om adressen en teamleden te beheren. Vermijd altijd «achterdeurtjes»: ze verzwakken de beveiliging van iedereen."
+        }
+      ]
+    },
+    {
+      "id": "gdpr",
+      "title": "Naleving verschuift van vinkjes naar cryptografisch bewijs",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Verwerkersovereenkomsten blijven verplicht, maar volstaan niet langer als primair bewijs tijdens een inspectie: auditors vragen u aan te tonen dat de architectuur zelf ongeoorloofde toegang voorkomt."
+        },
+        {
+          "type": "p",
+          "text": "De GDPR beloont gegevensbescherming door ontwerp (art. 25): als de provider geen technische middelen heeft om de gegevens te lezen, wordt ongeoorloofde verwerking onmogelijk, niet alleen verboden. De provider valt buiten de vertrouwensperimeter en de reikwijdte van de audit wordt kleiner."
+        },
+        {
+          "type": "p",
+          "text": "Documenteer uw versleutelingsstromen en kies providers met transparante cryptografische schema's die verifieerbaar zijn zonder toegang tot de gegevens. Het beoordelen van de GDPR-naleving van een dienst betekent tegenwoordig het onderzoeken van de zero-knowledge-mogelijkheden en het sleutelbeheer."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat is informatiebeveiliging in eenvoudige bewoordingen?",
+      "a": "Het is het geheel van praktijken dat gegevens beschermt tegen ongeoorloofde toegang, gebruik, openbaarmaking, wijziging of vernietiging, waardoor ze vertrouwelijk, intact en beschikbaar blijven voor degenen die er recht op hebben."
+    },
+    {
+      "q": "Waarom is informatiebeveiliging belangrijk?",
+      "a": "Het voorkomt financiële verliezen, boetes en reputatieschade bij een datalek en waarborgt de bedrijfscontinuïteit door de gegevens te beschermen waarvan uw bedrijf dagelijks afhankelijk is."
+    },
+    {
+      "q": "Zijn informatiebeveiliging en cybersecurity hetzelfde?",
+      "a": "Nee. Informatiebeveiliging beschermt gegevens in elke vorm, inclusief papier; cybersecurity betreft digitale gegevens en de systemen die deze bevatten. Een goede bedrijfsstrategie integreert beide."
+    },
+    {
+      "q": "Wat zijn de 4 typen informatiebeveiliging?",
+      "a": "De typen die doorgaans worden genoemd zijn netwerkbeveiliging, cloudbeveiliging, applicatiebeveiliging en infrastructuurbeveiliging: elk bestrijkt een andere laag van de bedrijfsomgeving."
+    },
+    {
+      "q": "Kan MailCripty mijn Master Password herstellen?",
+      "a": "Nee. Dankzij de zero-knowledge-architectuur verlaat het Master Password uw apparaat nooit. Daarom laat MailCripty u een persoonlijk Recovery Kit genereren om op een veilige plaats te bewaren."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: een infrastructuur kiezen voor datasoevereiniteit",
+    "items": [
+      "Controleer de toegangsgrenzen: kan uw cloudprovider bedrijfsgegevens ontsleutelen zonder uw toestemming?",
+      "Verifieer de code: stelt de gekozen tool u in staat de code te inspecteren om verborgen tracking uit te sluiten?",
+      "Beoordeel de isolatie: worden facturen en waardevolle documenten afzonderlijk versleuteld, zodat één inbreuk niet het hele archief in gevaar brengt?",
+      "Controleer de regels: waar bent u nog afhankelijk van het oordeel van werknemers in plaats van geautomatiseerd cryptografisch beleid?",
+      "Toets de naleving: zijn uw rapportages gebaseerd op aangevinkte vakjes of op verifieerbaar cryptografisch bewijs?"
+    ]
+  }
+}

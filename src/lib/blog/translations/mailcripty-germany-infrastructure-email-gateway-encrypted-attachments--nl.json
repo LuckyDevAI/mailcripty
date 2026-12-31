@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--nl",
+  "lang": "nl",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "MailCripty in Duitsland: inkomende e-mailgateway en versleutelde bijlagen in Neurenberg",
+  "description": "Onze nieuwe test-MX-gateway en opslag voor nieuwe versleutelde bijlagen bevinden zich in Neurenberg. Wat er verandert, wat nog steeds via Cloudflare loopt en waarom uitgaande bezorging een afzonderlijke dienst blijft.",
+  "date": "2026-12-23",
+  "dateLabel": "23 december 2026",
+  "readMinutes": 6,
+  "takeaways": [
+    "mx1.mailcripty.com is operationeel in Neurenberg: ontvangst is getest op het mxtest-subdomein, maar nog niet gemigreerd voor het volledige primaire domein.",
+    "Nieuwe versleutelde bijlagen worden opgeslagen in de private bucket van MailCripty in Neurenberg; eerdere bestanden blijven op hun eerdere opslaglocatie.",
+    "Vanaf 23 december 2026 wijzen de MX-records voor mailcripty.com nog steeds naar Cloudflare Email Routing: we kondigen geen voltooide migratie aan.",
+    "Uitgaande e-mail naar externe providers maakt nog steeds gebruik van de beheerde e-mail-API van Lovable, los van de inkomende gateway van Hetzner.",
+    "TLS, bijlageversleuteling en end-to-end versleuteling bieden verschillende vormen van bescherming: gewone SMTP-e-mail blijft niet-E2EE."
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "Wat draait er vandaag in Duitsland?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Op 23 december 2026 voegt MailCripty twee concrete componenten toe aan zijn infrastructuur: een onafhankelijke inkomende e-mailgateway op Hetzner Cloud en opslag voor nieuwe versleutelde bijlagen op Hetzner Object Storage. Beide bevinden zich in Neurenberg. Dit is geen migratie van alle MailCripty-servers, noch de lancering van een uitgaande SMTP-server."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Component",
+            "Status op 23 december",
+            "Omvang van de wijziging"
+          ],
+          "rows": [
+            [
+              "mx1.mailcripty.com-gateway",
+              "Geïnstalleerd; daadwerkelijke bezorging geslaagd op het mxtest-domein",
+              "Testontvangst, geen uitgaande bezorging"
+            ],
+            [
+              "Nieuwe versleutelde bijlagen",
+              "Private mailcripty-vault-bucket in Neurenberg",
+              "Nieuwe uploads; geen migratie van eerdere bestanden"
+            ],
+            [
+              "MX-records voor mailcripty.com",
+              "Nog steeds Cloudflare Email Routing",
+              "Migratie naar de onafhankelijke gateway moet nog worden voltooid"
+            ],
+            [
+              "Uitgaande e-mail",
+              "Beheerde e-mail-API van Lovable",
+              "Niet verplaatst naar de Hetzner-VPS"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Een praktijktest bevestigde ontvangst via TLS, acceptatie door de API van MailCripty met een 200-respons en een SMTP 250-bevestiging naar de verzendende server. De opslag werd getest door een versleuteld testobject te uploaden, te lezen en te verwijderen. Deze controles bevestigen de geteste trajecten: ze vervangen geen onafhankelijke audit of verificatie van elk afzonderlijk gebruiksscenario."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "Hoe werkt de inkomende gateway?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "De verzendende server maakt verbinding met mx1.mailcripty.com. De gateway ontvangt het MIME-bericht, voert SPF-, DKIM- en DMARC-authenticatiecontroles uit en levert het via HTTPS af bij de inkomende API van MailCripty. DMARC-verificatie kan een bericht weigeren volgens het beleid van het verzendende domein; het is geen absolute garantie tegen spam of phishing."
+        },
+        {
+          "type": "p",
+          "text": "De gateway bevestigt de bezorging pas nadat de API succes meldt. Als de API onbereikbaar is, retourneert deze een tijdelijke fout, zodat de verzendende server het opnieuw kan proberen. De gateway houdt geen berichtenwachtrij op schijf bij. Dit vermindert de lokale persistentie van inhoud, maar neemt niet weg dat gewone externe e-mail tijdens de ontvangst in platte tekst wordt verwerkt."
+        },
+        {
+          "type": "p",
+          "text": "Het geïnstalleerde knooppunt is de eerste gateway, geen redundant paar servers. Een tweede MX-node, controles van terugvalroutes en de wijziging van de primaire MX-records zijn afzonderlijke stappen die moeten worden voltooid voordat de migratie als afgerond kan worden beschouwd."
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "Wat beschermt de nieuwe bijlageopslag?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bij interne bijlagen vindt de AES-256-GCM-versleuteling plaats op het apparaat vóór het uploaden. De server slaat het versleutelde object op in de private bucket in Neurenberg; S3-inloggegevens blijven op de server en worden niet naar de browser gestuurd. Uitlezen verloopt via de toegangscontroles van MailCripty: het kennen van een bucketnaam of bestandsreferentie geeft geen toestemming voor een download."
+        },
+        {
+          "type": "p",
+          "text": "Bijlagen die zijn ontvangen van een externe SMTP-afzender volgen een ander traject: de inhoud ervan bereikt het ontvangende systeem en wordt daar vóór opslag versleuteld met de publieke sleutel van de ontvanger. Dit is bescherming na ontvangst, geen end-to-end versleuteling vanaf het apparaat van de afzender."
+        },
+        {
+          "type": "p",
+          "text": "Oudere bijlagen worden niet automatisch verplaatst en blijven leesbaar vanaf hun vorige opslaglocatie. Bovendien mag het permanent verwijderen van berichten niet worden verward met het automatisch opschonen van elk S3-object: aan die levenscyclus voor opschoning moet nog gericht worden gewerkt. We beloven geen onmiddellijke verwijdering van elk opgeslagen bestand."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Beschermen TLS en E2EE hetzelfde?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nee. TLS beschermt een transportverbinding wanneer deze is onderhandeld; het maakt een bericht niet onleesbaar voor de servers die het ontvangen. Bij interne MailCripty-uitwisselingen wordt de inhoud daarentegen versleuteld op het apparaat van de afzender en ontsleuteld op dat van de ontvanger. Het plaatsen van de gateway in Duitsland verandert deze cryptografische grenzen niet."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Gewone inkomende SMTP-e-mail blijft aangeduid als niet-end-to-end-versleuteld. Het onderwerp en de platte-tekstinhoud worden op dit traject in platte tekst opgeslagen; de oorspronkelijke HTML, voor zover deze bewaard kan blijven, en bijlagen krijgen afzonderlijke bescherming.",
+            "Adressen die nodig zijn voor routering, tijdstempels en bepaalde technische gegevens blijven zichtbaar voor de betrokken systemen. Het wisselen van datacenters verwijdert op zichzelf geen protocolmetadata.",
+            "Uitgaande e-mail passeert de nieuwe MX niet: deze maakt nog steeds gebruik van de beheerde bezorgdienst. We schrijven geen ongeverifieerde Duitse locatie toe aan die dienst.",
+            "Een gateway en een bucket in Duitsland tonen niet aan dat de website, authenticatie en elke provider uitsluitend in de EU opereren. Het vestigen van twee componenten aldaar is geen GDPR-certificering van het gehele platform."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Hoe kan de routering worden gecontroleerd zonder af te gaan op een slogan?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bij verificatie moet onderscheid worden gemaakt tussen het primaire domein en het testdomein. Vanaf 23 december 2026 retourneert de MX-query voor mxtest.mailcripty.com mx1.mailcripty.com met prioriteit 10; de query voor mailcripty.com retourneert nog steeds de route1-, route2- en route3-nodes van Cloudflare. Met het A-record voor mx1 en het PTR-record van het IP-adres kan de naamovereenkomst van de gateway worden gecontroleerd."
+        },
+        {
+          "type": "p",
+          "text": "De Received- en Authentication-Results-headers van een bericht kunnen helpen om het traject en de door de toevoegende server uitgevoerde controles te reconstrueren. Niet elke header is betrouwbaar: headers die door de afzender zijn aangeleverd, kunnen zijn vervalst. TLS-verificatie vereist daarnaast controle van het certificaat en de knooppuntnaam; MX-records alleen tonen noch E2EE, noch de fysieke locatie van elk betrokken systeem aan."
+        },
+        {
+          "type": "p",
+          "text": "Deze update vormt een aanvulling op de architectuur die op 18 december is beschreven: Argon2id voor het Master Password, niet-exporteerbare privésleutels na ontgrendeling en interne berichten die gekoppeld zijn aan de sleutel van de ontvanger. Dit zijn aanvullende beschermingen, geen reden om de beperkingen van externe e-mail weg te laten."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Beveiligingsarchitectuur: verklaarde parameters en E2EE-limieten"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "E-mailprivacy: metadata en jurisdictie"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "Informatiebeveiliging voor ondernemingen"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Komt alle e-mail van MailCripty al rechtstreeks binnen bij Hetzner?",
+      "a": "Nee. De gateway is operationeel op het mxtest-domein. Vanaf 23 december 2026 wijzen de MX-records van het primaire domein mailcripty.com nog steeds naar Cloudflare Email Routing."
+    },
+    {
+      "q": "Verzendt MailCripty externe e-mail vanaf de Duitse server?",
+      "a": "Nee. mx1 is een inkomende gateway. Uitgaande e-mail maakt nog steeds gebruik van de beheerde e-mail-API van Lovable."
+    },
+    {
+      "q": "Worden e-mails die vanuit Gmail worden ontvangen end-to-end versleuteld?",
+      "a": "Nee. Gewone SMTP-ontvangst is geen E2EE. Oorspronkelijke HTML en bijlagen kunnen na ontvangst worden beschermd, maar het externe bericht behoudt zijn niet-E2EE-status."
+    },
+    {
+      "q": "Zijn bestaande bijlagen verplaatst naar Neurenberg?",
+      "a": "Nee. De nieuwe opslag geldt voor nieuwe versleutelde bijlagen; eerdere bijlagen blijven toegankelijk via hun eerdere opslaglocatie."
+    },
+    {
+      "q": "Garandeert een Duits datacenter op zichzelf naleving van de GDPR?",
+      "a": "Nee. Rollen, contracten, doeleinden, toegang, retentie en elke betrokken provider vereisen eveneens een beoordeling. De locatie van een gateway en een bucket certificeert niet de gehele dienst."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: een infrastructuurupdate verifiëren",
+    "items": [
+      "Maak onderscheid tussen ontvangst, verzending, de webapplicatie en opslag: het is niet dezelfde dienst.",
+      "Vergelijk de MX-records van het primaire domein met die van het testdomein.",
+      "Verifieer TLS en afzenderauthenticatie zonder deze te verwarren met E2EE.",
+      "Controleer welke bestanden nieuw zijn en welke in de eerdere opslag blijven staan.",
+      "Vraag na welke stappen nog openstaan: redundantie, MX-migratie en de levenscyclus voor verwijdering."
+    ]
+  }
+}

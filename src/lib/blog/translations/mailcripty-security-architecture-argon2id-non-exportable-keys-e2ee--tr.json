@@ -1,0 +1,266 @@
+{
+  "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--tr",
+  "lang": "tr",
+  "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+  "author": "Luke Algers",
+  "title": "MailCripty güvenlik mimarisi: Argon2id, dışa aktarılamayan anahtarlar ve uçtan uca şifreleme açıklaması",
+  "description": "MailCripty Master Password korumasını Argon2id ile nasıl sağlar, özel anahtarı tarayıcıda nasıl dışa aktarılamaz tutar, her mesajı alıcının anahtarına nasıl bağlar ve takip piksellerini nasıl engeller. Belirtilen parametreler ve açıkça ifade edilen sınırlar ile.",
+  "date": "2026-12-18",
+  "dateLabel": "18 Aralık 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Master Password, Argon2id ile korunur: cihazınızda hesaplanan 64 MiB bellek, 3 geçiş, paralellik 1.",
+    "Kilit açıldıktan sonra özel anahtar tarayıcıda dışa aktarılamayan bir anahtar olarak kalır: kopyalanamaz, yalnızca şifre çözmek için kullanılabilir.",
+    "Her yeni dahili mesaj alıcının anahtar parmak izine bağlanır: başka bir anahtara taşınan zarf açılmaz.",
+    "Uzak görseller her yeni gönderen için engellenir, böylece takip pikselleri bir e-postayı açtığınızı doğrulayamaz.",
+    "Diğer sağlayıcılara giden ve bu sağlayıcılardan gelen normal e-postalar uçtan uca şifrelenmez ve bazı meta veriler okunabilir kalır: bunu açıkça belirtiyoruz."
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "MailCripty mesajları kısaca nasıl korur?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty kullanıcıları arasında bir mesaj gönderenin tarayıcısında şifrelenir ve yalnızca alıcınınkinde açılır. Metin, her mesaj için farklı olan rastgele bir anahtar kullanılarak AES-256-GCM ile şifrelenir; bu anahtar daha sonra alıcının 2048 bit RSA-OAEP genel anahtarıyla mühürlenir. Sunuculara yalnızca şifrelenmiş sonuç ulaşır."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Öğe",
+            "Kullandığımız yöntem",
+            "Gerçekleştiği yer"
+          ],
+          "rows": [
+            [
+              "Dahili metin ve ekler",
+              "AES-256-GCM, mesaj başına rastgele anahtar, 12 bayt başlatma vektörü",
+              "Cihazda"
+            ],
+            [
+              "Anahtar değişimi",
+              "SHA-256 ile 2048 bit RSA-OAEP",
+              "Cihazda"
+            ],
+            [
+              "Özel anahtar koruması",
+              "Argon2id (64 MiB, 3 geçiş, paralellik 1) + AES-256-GCM",
+              "Cihazda, ayrı bir işlemde"
+            ],
+            [
+              "Anahtar kimliği",
+              "Genel anahtarın SHA-256 parmak izi (RFC 7638)",
+              "Cihazda"
+            ],
+            [
+              "Harici HTML e-postalar",
+              "Kod temizleme, yalıtılmış çerçeve, engellenen görseller",
+              "Cihazda"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Her işlem, tarafımızca yazılan kriptografik kodları değil, tarayıcının kendi sağladığı kriptografik işlevler olan Web Crypto API'yi kullanır."
+        }
+      ]
+    },
+    {
+      "id": "argon2id",
+      "title": "Master Password neden PBKDF2 yerine Argon2id ile korunuyor?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Çünkü Argon2id, parolayı tahmin etmeye yönelik her girişimi hem zaman hem de bellek açısından maliyetli hale getirir. PBKDF2 yalnızca hesaplama gücüne ihtiyaç duyar ve bir saldırgan grafik kartları veya özel çiplerle denemeleri katlayabilir. Argon2id, her bir deneme için 64 MiB bellek ayrılmasını zorunlu kılar; bu nedenle paralel olarak yapılan çok sayıda deneme çok daha maliyetli hale gelir."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Belirtilen parametreler: 64 MiB bellek, 3 geçiş, paralellik 1, 32 bayt türetilmiş anahtar, her posta kutusu için rastgele 16 bayt salt.",
+            "Hesaplama, sayfadan ayrı bir işlem olan Web Worker içinde çalışır: arayüz yanıt vermeye devam eder ve Worker biter bitmez kapatılır.",
+            "Parametreler şifrelenmiş verilerle birlikte saklanır ve bunlara bağlanır: birisi saldırıyı kolaylaştırmak için bunları düşürürse kilit açma başarısız olur.",
+            "OWASP tarafından önerilen minimum değerin (19 MiB) altındaki veya aralık dışındaki değerler hiçbir şey başlamadan reddedilir."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Bu güncellemeden önce oluşturulan posta kutuları PBKDF2-HMAC-SHA-256 ile korunuyordu. Yapmanız gereken bir şey yoktur: ilk başarılı kilit açma işleminde anahtar Argon2id ile yeniden mühürlenir ve eski biçim ancak yenisinin doğru şekilde açıldığı kontrol edildikten sonra değiştirilir."
+        },
+        {
+          "type": "p",
+          "text": "Bilgisayarda yaptığımız testlerde kilit açma işlemi bir saniyeden kısa sürer. Daha yavaş akıllı telefonlarda bu işlem birkaç saniye sürebilir: bu, her şeyden önce saldırganları yavaşlatan bir korumanın bilinçli olarak ödenen bedelidir."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Dışa aktarılamayan özel anahtar ne anlama gelir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bu, kilit açıldıktan sonra tarayıcının özel anahtarı elinde tuttuğu ve şifre çözmek için kullanılmasına izin verdiği, ancak kimsenin baytlarını okumasına izin vermediği anlamına gelir. Sayfanın kendi kodu bile onu başka bir yere kopyalayamaz."
+        },
+        {
+          "type": "p",
+          "text": "Bu durum, kötü amaçlı bir betiğin verebileceği zararı sınırlar: anahtarı dışarı çıkaramaz ve tüm arşivi boş bir zamanda çözemez. Bu bir risk azaltmadır, tam bağışıklık değildir: posta kutusunun kilidi açıkken, sayfada çalışan zararlı bir kod yine de tarayıcıdan şifre çözmesini isteyebilir. Bu nedenle posta kutusu birkaç saat sonra kendini kilitler ve Master Password bilgisini tekrar ister."
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "title": "Bir mesaj alıcının anahtarına nasıl bağlanır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Her yeni dahili mesaj, hedeflendiği genel anahtarın parmak izini taşır ve bu parmak izi AES-GCM'in kimliği doğrulanmış verilerine dahil edilir. Uygulamada şifrelemenin kendisi hangi anahtar için yapıldığını «bilir»: zarf taşınırsa, başka bir anahtara kopyalanırsa veya parmak izi değiştirilirse, şifre çözme işlemi yanlış içerik döndürmek yerine başarısız olur."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Parmak izi, genel anahtarın kurallı biçimdeki (RFC 7638) SHA-256 değeridir; 64 onaltılık karakterden oluşur.",
+            "Veritabanı bozuk parmak izlerini reddeder ve bir mesaj gönderildikten sonra şifrelenmiş içerik ile parmak izinde değişiklik yapılmasını engeller.",
+            "Önceki biçimde saklanmış mesajlar okunabilir kalır: hiçbir şeyin elle yeniden yazılması gerekmez."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "E-postalardaki takip pikselleri ve tehlikeli içerikler nasıl engellenir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Her yeni gönderen için uzak görseller indirilmez. Takip pikseli, yüklendiğinde gönderene e-postayı açtığınızı, ne zaman ve hangi ağ adresinden açtığınızı bildiren görünmez bir görseldir: hiç indirilmezse hiçbir bilgi iletmez."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Metnin üzerinde tek satırda iki anahtar bulunur: «Görselleri indir» ve «Düz metin / HTML».",
+            "Bir gönderen için görselleri açarsanız bu seçim hesabınıza kaydedilir ve sonraki e-postalarına uygulanır; bunu istediğiniz zaman iptal edebilirsiniz.",
+            "Seçim hiçbir zaman tüm alan adına değil, gönderenin tam adresine uygulanır.",
+            "HTML kodu temizlenir ve uygulamanın geri kalanından yalıtılmış bir çerçevede gösterilir: betik yok, form yok, uzak stil şablonları veya yazı tipleri yok."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "E-postaların yerel çevirisi de aynı kuralları izler: yalnızca metni değiştirir ve sonucu aynı yalıtılmış çerçevede gösterir."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Şifrelemenin yanı sıra hesabı ne korur?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Giriş parolası ve Master Password ayrıdır: birincisi giriş yapmanızı sağlar, ikincisi posta kutusunu açar ve cihazı asla terk etmez.",
+            "İki faktörlü doğrulama etkinleştirildiğinde yalnızca oturum açma ekranını değil, verileri ve işlemleri de korur.",
+            "Biyometri ve passkey seçenekleri uygulamaya erişimi hızlandırır, ancak Master Password yerine geçmez.",
+            "Veri merkezi konumu: varsayılan olarak Avrupa Birliği. Global seçeneğini belirlemek Master Password ve ikinci bir açık onay gerektirir. Bugün bu bir tercihtir: verileri taşımaz.",
+            "Master Password unutulursa posta kutusunu yeniden açmanın tek yolu Recovery Kit aracıdır."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Uçtan uca şifreleme neleri korumaz?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "«Uçtan uca» ibaresini kullanan bir hizmet, bu korumanın nerede bittiğini de belirtmelidir. Bunlar günümüzdeki gerçek sınırlardır."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Boyut",
+            "Durum"
+          ],
+          "rows": [
+            [
+              "Diğer sağlayıcılara giden ve bu sağlayıcılardan gelen normal postalar",
+              "Uçtan uca şifrelenmez: herhangi bir e-posta gibi taşınır. Uygulama bunu «Şifrelenmemiş» olarak etiketler."
+            ],
+            [
+              "Harici alıcılar",
+              "Gizli içerikler için korumalı, süresi dolan bir bağlantıyla şifreli gönderim kullanın; şifrelenmemiş gönderim her zaman onay ister."
+            ],
+            [
+              "Meta veriler",
+              "Gönderen, alıcılar, tarihler ve boyutlar postanın teslim edilmesi için gereklidir ve uçtan uca şifrelenmez."
+            ],
+            [
+              "Web uygulaması kodu",
+              "Her ziyarette sunucudan gelir: koruma, sunucunun bozulmadan kaldığını varsayar. Bu, tarayıcı içi tüm şifrelemelerin bir sınırıdır."
+            ],
+            [
+              "Güvenliği ihlal edilmiş cihaz",
+              "Bilgisayardaki kötü amaçlı yazılım gördüklerinizi ve yazdıklarınızı görür: hiçbir şifreleme bunu engelleyemez."
+            ],
+            [
+              "Kuantum sonrası kriptografi",
+              "Anahtar değişimi için benimsenmiştir: güncellenmiş hesaplar arasındaki yeni mesajlarda ve sohbetlerde RSA, ML-KEM-768 ile eşleştirilir. İmzalar henüz kuantum sonrası değildir."
+            ],
+            [
+              "Bağımsız denetim",
+              "Henüz bir tane yayımlamadık. Kriptografik kod Kod sayfasında okunabilir."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "Sıfır bilgi uygulamada ne anlama gelir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Şifrelenmiş postalarınızı okumak için gerekenlere sahip olmadığımız anlamına gelir. Master Password hiçbir zaman gönderilmez, özel anahtar sunuculara yalnızca önceden şifrelenmiş olarak ulaşır ve onu kurtarmak için hiçbir arka kapı yoktur."
+        },
+        {
+          "type": "p",
+          "text": "Bunun sonucu açıkça ifade edilmelidir: hem Master Password hem de Recovery Kit kaybedilirse, şifrelenmiş e-postalar bizim tarafımızdan bile bir daha kurtarılamaz. Kit içeriğini çevrimdışı ve güvenli bir yerde saklamak, en az şifreleme kadar güvenliğin bir parçasıdır."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Argon2id nedir?",
+      "a": "Bir parolayı bilinçli olarak zaman ve bellek tüketerek şifreleme anahtarına dönüştüren bir işlevdir. 2015 yılında Password Hashing Competition yarışmasını kazanmıştır ve RFC 9106 standardında tanımlanmıştır. MailCripty bunu 64 MiB bellek ve 3 geçiş ile kullanır."
+    },
+    {
+      "q": "Argon2id kullanmaya başlamak için bir şey yapmam gerekir mi?",
+      "a": "Hayır. Yeni posta kutuları Argon2id ile başlar; mevcut olanlar Master Password ile yapılan ilk başarılı kilit açma işleminde otomatik olarak yükseltilir."
+    },
+    {
+      "q": "MailCripty e-postalarımı okuyabilir mi?",
+      "a": "MailCripty kullanıcıları arasında uçtan uca şifrelenenleri okuyamaz: sunucular yalnızca şifreli metni tutar ve onu açacak anahtar cihazınızda kalır. Ancak diğer sağlayıcılarla paylaşılan normal postalar uçtan uca şifrelenmez."
+    },
+    {
+      "q": "Master Password unutulursa kurtarabilir miyim?",
+      "a": "Hayır. Posta kutusunu yalnızca indirilip çevrimdışı saklanması gereken Recovery Kit ile yeniden açabilirsiniz. Master Password ve Kit olmadan, şifrelenmiş mesajlar herkes için okunamaz kalır."
+    },
+    {
+      "q": "Bir e-postadaki görselleri neden göremiyorum?",
+      "a": "Çünkü takip piksellerini önlemek amacıyla uzak görseller her yeni gönderen için engellenir. «Görselleri indir» anahtarı bunları gösterir ve seçim o gönderen için kayıtlı kalır."
+    },
+    {
+      "q": "Dışa aktarılamayan bir anahtar beni bilgisayarımdaki bir virüsten korur mu?",
+      "a": "Hayır. Bir betiğin anahtarı kopyalamasını durdurur, ancak güvenliği ihlal edilmiş bir cihaz risk olmaya devam eder: sistemi ve tarayıcıyı güncel tutun ve kullanmadığınız zamanlarda posta kutusunu kilitleyin."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: «Güvenli» bir e-posta sağlayıcısına sorulacak 7 soru",
+    "items": [
+      "Verileri açan parolayı hangi işlev ve hangi beyan edilen parametrelerle koruyor?",
+      "Özel anahtar tarayıcıdan veya uygulamadan dışarıya kopyalanabilir mi?",
+      "Sunucularda neler okunabilir kalıyor: konu, alıcılar, tarihler?",
+      "Başka bir sağlayıcıdaki birine yazdığımda ne oluyor?",
+      "Uzak görseller ben izin verene kadar engelleniyor mu?",
+      "Sağlayıcı parolamı kurtarabilir mi? Eğer öyleyse, verilerimi de okuyabilir.",
+      "Kriptografik kod okunabilir durumda mı ve güvenlik açıklarını bildirmek için bir kanal var mı?"
+    ]
+  }
+}

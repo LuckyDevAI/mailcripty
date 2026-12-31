@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--es",
+  "lang": "es",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "La cadena de cifrado de MailCripty: por qué y cómo ciframos también el asunto del Email",
+  "description": "De la Master Password a la clave privada, de AES-256-GCM a RSA-OAEP: cómo protege MailCripty el asunto y el contenido, y dónde termina el cifrado de extremo a extremo.",
+  "date": "2027-01-16",
+  "dateLabel": "16 de enero de 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "En los mensajes internos cifrados, el asunto y el cuerpo se combinan en una única carga útil y se cifran en el dispositivo antes del envío.",
+    "AES-256-GCM protege el contenido; RSA-OAEP de 2048 bits protege la clave AES destinada al destinatario.",
+    "La Master Password desbloquea la bóveda mediante Argon2id: no es la contraseña de inicio de sesión y no se envía al servidor.",
+    "Para un destinatario externo, la bóveda segura utiliza un enlace y un código OTP independiente; el asunto y el cuerpo permanecen cifrados.",
+    "El correo SMTP ordinario hacia o desde otros proveedores no es E2EE: el asunto y algunos metadatos pueden permanecer legibles."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "¿Por qué el asunto del Email también merece protección?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El asunto parece un detalle menor, pero a menudo ya revela el contenido: «contrato firmado», «informe médico», «oferta confidencial» o «cambio de datos bancarios» pueden exponer relaciones, intenciones y actividades privadas. Proteger únicamente el cuerpo dejaría expuesta una parte sensible del mensaje."
+        },
+        {
+          "type": "p",
+          "text": "En MailCripty, la respuesta depende de la ruta de entrega. En los mensajes internos cifrados, el asunto no se almacena como texto legible independiente: entra en la misma carga útil cifrada que el cuerpo. En el correo SMTP ordinario, en cambio, el asunto es un encabezado del mensaje y no puede protegerse como una comunicación E2EE entre usuarios de MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Ruta",
+            "Asunto",
+            "Cuerpo",
+            "Qué permanece visible"
+          ],
+          "rows": [
+            [
+              "Mensaje interno cifrado",
+              "Cifrado junto con el contenido",
+              "Cifrado en el dispositivo",
+              "Metadatos técnicos necesarios para la entrega"
+            ],
+            [
+              "Bóveda segura para destinatarios externos",
+              "Cifrado con una clave derivada del OTP",
+              "Cifrado por separado con la misma clave",
+              "Enlace, caducidad y datos técnicos necesarios"
+            ],
+            [
+              "Email SMTP ordinario",
+              "Encabezado legible",
+              "No E2EE",
+              "Encabezados y contenido según la ruta del mensaje"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "¿Cómo funciona la cadena para los mensajes internos cifrados?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Cuando escribe a otro usuario de MailCripty, el navegador prepara una carga útil que contiene el asunto y el cuerpo. El cifrado ocurre antes de que esa carga útil salga del dispositivo: el servidor recibe un sobre cifrado, no un asunto y un cuerpo que pueda leer."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "El navegador genera una clave AES aleatoria para el mensaje.",
+            "AES-256-GCM cifra la carga útil con un vector de inicialización aleatorio de 12 bytes y también verifica la integridad de los datos.",
+            "La clave AES se sella con la clave pública RSA-OAEP de 2048 bits del destinatario, utilizando SHA-256.",
+            "La huella de la clave del destinatario se vincula a los datos autenticados del sobre: trasladarla a otra clave no permite abrirla.",
+            "El destinatario utiliza su clave privada para recuperar la clave AES y descifrar el asunto y el cuerpo en su dispositivo."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Por tanto, AES y RSA tienen funciones distintas. AES es eficiente para cifrar contenido; RSA-OAEP entrega la clave simétrica al destinatario sin exponer la clave privada. No son alternativas: trabajan en secuencia."
+        },
+        {
+          "type": "p",
+          "text": "Esta protección cubre el contenido dentro del sobre. Las direcciones, marcas de tiempo, tamaños y otros datos necesarios para operar el servicio de correo no se convierten automáticamente en secretos: deben evaluarse como metadatos independientes."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "¿Cómo se pasa de la Master Password a la clave privada?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La Master Password no es la contraseña que utiliza para iniciar sesión. La contraseña de inicio de sesión protege el acceso a la cuenta; la Master Password protege el material criptográfico que abre la bóveda. La biometría y las Passkey pueden facilitar el acceso a la aplicación, pero no sustituyen a la Master Password."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty deriva la protección de la clave con Argon2id utilizando 64 MiB de memoria, 3 pasadas y paralelismo 1. El cálculo se realiza en el dispositivo, en un Web Worker cuando está disponible. Argon2id encarece la adivinación de contraseñas porque cada intento requiere tiempo y memoria."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "La Master Password no se envía al servidor para su verificación.",
+            "Tras el desbloqueo, la clave privada utilizada por el navegador se configura como no exportable: puede descifrar, pero no puede copiarse como archivo.",
+            "El Recovery Kit debe generarse y conservarse fuera de línea: sin la Master Password y un método de recuperación utilizable, el contenido cifrado puede volverse irrecuperable."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Una clave no exportable reduce el riesgo de robo de claves, pero no hace seguro un dispositivo comprometido. Si el ordenador o el teléfono están infectados, el malware puede observar lo que lee o escribe mientras la bóveda está abierta."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "¿Qué cambia para un destinatario que no utiliza MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Para un destinatario externo no existe automáticamente una clave pública de MailCripty con la que construir el sobre interno. Por ello, el envío cifrado utiliza una bóveda segura: el mensaje se protege con un enlace y un código de acceso OTP que se comparte por separado."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "El navegador genera un token de enlace, un código OTP de 8 caracteres y una sal aleatoria.",
+            "Se deriva una clave a partir del OTP y la sal mediante PBKDF2-HMAC-SHA-256 con 250.000 iteraciones.",
+            "El asunto y el cuerpo se cifran con AES-256-GCM utilizando esa clave; el servidor almacena los datos cifrados y las huellas necesarias para la verificación.",
+            "El Email de notificación contiene el enlace y la caducidad, no el asunto del mensaje protegido."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "El código debe compartirse a través de un canal distinto al del Email que transporta el enlace. Alguien que solo tenga el enlace no debería poder abrir el contenido; alguien que solo tenga el código no dispone de la ruta completa hacia él. La bóveda segura caduca y no equivale a una conversación E2EE entre dos cuentas de MailCripty."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "¿Dónde termina el cifrado de extremo a extremo?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Un Email SMTP ordinario hacia otro proveedor no se convierte en cifrado de extremo a extremo solo porque MailCripty lo gestione con cuidado. En el envío externo ordinario, el asunto y el cuerpo se entregan como un Email tradicional; por esta razón, la aplicación solicita confirmación explícita antes de un envío sin cifrar."
+        },
+        {
+          "type": "p",
+          "text": "Lo mismo se aplica a un mensaje externo recibido sin E2EE. Las protecciones aplicadas durante el almacenamiento pueden reducir la exposición posterior, pero no borran el trayecto que el mensaje ya ha recorrido ni convierten retroactivamente SMTP en cifrado de extremo a extremo."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Protección",
+            "Qué hace",
+            "Qué no promete"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "Protege una conexión entre dos puntos",
+              "No impide que el proveedor pueda leer el contenido"
+            ],
+            [
+              "Cifrado en reposo",
+              "Protege los datos almacenados",
+              "No es E2EE si el proveedor posee las claves"
+            ],
+            [
+              "E2EE interno",
+              "Mantiene el contenido legible solo con las claves de los usuarios",
+              "No oculta automáticamente los metadatos ni protege ante dispositivos comprometidos"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Afirmar «nosotros también ciframos el asunto» es, por tanto, exacto solo cuando se especifica la ruta: en los mensajes internos cifrados y en la bóveda segura, sí; en el correo SMTP ordinario, no. Esta distinción forma parte de la seguridad, no es una nota al pie."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "¿Cómo evaluar una cadena de cifrado más allá de los eslóganes?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pregúntese siempre dónde ocurre cada paso y qué datos quedan a disposición del proveedor. Una lista de algoritmos no basta: la generación de claves, el almacenamiento, la protección de la Master Password, el destinatario y el tipo de entrega son aspectos determinantes."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Arquitectura de seguridad de MailCripty: parámetros y límites de E2EE"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Privacidad y cifrado: comparación entre Alemania y Suiza"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Realmente cifra MailCripty también el asunto?",
+      "a": "Sí. En los mensajes internos cifrados, el asunto se incluye en la carga útil cifrada junto con el cuerpo. En la bóveda segura para destinatarios externos, el asunto también se cifra con una clave derivada del OTP. En el Email SMTP ordinario, sin embargo, el asunto sigue siendo un encabezado sin E2EE."
+    },
+    {
+      "q": "¿Por qué utiliza MailCripty AES y RSA juntos?",
+      "a": "AES-256-GCM cifra de forma eficiente el contenido y verifica su integridad; RSA-OAEP protege la clave AES para el destinatario. El primero protege el mensaje, el segundo protege la entrega de la clave."
+    },
+    {
+      "q": "¿Puede el servidor leer el asunto y el cuerpo de un mensaje interno?",
+      "a": "No cuando el mensaje utiliza el sobre E2EE previsto: el servidor recibe datos cifrados y no posee la clave privada del destinatario. Los metadatos, el correo externo ordinario y la seguridad del dispositivo deben seguir evaluándose por separado."
+    },
+    {
+      "q": "¿Cuál es la diferencia entre la Master Password y el OTP?",
+      "a": "La Master Password protege la bóveda y las claves de la cuenta. El OTP es un código independiente para abrir una bóveda segura compartida con un destinatario externo; no sustituye a la Master Password."
+    },
+    {
+      "q": "Si pierdo mi Master Password, ¿puedo recuperar los Emails cifrados?",
+      "a": "No solicitándolo a soporte técnico: el servicio no puede recuperarla. Puede volver a abrir la bóveda con el Recovery Kit guardado fuera de línea; sin la Master Password y un método de recuperación utilizable, el contenido cifrado puede permanecer inaccesible."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de comprobación: seis verificaciones para una cadena de cifrado",
+    "items": [
+      "Compruebe si el asunto y el cuerpo se cifran juntos o si solo se protege el cuerpo.",
+      "Verifique dónde se crea la clave AES y quién posee la clave privada RSA.",
+      "Solicite los parámetros y la ubicación de la derivación de claves de la Master Password.",
+      "Distinga la bóveda segura mediante OTP del correo SMTP ordinario.",
+      "Revise qué metadatos permanecen legibles y durante cuánto tiempo.",
+      "Conserve el Recovery Kit fuera de línea y proteja los dispositivos utilizados para leer el correo."
+    ]
+  }
+}

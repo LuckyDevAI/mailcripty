@@ -1,0 +1,218 @@
+{
+  "slug": "choosing-the-best-encrypted-email-provider-in-2026--id",
+  "lang": "id",
+  "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+  "author": "Luke Algers",
+  "title": "Memilih Penyedia Email Terenkripsi Terbaik pada 2026",
+  "description": "Cara memilih penyedia email terenkripsi pada 2026: arsitektur zero-knowledge, AES-256-GCM dan RSA-OAEP, batas penyimpanan, biaya sebenarnya, pemulihan Master Password, dan kebutuhan perusahaan.",
+  "date": "2026-11-05",
+  "dateLabel": "5 November 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Prioritaskan arsitektur zero-knowledge agar hanya Anda yang memegang kunci untuk dokumen sensitif Anda.",
+    "Periksa standar kriptografi seperti AES-256-GCM dan RSA-OAEP 2048 untuk memenuhi kepatuhan perusahaan.",
+    "Pilihlah penyedia dengan aplikasi desktop khusus untuk mengurangi risiko kriptografi yang hanya berbasis peramban.",
+    "Evaluasi batas penyimpanan dan ketersediaan alias sebelum mengandalkan paket gratis untuk keperluan bisnis."
+  ],
+  "sections": [
+    {
+      "id": "mailcripty",
+      "title": "MailCripty: keamanan zero-knowledge yang dapat diverifikasi",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "TLS melindungi pesan saat transit, tetapi tetap memungkinkan penyedia membaca dan mengindeks kotak masuk Anda saat data tersimpan. Penyedia email terenkripsi yang sesungguhnya menggunakan enkripsi ujung-ke-ujung: konten hanya dapat dibaca oleh pengirim dan penerima, dan penyedia tidak memiliki sarana teknis untuk mendekripsinya, bahkan di bawah perintah hukum."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty menerapkan enkripsi ujung-ke-ujung secara default, tanpa perlu mengonfigurasi pengaturan apa pun. Modul kriptografinya mengenkripsi email dan lampiran di perangkat Anda sebelum mencapai server, sehingga kontrak, faktur, dan data penagihan tidak dapat dibaca atau diprofilkan oleh penyedia."
+        },
+        {
+          "type": "p",
+          "text": "Cara kerja enkripsi didokumentasikan secara publik di halaman kode MailCripty, sehingga tim teknis dapat memverifikasi prosesnya alih-alih memercayai klaim pemasaran. Sebelum memilih paket, periksa penyimpanan dan jumlah pengguna yang Anda butuhkan, serta konfirmasikan harga saat ini di halaman paket resmi."
+        }
+      ]
+    },
+    {
+      "id": "shortlist",
+      "title": "Daftar pilihan alternatif email aman tahun 2026",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Proton menawarkan ekosistem alat privasi terintegrasi yang paling matang, dengan kalender dan penyimpanan cloud terenkripsi. Kapasitas yang lebih tinggi dan fitur yang paling berguna dicadangkan untuk paket berbayar."
+        },
+        {
+          "type": "p",
+          "text": "Tuta mengenkripsi sebanyak mungkin metadata, termasuk baris subjek, dengan antarmuka yang minimalis. Layanan ini tidak mendukung IMAP/SMTP standar, sehingga tidak cocok untuk pengguna Outlook atau Apple Mail."
+        },
+        {
+          "type": "p",
+          "text": "Mailfence menawarkan interoperabilitas OpenPGP penuh dan tanda tangan digital, yang berguna saat kontak menggunakan perangkat lunak enkripsi yang berbeda, tetapi antarmukanya dapat terasa teknis."
+        },
+        {
+          "type": "p",
+          "text": "Mailbox.org, yang di-host di Jerman, menggabungkan email aman dengan alat perkantoran untuk tim kecil; layanan ini berfokus pada paket berbayar dengan penyimpanan tingkat awal yang terbatas."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Penyedia",
+            "Jenis enkripsi",
+            "Penyimpanan gratis",
+            "Paling cocok untuk"
+          ],
+          "rows": [
+            [
+              "Proton",
+              "PGP ujung-ke-ujung",
+              "Periksa penyedia untuk batas saat ini",
+              "Penggunaan profesional umum"
+            ],
+            [
+              "Tuta",
+              "AES/RSA ujung-ke-ujung",
+              "Periksa penyedia untuk batas saat ini",
+              "Privasi metadata"
+            ],
+            [
+              "Mailfence",
+              "OpenPGP",
+              "Periksa penyedia untuk batas saat ini",
+              "Interoperabilitas"
+            ],
+            [
+              "StartMail",
+              "PGP / alias",
+              "Hanya langganan (periksa penyedia)",
+              "Perlindungan identitas"
+            ],
+            [
+              "Mailbox.org",
+              "PGP / kantor aman",
+              "Hanya berbayar (periksa penyedia)",
+              "Produktivitas tim"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Paket dan batasan sering berubah: selalu konfirmasikan detail terkini di situs web masing-masing penyedia."
+        }
+      ]
+    },
+    {
+      "id": "methodology",
+      "title": "Peringkat kami memprioritaskan modul kriptografi yang dapat diverifikasi",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pilihlah penyedia yang menggunakan AES-256-GCM untuk enkripsi simetris dan RSA-OAEP 2048 untuk pertukaran kunci: standar terautentikasi yang tahan terhadap serangan padding-oracle yang memengaruhi implementasi lama."
+        },
+        {
+          "type": "p",
+          "text": "Arsitektur zero-knowledge adalah standar dasar yang tidak dapat ditawar: penyedia tidak memegang kunci utama dan tidak dapat mendekripsi data, bahkan setelah adanya panggilan pengadilan atau pelanggaran server. Hal ini juga berarti penyedia tidak dapat mengatur ulang kata sandi Anda, sehingga manajemen kunci sepenuhnya menjadi tanggung jawab Anda."
+        },
+        {
+          "type": "p",
+          "text": "Aplikasi desktop native untuk Windows, macOS, dan Linux menawarkan perlindungan memori dan integrasi yang lebih baik dengan perangkat keras keamanan lokal dibandingkan klien peramban saja. MailCripty menyediakan aplikasi desktop untuk ketiga sistem tersebut."
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Batas penyimpanan membedakan penggunaan pribadi dari profesional",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Paket gratis sering kali memberlakukan batasan yang bertentangan dengan pekerjaan profesional: Proton dimulai dari 500 MB (dapat diperluas hingga 1 GB), Tuta menawarkan 1 GB, Mailfence membagi 500 MB untuk email dan 500 MB untuk dokumen. Data pajak atau faktur PDF selama setahun akan mengisi batas ini dengan cepat."
+        },
+        {
+          "type": "p",
+          "text": "Paket berbayar tingkat awal memang membantu tetapi tetap perlu dipantau: Mailbox.org Light, misalnya, menyertakan 2 GB. Untuk arsip jangka panjang, pilihlah paket dengan ruang yang memadai agar Anda tidak perlu menghapus catatan keuangan atau mengalami penolakan email masuk."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty menawarkan uji coba gratis 30 hari dengan 10 GB, kemudian beralih ke Pro kecuali dibatalkan; Pro (15 GB) dan Top (40 GB) dirancang untuk arsip profesional."
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "title": "Biaya privasi sebenarnya di luar paket gratis",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Evaluasi komitmen jangka panjang: StartMail, misalnya, mengenakan biaya $4,99 per bulan yang ditagih setiap tahun dengan penyimpanan hingga 30 GB, dan menawarkan uji coba 7 hari untuk menguji kompatibilitas sebelum berkomitmen."
+        },
+        {
+          "type": "p",
+          "text": "Alias melindungi identitas utama Anda dari kebocoran data dan pelacak: Atomic Mail menawarkan sepuluh alias gratis. Hitung berapa banyak yang Anda butuhkan untuk menghindari biaya tersembunyi saat kebutuhan berkembang."
+        },
+        {
+          "type": "p",
+          "text": "Sebelum bermigrasi, periksa kebijakan pengembalian dana dan alat ekspor data: Anda harus dapat meninggalkan layanan tanpa kehilangan riwayat Anda. MailCripty menjelaskan penanganan data dalam kebijakan privasinya."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Pengelolaan Master Password adalah satu titik kegagalan tunggal",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dalam layanan zero-knowledge, penyedia tidak pernah melihat kata sandi Anda dalam teks biasa dan tidak menyimpan kunci privat: Master Password adalah satu-satunya pemicu untuk dekripsi. Buat kata sandi dengan entropi tinggi dan simpan di pengelola kata sandi atau brankas fisik."
+        },
+        {
+          "type": "p",
+          "text": "Penyedia terkemuka mengubah Master Password menjadi kunci menggunakan fungsi yang sengaja dibuat lambat, sehingga setiap tebakan brute-force membutuhkan komputasi yang mahal. MailCripty menggunakan Argon2id dengan memori 64 MiB dan 3 iterasi, yang juga membuat tebakan menggunakan kartu grafis menjadi mahal."
+        },
+        {
+          "type": "p",
+          "text": "Privasi total berarti tanggung jawab total: tidak ada pemulihan \"lupa kata sandi\" tradisional. Jika Anda kehilangan Master Password tanpa Recovery Kit, data tidak dapat dipulihkan. MailCripty memungkinkan Anda membuat Recovery Kit pribadi untuk disimpan secara luring."
+        }
+      ]
+    },
+    {
+      "id": "enterprise",
+      "title": "Kebutuhan perusahaan menuntut lebih dari sekadar enkripsi",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Organisasi dengan lebih dari 100 pengguna harus mengevaluasi kepatuhan GDPR, perjanjian pemrosesan data, dan dokumentasi teknis dari arsitektur kriptografi, yang idealnya diverifikasi secara independen, sehingga zero-access ditegakkan oleh kode dan tidak hanya dinyatakan dalam kebijakan."
+        },
+        {
+          "type": "p",
+          "text": "Penerapan skala besar memerlukan orientasi, dukungan khusus, serta administrasi pengguna dan domain. Paket MailCripty Enterprise mencakup domain perusahaan dan manajemen anggota; konfirmasikan fitur dan jumlah kursi minimum di halaman paket."
+        },
+        {
+          "type": "p",
+          "text": "Untuk ratusan karyawan, penagihan profesional sangatlah penting: platform seperti Paddle menyederhanakan perpajakan dan faktur internasional, dan paket perusahaan biasanya mencakup jaminan waktu aktif (SLA)."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Penyedia email mana saja yang terenkripsi?",
+      "a": "MailCripty, Proton, Tuta, Mailfence, StartMail, dan Mailbox.org menawarkan enkripsi ujung-ke-ujung. Dengan layanan zero-knowledge seperti MailCripty, hanya pengirim dan penerima yang memegang kunci dan penyedia tidak dapat membaca kontennya."
+    },
+    {
+      "q": "Bisakah penerima melihat email terenkripsi di Outlook?",
+      "a": "Hanya jika mereka memegang kunci dekripsi atau menggunakan standar yang kompatibel seperti S/MIME atau PGP. Jika tidak, mereka akan menerima tautan aman ke halaman web tempat pesan tersebut didekripsi."
+    },
+    {
+      "q": "Apa yang lebih baik daripada ProtonMail?",
+      "a": "Itu tergantung pada kebutuhan Anda. MailCripty adalah alternatif kuat bagi para profesional yang menginginkan enkripsi zero-knowledge secara default, aplikasi desktop, domain perusahaan, dan penyimpanan hingga 50 GB, Made in UE."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa: memilih protokol privasi akhir Anda",
+    "items": [
+      "Audit kebutuhan penyimpanan: hitung data yang akan dimigrasikan agar paket tetap hemat biaya dari waktu ke waktu.",
+      "Verifikasi transparansi kriptografi: penyedia harus mendokumentasikan modul zero-knowledge miliknya secara publik.",
+      "Evaluasi protokol pemulihan: pastikan Anda dapat mengelola Master Password dan Recovery Kit dengan aman.",
+      "Tinjau kontrol administratif: manajemen banyak pengguna dan izin untuk tim serta perusahaan.",
+      "Bandingkan biaya jangka panjang: lihat lebih dari sekadar paket gratis, perhatikan bagaimana harga berskala seiring volume Anda."
+    ]
+  }
+}

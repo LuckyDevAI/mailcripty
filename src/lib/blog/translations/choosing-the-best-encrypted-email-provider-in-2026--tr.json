@@ -1,0 +1,218 @@
+{
+  "slug": "choosing-the-best-encrypted-email-provider-in-2026--tr",
+  "lang": "tr",
+  "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+  "author": "Luke Algers",
+  "title": "2026'da En İyi Şifreli E-posta Sağlayıcısını Seçmek",
+  "description": "2026'da şifreli bir e-posta sağlayıcısı nasıl seçilir: sıfır bilgi mimarisi, AES-256-GCM ve RSA-OAEP, depolama sınırları, gerçek maliyetler, Master Password kurtarma ve kurumsal gereksinimler.",
+  "date": "2026-11-05",
+  "dateLabel": "5 Kasım 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Hassas belgelerinizin anahtarlarını yalnızca sizin elinizde tutmanız için sıfır bilgi mimarisine öncelik verin.",
+    "Kurumsal uyumluluğu karşılamak için AES-256-GCM ve RSA-OAEP 2048 gibi şifreleme standartlarını kontrol edin.",
+    "Yalnızca tarayıcı tabanlı kriptografinin risklerini azaltmak için özel masaüstü uygulamalarına sahip sağlayıcıları tercih edin.",
+    "İş kullanımı için ücretsiz bir pakete güvenmeden önce depolama sınırlarını ve takma ad kullanılabilirliğini değerlendirin."
+  ],
+  "sections": [
+    {
+      "id": "mailcripty",
+      "title": "MailCripty: doğrulanabilir sıfır bilgi güvenliği",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "TLS aktarım sırasındaki iletileri korur, ancak yine de sağlayıcının gelen kutunuzu beklemedeyken okumasına ve dizine eklemesine izin verir. Gerçek bir şifreli e-posta sağlayıcısı uçtan uca şifreleme kullanır: içerik yalnızca gönderici ve alıcı tarafından okunabilir ve sağlayıcının, yasal bir zorunluluk altında bile içeriği deşifre edecek teknik bir aracı yoktur."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty, yapılandırılması gereken hiçbir ayar olmadan varsayılan olarak uçtan uca şifreleme uygular. Kriptografik modülü, e-postaları ve ekleri sunucuya ulaşmadan önce cihazınızda şifreler; böylece sözleşmeler, faturalar ve faturalandırma verileri sağlayıcı tarafından okunamaz veya profillendirilemez."
+        },
+        {
+          "type": "p",
+          "text": "Şifrelemenin çalışma biçimi MailCripty kod sayfasında herkese açık olarak belgelenmiştir, böylece teknik ekipler pazarlama iddialarına güvenmek yerine süreci doğrulayabilir. Bir plan seçmeden önce depolama alanını ve ihtiyacınız olan kullanıcı sayısını kontrol edin ve güncel fiyatları resmi planlar sayfasından teyit edin."
+        }
+      ]
+    },
+    {
+      "id": "shortlist",
+      "title": "2026'nın güvenli e-posta alternatifleri kısa listesi",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Proton, şifreli takvim ve bulut depolama alanı ile entegre gizlilik araçlarından oluşan en olgun ekosistemi sunar. Daha yüksek kapasite ve en kullanışlı özellikler ücretli paketlere ayrılmıştır."
+        },
+        {
+          "type": "p",
+          "text": "Tuta, konu satırları da dahil olmak üzere mümkün olduğunca fazla meta veriyi minimalist bir arayüzle şifreler. Standart IMAP/SMTP protokollerini desteklemez, bu nedenle Outlook veya Apple Mail kullanıcıları için uygun değildir."
+        },
+        {
+          "type": "p",
+          "text": "Mailfence, kişileriniz farklı şifreleme yazılımları kullandığında yararlı olan tam OpenPGP birlikte çalışabilirliği ve dijital imzalar sunar, ancak arayüzü teknik hissettirebilir."
+        },
+        {
+          "type": "p",
+          "text": "Almanya'da barındırılan Mailbox.org, küçük ekipler için güvenli e-postayı ofis araçlarıyla birleştirir; sınırlı giriş seviyesi depolama alanına sahip ücretli planlara odaklanır."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Sağlayıcı",
+            "Şifreleme türü",
+            "Ücretsiz depolama",
+            "En uygun kullanım"
+          ],
+          "rows": [
+            [
+              "Proton",
+              "PGP uçtan uca",
+              "Güncel sınır için sağlayıcıyı kontrol edin",
+              "Genel profesyonel kullanım"
+            ],
+            [
+              "Tuta",
+              "AES/RSA uçtan uca",
+              "Güncel sınır için sağlayıcıyı kontrol edin",
+              "Meta veri gizliliği"
+            ],
+            [
+              "Mailfence",
+              "OpenPGP",
+              "Güncel sınır için sağlayıcıyı kontrol edin",
+              "Birlikte çalışabilirlik"
+            ],
+            [
+              "StartMail",
+              "PGP / takma adlar",
+              "Yalnızca abonelik (sağlayıcıyı kontrol edin)",
+              "Kimlik koruması"
+            ],
+            [
+              "Mailbox.org",
+              "PGP / güvenli ofis",
+              "Yalnızca ücretli (sağlayıcıyı kontrol edin)",
+              "Ekip üretkenliği"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Planlar ve limitler sıkça değişir: güncel ayrıntıları her zaman ilgili sağlayıcının web sitesinden teyit edin."
+        }
+      ]
+    },
+    {
+      "id": "methodology",
+      "title": "Sıralamamız doğrulanabilir kriptografik modüllere öncelik verir",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Simetrik şifreleme için AES-256-GCM ve anahtar değişimi için RSA-OAEP 2048 kullanan bir sağlayıcı seçin: eski uygulamaları etkileyen dolgu-kâhin saldırılarına karşı dirençli, kimlik doğrulamalı standartlar."
+        },
+        {
+          "type": "p",
+          "text": "Sıfır bilgi mimarisi müzakere edilemez bir temeldir: sağlayıcı hiçbir ana anahtara sahip değildir ve bir mahkeme celbinden veya sunucu ihlalinden sonra bile verileri deşifre edemez. Bu aynı zamanda parolanızı sıfırlayamayacağı anlamına da gelir, bu nedenle anahtar yönetimi sizin sorumluluğunuz haline gelir."
+        },
+        {
+          "type": "p",
+          "text": "Windows, macOS ve Linux için yerel masaüstü uygulamaları, yalnızca tarayıcıda çalışan istemcilere kıyasla daha iyi bellek koruması ve yerel güvenlik donanımıyla entegrasyon sunar. MailCripty her üç sistem için de masaüstü uygulamaları sağlar."
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Depolama sınırları kişisel kullanımı profesyonel kullanımdan ayırır",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ücretsiz paketler genellikle profesyonel çalışmalarla çelişen sınırlar koyar: Proton 500 MB ile başlar (1 GB'a genişletilebilir), Tuta 1 GB sunar, Mailfence ise 500 MB e-posta ve 500 MB belgeler için ayırır. Bir yıllık vergi verileri veya PDF faturalar bu limitleri hızla doldurur."
+        },
+        {
+          "type": "p",
+          "text": "Giriş seviyesi ücretli planlar yardımcı olur ancak yine de izlenmesi gerekir: örneğin Mailbox.org Light 2 GB içerir. Uzun vadeli arşivler için, finansal kayıtları asla silmek veya gelen postaların geri dönmesiyle karşılaşmamak adına geniş boş alana sahip planları seçin."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty 10 GB ile 30 günlük ücretsiz deneme sunar, iptal edilmediği sürece Pro'ya geçer; Pro (15 GB) ve Top (40 GB) profesyonel arşivler için tasarlanmıştır."
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "title": "Ücretsiz paketin ötesinde gizliliğin gerçek maliyeti",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Uzun vadeli taahhüdü değerlendirin: örneğin StartMail, yıllık faturalandırıldığında 30 GB'a kadar alanla ayda 4,99 ABD dolarına mal olur ve taahhütte bulunmadan önce uyumluluğu test etmek için 7 günlük bir deneme sunar."
+        },
+        {
+          "type": "p",
+          "text": "Takma adlar ana kimliğinizi ihlallerden ve izleyicilerden korur: Atomic Mail on adet ücretsiz takma ad sunar. Sayıları arttıkça gizli maliyetlerden kaçınmak için kaç tanesine ihtiyacınız olduğunu hesaplayın."
+        },
+        {
+          "type": "p",
+          "text": "Geçiş yapmadan önce iade politikalarını ve veri dışa aktarma araçlarını kontrol edin: geçmişinizi kaybetmeden hizmetten ayrılabilmelisiniz. MailCripty, verilerin işlenmesini gizlilik politikasında açıklar."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Master Password yönetimi tek hata noktasıdır",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sıfır bilgiye dayalı bir hizmette sağlayıcı parolanızı asla düz metin olarak görmez ve özel anahtarları saklamaz: Master Password, şifre çözmenin tek tetikleyicisidir. Yüksek entropili bir parola oluşturun ve bunu bir parola yöneticisinde veya fiziksel bir kasada saklayın."
+        },
+        {
+          "type": "p",
+          "text": "Önde gelen sağlayıcılar, Master Password'ü bilinçli olarak yavaş çalışan bir işlevle bir anahtara dönüştürür; böylece kaba kuvvet ile yapılan her tahmin maliyetli olur. MailCripty, 64 MiB bellek ve 3 geçiş ile Argon2id kullanır; bu da grafik kartlarında tahmin yürütmeyi maliyetli hale getirir."
+        },
+        {
+          "type": "p",
+          "text": "Tam gizlilik, tam sorumluluk demektir: geleneksel bir \"parolamı unuttum\" kurtarma mekanizması yoktur. Master Password'ünüzü bir kurtarma kiti olmadan kaybederseniz veriler kurtarılamaz. MailCripty, çevrimdışı olarak saklayabileceğiniz kişisel bir Recovery Kit oluşturmanıza olanak tanır."
+        }
+      ]
+    },
+    {
+      "id": "enterprise",
+      "title": "Kurumsal gereksinimler şifrelemeden fazlasını talep eder",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "100'den fazla kullanıcısı olan kuruluşlar GDPR uyumluluğunu, veri işleme sözleşmelerini ve tercihen bağımsız olarak doğrulanmış kriptografik mimarinin teknik belgelerini değerlendirmelidir; böylece sıfır erişim ilkesi yalnızca bir ilkede belirtilmekle kalmaz, kod tarafından zorunlu kılınır."
+        },
+        {
+          "type": "p",
+          "text": "Büyük ölçekli dağıtımlar; adaptasyon, özel destek ve kullanıcılar ile alan adlarının yönetimini gerektirir. MailCripty Enterprise planı şirket alan adlarını ve üye yönetimini içerir; özellikleri ve minimum kullanıcı sayısını planlar sayfasından teyit edin."
+        },
+        {
+          "type": "p",
+          "text": "Yüzlerce çalışan için profesyonel faturalandırma önemlidir: Paddle gibi platformlar vergileri ve uluslararası faturalandırmayı basitleştirir ve kurumsal planlar genellikle çalışma süresi garantileri (SLA) içerir."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hangi e-posta sağlayıcıları şifrelidir?",
+      "a": "MailCripty, Proton, Tuta, Mailfence, StartMail ve Mailbox.org uçtan uca şifreleme sunar. MailCripty gibi sıfır bilgi hizmetlerinde anahtarları yalnızca gönderici ve alıcı elinde tutar ve sağlayıcı içeriği okuyamaz."
+    },
+    {
+      "q": "Alıcı, şifrelenmiş bir e-postayı Outlook'ta görebilir mi?",
+      "a": "Yalnızca şifre çözme anahtarına sahiplerse veya S/MIME ya da PGP gibi uyumlu bir standart kullanıyorlarsa görebilirler. Aksi takdirde, iletinin şifresinin çözüldüğü bir web sayfasına yönlendiren güvenli bir bağlantı alırlar."
+    },
+    {
+      "q": "ProtonMail'den daha iyi olan nedir?",
+      "a": "Bu ihtiyaçlarınıza bağlıdır. MailCripty; varsayılan olarak sıfır bilgi şifrelemesi, masaüstü uygulamaları, şirket alan adları ve 50 GB'a kadar depolama alanı isteyen profesyoneller için Made in UE güçlü bir alternatiftir."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: nihai gizlilik protokolünüzü seçme",
+    "items": [
+      "Depolama gereksinimlerini denetleyin: planın zaman içinde uygun maliyetli kalması için taşınacak verileri hesaplayın.",
+      "Kriptografik şeffaflığı doğrulayın: sağlayıcı, sıfır bilgi modülünü herkese açık şekilde belgelemelidir.",
+      "Kurtarma protokollerini değerlendirin: bir Master Password ve kurtarma kitini güvenle yönetebileceğinizden emin olun.",
+      "Yönetim kontrollerini gözden geçirin: ekipler ve şirketler için çoklu kullanıcı yönetimi ve izinler.",
+      "Kullanım ömrü maliyetlerini karşılaştırın: fiyatların hacminizle nasıl ölçeklendiğini görmek için ücretsiz paketin ötesine bakın."
+    ]
+  }
+}

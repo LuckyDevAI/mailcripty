@@ -1,0 +1,171 @@
+{
+  "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--id",
+  "lang": "id",
+  "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+  "author": "Luke Algers",
+  "title": "Tiga pilar keamanan MailCripty: enkripsi hibrida, kode terbuka, dan tanda tangan ganda",
+  "description": "Mengapa enkripsi RSA-OAEP + ML-KEM-768, modul kriptografi terbuka yang selaras dengan aplikasi, serta tanda tangan ganda untuk pembaruan desktop melindungi berbagai bagian dari platform yang sama.",
+  "date": "2027-01-31",
+  "dateLabel": "31 Januari 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Enkripsi hibrida menggabungkan RSA-OAEP dan ML-KEM-768 untuk melindungi kunci konten saat penerima memiliki kunci hibrida.",
+    "Modul kriptografi terbuka dihasilkan langsung dari kode sumber aplikasi: transparansi harus dapat diverifikasi.",
+    "Pembaruan desktop memerlukan dua tanda tangan Ed25519 yang valid dari peran terpisah dengan kunci berbeda yang disematkan di dalam aplikasi.",
+    "Kerahasiaan, keterverifikasian, dan keaslian menangani risiko yang berbeda; tidak ada yang dapat menggantikan yang lain.",
+    "Email SMTP biasa, konten lama, dan instalasi desktop versi lama memiliki batasan yang berbeda."
+  ],
+  "sections": [
+    {
+      "id": "together",
+      "title": "Mengapa platform komunikasi memerlukan tiga perlindungan yang berbeda?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pesan rahasia seharusnya hanya dapat dibaca oleh pihak yang berwenang. Pengguna juga harus dapat memeriksa perlindungannya dan mencegah pembaruan palsu membahayakan aplikasi yang membukanya. Enkripsi hibrida, kode kriptografi terbuka, dan tanda tangan ganda desktop dari MailCripty menjawab kebutuhan yang saling melengkapi ini."
+        },
+        {
+          "type": "p",
+          "text": "Keamanan bukanlah algoritma tunggal atau sekadar label. Keamanan adalah rangkaian perlindungan konten, pengelolaan kunci, peninjauan implementasi, dan distribusi perangkat lunak yang tepercaya. Titik lemah pada satu langkah dapat merusak nilai langkah lainnya."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Perlindungan",
+            "Pertanyaan yang dijawab",
+            "Manfaat bagi pengguna"
+          ],
+          "rows": [
+            [
+              "Enkripsi hibrida",
+              "Bagaimana kunci konten dilindungi?",
+              "Dua mekanisme kriptografi, bukan hanya satu"
+            ],
+            [
+              "Modul sumber terbuka yang selaras",
+              "Dapatkah kita memeriksa implementasinya?",
+              "Kode sumber tersedia untuk diperiksa dan dibandingkan"
+            ],
+            [
+              "Tanda tangan ganda desktop",
+              "Siapa yang mengotorisasi pembaruan?",
+              "Dua persetujuan kriptografi yang independen"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "title": "Mengapa enkripsi hibrida RSA-OAEP + ML-KEM-768 penting?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Enkripsi hibrida memadukan mekanisme klasik, RSA-OAEP, dengan ML-KEM-768, yang dirancang untuk menahan serangan yang melibatkan komputer kuantum. Tujuannya adalah mengurangi ketergantungan pada satu rumpun algoritma, terutama untuk komunikasi yang harus tetap rahasia selama bertahun-tahun."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty tetap mengenkripsi konten dengan AES-256-GCM. Lapisan hibrida melindungi kunci AES: dua rahasia independen, satu dikirimkan melalui RSA-OAEP dan satu melalui ML-KEM, digabungkan menggunakan HKDF-SHA-256 untuk menghasilkan kunci pembungkusnya. Membuka amplop hibrida memerlukan kedua komponen tersebut."
+        },
+        {
+          "type": "p",
+          "text": "Skema ini berlaku untuk konten terenkripsi baru, termasuk pesan dan obrolan, saat kunci penerima mendukung ML-KEM. Jika tidak, format RSA sebelumnya tetap tersedia. Pesan yang diarsipkan tidak otomatis menjadi hibrida: kompatibilitas mundur mempertahankan akses tanpa menampilkan format lama seolah-olah format baru."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Mendukung kerahasiaan jangka panjang untuk perjanjian privat dan informasi profesional.",
+            "Menambahkan mekanisme pascakuantum di samping perlindungan klasik tanpa menggantikan enkripsi konten terautentikasi.",
+            "Menjaga Master Password dan materi privat tetap di bawah perlindungan lokal; Recovery Kit memerlukan penyimpanan yang aman."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Ini bukanlah keamanan mutlak atau kekebalan dari setiap serangan. Perlindungan juga bergantung pada implementasi, kunci, dan perangkat. Email SMTP biasa yang dipertukarkan dengan penyedia lain tidak serta-merta terenkripsi secara ujung-ke-ujung hanya karena platform mendukung ML-KEM."
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Mengapa modul sumber terbuka harus sesuai dengan aplikasi?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Mempublikasikan contoh enkripsi saja tidak cukup jika aplikasi menggunakan kode yang berbeda. MailCripty menyediakan inti kriptografinya untuk diperiksa dan menghasilkan modul sumber terbuka langsung dari berkas aplikasi, lengkap dengan pemeriksaan otomatis untuk keselarasan."
+        },
+        {
+          "type": "p",
+          "text": "Cakupannya meliputi pesan, lampiran, pengelolaan kunci, perlindungan hibrida, obrolan, dan derivasi Argon2id untuk Master Password. Pembaca yang memiliki keahlian teknis dapat memeriksa dan membandingkan kode sumber alih-alih hanya mengandalkan deskripsi komersial."
+        },
+        {
+          "type": "p",
+          "text": "Transparansi mendukung analisis independen, diskusi teknis, dan penemuan kelemahan. Ini bukan sertifikasi atau bukti bahwa audit pihak ketiga telah dilakukan, dan hal ini tidak menjadikan seluruh platform bersumber terbuka. Keselarasan kode sumber saja tidak membuktikan bahwa setiap paket yang didistribusikan dapat direproduksi secara identik."
+        }
+      ]
+    },
+    {
+      "id": "signatures",
+      "title": "Bagaimana tanda tangan ganda melindungi pembaruan desktop?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Distribusi perangkat lunak dapat menjadi celah serangan: pihak yang mengendalikannya mungkin mencoba mengganti program tepercaya dengan berkas yang telah diubah. Oleh karena itu, sekadar memeriksa bahwa unduhan selesai tanpa kesalahan transmisi tidaklah cukup."
+        },
+        {
+          "type": "p",
+          "text": "Verifikasi pembaruan desktop MailCripty memerlukan tanda tangan Ed25519 yang valid untuk peran rilis dan tanda tangan lainnya untuk peran persetujuan. Kunci-kunci ini harus berbeda, dan kunci publik tepercaya disematkan di dalam aplikasi: server tidak dapat memasukkan kunci tepercaya baru hanya dengan mengirimkannya."
+        },
+        {
+          "type": "p",
+          "text": "Pemisahan otorisasi mengurangi risiko yang terkait dengan pencurian satu kunci. Kunci persetujuan dirancang untuk disimpan secara luring; manfaat organisasional bergantung pada pemisahan kunci dan prosedur. Dua tanda tangan yang dibuat dengan rahasia yang sama tidak akan memberikan perlindungan yang serupa."
+        },
+        {
+          "type": "p",
+          "text": "Pemeriksaan ini berlaku untuk instalasi desktop yang memuat kedua kunci dan logika verifikasi. Pemeriksaan ini tidak memperbarui klien versi lama secara retroaktif, tidak menjamin perangkat lunak bebas dari cacat, dan tidak menggantikan penandatanganan sistem operasi maupun pemeriksaan toko aplikasi. Paket yang dapat diunduh tidak boleh disamakan dengan pembaruan yang telah disetujui oleh kedua tanda tangan."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Tindakan pencegahan apa saja yang tetap penting?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Perlindungan ini memperkuat platform tetapi tidak menghilangkan risiko pada perangkat atau akun. Perangkat lunak perusak dapat memantau teks saat Anda membacanya, dan Recovery Kit yang terekspos dapat mengancam akses konten. Alamat, stempel waktu, dan metadata lainnya tidak otomatis tersembunyi oleh enkripsi pesan."
+        },
+        {
+          "type": "p",
+          "text": "Menggunakan MailCripty secara bertanggung jawab berarti membedakan komunikasi terenkripsi dari SMTP biasa, mengamankan Master Password dan materi pemulihan, menjaga klien tetap diperbarui, serta merujuk pada informasi teknis. Dengan demikian, kerahasiaan, transparansi, dan keaslian menjadi kriteria praktis dan bukan sekadar slogan."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah ML-KEM mengenkripsi teks pesan secara langsung?",
+      "a": "Tidak. AES-256-GCM mengenkripsi konten; ML-KEM-768 dan RSA-OAEP berperan melindungi kunci AES melalui derivasi HKDF-SHA-256."
+    },
+    {
+      "q": "Apakah setiap email MailCripty bersifat hibrida?",
+      "a": "Tidak. Amplop hibrida memerlukan kunci penerima yang kompatibel. Konten lama tetap dapat dibaca dalam format aslinya, dan email SMTP biasa tidak menjadi terenkripsi secara ujung-ke-ujung."
+    },
+    {
+      "q": "Apakah modul terbuka membuat seluruh platform menjadi sumber terbuka?",
+      "a": "Tidak. Modul tersebut mencakup inti kriptografi yang dijelaskan di sini. Kode sumber yang dapat diperiksa tidak sama dengan sertifikasi atau audit independen."
+    },
+    {
+      "q": "Apakah satu tanda tangan cukup untuk pembaruan desktop?",
+      "a": "Tidak untuk klien yang dikonfigurasi dengan kedua peran: tanda tangan rilis yang valid dan tanda tangan persetujuan dari kunci yang berbeda wajib ada. Klien versi lama tidak mendapatkan pemeriksaan ini secara retroaktif."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa: manfaatkan perlindungan ini secara bertanggung jawab",
+    "items": [
+      "Bedakan konten internal yang terenkripsi dari email SMTP biasa.",
+      "Jaga keamanan Master Password dan Recovery Kit.",
+      "Pahami cakupan modul kriptografi terbuka tanpa menyamakannya dengan audit.",
+      "Gunakan klien desktop yang menyertakan verifikasi tanda tangan ganda.",
+      "Lindungi perangkat: enkripsi tidak menghilangkan ancaman dari perangkat lunak perusak lokal."
+    ]
+  }
+}

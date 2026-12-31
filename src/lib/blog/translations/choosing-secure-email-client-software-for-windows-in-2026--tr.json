@@ -1,0 +1,232 @@
+{
+  "slug": "choosing-secure-email-client-software-for-windows-in-2026--tr",
+  "lang": "tr",
+  "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+  "author": "Luke Algers",
+  "title": "2026 Yılında Windows İçin Güvenli E-posta İstemci Yazılımı Seçimi",
+  "description": "2026 yılında Windows 10 ve 11 için güvenli bir e-posta istemcisi nasıl seçilir: yerel şifreleme, yapay zekâ ve gizlilik, Windows Live Mail alternatifleri, GDPR şeffaflığı, iş birliği ve ücretsiz lisansların gerçek maliyeti.",
+  "date": "2026-11-12",
+  "dateLabel": "12 Kasım 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Çevrimdışı erişim ve sistem entegrasyonu için basit web sarmalayıcıları yerine yerel Windows istemcilerini tercih edin.",
+    "Faturalar, vergi belgeleri veya sözleşmelerle çalışıyorsanız sıfır bilgi şifrelemesini seçin.",
+    "Verimlilik için yapay zekâ özelliklerini yalnızca iletilerinizin nerede işlendiğini kontrol ettikten sonra kullanın.",
+    "Kriptografik modüller üzerinde tam kontrole ihtiyaç duyduğunuzda Thunderbird gibi açık kaynaklı araçları seçin."
+  ],
+  "sections": [
+    {
+      "id": "local-encryption",
+      "title": "Hassas mali veriler neden yerel şifrelemeye ihtiyaç duyar?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "TLS destekli standart IMAP ve SMTP, iletileri yalnızca aktarım sırasında korur; sağlayıcının sunucularındaki içeriği korumaz. Bir ileti geleneksel bir gelen kutusuna ulaştığında, sağlayıcı genellikle onu dizine ekleyebilir veya tarayabilir. Finansal tanımlayıcılar içeren belgeler için yalnızca sunucu tarafı güvenliğe güvenmeyin."
+        },
+        {
+          "type": "p",
+          "text": "Yerel bir kriptografik modüle sahip bir istemci, içeriği bilgisayarınızdan çıkmadan önce şifreler ve yalnızca yetkili cihazda şifresini çözer. Sağlayıcı parolanızı veya özel anahtarlarınızı okunabilir biçimde saklıyorsa, verilerinizin yedek bir anahtarını fiilen elinde tutuyor demektir."
+        },
+        {
+          "type": "p",
+          "text": "Master Password değerini yerel tutun ve yazılımın bunu asla sağlayıcıya göndermediğinden emin olun. MailCripty'de şifreleme anahtarları cihazda türetilir (Argon2id, 64 MiB ve 3 geçiş) ve iletiler AES-256-GCM ve RSA-OAEP ile korunur; servis Master Password bilginizi asla öğrenmez. Standart IMAP hesapları için yerel bir modül üzerinden OpenPGP veya S/MIME alternatif yöntemlerdir."
+        }
+      ]
+    },
+    {
+      "id": "live-mail-replacements",
+      "title": "Windows Live Mail'in yerini ne alabilir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Microsoft, Windows Live Mail desteğini yıllar önce sonlandırdı. Modern bir ardılın, kurumsal paketlerin karmaşıklığı olmadan birleşik bir gelen kutusu sunması ve düzenli güvenlik güncellemeleri alması gerekir."
+        },
+        {
+          "type": "p",
+          "text": "Mailbird ve eM Client gibi istemciler takvimleri, görevleri ve entegrasyonları tek bir kontrol panelinde toplar. Bununla birlikte, bu alternatiflerin birçoğu sıfır bilgi prensibine dayanmaz: sağlayıcı, özelliklerini çalıştırmak için meta verilere veya dizinlere teknik erişimi saklı tutabilir. Verileriniz için arayüz şıklığının mı yoksa kriptografik gizliliğin mi daha önemli olduğuna karar verin."
+        },
+        {
+          "type": "table",
+          "head": [
+            "İstemci",
+            "En uygun kullanım",
+            "En güçlü yön",
+            "Ana ödünleşme"
+          ],
+          "rows": [
+            [
+              "Windows Live Mail",
+              "Eski sistem kullanıcıları",
+              "Tanıdık arayüz",
+              "Desteği kesildi, güvenlik güncellemesi yok"
+            ],
+            [
+              "Mozilla Thunderbird",
+              "Gizlilik savunucuları",
+              "Açık kaynak, yerleşik OpenPGP",
+              "Manuel yapılandırma"
+            ],
+            [
+              "Microsoft Outlook",
+              "Kurumsal ortamlar",
+              "Microsoft 365 entegrasyonu",
+              "Bulut odaklı, abonelik gerektirir"
+            ],
+            [
+              "eM Client",
+              "İleri düzey kullanıcılar",
+              "Yerleşik PGP",
+              "Ücretsiz sürüm 2 hesapla sınırlı"
+            ],
+            [
+              "Mailbird",
+              "Birleşik kontrol paneli",
+              "Uygulama entegrasyonları",
+              "Ücretsiz plan 1 hesapla sınırlı"
+            ],
+            [
+              "Spark",
+              "Ekip iş birliği",
+              "Paylaşılan gelen kutuları, yapay zekâ",
+              "Sunucu tarafı işleme"
+            ],
+            [
+              "Apple Mail",
+              "Mac kullanıcıları",
+              "Güvenilir eşitleme",
+              "Windows'ta mevcut değil"
+            ],
+            [
+              "MailCripty",
+              "Hassas profesyonel veriler",
+              "İstemci tarafı sıfır bilgi şifrelemesi",
+              "Şifreli özellikler MailCripty servisi içinde çalışır"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-privacy",
+      "title": "Yapay zekâ verimliliği ile gizlilik arasındaki dengeyi nasıl sağlarsınız?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Shortwave ve diğer yapay zekâ destekli istemciler gibi araçlar ileti dizilerini özetler, yanıt taslakları oluşturur ve iletileri sıralar. Sağlanan zaman tasarrufu gerçektir; ancak bu özelliklerin çoğu, sağlayıcının sunucularının her iletinin içeriğini okumasını gerektirir."
+        },
+        {
+          "type": "p",
+          "text": "Sunucu tarafında yapay zekâ işleme, yalnızca kullanıcının anahtarlara sahip olduğu sıfır bilgi ilkeleriyle bağdaşmaz. İşiniz ticari sırlar veya yasal olarak korunan bilgiler içeriyorsa, akıllı bir gelen kutusu bir güvenlik açığına dönüşebilir."
+        },
+        {
+          "type": "p",
+          "text": "Bir yapay zekâ abonelik planına kaydolmadan önce, verilerinizin genel modelleri eğitmek için kullanılmadığını doğrulamak üzere şartları okuyun ve sık sık değişebildikleri için sağlayıcının sayfasındaki güncel plan ayrıntılarını kontrol edin."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Başlıca Windows e-posta istemcileri nasıl karşılaştırılır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Thunderbird; yerleşik OpenPGP ve yerel klasör yönetimi sunan, ücretsiz ve açık kaynaklı bir istemcidir. Sınırı yapılandırmadır: maksimum güvenliğe ulaşmak manuel çalışma gerektirir."
+        },
+        {
+          "type": "p",
+          "text": "Spark, paylaşılan gelen kutuları ve yapay zekâ özetleriyle ortak çalışan ekipleri hedefler. Bulut tabanlı işleme modeli, yasal veya tıbbi verilere yönelik katı sıfır bilgi gereksinimlerini karşılamayabilir. Plan sınırlarını resmi fiyatlandırma sayfasından kontrol edin."
+        },
+        {
+          "type": "p",
+          "text": "Microsoft Outlook, derin takvim ve dizin entegrasyonuyla Microsoft 365 ortamlarının standardıdır. Yeni Outlook belirgin şekilde bulut odaklıdır; bu nedenle telemetri ve veri barındırma konumu ayarlarını yöneticinizle birlikte değerlendirin."
+        },
+        {
+          "type": "p",
+          "text": "Mailbird ve Postbox, hızlı ve birleşik arama özelliğiyle çok sayıda hesabı yöneten kullanıcılar için uygundur. Kapalı kaynaklıdırlar, bu nedenle kodları bağımsız olarak denetlenemez."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty, istemci tarafı şifreleme ile Windows x64 (ayrıca macOS ve Linux) için bir masaüstü istemcisi ve bir web sürümü sunar. Doğrudan web sitesinden indirilen paketler henüz bir yayıncı kod imzalama sertifikası taşımamaktadır; bu nedenle Windows ilk başlatmada bir uyarı gösterebilir: indirme sayfasında gösterilen SHA-256 sağlama toplamını doğrulayın."
+        }
+      ]
+    },
+    {
+      "id": "gdpr-audit",
+      "title": "Bir istemci GDPR ve kriptografik şeffaflık açısından nasıl denetlenir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pazarlama iddialarından ziyade teknik kanıtları arayın: verileri hangi algoritmaların koruduğu (örneğin AES-256-GCM ve RSA-OAEP), standart ve denetlenmiş kütüphanelerin kullanılıp kullanılmadığı ve uygulamanın belgelenip belgelenmediği."
+        },
+        {
+          "type": "p",
+          "text": "GDPR, tasarımdan itibaren veri koruması (Madde 25) ve uygun risk değerlendirmesi gerektirir. Güvenlik katmanlarının doğrulanabilir belgeleri, kuruluşunuzun verilerin nasıl korunduğunu kanıtlamasına yardımcı olur. Yayınlanan kod, bağımsız bir denetimle aynı şey değildir: denetim raporlarını ayrıca talep edin. MailCripty, parametrelerini güvenlik sayfasında (mailcripty.com/sicurezza) belgelemektedir."
+        },
+        {
+          "type": "p",
+          "text": "Sağlayıcının resmi sitesindeki şeffaflık raporlarını, sertifikaları ve kurumsal destek şartlarını inceleyin; zira bunlar zaman içinde değişebilir."
+        }
+      ]
+    },
+    {
+      "id": "collaboration",
+      "title": "Güvenlikten ödün vermeden iş birliği yapabilir misiniz?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Spark ve Mailbird paylaşılan taslaklar, paylaşılan gelen kutuları ve entegrasyonlar ile ekip çalışmasını hızlandırır. Bununla birlikte, derin iş birliği genellikle taslakların ve yorumların her cihazda herkes tarafından erişilebilir olması için sağlayıcının anahtarları yönetmesini gerektirir."
+        },
+        {
+          "type": "p",
+          "text": "Paylaşılan ortamlarda sunucu, arama ve senkronizasyonu mümkün kılmak için içeriğin şifresini genellikle çözer ve dizine ekler. Sağlayıcı dahil hiçbir üçüncü tarafın içeriği asla okumaması gerekiyorsa, bu yaygın iş birliği özellikleri kabul edilemez bir ödünleşme olabilir."
+        }
+      ]
+    },
+    {
+      "id": "free-cost",
+      "title": "Ücretsiz e-posta yazılımlarının gerçek maliyeti nedir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ücretsiz lisanslar genellikle ücretli planlara bir giriş noktasıdır. eM Client, en fazla iki hesapla tek bir cihazda ticari olmayan ücretsiz ev kullanımına izin verir; Mailbird'ün ücretsiz planı ise bir hesapla sınırlıdır. Güncel koşulları resmi sitelerden doğrulayın."
+        },
+        {
+          "type": "p",
+          "text": "Profesyoneller genellikle daha fazla hesaba ve cihaza ihtiyaç duyar; bu nedenle kullanıcı ve hesap başına toplam sahip olma maliyetini hesaplayın. MailCripty, başlangıçta bir ödeme kartı gerektiren 10 GB'lık 30 günlük ücretsiz bir deneme sunar: 20. günde bir hatırlatma iletilir, iptal etmediğiniz sürece ardından Pro başlar."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Windows 10 ve 11 için en iyi ücretsiz e-posta istemcisi hangisidir?",
+      "a": "Thunderbird güçlü bir ücretsiz seçenektir: açık kaynaklıdır, çoklu hesap desteğine sahiptir, yerleşik OpenPGP içerir ve aktif bir topluluk tarafından sürdürülmektedir."
+    },
+    {
+      "q": "Uçtan uca şifrelemeye sahip bir Windows e-posta istemcisi var mı?",
+      "a": "Evet. MailCripty, Proton Mail ve Tuta gibi şifreli servisler, dahili iletişimler için uçtan uca şifreleme sunan Windows uygulamaları sağlar. Standart IMAP hesapları için Thunderbird, manuel anahtar yönetimi ile OpenPGP desteği sunar."
+    },
+    {
+      "q": "Windows Live Mail için en iyi alternatif hangisidir?",
+      "a": "eM Client, klasik Live Mail arayüzüne yakındır ve eski iletileri ile kişileri içe aktarabilir; Thunderbird ise ücretsiz ve açık kaynaklı bir alternatiftir. Seçilen istemcinin düzenli güvenlik güncellemeleri aldığından emin olun."
+    },
+    {
+      "q": "Bir Windows bilgisayarda Apple Mail kullanabilir miyim?",
+      "a": "Hayır, Apple Mail yalnızca macOS ve iOS platformlarına özeldir. Windows'ta iCloud postalarını okumak için, Apple hesabınızda oluşturulan uygulamaya özel bir parola ile Outlook veya Thunderbird'ü IMAP üzerinden yapılandırın."
+    },
+    {
+      "q": "Bir Windows e-posta uygulamasında ticari faturaları nasıl güvenceye alabilirim?",
+      "a": "Gizliliği ve bütünlüğü korumak için uçtan uca şifreleme veya dijital imzalar kullanın ve takip piksellerini önlemek için uzak görselleri engelleyin. MailCripty, siz göndericiyi onaylayana kadar uzak görselleri engeller."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: güvenli Windows e-posta istemcinizi seçme",
+    "items": [
+      "Şifreleme ve şifre çözme işlemlerinin yerel olarak gerçekleştiğini ve Master Password bilgisinin cihazdan asla çıkmadığını doğrulayın.",
+      "Yapay zekâ özelliklerinin iletilerinizi harici sunucularda işleyip işlemediğini öğrenin.",
+      "Desteklenen kriptografik standartları ve bunların belgelerini kontrol edin.",
+      "Sağlayıcının profil çıkarma amacıyla iletileri veya ekleri tarayıp taramadığını inceleyin.",
+      "Ücretsiz lisansların gizlilikten verdiği ödünler de dahil olmak üzere toplam maliyeti hesaplayın."
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--nl",
+  "lang": "nl",
+  "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+  "author": "Luke Algers",
+  "title": "Drie pijlers van MailCripty-beveiliging: hybride encryptie, open code en dubbele handtekeningen",
+  "description": "Waarom RSA-OAEP + ML-KEM-768-encryptie, een open cryptografische module afgestemd op de app en dubbele handtekeningen voor desktop-updates verschillende onderdelen van hetzelfde platform beschermen.",
+  "date": "2027-01-31",
+  "dateLabel": "31 januari 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Hybride encryptie combineert RSA-OAEP en ML-KEM-768 om inhoudssleutels te beveiligen wanneer de ontvanger over een hybride sleutel beschikt.",
+    "De open cryptografische module wordt gegenereerd vanuit de eigen broncode van de app: transparantie moet verifieerbaar zijn.",
+    "Desktop-updates vereisen twee geldige Ed25519-handtekeningen van afzonderlijke rollen met verschillende sleutels die in de app zijn vastgezet.",
+    "Vertrouwelijkheid, verifieerbaarheid en authenticiteit pakken verschillende risico's aan; geen van deze vervangt de andere.",
+    "Gewone SMTP-e-mail, oudere inhoud en oudere desktopinstallaties kennen andere beperkingen."
+  ],
+  "sections": [
+    {
+      "id": "together",
+      "title": "Waarom heeft een communicatieplatform drie verschillende beschermingslagen nodig?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Een vertrouwelijk bericht mag alleen leesbaar zijn voor geautoriseerde personen. Gebruikers moeten ook de bescherming ervan kunnen inspecteren en voorkomen dat een nagemaakte update de applicatie die het bericht opent in gevaar brengt. De hybride encryptie, open cryptografische code en dubbele desktop-handtekeningen van MailCripty spelen in op deze complementaire behoeften."
+        },
+        {
+          "type": "p",
+          "text": "Beveiliging is niet één enkel algoritme of label. Het is een keten van inhoudsbescherming, sleutelbeheer, implementatiebeoordeling en betrouwbare softwaredistributie. Een zwakke schakel in één stap kan de waarde van de andere ondermijnen."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Bescherming",
+            "Vraag die het beantwoordt",
+            "Voordeel voor de gebruiker"
+          ],
+          "rows": [
+            [
+              "Hybride encryptie",
+              "Hoe worden inhoudssleutels beschermd?",
+              "Twee cryptografische mechanismen in plaats van één"
+            ],
+            [
+              "Afgestemde open-source module",
+              "Kunnen we de implementatie inspecteren?",
+              "Broncode beschikbaar voor inspectie en vergelijking"
+            ],
+            [
+              "Dubbele desktop-handtekeningen",
+              "Wie autoriseert de update?",
+              "Twee onafhankelijke cryptografische goedkeuringen"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "title": "Waarom is RSA-OAEP + ML-KEM-768 hybride encryptie belangrijk?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hybride encryptie combineert een klassiek mechanisme, RSA-OAEP, met ML-KEM-768, ontworpen om aanvallen met kwantumcomputers te weerstaan. Het doel is om de afhankelijkheid van één specifieke algoritme-familie te verkleinen, vooral voor communicatie die jarenlang vertrouwelijk moet blijven."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty versleutelt inhoud nog steeds met AES-256-GCM. De hybride laag beschermt de AES-sleutel: twee onafhankelijke geheimen, één geleverd via RSA-OAEP en één via ML-KEM, worden gecombineerd met HKDF-SHA-256 om de sleutel af te leiden die deze inpakt. Om een hybride envelop te openen zijn beide componenten vereist."
+        },
+        {
+          "type": "p",
+          "text": "Het schema is van toepassing op nieuwe versleutelde inhoud, inclusief berichten en chats, wanneer de sleutel van de ontvanger ML-KEM ondersteunt. Anders blijft het eerdere RSA-formaat beschikbaar. Gearchiveerde berichten worden niet automatisch hybride: achterwaartse compatibiliteit behoudt de toegang zonder oudere formaten als nieuw te presenteren."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Ondersteunt langdurige vertrouwelijkheid voor privéovereenkomsten en professionele informatie.",
+            "Voegt een post-kwantummechanisme toe naast klassieke bescherming, zonder de geauthenticeerde versleuteling van de inhoud te vervangen.",
+            "Houdt het Master Password en privémateriaal onder lokale bescherming; de Recovery Kit vereist een veilige bewaring."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Dit biedt geen absolute beveiliging of immuniteit tegen elke aanval. Bescherming hangt ook af van de implementatie, de sleutels en het apparaat. Gewone SMTP-e-mail die met andere providers wordt uitgewisseld, wordt niet end-to-end versleuteld enkel omdat het platform ML-KEM ondersteunt."
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Waarom moet een open-source module overeenkomen met de applicatie?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Het publiceren van een encryptievoorbeeld is niet voldoende als de applicatie andere code gebruikt. MailCripty stelt de cryptografische kern beschikbaar voor inspectie en genereert de open-source module rechtstreeks uit de bestanden van de app, met geautomatiseerde controles op overeenstemming."
+        },
+        {
+          "type": "p",
+          "text": "De reikwijdte omvat berichten, bijlagen en sleutelbeheer, hybride bescherming, chats en Argon2id-afleiding voor het Master Password. Technisch onderlegde lezers kunnen de broncode inspecteren en vergelijken in plaats van uitsluitend te vertrouwen op een commerciële beschrijving."
+        },
+        {
+          "type": "p",
+          "text": "Transparantie ondersteunt onafhankelijke analyse, technische discussie en het ontdekken van fouten. Het is geen certificering of bewijs dat er een audit door derden heeft plaatsgevonden, en het maakt niet het gehele platform open source. Overeenstemming van de broncode alleen toont niet aan dat elk gedistribueerd pakket reproduceerbaar is."
+        }
+      ]
+    },
+    {
+      "id": "signatures",
+      "title": "Hoe beschermen dubbele handtekeningen desktop-updates?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Softwaredistributie kan een toegangspunt voor aanvallen worden: iemand die er controle over heeft, kan proberen een vertrouwd programma te vervangen door een gewijzigd bestand. Controleren of een download zonder transmissiefouten is voltooid, is daarom niet voldoende."
+        },
+        {
+          "type": "p",
+          "text": "De verificatie van desktop-updates van MailCripty vereist een geldige Ed25519-handtekening voor de vrijgaverol en een andere voor de goedkeuringsrol. De sleutels moeten verschillend zijn en vertrouwde openbare sleutels zijn vastgezet in de app: de server kan niet eenvoudigweg nieuwe vertrouwde sleutels introduceren door ze mee te sturen."
+        },
+        {
+          "type": "p",
+          "text": "Het scheiden van autorisaties verkleint het risico dat gepaard gaat met de diefstal van een enkele sleutel. De goedkeuringssleutel is bedoeld voor offline bewaring; het organisatorische voordeel hangt af van het gescheiden houden van sleutels en procedures. Twee handtekeningen die met hetzelfde geheim zijn gemaakt, bieden niet dezelfde bescherming."
+        },
+        {
+          "type": "p",
+          "text": "Deze controle geldt voor desktopinstallaties die beide sleutels en de verificatielogica bevatten. Het werkt niet met terugwerkende kracht voor oudere clients, certificeert niet dat software vrij van fouten is en vervangt geen controles van het besturingssysteem of van app stores. Een downloadbaar installatiepakket moet niet worden verward met een update die door beide handtekeningen is goedgekeurd."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Welke voorzorgsmaatregelen blijven essentieel?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Deze beschermingsmaatregelen versterken het platform, maar nemen risico's op het apparaat of account niet weg. Malware kan tekst observeren terwijl u deze leest, en een blootgestelde Recovery Kit kan de toegang tot de inhoud in gevaar brengen. Adressen, tijdstempels en andere metadata worden niet automatisch verborgen door berichtversleuteling."
+        },
+        {
+          "type": "p",
+          "text": "Verantwoord gebruik van MailCripty betekent het onderscheiden van versleutelde communicatie van gewone SMTP, het veilig bewaren van het Master Password en herstelmateriaal, het up-to-date houden van de client en het raadplegen van technische informatie. Vertrouwelijkheid, transparantie en authenticiteit worden dan praktische criteria in plaats van slogans."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Versleutelt ML-KEM de berichttekst rechtstreeks?",
+      "a": "Nee. AES-256-GCM versleutelt de inhoud; ML-KEM-768 en RSA-OAEP dragen bij aan de bescherming van de AES-sleutel via HKDF-SHA-256-afleiding."
+    },
+    {
+      "q": "Is elke e-mail van MailCripty hybride?",
+      "a": "Nee. Hybride enveloppen vereisen een compatibele sleutel van de ontvanger. Oudere inhoud blijft leesbaar in het bestaande formaat, en gewone SMTP-e-mail wordt niet end-to-end versleuteld."
+    },
+    {
+      "q": "Maakt de open module het hele platform open source?",
+      "a": "Nee. Het omvat de hier beschreven cryptografische kern. Inspecteerbare broncode staat niet gelijk aan een certificering of een onafhankelijke audit."
+    },
+    {
+      "q": "Is één handtekening voldoende voor een desktop-update?",
+      "a": "Niet in clients die met beide rollen zijn geconfigureerd: een geldige vrijgavehandtekening en goedkeuringshandtekening van verschillende sleutels zijn vereist. Oudere clients krijgen deze controle niet met terugwerkende kracht."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: gebruik deze beschermingsmaatregelen verantwoord",
+    "items": [
+      "Maak onderscheid tussen interne versleutelde inhoud en gewone SMTP-e-mail.",
+      "Bewaar het Master Password en de Recovery Kit veilig.",
+      "Bekijk de reikwijdte van de open cryptografische module zonder deze te verwarren met een audit.",
+      "Gebruik een desktopclient die verificatie met dubbele handtekeningen bevat.",
+      "Bescherm het apparaat: encryptie neemt de dreiging van lokale malware niet weg."
+    ]
+  }
+}

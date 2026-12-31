@@ -1,0 +1,232 @@
+{
+  "slug": "choosing-secure-email-client-software-for-windows-in-2026--pt",
+  "lang": "pt",
+  "alternate": "choosing-secure-email-client-software-for-windows-in-2026",
+  "author": "Luke Algers",
+  "title": "Escolher um software de cliente de e-mail seguro para Windows em 2026",
+  "description": "Como escolher um cliente de e-mail seguro para Windows 10 e 11 em 2026: encriptação local, IA e privacidade, substitutos do Windows Live Mail, transparência com o GDPR, colaboração e o custo real das licenças gratuitas.",
+  "date": "2026-11-12",
+  "dateLabel": "12 de novembro de 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Dê preferência a clientes nativos para Windows em vez de simples web wrappers para acesso offline e integração com o sistema.",
+    "Escolha a encriptação zero-knowledge se processa faturas, documentos fiscais ou contratos.",
+    "Utilize recursos de IA para produtividade apenas após verificar onde as suas mensagens são processadas.",
+    "Escolha ferramentas de código aberto como o Thunderbird quando necessitar de controlo total sobre os módulos criptográficos."
+  ],
+  "sections": [
+    {
+      "id": "local-encryption",
+      "title": "Por que razão os dados fiscais sensíveis necessitam de encriptação local?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O IMAP e o SMTP padrão com TLS protegem as mensagens em trânsito, e não o seu conteúdo nos servidores do fornecedor. Assim que uma mensagem chega a uma caixa de entrada tradicional, o fornecedor pode normalmente indexá-la ou analisá-la. Para documentos com identificadores fiscais e financeiros, não confie apenas na segurança do lado do servidor."
+        },
+        {
+          "type": "p",
+          "text": "Um cliente com um módulo criptográfico local encripta o conteúdo no seu computador antes de este ser enviado e desencripta-o apenas no dispositivo autorizado. Se o fornecedor armazenar a sua palavra-passe ou chaves privadas de forma legível, mantém efetivamente uma cópia da chave dos seus dados."
+        },
+        {
+          "type": "p",
+          "text": "Mantenha a Master Password local e verifique se o software nunca a envia para o fornecedor. No MailCripty, as chaves de encriptação são derivadas no dispositivo (Argon2id, 64 MiB e 3 passagens) e as mensagens são protegidas com AES-256-GCM e RSA-OAEP; o serviço nunca tem conhecimento da sua Master Password. Para contas IMAP padrão, o OpenPGP ou o S/MIME através de um módulo local são alternativas."
+        }
+      ]
+    },
+    {
+      "id": "live-mail-replacements",
+      "title": "O que pode substituir o Windows Live Mail?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A Microsoft encerrou o suporte para o Windows Live Mail há anos. Um sucessor moderno deve oferecer uma caixa de entrada unificada sem a complexidade dos pacotes empresariais e deve receber atualizações de segurança regulares."
+        },
+        {
+          "type": "p",
+          "text": "Clientes como o Mailbird e o eM Client reúnem calendários, tarefas e integrações num único painel. No entanto, muitos destes substitutos não são zero-knowledge: o fornecedor pode manter acesso técnico a metadados ou índices para disponibilizar as suas funcionalidades. Decida se o requinte da interface ou a privacidade criptográfica é mais importante para os seus dados."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Cliente",
+            "Ideal para",
+            "Ponto mais forte",
+            "Principal compromisso"
+          ],
+          "rows": [
+            [
+              "Windows Live Mail",
+              "Utilizadores tradicionais",
+              "Interface familiar",
+              "Descontinuado, sem atualizações de segurança"
+            ],
+            [
+              "Mozilla Thunderbird",
+              "Defensores da privacidade",
+              "Código aberto, OpenPGP integrado",
+              "Configuração manual"
+            ],
+            [
+              "Microsoft Outlook",
+              "Ambientes corporativos",
+              "Integração com o Microsoft 365",
+              "Centrado na cloud, subscrição"
+            ],
+            [
+              "eM Client",
+              "Utilizadores avançados",
+              "PGP integrado",
+              "Versão gratuita limitada a 2 contas"
+            ],
+            [
+              "Mailbird",
+              "Painel unificado",
+              "Integrações de aplicações",
+              "Plano gratuito limitado a 1 conta"
+            ],
+            [
+              "Spark",
+              "Colaboração em equipa",
+              "Caixas de entrada partilhadas, IA",
+              "Processamento no servidor"
+            ],
+            [
+              "Apple Mail",
+              "Utilizadores de Mac",
+              "Sincronização fiável",
+              "Não disponível para Windows"
+            ],
+            [
+              "MailCripty",
+              "Dados profissionais sensíveis",
+              "Encriptação zero-knowledge do lado do cliente",
+              "As funcionalidades encriptadas funcionam no serviço MailCripty"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-privacy",
+      "title": "Como equilibrar a produtividade da IA com a privacidade?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ferramentas como o Shortwave e outros clientes com tecnologia de IA resumem conversas, redigem respostas e organizam mensagens. A poupança de tempo é real, mas a maioria destas funcionalidades exige que os servidores do fornecedor leiam o conteúdo de cada mensagem."
+        },
+        {
+          "type": "p",
+          "text": "O processamento de IA no servidor é incompatível com os princípios de zero-knowledge, onde apenas o utilizador detém as chaves. Se o seu trabalho envolve segredos comerciais ou informações protegidas por lei, uma caixa de entrada inteligente pode tornar-se um risco."
+        },
+        {
+          "type": "p",
+          "text": "Antes de subscrever um plano de IA, leia os termos para confirmar que os seus dados não são utilizados para treinar modelos gerais e consulte os detalhes atuais do plano na página do fornecedor, uma vez que mudam com frequência."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Como se comparam os principais clientes de e-mail para Windows?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O Thunderbird é gratuito e de código aberto, com OpenPGP integrado e gestão de pastas locais. A sua limitação reside na configuração: alcançar o nível máximo de segurança exige trabalho manual."
+        },
+        {
+          "type": "p",
+          "text": "O Spark destina-se a equipas colaborativas com caixas de entrada partilhadas e resumos de IA. O seu modelo de processamento baseado na cloud pode não cumprir os requisitos rigorosos de zero-knowledge para dados jurídicos ou médicos. Verifique os limites dos planos na página oficial de preços."
+        },
+        {
+          "type": "p",
+          "text": "O Microsoft Outlook é o padrão em ambientes Microsoft 365, com integração profunda de calendário e diretório. O novo Outlook é fortemente centrado na cloud, pelo que deve avaliar as definições de telemetria e residência de dados com o seu administrador."
+        },
+        {
+          "type": "p",
+          "text": "O Mailbird e o Postbox são adequados para utilizadores que gerem várias contas com uma pesquisa unificada rápida. Têm código fechado, pelo que o seu código não pode ser inspecionado de forma independente."
+        },
+        {
+          "type": "p",
+          "text": "O MailCripty disponibiliza um cliente desktop para Windows x64 (bem como para macOS e Linux) e uma versão web, com encriptação do lado do cliente. Os pacotes transferidos diretamente do site ainda não possuem um certificado de assinatura de código de editor, pelo que o Windows pode apresentar um aviso no primeiro arranque: confirme o checksum SHA-256 apresentado na página de transferência."
+        }
+      ]
+    },
+    {
+      "id": "gdpr-audit",
+      "title": "Como auditar um cliente quanto ao GDPR e à transparência criptográfica?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Procure evidências técnicas em vez de alegações de marketing: que algoritmos protegem os dados (por exemplo, AES-256-GCM e RSA-OAEP), se são utilizadas bibliotecas padrão e validadas e se a implementação está documentada."
+        },
+        {
+          "type": "p",
+          "text": "O GDPR exige proteção de dados desde a conceção (Artigo 25.º) e uma avaliação de risco adequada. A documentação verificável das camadas de segurança ajuda a sua organização a demonstrar como os dados são protegidos. Código publicado não equivale a uma auditoria independente: solicite os relatórios de auditoria em separado. O MailCripty documenta os seus parâmetros na página de segurança (mailcripty.com/sicurezza)."
+        },
+        {
+          "type": "p",
+          "text": "Reveja os relatórios de transparência, as certificações e os termos de suporte empresarial no site oficial do fornecedor, uma vez que estes mudam ao longo do tempo."
+        }
+      ]
+    },
+    {
+      "id": "collaboration",
+      "title": "É possível colaborar sem comprometer a segurança?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O Spark e o Mailbird aceleram o trabalho em equipa com rascunhos partilhados, caixas de entrada partilhadas e integrações. No entanto, uma colaboração aprofundada normalmente exige que o fornecedor faça a gestão das chaves para que os rascunhos e comentários fiquem disponíveis para todos em todos os dispositivos."
+        },
+        {
+          "type": "p",
+          "text": "Em ambientes partilhados, o servidor frequentemente desencripta e indexa o conteúdo para permitir a pesquisa e a sincronização. Se nenhum terceiro, incluindo o fornecedor, puder alguma vez ler o conteúdo, estas funcionalidades comuns de colaboração podem representar um compromisso inaceitável."
+        }
+      ]
+    },
+    {
+      "id": "free-cost",
+      "title": "Qual é o custo real do software de e-mail gratuito?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "As licenças gratuitas são frequentemente portas de entrada para planos pagos. O eM Client permite a utilização doméstica gratuita e não comercial num dispositivo com até duas contas; o plano gratuito do Mailbird está limitado a uma conta. Verifique os termos atuais nos sites oficiais."
+        },
+        {
+          "type": "p",
+          "text": "Os profissionais normalmente necessitam de mais contas e dispositivos, por isso calcule o custo total de propriedade por utilizador e conta. O MailCripty oferece um período de teste gratuito de 30 dias com 10 GB, sendo necessário um cartão de pagamento no início: recebe um lembrete no 20.º dia e, em seguida, o plano Pro tem início, a menos que cancele."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Qual é o melhor cliente de e-mail gratuito para Windows 10 e 11?",
+      "a": "O Thunderbird é uma excelente escolha gratuita: de código aberto, com suporte para várias contas e OpenPGP integrado, mantido por uma comunidade ativa."
+    },
+    {
+      "q": "Existe algum cliente de e-mail para Windows com encriptação ponto a ponto?",
+      "a": "Sim. Serviços encriptados como o MailCripty, o Proton Mail e o Tuta oferecem aplicações para Windows com encriptação ponto a ponto para comunicações internas. Para contas IMAP padrão, o Thunderbird suporta OpenPGP com gestão manual de chaves."
+    },
+    {
+      "q": "Qual é o melhor substituto para o Windows Live Mail?",
+      "a": "O eM Client aproxima-se da interface clássica do Live Mail e permite importar mensagens e contactos antigos; o Thunderbird é a alternativa gratuita e de código aberto. Verifique se o cliente escolhido recebe atualizações de segurança regulares."
+    },
+    {
+      "q": "Posso utilizar o Apple Mail num PC com Windows?",
+      "a": "Não, o Apple Mail é exclusivo do macOS e do iOS. Para consultar o iCloud no Windows, configure o Outlook ou o Thunderbird através de IMAP com uma palavra-passe específica da aplicação gerada na sua conta Apple."
+    },
+    {
+      "q": "Como posso proteger faturas comerciais numa aplicação de e-mail para Windows?",
+      "a": "Utilize encriptação ponto a ponto ou assinaturas digitais para proteger a confidencialidade e a integridade, e bloqueie imagens remotas para evitar píxeis de rastreio. O MailCripty bloqueia imagens remotas até que autorize o remetente."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificação: escolher o seu cliente de e-mail seguro para Windows",
+    "items": [
+      "Verifique se a encriptação e a desencriptação ocorrem localmente e se a Master Password nunca sai do dispositivo.",
+      "Descubra se as funcionalidades de IA processam as suas mensagens em servidores externos.",
+      "Consulte os padrões criptográficos suportados e a respetiva documentação.",
+      "Analise se o fornecedor examina mensagens ou anexos para definição de perfis.",
+      "Calcule o custo total, incluindo as concessões de privacidade das licenças gratuitas."
+    ]
+  }
+}

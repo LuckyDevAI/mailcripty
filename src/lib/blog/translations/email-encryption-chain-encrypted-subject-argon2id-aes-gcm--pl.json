@@ -1,0 +1,239 @@
+{
+  "slug": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm--pl",
+  "lang": "pl",
+  "alternate": "email-encryption-chain-encrypted-subject-argon2id-aes-gcm",
+  "author": "Luke Algers",
+  "title": "Łańcuch szyfrowania MailCripty: dlaczego i jak szyfrujemy również temat wiadomości Email",
+  "description": "Od Master Password po klucz prywatny, od AES-256-GCM po RSA-OAEP: jak MailCripty chroni temat oraz treść i gdzie kończy się szyfrowanie end-to-end.",
+  "date": "2027-01-16",
+  "dateLabel": "16 stycznia 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "W zaszyfrowanych wiadomościach wewnętrznych temat i treść są łączone w jeden ładunek i szyfrowane na urządzeniu przed wysłaniem.",
+    "AES-256-GCM chroni treść; 2048-bitowy RSA-OAEP chroni klucz AES przeznaczony dla odbiorcy.",
+    "Master Password odblokowuje skarbiec za pomocą Argon2id: nie jest to hasło logowania i nie jest wysyłane na serwer.",
+    "W przypadku odbiorcy zewnętrznego bezpieczny skarbiec wykorzystuje łącze i osobny kod OTP; temat i treść pozostają zaszyfrowane.",
+    "Zwykła poczta SMTP do lub od innych dostawców nie jest objęta E2EE: temat i niektóre metadane mogą pozostać czytelne."
+  ],
+  "sections": [
+    {
+      "id": "subject",
+      "title": "Dlaczego temat wiadomości Email również zasługuje na ochronę?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Temat wygląda na drobny szczegół, ale często już sam ujawnia treść: «podpisana umowa», «raport medyczny», «poufna oferta» czy «zmiana danych bankowych» mogą zdradzić relacje, intencje i prywatne działania. Ochrona samej treści pozostawiłaby wrażliwą część wiadomości odsłoniętą."
+        },
+        {
+          "type": "p",
+          "text": "W MailCripty odpowiedź zależy od ścieżki doręczenia. W zaszyfrowanych wiadomościach wewnętrznych temat nie jest przechowywany jako osobny, czytelny tekst: trafia do tego samego zaszyfrowanego ładunku co treść. W przypadku zwykłej poczty SMTP temat jest jednak nagłówkiem wiadomości i nie może być chroniony tak jak komunikacja E2EE między użytkownikami MailCripty."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Ścieżka",
+            "Temat",
+            "Treść",
+            "Co pozostaje widoczne"
+          ],
+          "rows": [
+            [
+              "Zaszyfrowana wiadomość wewnętrzna",
+              "Zaszyfrowany wraz z treścią",
+              "Zaszyfrowana na urządzeniu",
+              "Techniczne metadane niezbędne do doręczenia"
+            ],
+            [
+              "Bezpieczny skarbiec dla odbiorców zewnętrznych",
+              "Zaszyfrowany kluczem wyprowadzonym z OTP",
+              "Zaszyfrowana osobno tym samym kluczem",
+              "Łącze, data wygaśnięcia i niezbędne dane techniczne"
+            ],
+            [
+              "Zwykła wiadomość Email SMTP",
+              "Czytelny nagłówek",
+              "Brak E2EE",
+              "Nagłówki i treść zgodnie ze ścieżką wiadomości"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "title": "Jak działa łańcuch w przypadku zaszyfrowanych wiadomości wewnętrznych?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Gdy piszesz do innego użytkownika MailCripty, przeglądarka przygotowuje ładunek zawierający temat i treść. Szyfrowanie odbywa się, zanim ten ładunek opuści urządzenie: serwer otrzymuje zaszyfrowaną kopertę, a nie temat i treść, które mógłby odczytać."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Przeglądarka generuje losowy klucz AES dla wiadomości.",
+            "AES-256-GCM szyfruje ładunek za pomocą losowego 12-bajtowego wektora inicjalizacyjnego i weryfikuje również integralność danych.",
+            "Klucz AES jest pieczętowany 2048-bitowym kluczem publicznym RSA-OAEP odbiorcy przy użyciu SHA-256.",
+            "Odcisk palca klucza odbiorcy jest powiązany z uwierzytelnionymi danymi koperty: przeniesienie go do innego klucza nie pozwala na jej otwarcie.",
+            "Odbiorca używa swojego klucza prywatnego, aby odzyskać klucz AES oraz odszyfrować temat i treść na swoim urządzeniu."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "AES i RSA pełnią zatem różne zadania. AES jest wydajny w szyfrowaniu treści; RSA-OAEP dostarcza klucz symetryczny do odbiorcy bez ujawniania klucza prywatnego. Nie są one alternatywami: działają sekwencyjnie."
+        },
+        {
+          "type": "p",
+          "text": "Ochrona ta obejmuje treść wewnątrz koperty. Adresy, znaczniki czasu, rozmiary i inne dane niezbędne do działania usługi pocztowej nie stają się automatycznie tajemnicą: należy je traktować jako osobne metadane."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Jak przejść od Master Password do klucza prywatnego?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Master Password nie jest hasłem używanym do logowania. Hasło logowania chroni dostęp do konta; Master Password chroni materiał kryptograficzny, który otwiera skarbiec. Biometria i Passkey mogą ułatwić dostęp do aplikacji, ale nie zastępują Master Password."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty wyprowadza ochronę klucza za pomocą Argon2id, używając 64 MiB pamięci, 3 przebiegów i równoległości 1. Obliczenia odbywają się na urządzeniu, w miarę dostępności w wątku Web Worker. Argon2id sprawia, że zgadywanie hasła jest kosztowne, ponieważ każda próba wymaga czasu i pamięci."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Master Password nie jest wysyłane na serwer w celu weryfikacji.",
+            "Po odblokowaniu klucz prywatny używany przez przeglądarkę jest skonfigurowany jako nieeksportowalny: może deszyfrować, ale nie można go skopiować jako pliku.",
+            "Recovery Kit musi zostać wygenerowany i przechowywany offline: bez Master Password i sprawnej metody odzyskiwania zaszyfrowana treść może stać się niemożliwa do odzyskania."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Nieeksportowalny klucz zmniejsza ryzyko jego kradzieży, ale nie czyni zainfekowanego urządzenia bezpiecznym. Jeśli komputer lub telefon zostanie zainfekowany, złośliwe oprogramowanie może obserwować to, co czytasz lub wpisujesz, gdy skarbiec jest otwarty."
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": "Co się zmienia w przypadku odbiorcy, który nie korzysta z MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "W przypadku odbiorcy zewnętrznego nie ma automatycznie klucza publicznego MailCripty, za pomocą którego można by utworzyć wewnętrzną kopertę. Szyfrowane wysyłanie korzysta zatem z bezpiecznego skarbca: wiadomość jest chroniona łączem oraz kodem dostępu OTP, który należy przekazać osobnym kanałem."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Przeglądarka generuje token łącza, 8-znakowy kod OTP i losową sól.",
+            "Klucz jest wyprowadzany z OTP i soli przy użyciu PBKDF2-HMAC-SHA-256 z 250 000 iteracji.",
+            "Temat i treść są szyfrowane za pomocą AES-256-GCM przy użyciu tego klucza; serwer przechowuje zaszyfrowane dane oraz odciski palców potrzebne do weryfikacji.",
+            "Powiadomienie Email zawiera łącze i datę wygaśnięcia, a nie chroniony temat wiadomości."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Kod powinien zostać przekazany innym kanałem niż wiadomość Email zawierająca łącze. Osoba posiadająca wyłącznie łącze nie powinna mieć możliwości otwarcia treści; osoba posiadająca wyłącznie kod nie ma pełnej ścieżki dostępu. Bezpieczny skarbiec wygasa i nie jest tym samym, co konwersacja E2EE między dwoma kontami MailCripty."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Gdzie kończy się szyfrowanie end-to-end?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Zwykła wiadomość Email SMTP wysłana do innego dostawcy nie staje się zaszyfrowana end-to-end tylko dlatego, że MailCripty traktuje ją z ostrożnością. W zwykłej wysyłce zewnętrznej temat i treść są dostarczane jako tradycyjna wiadomość Email; dlatego aplikacja prosi o wyraźne potwierdzenie przed wysłaniem niezaszyfrowanej wiadomości."
+        },
+        {
+          "type": "p",
+          "text": "To samo dotyczy wiadomości zewnętrznej odebranej bez E2EE. Zabezpieczenia zastosowane podczas przechowywania mogą zmniejszyć późniejsze narażenie, ale nie wymazują drogi, którą wiadomość już przebyła, ani nie przekształcają wstecznie SMTP w szyfrowanie end-to-end."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Zabezpieczenie",
+            "Co zapewnia",
+            "Czego nie gwarantuje"
+          ],
+          "rows": [
+            [
+              "TLS",
+              "Chroni połączenie między dwoma punktami",
+              "Nie uniemożliwia dostawcy odczytania treści"
+            ],
+            [
+              "Szyfrowanie w spoczynku (at rest)",
+              "Chroni przechowywane dane",
+              "To nie jest E2EE, jeśli dostawca posiada klucze"
+            ],
+            [
+              "Wewnętrzne E2EE",
+              "Sprawia, że treść jest czytelna tylko przy użyciu kluczy użytkowników",
+              "Nie ukrywa automatycznie metadanych ani nie chroni przed zainfekowanymi urządzeniami"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Stwierdzenie «szyfrujemy również temat» jest zatem precyzyjne tylko wtedy, gdy określona jest ścieżka: w zaszyfrowanych wiadomościach wewnętrznych i bezpiecznym skarbcu – tak; w zwykłej poczcie SMTP – nie. To rozróżnienie jest elementem bezpieczeństwa, a nie tylko przypisem."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Jak oceniać łańcuch szyfrowania poza sloganami?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Zawsze pytaj, gdzie odbywa się każdy krok i jakie dane pozostają dostępne dla dostawcy. Lista algorytmów nie wystarczy: generowanie kluczy, przechowywanie, ochrona Master Password, odbiorca i rodzaj doręczenia – wszystko to ma znaczenie."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Architektura bezpieczeństwa MailCripty: parametry i granice E2EE"
+            },
+            {
+              "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+              "text": "Prywatność i szyfrowanie: porównanie Niemiec i Szwajcarii"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy MailCripty naprawdę szyfruje również temat?",
+      "a": "Tak. W zaszyfrowanych wiadomościach wewnętrznych temat jest dołączony do zaszyfrowanego ładunku wraz z treścią. W bezpiecznym skarbcu dla odbiorców zewnętrznych temat jest również szyfrowany kluczem wyprowadzonym z OTP. W zwykłych wiadomościach Email SMTP temat pozostaje jednak nagłówkiem nieobjętym E2EE."
+    },
+    {
+      "q": "Dlaczego MailCripty używa razem AES i RSA?",
+      "a": "AES-256-GCM wydajnie szyfruje treść i weryfikuje jej integralność; RSA-OAEP chroni klucz AES przeznaczony dla odbiorcy. Pierwszy chroni wiadomość, drugi chroni dostarczenie klucza."
+    },
+    {
+      "q": "Czy serwer może odczytać temat i treść wiadomości wewnętrznej?",
+      "a": "Nie, gdy wiadomość korzysta z przewidzianej koperty E2EE: serwer otrzymuje zaszyfrowane dane i nie posiada klucza prywatnego odbiorcy. Metadane, zwykła poczta zewnętrzna oraz bezpieczeństwo urządzenia muszą być nadal oceniane osobno."
+    },
+    {
+      "q": "Jaka jest różnica między Master Password a OTP?",
+      "a": "Master Password chroni skarbiec i klucze konta. OTP to oddzielny kod służący do otwarcia bezpiecznego skarbca udostępnionego odbiorcy zewnętrznemu; nie zastępuje on Master Password."
+    },
+    {
+      "q": "Jeśli zgubię Master Password, czy mogę odzyskać zaszyfrowane wiadomości Email?",
+      "a": "Nie poprzez kontakt ze wsparciem: usługa nie może go odzyskać. Możesz ponownie otworzyć skarbiec za pomocą Recovery Kit przechowywanego offline; bez Master Password i sprawnej metody odzyskiwania zaszyfrowana treść może pozostać niedostępna."
+    }
+  ],
+  "checklist": {
+    "title": "Lista kontrolna: sześć kroków weryfikacji łańcucha szyfrowania",
+    "items": [
+      "Sprawdź, czy temat i treść są szyfrowane razem, czy chroniona jest tylko treść.",
+      "Sprawdź, gdzie tworzony jest klucz AES i kto posiada klucz prywatny RSA.",
+      "Zapytaj o parametry i miejsce wyprowadzania klucza z Master Password.",
+      "Odróżniaj bezpieczny skarbiec OTP od zwykłej poczty SMTP.",
+      "Sprawdź, jakie metadane pozostają czytelne i jak długo.",
+      "Przechowuj Recovery Kit offline i chroń urządzenia używane do odczytywania poczty."
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "slug": "choosing-the-best-encrypted-email-provider-in-2026--pt",
+  "lang": "pt",
+  "alternate": "choosing-the-best-encrypted-email-provider-in-2026",
+  "author": "Luke Algers",
+  "title": "Escolher o melhor fornecedor de email encriptado em 2026",
+  "description": "Como escolher um fornecedor de email encriptado em 2026: arquitetura zero-knowledge, AES-256-GCM e RSA-OAEP, limites de armazenamento, custos reais, recuperação da Master Password e requisitos empresariais.",
+  "date": "2026-11-05",
+  "dateLabel": "5 de novembro de 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Priorize a arquitetura zero-knowledge para que apenas você detenha as chaves dos seus documentos confidenciais.",
+    "Verifique os padrões criptográficos, como AES-256-GCM e RSA-OAEP 2048, para cumprir a conformidade empresarial.",
+    "Prefira fornecedores com aplicações de desktop dedicadas para reduzir os riscos da criptografia exclusiva no navegador.",
+    "Avalie os limites de armazenamento e a disponibilidade de pseudónimos antes de depender de um plano gratuito para uso profissional."
+  ],
+  "sections": [
+    {
+      "id": "mailcripty",
+      "title": "MailCripty: segurança zero-knowledge verificável",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O TLS protege as mensagens em trânsito, mas ainda permite que o fornecedor leia e indexe a sua caixa de entrada em repouso. Um verdadeiro fornecedor de email encriptado utiliza encriptação de ponta a ponta: o conteúdo só pode ser lido pelo remetente e pelo destinatário, e o fornecedor não tem meios técnicos para o desencriptar, mesmo sob obrigação legal."
+        },
+        {
+          "type": "p",
+          "text": "O MailCripty aplica encriptação de ponta a ponta por predefinição, sem necessidade de configurar definições. O seu módulo criptográfico encripta emails e anexos no seu dispositivo antes de chegarem ao servidor, para que contratos, faturas e dados de faturação não possam ser lidos nem analisados pelo fornecedor."
+        },
+        {
+          "type": "p",
+          "text": "O funcionamento da encriptação está documentado publicamente na página de código do MailCripty, para que as equipas técnicas possam verificar o processo em vez de confiar em promessas de marketing. Antes de escolher um plano, verifique o armazenamento e o número de utilizadores de que necessita e confirme os preços atuais na página oficial de planos."
+        }
+      ]
+    },
+    {
+      "id": "shortlist",
+      "title": "A seleção de 2026 das melhores alternativas de email seguro",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O Proton oferece o ecossistema mais maduro de ferramentas integradas de privacidade, com calendário encriptado e armazenamento na nuvem. Capacidades superiores e as funcionalidades mais úteis estão reservadas aos planos pagos."
+        },
+        {
+          "type": "p",
+          "text": "O Tuta encripta o máximo de metadados possível, incluindo as linhas de assunto, com uma interface minimalista. Não suporta IMAP/SMTP padrão, pelo que não é adequado para utilizadores do Outlook ou Apple Mail."
+        },
+        {
+          "type": "p",
+          "text": "O Mailfence oferece interoperabilidade total com OpenPGP e assinaturas digitais, úteis quando os contactos utilizam software de encriptação diferente, mas a interface pode parecer técnica."
+        },
+        {
+          "type": "p",
+          "text": "O Mailbox.org, alojado na Alemanha, combina email seguro com ferramentas de escritório para pequenas equipas; concentra-se em planos pagos com armazenamento inicial limitado."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Fornecedor",
+            "Tipo de encriptação",
+            "Armazenamento gratuito",
+            "Ideal para"
+          ],
+          "rows": [
+            [
+              "Proton",
+              "PGP de ponta a ponta",
+              "Consulte o fornecedor para o limite atual",
+              "Uso profissional geral"
+            ],
+            [
+              "Tuta",
+              "AES/RSA de ponta a ponta",
+              "Consulte o fornecedor para o limite atual",
+              "Privacidade de metadados"
+            ],
+            [
+              "Mailfence",
+              "OpenPGP",
+              "Consulte o fornecedor para o limite atual",
+              "Interoperabilidade"
+            ],
+            [
+              "StartMail",
+              "PGP / pseudónimos",
+              "Apenas por subscrição (consulte o fornecedor)",
+              "Proteção de identidade"
+            ],
+            [
+              "Mailbox.org",
+              "PGP / escritório seguro",
+              "Apenas pago (consulte o fornecedor)",
+              "Produtividade de equipa"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Os planos e os limites mudam com frequência: confirme sempre os detalhes atuais no website de cada fornecedor."
+        }
+      ]
+    },
+    {
+      "id": "methodology",
+      "title": "A nossa classificação prioriza módulos criptográficos verificáveis",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Escolha um fornecedor que utilize AES-256-GCM para encriptação simétrica e RSA-OAEP 2048 para troca de chaves: padrões autenticados e resistentes a ataques de padding oracle que afetam implementações mais antigas."
+        },
+        {
+          "type": "p",
+          "text": "A arquitetura zero-knowledge é a base inegociável: o fornecedor não detém chaves-mestras e não pode desencriptar dados, nem mesmo após uma intimação judicial ou uma violação de servidores. Isso também significa que não pode redefinir a sua palavra-passe, pelo que a gestão das chaves passa a ser da sua responsabilidade."
+        },
+        {
+          "type": "p",
+          "text": "Aplicações de desktop nativas para Windows, macOS e Linux oferecem melhor proteção de memória e integração com o hardware de segurança local do que clientes exclusivamente para navegador. O MailCripty disponibiliza aplicações de desktop para os três sistemas."
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Os limites de armazenamento separam o uso pessoal do profissional",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Os planos gratuitos impõem frequentemente limites máximos que colidem com o trabalho profissional: o Proton começa com 500 MB (expansível até 1 GB), o Tuta oferece 1 GB e o Mailfence divide 500 MB para email e 500 MB para documentos. Um ano de dados fiscais ou faturas em PDF esgota estes limites rapidamente."
+        },
+        {
+          "type": "p",
+          "text": "Os planos pagos de entrada ajudam, mas ainda exigem monitorização: o Mailbox.org Light, por exemplo, inclui 2 GB. Para arquivos a longo prazo, escolha planos com margem ampla para nunca ter de apagar registos financeiros nem recusar emails recebidos."
+        },
+        {
+          "type": "p",
+          "text": "O MailCripty oferece um período de teste gratuito de 30 dias com 10 GB, passando depois para o Pro, salvo cancelamento; os planos Pro (15 GB) e Top (40 GB) foram concebidos para arquivos profissionais."
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "title": "O verdadeiro custo da privacidade além do plano gratuito",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Avalie o compromisso a longo prazo: o StartMail, por exemplo, custa 4,99 $ por mês com faturação anual com até 30 GB e oferece um teste de 7 dias para avaliar a compatibilidade antes de assumir o compromisso."
+        },
+        {
+          "type": "p",
+          "text": "Os pseudónimos protegem a sua identidade principal contra fugas de dados e rastreadores: o Atomic Mail oferece dez pseudónimos gratuitos. Calcule de quantos necessita para evitar custos ocultos à medida que o volume aumenta."
+        },
+        {
+          "type": "p",
+          "text": "Antes de migrar, verifique as políticas de reembolso e as ferramentas de exportação de dados: deve conseguir sair do serviço sem perder o seu histórico. O MailCripty explica o tratamento de dados na sua política de privacidade."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "A gestão da Master Password é o ponto único de falha",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Num serviço zero-knowledge, o fornecedor nunca vê a sua palavra-passe em texto simples e não armazena as chaves privadas: a Master Password é o único meio para desencriptação. Crie uma palavra-passe de alta entropia e guarde-a num gestor de palavras-passe ou num cofre físico."
+        },
+        {
+          "type": "p",
+          "text": "Os principais fornecedores transformam a Master Password numa chave através de uma função deliberadamente lenta, tornando dispendiosa cada tentativa de força bruta. O MailCripty utiliza Argon2id com 64 MiB de memória e 3 passagens, o que também torna as tentativas em placas gráficas extremamente dispendiosas."
+        },
+        {
+          "type": "p",
+          "text": "Privacidade total significa responsabilidade total: não existe a recuperação tradicional de \"palavra-passe esquecida\". Se perder a sua Master Password sem um Recovery Kit, os dados não poderão ser recuperados. O MailCripty permite gerar um Recovery Kit pessoal para guardar offline."
+        }
+      ]
+    },
+    {
+      "id": "enterprise",
+      "title": "Os requisitos empresariais exigem mais do que encriptação",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Organizações com mais de 100 utilizadores devem avaliar a conformidade com o GDPR, os acordos de processamento de dados e a documentação técnica da arquitetura criptográfica, idealmente verificada de forma independente, para que o acesso zero seja garantido por código e não apenas declarado numa política."
+        },
+        {
+          "type": "p",
+          "text": "Implementações de grande escala exigem integração inicial, suporte dedicado e administração de utilizadores e domínios. O plano MailCripty Enterprise inclui domínios corporativos e gestão de membros; confirme as funcionalidades e o número mínimo de utilizadores na página de planos."
+        },
+        {
+          "type": "p",
+          "text": "Para centenas de colaboradores, a faturação profissional é essencial: plataformas como a Paddle simplificam impostos e faturação internacional, e os planos empresariais incluem habitualmente garantias de disponibilidade (SLAs)."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Que fornecedores de email são encriptados?",
+      "a": "O MailCripty, o Proton, o Tuta, o Mailfence, o StartMail e o Mailbox.org oferecem encriptação de ponta a ponta. Com serviços zero-knowledge como o MailCripty, apenas o remetente e o destinatário detêm as chaves e o fornecedor não consegue ler o conteúdo."
+    },
+    {
+      "q": "Um destinatário pode ver um email encriptado no Outlook?",
+      "a": "Apenas se tiver a chave de desencriptação ou utilizar um padrão compatível, como S/MIME ou PGP. Caso contrário, recebe uma ligação segura para uma página web onde a mensagem é desencriptada."
+    },
+    {
+      "q": "O que é melhor do que o ProtonMail?",
+      "a": "Depende das suas necessidades. O MailCripty é uma alternativa sólida para profissionais que pretendem encriptação zero-knowledge por predefinição, aplicações de desktop, domínios corporativos e armazenamento até 50 GB, Made in UE."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificação: seleção do seu protocolo final de privacidade",
+    "items": [
+      "Audite os requisitos de armazenamento: calcule os dados a migrar para que o plano se mantenha rentável ao longo do tempo.",
+      "Verifique a transparência criptográfica: o fornecedor deve documentar publicamente o seu módulo zero-knowledge.",
+      "Avalie os protocolos de recuperação: certifique-se de que consegue gerir com segurança uma Master Password e um Recovery Kit.",
+      "Reveja os controlos administrativos: gestão multiutilizador e permissões para equipas e empresas.",
+      "Compare os custos a longo prazo: olhe para além do plano gratuito e veja como os preços aumentam com o seu volume."
+    ]
+  }
+}

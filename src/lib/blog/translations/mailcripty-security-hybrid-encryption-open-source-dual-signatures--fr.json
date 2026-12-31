@@ -1,0 +1,171 @@
+{
+  "slug": "mailcripty-security-hybrid-encryption-open-source-dual-signatures--fr",
+  "lang": "fr",
+  "alternate": "mailcripty-security-hybrid-encryption-open-source-dual-signatures",
+  "author": "Luke Algers",
+  "title": "Les trois piliers de la sécurité de MailCripty : chiffrement hybride, code ouvert et double signature",
+  "description": "Pourquoi le chiffrement RSA-OAEP + ML-KEM-768, un module cryptographique ouvert aligné avec l'application et la double signature pour les mises à jour de bureau protègent différentes parties d'une même plateforme.",
+  "date": "2027-01-31",
+  "dateLabel": "31 janvier 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Le chiffrement hybride associe RSA-OAEP et ML-KEM-768 pour protéger les clés de contenu lorsque le destinataire dispose d'une clé hybride.",
+    "Le module cryptographique ouvert est généré à partir des sources mêmes de l'application : la transparence doit être vérifiable.",
+    "Les mises à jour de bureau exigent deux signatures Ed25519 valides issues de rôles distincts avec des clés spécifiques épinglées dans l'application.",
+    "Confidentialité, vérifiabilité et authenticité répondent à des risques différents ; aucune ne remplace les autres.",
+    "Les e-mails SMTP ordinaires, les contenus plus anciens et les anciennes installations de bureau présentent des limites différentes."
+  ],
+  "sections": [
+    {
+      "id": "together",
+      "title": "Pourquoi une plateforme de communication a-t-elle besoin de trois protections différentes ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Un message confidentiel ne doit pouvoir être lu que par les personnes autorisées. Les utilisateurs doivent également pouvoir examiner sa protection et empêcher qu'une mise à jour contrefaite ne compromette l'application qui l'ouvre. Le chiffrement hybride, le code cryptographique ouvert et la double signature de bureau de MailCripty répondent à ces exigences complémentaires."
+        },
+        {
+          "type": "p",
+          "text": "La sécurité ne se résume pas à un algorithme unique ou à un label. C'est une chaîne continue qui englobe la protection du contenu, la gestion des clés, l'examen de l'implémentation et une distribution logicielle digne de confiance. Un maillon faible à une étape peut compromettre la valeur de toutes les autres."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Protection",
+            "Question à laquelle elle répond",
+            "Bénéfice pour l'utilisateur"
+          ],
+          "rows": [
+            [
+              "Chiffrement hybride",
+              "Comment les clés de contenu sont-elles protégées ?",
+              "Deux mécanismes cryptographiques plutôt qu'un seul"
+            ],
+            [
+              "Module open source aligné",
+              "Pouvons-nous inspecter l'implémentation ?",
+              "Sources disponibles pour examen et comparaison"
+            ],
+            [
+              "Double signature de bureau",
+              "Qui autorise la mise à jour ?",
+              "Deux approbations cryptographiques indépendantes"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "title": "Pourquoi le chiffrement hybride RSA-OAEP + ML-KEM-768 est-il important ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le chiffrement hybride associe un mécanisme classique, RSA-OAEP, à ML-KEM-768, conçu pour résister aux attaques impliquant des ordinateurs quantiques. L'objectif est de réduire la dépendance à une seule famille d'algorithmes, en particulier pour les communications devant rester confidentielles pendant des années."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty continue de chiffrer le contenu avec AES-256-GCM. La couche hybride protège la clé AES : deux secrets indépendants, l'un transmis via RSA-OAEP et l'autre via ML-KEM, sont combinés à l'aide de HKDF-SHA-256 pour dériver la clé qui l'encapsule. L'ouverture d'une enveloppe hybride nécessite ces deux composants."
+        },
+        {
+          "type": "p",
+          "text": "Ce schéma s'applique aux nouveaux contenus chiffrés, notamment les messages et les discussions instantanées, lorsque la clé du destinataire prend en charge ML-KEM. Dans le cas contraire, le format RSA antérieur reste disponible. Les messages archivés ne deviennent pas automatiquement hybrides : la rétrocompatibilité préserve l'accès sans présenter d'anciens formats comme de nouveaux."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Garantit une confidentialité pérenne pour les accords privés et les informations professionnelles.",
+            "Ajoute un mécanisme post-quantique aux côtés de la protection classique, sans remplacer le chiffrement authentifié du contenu.",
+            "Maintient le Master Password et les éléments privés sous protection locale ; le Recovery Kit nécessite une conservation sécurisée."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Il ne s'agit pas d'une sécurité absolue ni d'une immunité contre toutes les attaques. La protection dépend également de l'implémentation, des clés et de l'appareil. Les e-mails SMTP ordinaires échangés avec d'autres fournisseurs ne deviennent pas chiffrés de bout en bout simplement parce que la plateforme prend en charge ML-KEM."
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Pourquoi un module open source doit-il correspondre à l'application ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Publier un exemple de chiffrement ne suffit pas si l'application utilise un code différent. MailCripty met son cœur cryptographique à disposition pour examen et génère le module open source à partir des fichiers de l'application, avec des vérifications automatisées pour en garantir l'alignement."
+        },
+        {
+          "type": "p",
+          "text": "Le périmètre couvre les messages, les pièces jointes, la gestion des clés, la protection hybride, les discussions et la dérivation Argon2id pour le Master Password. Les lecteurs aux compétences techniques peuvent inspecter et comparer les sources plutôt que de se fier uniquement à une description commerciale."
+        },
+        {
+          "type": "p",
+          "text": "La transparence favorise l'analyse indépendante, les échanges techniques et la détection d'anomalies. Elle ne constitue pas une certification ni la preuve qu'un audit tiers a eu lieu, et elle ne rend pas l'ensemble de la plateforme open source. L'alignement des sources à lui seul ne démontre pas que chaque paquet distribué est reproductible."
+        }
+      ]
+    },
+    {
+      "id": "signatures",
+      "title": "Comment la double signature protège-t-elle les mises à jour de bureau ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La distribution de logiciels peut constituer un point d'entrée pour les attaques : une personne qui en prendrait le contrôle pourrait tenter de remplacer un programme de confiance par un fichier altéré. Vérifier qu'un téléchargement s'est achevé sans erreur de transmission ne suffit donc pas."
+        },
+        {
+          "type": "p",
+          "text": "La vérification des mises à jour de bureau de MailCripty requiert une signature Ed25519 valide pour le rôle de publication et une autre pour le rôle d'approbation. Les clés doivent être distinctes, et les clés publiques de confiance sont épinglées dans l'application : le serveur ne peut pas introduire de nouvelles clés de confiance simplement en les envoyant."
+        },
+        {
+          "type": "p",
+          "text": "La séparation des autorisations réduit le risque lié au vol d'une clé unique. La clé d'approbation est destinée à être conservée hors ligne ; le bénéfice organisationnel repose sur le maintien de clés et de procédures cloisonnées. Deux signatures créées avec le même secret n'offriraient pas la même protection."
+        },
+        {
+          "type": "p",
+          "text": "Cette vérification s'applique aux installations de bureau contenant les deux clés et la logique de vérification. Elle ne s'applique pas rétroactivement aux anciens clients, ne certifie pas l'absence de défauts dans le logiciel et ne remplace pas les signatures du système d'exploitation ni les contrôles des magasins d'applications. Un paquet téléchargeable ne doit pas être confondu avec une mise à jour approuvée par les deux signatures."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Quelles précautions restent indispensables ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ces protections renforcent la plateforme mais n'éliminent pas les risques liés à l'appareil ou au compte. Un logiciel malveillant peut observer le texte pendant votre lecture, et un Recovery Kit exposé peut menacer l'accès à vos contenus. Les adresses, les horodatages et les autres métadonnées ne sont pas automatiquement masqués par le chiffrement des messages."
+        },
+        {
+          "type": "p",
+          "text": "Utiliser MailCripty de manière responsable implique de distinguer les communications chiffrées du protocole SMTP ordinaire, de protéger le Master Password et les éléments de récupération, de maintenir le client à jour et de consulter les informations techniques. La confidentialité, la transparence et l'authenticité deviennent alors des critères concrets plutôt que de simples slogans."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ML-KEM chiffre-t-il directement le texte du message ?",
+      "a": "Non. AES-256-GCM chiffre le contenu ; ML-KEM-768 et RSA-OAEP contribuent à protéger la clé AES via la dérivation HKDF-SHA-256."
+    },
+    {
+      "q": "Tous les e-mails MailCripty sont-ils hybrides ?",
+      "a": "Non. Les enveloppes hybrides nécessitent une clé de destinataire compatible. Les contenus plus anciens restent lisibles dans leur format existant, et les e-mails SMTP ordinaires ne deviennent pas chiffrés de bout en bout."
+    },
+    {
+      "q": "Le module ouvert rend-il l'ensemble de la plateforme open source ?",
+      "a": "Non. Il couvre le cœur cryptographique décrit ici. Des sources inspectables ne constituent ni une certification ni un audit indépendant."
+    },
+    {
+      "q": "Une seule signature suffit-elle pour une mise à jour de bureau ?",
+      "a": "Pas sur les clients configurés avec les deux rôles : une signature de publication valide et une signature d'approbation provenant de clés distinctes sont requises. Les anciens clients n'acquièrent pas cette vérification de manière rétroactive."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist : utiliser ces protections de manière responsable",
+    "items": [
+      "Distinguer les contenus internes chiffrés des e-mails SMTP ordinaires.",
+      "Conserver le Master Password et le Recovery Kit en lieu sûr.",
+      "Examiner le périmètre du module cryptographique ouvert sans le confondre avec un audit.",
+      "Utiliser un client de bureau intégrant la vérification par double signature.",
+      "Protéger l'appareil : le chiffrement n'élimine pas la menace des logiciels malveillants locaux."
+    ]
+  }
+}

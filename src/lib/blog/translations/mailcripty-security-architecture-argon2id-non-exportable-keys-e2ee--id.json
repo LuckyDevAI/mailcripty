@@ -1,0 +1,266 @@
+{
+  "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee--id",
+  "lang": "id",
+  "alternate": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+  "author": "Luke Algers",
+  "title": "Arsitektur keamanan MailCripty: penjelasan Argon2id, kunci yang tidak dapat diekspor, dan enkripsi ujung-ke-ujung",
+  "description": "Bagaimana MailCripty melindungi Master Password dengan Argon2id, menjaga kunci privat tidak dapat diekspor di peramban, mengikat setiap pesan ke kunci penerima, dan memblokir piksel pelacak. Dilengkapi parameter yang dideklarasikan dan batasan yang dinyatakan secara terbuka.",
+  "date": "2026-12-18",
+  "dateLabel": "18 Desember 2026",
+  "readMinutes": 10,
+  "takeaways": [
+    "Master Password dilindungi dengan Argon2id: memori 64 MiB, 3 putaran, paralelisme 1, dihitung langsung di perangkat Anda.",
+    "Setelah dibuka kuncinya, kunci privat tetap berada di peramban sebagai kunci yang tidak dapat diekspor: kunci ini dapat digunakan untuk mendekripsi, tetapi tidak dapat disalin.",
+    "Setiap pesan internal baru terikat pada sidik jari kunci penerima: amplop yang dipindahkan ke kunci lain tidak akan terbuka.",
+    "Gambar eksternal diblokir untuk setiap pengirim baru, sehingga piksel pelacak tidak dapat memastikan bahwa Anda telah membuka Email.",
+    "Surat biasa ke dan dari penyedia lain tidak dienkripsi secara ujung-ke-ujung, dan beberapa metadata tetap dapat dibaca: kami menyatakannya secara terbuka."
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Bagaimana MailCripty melindungi pesan, secara singkat?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Antara pengguna MailCripty, sebuah pesan dienkripsi di peramban pengirim dan hanya terbuka di peramban penerima. Teks dienkripsi dengan AES-256-GCM menggunakan kunci acak yang berbeda untuk setiap pesan; kunci tersebut kemudian disegel dengan kunci publik RSA-OAEP 2048-bit milik penerima. Hanya hasil terenkripsi yang mencapai server."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Elemen",
+            "Apa yang kami gunakan",
+            "Di mana proses berlangsung"
+          ],
+          "rows": [
+            [
+              "Teks internal dan lampiran",
+              "AES-256-GCM, kunci acak per pesan, vektor inisialisasi 12-byte",
+              "Di perangkat"
+            ],
+            [
+              "Pertukaran kunci",
+              "RSA-OAEP 2048-bit dengan SHA-256",
+              "Di perangkat"
+            ],
+            [
+              "Perlindungan kunci privat",
+              "Argon2id (64 MiB, 3 putaran, paralelisme 1) + AES-256-GCM",
+              "Di perangkat, dalam proses terpisah"
+            ],
+            [
+              "Identitas kunci",
+              "Sidik jari SHA-256 dari kunci publik (RFC 7638)",
+              "Di perangkat"
+            ],
+            [
+              "Email HTML eksternal",
+              "Pembersihan kode, bingkai terisolasi, pemblokiran gambar",
+              "Di perangkat"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Setiap operasi menggunakan Web Crypto API peramban, yaitu fungsi kriptografi yang disediakan oleh peramban itu sendiri, bukan kode kriptografi yang ditulis oleh kami."
+        }
+      ]
+    },
+    {
+      "id": "argon2id",
+      "title": "Mengapa Master Password dilindungi dengan Argon2id alih-alih PBKDF2?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Karena Argon2id membuat setiap upaya menebak kata sandi menjadi mahal dalam hal waktu maupun memori. PBKDF2 hanya membutuhkan komputasi, dan penyerang dapat melipatgandakan upaya menggunakan kartu grafis atau chip khusus. Argon2id memaksa memori 64 MiB untuk digunakan pada setiap upaya tunggal, sehingga menjalankan banyak upaya secara paralel menjadi jauh lebih mahal."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Parameter yang dideklarasikan: memori 64 MiB, 3 putaran, paralelisme 1, kunci turunan 32-byte, garam acak 16-byte untuk setiap kotak surat.",
+            "Komputasi berjalan di Web Worker, proses yang terpisah dari halaman: antarmuka tetap responsif dan Worker langsung ditutup setelah selesai.",
+            "Parameter disimpan bersama data terenkripsi dan terikat padanya: jika seseorang menurunkannya untuk mempermudah serangan, proses pembukaan kunci akan gagal.",
+            "Nilai di bawah batas minimum yang direkomendasikan oleh OWASP (19 MiB) atau di luar rentang akan ditolak sebelum proses dimulai."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Kotak surat yang dibuat sebelum pembaruan ini dilindungi dengan PBKDF2-HMAC-SHA-256. Anda tidak perlu melakukan apa pun: pada pembukaan kunci pertama yang berhasil, kunci akan disegel kembali dengan Argon2id, dan format lama hanya diganti setelah memastikan format baru terbuka dengan benar."
+        },
+        {
+          "type": "p",
+          "text": "Dalam pengujian kami di komputer, pembukaan kunci membutuhkan waktu kurang dari satu detik. Pada ponsel pintar yang lebih lambat, proses ini dapat memakan waktu beberapa detik: itu adalah konsekuensi yang memang dirancang demi perlindungan yang paling ampuh memperlambat penyerang."
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Apa arti kunci privat yang tidak dapat diekspor?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Artinya, setelah dibuka kuncinya, peramban memegang kunci privat dan mengizinkannya digunakan untuk mendekripsi, tetapi tidak membiarkan siapa pun membaca byte datanya. Bahkan kode halaman itu sendiri tidak dapat menyalinnya ke tempat lain."
+        },
+        {
+          "type": "p",
+          "text": "Hal ini membatasi kerusakan yang dapat ditimbulkan oleh skrip berbahaya: skrip tersebut tidak dapat membawa kunci pergi dan mendekripsi seluruh arsip sesuka hati. Ini adalah pengurangan risiko, bukan kekebalan total: selama kotak surat tidak terkunci, kode berbahaya yang berjalan di halaman masih dapat meminta peramban untuk mendekripsi. Oleh karena itu, kotak surat mengunci dirinya sendiri secara otomatis setelah beberapa jam dan meminta Master Password kembali."
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "title": "Bagaimana sebuah pesan diikat ke kunci penerima?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Setiap pesan internal baru membawa sidik jari kunci publik tujuannya, dan sidik jari tersebut dimasukkan ke dalam data terautentikasi AES-GCM. Secara praktis, enkripsi itu sendiri «mengetahui» untuk kunci mana ia dibuat: jika amplop dipindahkan, disalin ke kunci lain, atau sidik jarinya diubah, dekripsi akan gagal alih-alih menampilkan konten yang salah."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Sidik jari merupakan SHA-256 dari kunci publik dalam bentuk kanonikal (RFC 7638), sepanjang 64 karakter heksadesimal.",
+            "Basis data menolak sidik jari yang salah format dan, setelah pesan terkirim, mencegah perubahan pada konten terenkripsi serta sidik jarinya.",
+            "Pesan yang sudah disimpan dalam format sebelumnya tetap dapat dibaca: tidak ada yang perlu ditulis ulang secara manual."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Bagaimana piksel pelacak dan konten berbahaya diblokir di Email?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Untuk setiap pengirim baru, gambar eksternal tidak diunduh. Piksel pelacak adalah gambar tak terlihat yang, saat dimuat, memberi tahu pengirim bahwa Anda telah membuka Email, kapan waktunya, dan dari alamat jaringan mana: jika gambar tersebut tidak pernah diunduh, tidak ada informasi yang terkirim."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Di atas teks terdapat dua tombol alih dalam satu baris: «Unduh gambar» dan «Teks biasa / HTML».",
+            "Jika Anda mengaktifkan gambar untuk seorang pengirim, pilihan tersebut disimpan di akun Anda dan berlaku untuk Email berikutnya dari pengirim tersebut; Anda dapat mencabutnya kapan saja.",
+            "Pilihan tersebut hanya berlaku untuk alamat persis pengirim, tidak pernah untuk seluruh domain.",
+            "Kode HTML dibersihkan dan ditampilkan dalam bingkai yang terisolasi dari bagian aplikasi lainnya: tanpa skrip, tanpa formulir, tanpa lembar gaya atau font eksternal."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Penerjemahan lokal Email mengikuti aturan yang sama: hanya mengganti teks dan menampilkan hasilnya dalam bingkai terisolasi yang sama."
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Apa yang melindungi akun, selain enkripsi?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Kata sandi masuk dan Master Password terpisah: yang pertama memungkinkan Anda masuk, yang kedua membuka kotak surat dan tidak pernah meninggalkan perangkat.",
+            "Verifikasi dua langkah, jika diaktifkan, juga melindungi data dan operasi, bukan hanya layar masuk.",
+            "Biometrik dan passkey mempercepat akses ke aplikasi, tetapi tidak menggantikan Master Password.",
+            "Lokasi pusat data: Uni Eropa secara default. Memilih Global memerlukan Master Password dan konfirmasi eksplisit kedua. Saat ini opsi tersebut berupa preferensi: tidak memindahkan data.",
+            "Recovery Kit adalah satu-satunya cara untuk membuka kembali kotak surat jika Anda lupa Master Password."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Apa yang tidak dilindungi oleh enkripsi ujung-ke-ujung?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Layanan yang mencantumkan «ujung-ke-ujung» juga harus menyatakan di mana perlindungan tersebut berakhir. Ini adalah batasan nyata saat ini."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspek",
+            "Situasi"
+          ],
+          "rows": [
+            [
+              "Surat biasa ke dan dari penyedia lain",
+              "Tidak dienkripsi secara ujung-ke-ujung: surat terkirim seperti Email pada umumnya. Aplikasi menandainya sebagai «Tidak dienkripsi»."
+            ],
+            [
+              "Penerima eksternal",
+              "Untuk konten rahasia, gunakan pengiriman terenkripsi dengan tautan terlindungi dan kedaluwarsa; pengiriman tanpa enkripsi selalu meminta konfirmasi."
+            ],
+            [
+              "Metadata",
+              "Pengirim, penerima, tanggal, dan ukuran diperlukan untuk mengirimkan surat dan tidak dienkripsi secara ujung-ke-ujung."
+            ],
+            [
+              "Kode aplikasi web",
+              "Tiba dari server pada setiap kunjungan: perlindungan mengasumsikan server tetap aman. Ini adalah batasan dari semua kriptografi dalam peramban."
+            ],
+            [
+              "Perangkat yang disusupi",
+              "Perangkat lunak berbahaya di komputer dapat melihat apa yang Anda lihat dan ketik: tidak ada enkripsi yang dapat mencegah hal tersebut."
+            ],
+            [
+              "Kriptografi pasca-kuantum",
+              "Diterapkan untuk pertukaran kunci: dalam pesan baru dan obrolan antar akun yang telah diperbarui, RSA dipasangkan dengan ML-KEM-768. Tanda tangan digital belum pasca-kuantum."
+            ],
+            [
+              "Audit independen",
+              "Kami belum memublikasikannya. Kode kriptografi dapat dibaca di halaman Kode."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "Apa arti zero-knowledge dalam praktiknya?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Artinya, kami tidak memiliki apa yang diperlukan untuk membaca surat terenkripsi Anda. Master Password tidak pernah dikirim, kunci privat mencapai server hanya dalam keadaan sudah terenkripsi, dan tidak ada pintu belakang untuk memulihkannya."
+        },
+        {
+          "type": "p",
+          "text": "Konsekuensinya harus dinyatakan dengan jelas: jika Anda kehilangan Master Password dan Recovery Kit, Email terenkripsi tidak dapat dipulihkan lagi, bahkan oleh kami. Menyimpan Kit secara luring di tempat yang aman adalah bagian dari keamanan yang sama pentingnya dengan enkripsi itu sendiri."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa itu Argon2id?",
+      "a": "Ini adalah fungsi yang mengubah kata sandi menjadi kunci enkripsi dengan sengaja menghabiskan waktu dan memori. Fungsi ini memenangkan Password Hashing Competition pada tahun 2015 dan distandarisasi dalam RFC 9106. MailCripty menggunakannya dengan memori 64 MiB dan 3 putaran."
+    },
+    {
+      "q": "Apakah saya harus melakukan sesuatu untuk beralih ke Argon2id?",
+      "a": "Tidak. Kotak surat baru langsung menggunakan Argon2id; kotak surat yang sudah ada akan ditingkatkan secara otomatis pada pembukaan kunci pertama yang berhasil menggunakan Master Password."
+    },
+    {
+      "q": "Bisakah MailCripty membaca Email saya?",
+      "a": "Tidak untuk Email yang dienkripsi secara ujung-ke-ujung antar pengguna MailCripty: server hanya menyimpan teks sandi dan kunci untuk membukanya tetap berada di perangkat Anda. Namun, surat biasa yang dipertukarkan dengan penyedia lain tidak dienkripsi secara ujung-ke-ujung."
+    },
+    {
+      "q": "Jika saya lupa Master Password, bisakah saya memulihkannya?",
+      "a": "Tidak. Anda hanya dapat membuka kembali kotak surat dengan Recovery Kit, yang harus diunduh dan disimpan secara luring. Tanpa Master Password dan Kit tersebut, pesan terenkripsi akan tetap tidak dapat dibaca oleh siapa pun."
+    },
+    {
+      "q": "Mengapa saya tidak dapat melihat gambar dalam Email?",
+      "a": "Karena gambar eksternal diblokir untuk setiap pengirim baru demi menghindari piksel pelacak. Tombol alih «Unduh gambar» akan menampilkannya, dan pilihan tersebut tetap tersimpan untuk pengirim tersebut."
+    },
+    {
+      "q": "Apakah kunci yang tidak dapat diekspor melindungi saya dari virus di komputer?",
+      "a": "Tidak. Ini mencegah skrip menyalin kunci, tetapi perangkat yang disusupi tetap menjadi risiko: selalu perbarui sistem dan peramban Anda, serta kunci kotak surat saat Anda tidak menggunakannya."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa: 7 pertanyaan untuk diajukan kepada penyedia Email «aman»",
+    "items": [
+      "Fungsi apa yang melindungi kata sandi yang membuka data, dan dengan parameter deklarasi apa?",
+      "Bisakah kunci privat disalin keluar dari peramban atau aplikasi?",
+      "Apa saja yang tetap dapat dibaca di server: subjek, penerima, tanggal?",
+      "Apa yang terjadi saat saya menulis surat kepada seseorang di penyedia lain?",
+      "Apakah gambar eksternal diblokir sampai saya mengizinkannya?",
+      "Bisakah penyedia memulihkan kata sandi saya? Jika bisa, mereka juga dapat membaca data saya.",
+      "Apakah kode kriptografi tersedia untuk dibaca, dan apakah ada saluran untuk melaporkan kerentanan?"
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--fr",
+  "lang": "fr",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "MailCripty en Allemagne : passerelle de messagerie entrante et pièces jointes chiffrées à Nuremberg",
+  "description": "Notre nouvelle passerelle MX de test et le stockage des nouvelles pièces jointes chiffrées sont situés à Nuremberg. Ce qui change, ce qui transite encore par Cloudflare et pourquoi la distribution sortante reste un service distinct.",
+  "date": "2026-12-23",
+  "dateLabel": "23 décembre 2026",
+  "readMinutes": 6,
+  "takeaways": [
+    "mx1.mailcripty.com est opérationnel à Nuremberg : la réception a été testée sur le sous-domaine mxtest, mais n'est pas encore migrée pour l'ensemble du domaine principal.",
+    "Les nouvelles pièces jointes chiffrées sont stockées dans le compartiment privé de MailCripty à Nuremberg ; les fichiers antérieurs restent sur leur chemin de stockage hérité.",
+    "Au 23 décembre 2026, les enregistrements MX de mailcripty.com pointent toujours vers Cloudflare Email Routing : nous n'annonçons pas une migration achevée.",
+    "L'envoi de courriels vers des fournisseurs externes utilise toujours l'API de messagerie gérée de Lovable, distincte de la passerelle entrante Hetzner.",
+    "TLS, le chiffrement des pièces jointes et le chiffrement de bout en bout offrent des protections différentes : le courrier SMTP ordinaire reste non chiffré de bout en bout."
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "Qu'est-ce qui fonctionne en Allemagne aujourd'hui ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le 23 décembre 2026, MailCripty ajoute deux composants concrets à son infrastructure : une passerelle de messagerie entrante indépendante sur Hetzner Cloud et un stockage pour les nouvelles pièces jointes chiffrées sur Hetzner Object Storage. Tous deux sont situés à Nuremberg. Il ne s'agit pas d'une migration de chaque serveur de MailCripty, ni du lancement d'un serveur SMTP sortant."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Composant",
+            "État au 23 décembre",
+            "Portée du changement"
+          ],
+          "rows": [
+            [
+              "Passerelle mx1.mailcripty.com",
+              "Installée ; distribution réelle réussie sur le domaine mxtest",
+              "Réception de test, pas de distribution sortante"
+            ],
+            [
+              "Nouvelles pièces jointes chiffrées",
+              "Compartiment privé mailcripty-vault à Nuremberg",
+              "Nouveaux téléversements ; aucune migration des fichiers hérités"
+            ],
+            [
+              "Enregistrements MX pour mailcripty.com",
+              "Toujours Cloudflare Email Routing",
+              "La migration vers la passerelle indépendante reste à finaliser"
+            ],
+            [
+              "Courrier électronique sortant",
+              "API de messagerie gérée de Lovable",
+              "Non déplacé vers le VPS Hetzner"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Un test en conditions réelles a confirmé la réception via TLS, l'acceptation par l'API de MailCripty avec une réponse 200 et une confirmation SMTP 250 au serveur expéditeur. Le stockage a été testé en téléversant, lisant et supprimant un objet de test chiffré. Ces vérifications établissent les circuits éprouvés : elles ne remplacent pas un audit indépendant ni la vérification de chaque cas d'usage."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "Comment fonctionne la passerelle entrante ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le serveur expéditeur se connecte à mx1.mailcripty.com. La passerelle reçoit le message MIME, effectue les contrôles d'authentification SPF, DKIM et DMARC, puis le transmet via HTTPS à l'API entrante de MailCripty. La vérification DMARC peut rejeter un message selon la politique du domaine expéditeur ; ce n'est pas une garantie absolue contre le pourriel ou l'hameçonnage."
+        },
+        {
+          "type": "p",
+          "text": "La passerelle ne confirme la distribution qu'après que l'API a signalé un succès. Si l'API est injoignable, elle renvoie une erreur temporaire, permettant au serveur expéditeur de réessayer. Elle ne conserve aucune file d'attente de messages sur disque. Cela réduit la persistance locale du contenu, mais ne supprime pas le fait que les courriels externes ordinaires sont traités en texte clair pendant la réception."
+        },
+        {
+          "type": "p",
+          "text": "Le nœud installé est la première passerelle, et non une paire de serveurs redondants. Un second nœud MX, des vérifications de chemins de secours et la modification des enregistrements MX principaux sont des étapes distinctes à réaliser avant de déclarer la migration terminée."
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "Que protège le nouveau stockage de pièces jointes ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pour les pièces jointes internes, le chiffrement AES-256-GCM a lieu sur l'appareil avant le téléversement. Le serveur stocke l'objet chiffré dans le compartiment privé de Nuremberg ; les identifiants S3 restent sur le serveur et ne sont pas transmis au navigateur. La lecture passe par les contrôles d'accès de MailCripty : connaître le nom d'un compartiment ou la référence d'un fichier n'autorise pas un téléchargement."
+        },
+        {
+          "type": "p",
+          "text": "Les pièces jointes reçues d'un expéditeur SMTP externe suivent un chemin différent : leur contenu atteint le système de réception et y est chiffré avec la clé publique du destinataire avant d'être stocké. Il s'agit d'une protection après réception, et non d'un chiffrement de bout en bout depuis l'appareil de l'expéditeur."
+        },
+        {
+          "type": "p",
+          "text": "Les pièces jointes plus anciennes ne sont pas déplacées automatiquement et restent lisibles depuis leur emplacement de stockage précédent. De plus, la suppression définitive d'un message ne doit pas être confondue avec le nettoyage automatique de chaque objet S3 : ce cycle de vie de nettoyage nécessite encore des travaux dédiés. Nous ne promettons pas la suppression immédiate de chaque fichier stocké."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "TLS et le chiffrement de bout en bout protègent-ils la même chose ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Non. TLS protège une connexion de transport lorsqu'elle est négociée ; il ne rend pas un message illisible pour les serveurs qui le reçoivent. Dans les échanges internes de MailCripty, le contenu est au contraire chiffré sur l'appareil de l'expéditeur et déchiffré sur celui du destinataire. L'implantation de la passerelle en Allemagne ne modifie pas ces frontières cryptographiques."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Le courrier entrant SMTP ordinaire reste étiqueté comme non chiffré de bout en bout. Son objet et son corps en texte brut sont stockés en clair sur ce chemin ; le code HTML d'origine, lorsqu'il peut être préservé, ainsi que les pièces jointes bénéficient d'une protection distincte.",
+            "Les adresses nécessaires au routage, les horodatages et certaines données techniques restent visibles pour les systèmes concernés. Changer de centre de données n'élimine pas en soi les métadonnées de protocole.",
+            "Le courrier sortant ne transite pas par le nouveau MX : il utilise toujours le service de distribution géré. Nous n'attribuons pas une localisation allemande non vérifiée à ce service.",
+            "Une passerelle et un compartiment de stockage en Allemagne ne prouvent pas que le site web, l'authentification et chaque prestataire fonctionnent exclusivement dans l'UE. Y implanter deux composants ne constitue pas une certification GDPR de l'ensemble de la plateforme."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Comment vérifier le routage sans se fier à un slogan ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La vérification doit distinguer le domaine principal du domaine de test. Au 23 décembre 2026, la requête MX pour mxtest.mailcripty.com renvoie mx1.mailcripty.com avec une priorité de 10 ; la requête pour mailcripty.com renvoie toujours les nœuds route1, route2 et route3 de Cloudflare. L'enregistrement A pour mx1 et l'enregistrement PTR de l'adresse IP permettent de vérifier la correspondance de nommage de la passerelle."
+        },
+        {
+          "type": "p",
+          "text": "Les en-têtes Received et Authentication-Results d'un message peuvent aider à reconstituer son parcours et les contrôles effectués par le serveur qui les a ajoutés. Tous les en-têtes ne sont pas dignes de confiance : ceux fournis par l'expéditeur peuvent être falsifiés. La vérification TLS nécessite également de contrôler le certificat et le nom du nœud ; les enregistrements MX seuls n'établissent ni le chiffrement de bout en bout ni l'emplacement physique de chaque système impliqué."
+        },
+        {
+          "type": "p",
+          "text": "Cette mise à jour complète l'architecture décrite le 18 décembre : Argon2id pour le Master Password, clés privées non exportables après déverrouillage et messages internes liés à la clé du destinataire. Ce sont des protections complémentaires, non une raison d'omettre les limites du courrier électronique externe."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Architecture de sécurité : paramètres déclarés et limites du chiffrement de bout en bout"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "Confidentialité des courriels : métadonnées et juridiction"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "Sécurité de l'information en entreprise"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tous les e-mails de MailCripty arrivent-ils déjà directement chez Hetzner ?",
+      "a": "Non. La passerelle est opérationnelle sur le domaine mxtest. Au 23 décembre 2026, les enregistrements MX du domaine principal mailcripty.com pointent toujours vers Cloudflare Email Routing."
+    },
+    {
+      "q": "MailCripty envoie-t-il des e-mails externes depuis le serveur allemand ?",
+      "a": "Non. mx1 est une passerelle entrante. Les courriers sortants utilisent toujours l'API de messagerie gérée de Lovable."
+    },
+    {
+      "q": "Les courriels reçus de Gmail deviennent-ils chiffrés de bout en bout ?",
+      "a": "Non. La réception SMTP ordinaire n'est pas chiffrée de bout en bout. Le code HTML d'origine et les pièces jointes peuvent être protégés après réception, mais le message externe conserve son statut non E2EE."
+    },
+    {
+      "q": "Les pièces jointes existantes ont-elles été déplacées à Nuremberg ?",
+      "a": "Non. Le nouveau stockage s'applique aux nouvelles pièces jointes chiffrées ; les précédentes restent accessibles via leur chemin hérité."
+    },
+    {
+      "q": "Un centre de données allemand garantit-il à lui seul la conformité au GDPR ?",
+      "a": "Non. Les rôles, les contrats, les finalités, les accès, la conservation et chaque prestataire impliqué doivent également être évalués. L'emplacement d'une passerelle et d'un compartiment de stockage ne certifie pas l'ensemble du service."
+    }
+  ],
+  "checklist": {
+    "title": "Liste de contrôle : vérifier une mise à jour d'infrastructure",
+    "items": [
+      "Distinguer la réception, l'envoi, l'application web et le stockage : ce ne sont pas les mêmes services.",
+      "Comparer les enregistrements MX du domaine principal avec ceux du domaine de test.",
+      "Vérifier TLS et l'authentification de l'expéditeur sans les confondre avec le chiffrement de bout en bout.",
+      "Contrôler quels fichiers sont nouveaux et lesquels restent dans le stockage hérité.",
+      "Demander quelles étapes restent à accomplir : redondance, migration MX et cycle de vie de suppression."
+    ]
+  }
+}

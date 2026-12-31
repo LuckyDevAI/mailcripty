@@ -1,0 +1,238 @@
+{
+  "slug": "eu-ai-act-email-encryption-ai-training-2026--fr",
+  "lang": "fr",
+  "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+  "author": "Luke Algers",
+  "title": "AI Act de l'UE (Règlement 2024/1689) : ce qu'il implique pour votre messagerie et pourquoi le chiffrement de bout en bout préserve vos messages de l'entraînement de l'IA",
+  "description": "L'AI Act de l'UE expliqué aux utilisateurs d'e-mails : niveaux de risque, calendrier après l'Omnibus numérique de 2026, devoir de transparence de l'Article 50, et où MailCripty utilise et n'utilise pas l'IA.",
+  "date": "2026-12-04",
+  "dateLabel": "4 décembre 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "L'AI Act (Règlement (UE) 2024/1689) classe les systèmes d'IA par risque : interdit, haut risque, obligations de transparence, risque minimal.",
+    "Les règles de transparence de l'Article 50 s'appliquent depuis le 2 août 2026 : les personnes doivent savoir lorsqu'elles interagissent avec une IA.",
+    "L'Omnibus numérique de 2026 (Règlement (UE) 2026/1744) a reporté les règles sur le haut risque au 2 décembre 2027 et au 2 août 2028.",
+    "Les messages chiffrés de bout en bout arrivent sur le serveur déjà illisibles, de sorte que personne ne peut les analyser ni entraîner un modèle à partir d'eux.",
+    "Un fournisseur sérieux indique exactement où il utilise l'IA. MailCripty l'utilise à trois endroits et les détaille."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "title": "Qu'est-ce que l'AI Act, en termes simples ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le Règlement (UE) 2024/1689, connu sous le nom d'AI Act, est la législation de l'Union européenne sur l'intelligence artificielle. Il ne réglemente pas une technologie en tant que telle : il encadre l'usage qui est fait d'un système d'IA et exige davantage de garanties à mesure que le risque pour les personnes augmente."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Niveau de risque",
+            "Ce qu'il couvre",
+            "Ce que la loi exige"
+          ],
+          "rows": [
+            [
+              "Inacceptable",
+              "Notation sociale, techniques manipulatrices, certains usages biométriques, IA générant des contenus intimes non consentis",
+              "Interdit"
+            ],
+            [
+              "Haut",
+              "IA utilisée dans des domaines tels que l'emploi, le crédit, l'éducation, les services essentiels, le maintien de l'ordre",
+              "Gestion des risques, documentation, contrôle humain, enregistrement"
+            ],
+            [
+              "Transparence",
+              "Chatbots, contenus générés ou manipulés par IA, hypertrucages (deepfakes)",
+              "Les personnes doivent être informées qu'elles ont affaire à une IA ou à du contenu généré par IA"
+            ],
+            [
+              "Minimal",
+              "Filtres anti-spam, correcteurs orthographiques, outils de traduction et la plupart des logiciels du quotidien",
+              "Aucune obligation spécifique"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "Quelles sont les dates clés après l'Omnibus numérique de 2026 ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "L'AI Act est entré en vigueur le 1er août 2024 et s'applique par étapes. En juillet 2026, l'Omnibus numérique sur l'IA (Règlement (UE) 2026/1744) a modifié une partie du calendrier ; le texte consolidé sur EUR-Lex est daté du 27 juillet 2026."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Date",
+            "Ce qui s'applique"
+          ],
+          "rows": [
+            [
+              "1er août 2024",
+              "Entrée en vigueur du règlement"
+            ],
+            [
+              "2 février 2025",
+              "Pratiques interdites et définitions"
+            ],
+            [
+              "2 août 2025",
+              "Gouvernance et obligations pour les modèles d'IA à usage général"
+            ],
+            [
+              "2 août 2026",
+              "Règles de transparence de l'Article 50 ; début de l'application des sanctions"
+            ],
+            [
+              "2 décembre 2026",
+              "Fin de la période de grâce pour le marquage des contenus générés par IA sur les systèmes déjà commercialisés"
+            ],
+            [
+              "2 décembre 2027",
+              "Systèmes à haut risque listés à l'Annexe III"
+            ],
+            [
+              "2 août 2028",
+              "IA à haut risque intégrée dans des produits réglementés (Annexe I)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "Quel est le rapport entre l'IA et les e-mails ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Une boîte de messagerie constitue l'un des ensembles de données personnelles les plus riches qu'une personne puisse posséder : contrats, factures, bilans de santé, conversations privées. Un fournisseur capable de lire les e-mails stockés peut également les analyser automatiquement : pour les trier, suggérer des réponses, élaborer des profils publicitaires ou améliorer ses propres modèles."
+        },
+        {
+          "type": "p",
+          "text": "L'AI Act n'interdit pas ces usages de manière générale. Il impose la transparence et, pour les modèles à usage général, un résumé public des contenus utilisés pour l'entraînement. Le droit de s'opposer à l'utilisation de vos données personnelles découle toujours principalement du GDPR. La question pratique pour un utilisateur est donc d'ordre technique : mon fournisseur peut-il tout simplement lire mes messages ?"
+        }
+      ]
+    },
+    {
+      "id": "e2ee",
+      "title": "Pourquoi le chiffrement sur l'appareil change-t-il la donne ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Entre utilisateurs de MailCripty, chaque message est chiffré sur l'appareil de l'expéditeur avec AES-256-GCM, et la clé de session est encapsulée avec la clé publique RSA-OAEP 2048 du destinataire. Le serveur ne reçoit que du texte chiffré. Ce qui ne peut pas être lu ne peut être ni analysé, ni résumé, ni utilisé pour entraîner un modèle, que ce soit par nous ou par quiconque obtiendrait une copie de la base de données."
+        },
+        {
+          "type": "p",
+          "text": "Il existe une limite que nous énonçons en toute transparence. Le courrier ordinaire provenant d'autres fournisseurs comme Gmail ou Outlook n'est pas chiffré de bout en bout, car l'expéditeur n'utilise pas nos clés. Cet e-mail est lisible au moment de la réception, comme sur n'importe quel autre service."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Question",
+            "Messagerie traditionnelle",
+            "Messagerie chiffrée de bout en bout entre utilisateurs de MailCripty"
+          ],
+          "rows": [
+            [
+              "Le fournisseur peut-il lire les messages stockés ?",
+              "Oui",
+              "Non"
+            ],
+            [
+              "Le contenu peut-il être analysé automatiquement sur le serveur ?",
+              "Oui",
+              "Non"
+            ],
+            [
+              "Le contenu peut-il alimenter la publicité ou l'entraînement de modèles ?",
+              "Techniquement oui ; cela dépend de la politique du fournisseur",
+              "Techniquement non"
+            ],
+            [
+              "Qu'est-ce qui vous protège ?",
+              "Une promesse dans les conditions d'utilisation",
+              "Les mathématiques, plus les conditions d'utilisation"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "title": "Où MailCripty utilise-t-il concrètement l'IA ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La transparence consiste à mentionner chaque cas, y compris les moins confortables. MailCripty utilise des systèmes automatisés d'IA à trois endroits."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Traduction des e-mails : elle s'exécute sur votre appareil grâce à un modèle téléchargé une seule fois. Le texte n'est envoyé à aucun service.",
+            "Assistant d'assistance : la fenêtre d'aide sur le site est gérée par un système d'IA, et non par un être humain. Il reçoit uniquement ce que vous saisissez dans cette fenêtre, jamais votre boîte de messagerie.",
+            "Filtre anti-spam : le courrier ordinaire provenant de l'extérieur est vérifié automatiquement, y compris avec des modèles d'IA, dans le seul but de déterminer s'il s'agit de spam. Vos signalements « spam » et « non-spam » apprennent au filtre à reconnaître les campagnes similaires. Les messages chiffrés de bout en bout ne peuvent pas être analysés."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Ces trois cas relèvent des catégories de risque minimal ou de transparence de l'AI Act. Cette même liste est publiée sur la page /trasparenza."
+        }
+      ]
+    },
+    {
+      "id": "not",
+      "title": "Que ne fait pas MailCripty ?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Nous n'utilisons pas vos e-mails, pièces jointes, contacts ou échanges pour entraîner des modèles d'IA à usage général.",
+            "Nous n'établissons aucun profil publicitaire à partir de vos contenus et nous ne vendons aucune donnée.",
+            "Nous n'utilisons ni reconnaissance biométrique, ni reconnaissance des émotions, ni notation des personnes.",
+            "Nous ne prenons aucune décision automatisée produisant des effets juridiques sur les utilisateurs."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "L'AI Act interdit-il d'entraîner des IA sur des e-mails ?",
+      "a": "Non. L'AI Act exige de la transparence et de la documentation, notamment un résumé public des contenus d'entraînement pour les modèles à usage général. La possibilité d'utiliser vos données personnelles est principalement régie par le GDPR. Le chiffrement de bout en bout rend la question sans objet pour les messages chiffrés, car le fournisseur ne peut pas les lire."
+    },
+    {
+      "q": "MailCripty utilise-t-il mes e-mails pour entraîner des modèles d'IA ?",
+      "a": "Non. Les messages entre utilisateurs de MailCripty sont chiffrés sur l'appareil et illisibles pour nous. Les e-mails entrants ordinaires sont vérifiés par le filtre anti-spam uniquement pour détecter le spam, et vos signalements de spam améliorent ce filtre ; rien n'est utilisé pour entraîner des modèles à usage général ou à des fins publicitaires."
+    },
+    {
+      "q": "L'assistant d'assistance est-il une IA ?",
+      "a": "Oui. Les réponses dans la fenêtre d'assistance sont fournies par un système d'IA qui ne reçoit que le texte que vous y saisissez. Pour une réponse humaine, écrivez à info@mailcripty.com ou utilisez le formulaire de contact : nous répondons sous 24 heures."
+    },
+    {
+      "q": "Le traducteur envoie-t-il mon texte à des serveurs externes ?",
+      "a": "Non. La traduction s'exécute sur votre appareil à l'aide d'un modèle local téléchargé une seule fois."
+    },
+    {
+      "q": "L'AI Act remplace-t-il le GDPR ?",
+      "a": "Non. Ils s'appliquent conjointement : le GDPR protège les données personnelles, l'AI Act réglemente les systèmes d'IA en fonction de leur niveau de risque."
+    },
+    {
+      "q": "Depuis quand les règles de transparence s'appliquent-elles ?",
+      "a": "L'Article 50 s'applique depuis le 2 août 2026. L'Omnibus numérique de 2026 a reporté les règles pour les systèmes à haut risque au 2 décembre 2027 (Annexe III) et au 2 août 2028 (produits réglementés)."
+    }
+  ],
+  "checklist": {
+    "title": "5 questions à poser à votre fournisseur d'e-mails au sujet de l'IA",
+    "items": [
+      "Pouvez-vous lire mes messages stockés, ou sont-ils chiffrés sur mon appareil ?",
+      "Quels systèmes automatisés ou d'IA analysent mes e-mails, et dans quel but ?",
+      "Certains contenus sont-ils utilisés pour entraîner des modèles ou établir des profils publicitaires ?",
+      "Votre assistant est-il une IA, et quelles données reçoit-il ?",
+      "Où cela est-il consigné sur une page publique et datée ?"
+    ]
+  }
+}

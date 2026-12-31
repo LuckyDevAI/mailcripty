@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--pt",
+  "lang": "pt",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "MailCripty na Alemanha: gateway de email de entrada e anexos cifrados em Nuremberga",
+  "description": "O nosso novo gateway MX de teste e o armazenamento para novos anexos cifrados estão em Nuremberga. O que muda, o que ainda passa pela Cloudflare e por que o envio de saída permanece um serviço separado.",
+  "date": "2026-12-23",
+  "dateLabel": "23 de dezembro de 2026",
+  "readMinutes": 6,
+  "takeaways": [
+    "O mx1.mailcripty.com está operacional em Nuremberga: a receção foi testada no subdomínio mxtest, ainda não migrada para todo o domínio principal.",
+    "Os novos anexos cifrados são armazenados no bucket privado da MailCripty em Nuremberga; os ficheiros anteriores permanecem no caminho de armazenamento legado.",
+    "A 23 de dezembro de 2026, os registos MX de mailcripty.com ainda apontam para o Cloudflare Email Routing: não estamos a anunciar uma migração concluída.",
+    "O envio de emails para fornecedores externos ainda utiliza a API de email gerida da Lovable, separada do gateway de entrada da Hetzner.",
+    "O TLS, a cifragem de anexos e a cifragem ponto a ponto oferecem proteções distintas: o email SMTP comum continua a não ser E2EE."
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "O que está a funcionar na Alemanha hoje?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A 23 de dezembro de 2026, a MailCripty adiciona dois componentes concretos à sua infraestrutura: um gateway independente de entrada de email na Hetzner Cloud e armazenamento para novos anexos cifrados no Hetzner Object Storage. Ambos estão localizados em Nuremberga. Isto não é uma migração de todos os servidores da MailCripty, nem o lançamento de um servidor SMTP de envio."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Componente",
+            "Estado a 23 de dezembro",
+            "Âmbito da alteração"
+          ],
+          "rows": [
+            [
+              "Gateway mx1.mailcripty.com",
+              "Instalado; entrega real bem-sucedida no domínio mxtest",
+              "Receção de teste, não envio de saída"
+            ],
+            [
+              "Novos anexos cifrados",
+              "Bucket privado mailcripty-vault em Nuremberga",
+              "Novos carregamentos; sem migração de ficheiros legados"
+            ],
+            [
+              "Registos MX para mailcripty.com",
+              "Ainda Cloudflare Email Routing",
+              "A migração para o gateway independente continua por concluir"
+            ],
+            [
+              "Email de saída",
+              "API de email gerida da Lovable",
+              "Não transferido para a VPS da Hetzner"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Um teste real confirmou a receção através de TLS, a aceitação pela API da MailCripty com uma resposta 200 e uma confirmação SMTP 250 ao servidor de envio. O armazenamento foi testado através do carregamento, leitura e eliminação de um objeto de teste cifrado. Estas verificações estabelecem os caminhos testados: não substituem uma auditoria independente nem a verificação de todos os casos de utilização."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "Como funciona o gateway de entrada?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O servidor de envio liga-se ao mx1.mailcripty.com. O gateway recebe a mensagem MIME, realiza as verificações de autenticação SPF, DKIM e DMARC e entrega-a por HTTPS à API de entrada da MailCripty. A verificação DMARC pode rejeitar uma mensagem de acordo com a política do domínio de envio; não é uma garantia absoluta contra spam ou phishing."
+        },
+        {
+          "type": "p",
+          "text": "O gateway confirma a entrega apenas após a API reportar sucesso. Se a API estiver inacessível, devolve um erro temporário, permitindo que o servidor de envio tente novamente. Não mantém uma fila de mensagens em disco. Isto reduz a persistência local de conteúdo, mas não elimina o facto de que o email externo comum é processado em texto simples durante a receção."
+        },
+        {
+          "type": "p",
+          "text": "O nó instalado é o primeiro gateway, não um par redundante de servidores. Um segundo nó MX, verificações de caminhos de contingência e a alteração dos registos MX primários são passos separados a concluir antes de declarar a migração terminada."
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "O que protege o novo armazenamento de anexos?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Para anexos internos, a cifragem AES-256-GCM ocorre no dispositivo antes do carregamento. O servidor armazena o objeto cifrado no bucket privado em Nuremberga; as credenciais S3 permanecem no servidor e não são entregues ao navegador. A leitura passa pelas verificações de acesso da MailCripty: conhecer o nome de um bucket ou a referência de um ficheiro não autoriza o descarregamento."
+        },
+        {
+          "type": "p",
+          "text": "Os anexos recebidos de um remetente SMTP externo seguem um caminho diferente: o seu conteúdo chega ao sistema recetor e é aí cifrado com a chave pública do destinatário antes do armazenamento. Trata-se de proteção após a receção, não de cifragem ponto a ponto a partir do dispositivo do remetente."
+        },
+        {
+          "type": "p",
+          "text": "Os anexos mais antigos não são movidos automaticamente e continuam legíveis a partir da sua localização de armazenamento anterior. Além disso, a eliminação permanente de mensagens não deve ser confundida com a limpeza automática de todos os objetos S3: esse ciclo de vida de limpeza ainda requer trabalho dedicado. Não prometemos a eliminação imediata de cada ficheiro armazenado."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "O TLS e o E2EE protegem a mesma coisa?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Não. O TLS protege uma ligação de transporte quando negociado; não torna uma mensagem ilegível para os servidores que a recebem. Nas trocas internas da MailCripty, o conteúdo é, pelo contrário, cifrado no dispositivo do remetente e decifrado no do destinatário. Localizar o gateway na Alemanha não altera estes limites criptográficos."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "O email SMTP de entrada comum continua rotulado como não cifrado ponto a ponto. O assunto e o corpo em texto simples são armazenados em texto claro neste caminho; o HTML original, quando pode ser preservado, e os anexos recebem proteção separada.",
+            "Os endereços necessários para o encaminhamento, os carimbos de data/hora e alguns dados técnicos permanecem visíveis para os sistemas envolvidos. A mudança de centros de dados não elimina, por si só, os metadados do protocolo.",
+            "O email de saída não passa pelo novo MX: continua a utilizar o serviço gerido de entrega. Não atribuímos uma localização alemã não verificada a esse serviço.",
+            "Um gateway e um bucket na Alemanha não comprovam que o website, a autenticação e todos os fornecedores operem exclusivamente na UE. Localizar dois componentes lá não constitui certificação GDPR de toda a plataforma."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Como pode o encaminhamento ser verificado sem depender de um slogan?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A verificação deve distinguir o domínio principal do domínio de teste. A 23 de dezembro de 2026, a consulta MX para mxtest.mailcripty.com devolve mx1.mailcripty.com com prioridade 10; a consulta para mailcripty.com ainda devolve os nós route1, route2 e route3 da Cloudflare. O registo A para mx1 e o registo PTR do endereço IP permitem verificar a correspondência de nomes do gateway."
+        },
+        {
+          "type": "p",
+          "text": "Os cabeçalhos Received e Authentication-Results de uma mensagem podem ajudar a reconstruir o seu percurso e as verificações realizadas pelo servidor que os adiciona. Nem todos os cabeçalhos são fiáveis: os cabeçalhos fornecidos pelo remetente podem ser forjados. A verificação TLS também exige verificar o certificado e o nome do nó; os registos MX por si só não estabelecem nem o E2EE nem a localização física de todos os sistemas envolvidos."
+        },
+        {
+          "type": "p",
+          "text": "Esta atualização complementa a arquitetura descrita a 18 de dezembro: Argon2id para a Master Password, chaves privadas não exportáveis após o desbloqueio e mensagens internas associadas à chave do destinatário. Estas são proteções complementares, não uma razão para omitir os limites do email externo."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Arquitetura de segurança: parâmetros declarados e limites de E2EE"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "Privacidade de email: metadados e jurisdição"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "Segurança da informação empresarial"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Todo o email da MailCripty já chega diretamente à Hetzner?",
+      "a": "Não. O gateway está operacional no domínio mxtest. A 23 de dezembro de 2026, os registos MX do domínio principal mailcripty.com ainda apontam para o Cloudflare Email Routing."
+    },
+    {
+      "q": "A MailCripty envia emails externos a partir do servidor alemão?",
+      "a": "Não. O mx1 é um gateway de entrada. O email de saída continua a utilizar a API de email gerida da Lovable."
+    },
+    {
+      "q": "Os emails recebidos do Gmail tornam-se cifrados ponto a ponto?",
+      "a": "Não. A receção SMTP comum não é E2EE. O HTML original e os anexos podem ser protegidos após a receção, mas a mensagem externa mantém o seu estado não-E2EE."
+    },
+    {
+      "q": "Os anexos existentes foram transferidos para Nuremberga?",
+      "a": "Não. O novo armazenamento aplica-se a novos anexos cifrados; os anteriores permanecem acessíveis através do seu caminho legado."
+    },
+    {
+      "q": "Um centro de dados alemão garante, por si só, a conformidade com o GDPR?",
+      "a": "Não. As funções, os contratos, as finalidades, o acesso, a retenção e cada fornecedor envolvido também necessitam de avaliação. A localização de um gateway e de um bucket não certifica a totalidade do serviço."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificação: verificar uma atualização de infraestrutura",
+    "items": [
+      "Distinga receção, envio, aplicação web e armazenamento: não são o mesmo serviço.",
+      "Compare os registos MX do domínio principal com os do domínio de teste.",
+      "Verifique o TLS e a autenticação do remetente sem os confundir com E2EE.",
+      "Verifique quais os ficheiros que são novos e quais permanecem no armazenamento legado.",
+      "Questione quais os passos que continuam pendentes: redundância, migração MX e o ciclo de vida de eliminação."
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments--pl",
+  "lang": "pl",
+  "alternate": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+  "author": "Luke Algers",
+  "title": "MailCripty w Niemczech: przychodząca brama e-mail i zaszyfrowane załączniki w Norymberdze",
+  "description": "Nasza nowa testowa brama MX oraz magazyn nowych zaszyfrowanych załączników znajdują się w Norymberdze. Co ulega zmianie, co nadal przechodzi przez Cloudflare i dlaczego doręczanie poczty wychodzącej pozostaje osobną usługą.",
+  "date": "2026-12-23",
+  "dateLabel": "23 grudnia 2026",
+  "readMinutes": 6,
+  "takeaways": [
+    "Węzeł mx1.mailcripty.com działa w Norymberdze: odbieranie przetestowano na subdomenie mxtest, migracja dla całej domeny głównej nie została jeszcze przeprowadzona.",
+    "Nowe zaszyfrowane załączniki są przechowywane w prywatnym zasobniku MailCripty w Norymberdze; wcześniejsze pliki pozostają w dotychczasowej lokalizacji pamięci masowej.",
+    "Stan na 23 grudnia 2026 r.: rekordy MX dla mailcripty.com nadal wskazują na Cloudflare Email Routing; nie ogłaszamy zakończenia migracji.",
+    "Poczta wychodząca do zewnętrznych dostawców nadal korzysta z zarządzanego interfejsu API poczty e-mail Lovable, niezależnego od przychodzącej bramy w Hetzner.",
+    "TLS, szyfrowanie załączników oraz szyfrowanie end-to-end zapewniają odmienne poziomy ochrony: zwykła poczta e-mail SMTP pozostaje pozbawiona E2EE."
+  ],
+  "sections": [
+    {
+      "id": "today",
+      "title": "Co działa dzisiaj w Niemczech?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "23 grudnia 2026 r. MailCripty dodaje do swojej infrastruktury dwa konkretne komponenty: niezależną przychodzącą bramę e-mail w Hetzner Cloud oraz magazyn dla nowych zaszyfrowanych załączników w Hetzner Object Storage. Oba zlokalizowane są w Norymberdze. Nie jest to migracja wszystkich serwerów MailCripty ani uruchomienie wychodzącego serwera SMTP."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Komponent",
+            "Stan na 23 grudnia",
+            "Zakres zmiany"
+          ],
+          "rows": [
+            [
+              "Brama mx1.mailcripty.com",
+              "Zainstalowana; rzeczywiste doręczenie powiodło się na domenie mxtest",
+              "Odbiór testowy, nie doręczanie poczty wychodzącej"
+            ],
+            [
+              "Nowe zaszyfrowane załączniki",
+              "Prywatny zasobnik mailcripty-vault w Norymberdze",
+              "Nowo przesyłane pliki; brak migracji starszych plików"
+            ],
+            [
+              "Rekordy MX dla mailcripty.com",
+              "Nadal Cloudflare Email Routing",
+              "Migracja na niezależną bramę pozostaje do dokończenia"
+            ],
+            [
+              "Poczta wychodząca",
+              "Zarządzane API poczty e-mail Lovable",
+              "Nieprzeniesione na serwer VPS w Hetzner"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Rzeczywisty test potwierdził odbiór przez TLS, akceptację przez API MailCripty z odpowiedzią 200 oraz potwierdzenie SMTP 250 dla serwera nadawczego. Magazyn danych przetestowano poprzez przesłanie, odczytanie i usunięcie zaszyfrowanego obiektu testowego. Te kontrole potwierdzają przetestowane ścieżki: nie zastępują one niezależnego audytu ani weryfikacji każdego przypadku użycia."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "Jak działa brama przychodząca?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Serwer nadawczy łączy się z mx1.mailcripty.com. Brama odbiera wiadomość MIME, przeprowadza weryfikację uwierzytelniania SPF, DKIM i DMARC oraz przekazuje ją przez HTTPS do przychodzącego API MailCripty. Weryfikacja DMARC może odrzucić wiadomość zgodnie z polityką domeny nadawcy; nie stanowi ona jednak absolutnej gwarancji ochrony przed spamem czy phishingiem."
+        },
+        {
+          "type": "p",
+          "text": "Brama potwierdza doręczenie dopiero po zgłoszeniu sukcesu przez API. Jeśli API jest nieosiągalne, zwraca błąd tymczasowy, co pozwala serwerowi nadawczemu ponowić próbę. Brama nie utrzymuje kolejki wiadomości na dysku. Zmniejsza to lokalną trwałość treści, lecz nie zmienia faktu, że zwykła zewnętrzna poczta e-mail jest przetwarzana w formie jawnej podczas odbioru."
+        },
+        {
+          "type": "p",
+          "text": "Zainstalowany węzeł jest pierwszą bramą, a nie redundantną parą serwerów. Drugi węzeł MX, testy ścieżki zapasowej oraz zmiana głównych rekordów MX to osobne etapy, które należy ukończyć przed ogłoszeniem zakończenia migracji."
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "title": "Co chroni nowy magazyn załączników?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "W przypadku załączników wewnętrznych szyfrowanie AES-256-GCM odbywa się na urządzeniu przed przesłaniem. Serwer zapisuje zaszyfrowany obiekt w prywatnym zasobniku w Norymberdze; dane uwierzytelniające S3 pozostają na serwerze i nie są przekazywane do przeglądarki. Odczyt podlega kontroli dostępu MailCripty: znajomość nazwy zasobnika lub identyfikatora pliku nie uprawnia do pobrania."
+        },
+        {
+          "type": "p",
+          "text": "Załączniki odebrane od zewnętrznego nadawcy SMTP podlegają innej ścieżce: ich treść trafia do systemu odbiorczego i tam przed zapisaniem zostaje zaszyfrowana kluczem publicznym odbiorcy. Jest to ochrona po odebraniu, a nie szyfrowanie end-to-end od urządzenia nadawcy."
+        },
+        {
+          "type": "p",
+          "text": "Starsze załączniki nie są przenoszone automatycznie i pozostają dostępne do odczytu ze swojej dotychczasowej lokalizacji pamięci. Ponadto trwałego usunięcia wiadomości nie należy mylić z automatycznym oczyszczaniem każdego obiektu S3: ten cykl czyszczenia wymaga jeszcze dedykowanych prac. Nie obiecujemy natychmiastowego usunięcia każdego zapisanego pliku."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Czy TLS i E2EE chronią to samo?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nie. TLS chroni połączenie transportowe, jeśli zostało wynegocjowane; nie sprawia jednak, że wiadomość staje się nieczytelna dla odbierających ją serwerów. W wewnętrznej wymianie wiadomości w MailCripty treść jest natomiast szyfrowana na urządzeniu nadawcy i deszyfrowana na urządzeniu odbiorcy. Zlokalizowanie bramy w Niemczech nie zmienia tych granic kryptograficznych."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Zwykła przychodząca poczta SMTP pozostaje oznaczona jako nieszyfrowana end-to-end. Jej temat i treść w formacie zwykłego tekstu są na tej ścieżce przechowywane w postaci jawnej; oryginalny kod HTML, o ile można go zachować, oraz załączniki otrzymują osobną ochronę.",
+            "Adresy niezbędne do trasowania, znaczniki czasu i niektóre dane techniczne pozostają widoczne dla zaangażowanych systemów. Sama zmiana centrum danych nie eliminuje metadanych protokołu.",
+            "Poczta wychodząca nie przechodzi przez nowy węzeł MX: nadal korzysta z zarządzanej usługi doręczania. Nie przypisujemy tej usłudze niezweryfikowanej lokalizacji w Niemczech.",
+            "Brama i zasobnik w Niemczech nie dowodzą, że strona internetowa, uwierzytelnianie i każdy dostawca działają wyłącznie w UE. Umieszczenie tam dwóch komponentów nie stanowi certyfikacji GDPR dla całej platformy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "title": "Jak sprawdzić trasowanie bez polegania na hasłach reklamowych?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Weryfikacja musi rozróżniać domenę główną od domeny testowej. Stan na 23 grudnia 2026 r.: zapytanie MX dla mxtest.mailcripty.com zwraca mx1.mailcripty.com z priorytetem 10; zapytanie dla mailcripty.com nadal zwraca węzły route1, route2 i route3 firmy Cloudflare. Rekord A dla mx1 oraz rekord PTR adresu IP pozwalają zweryfikować zgodność nazewnictwa bramy."
+        },
+        {
+          "type": "p",
+          "text": "Nagłówki wiadomości Received oraz Authentication-Results mogą pomóc w odtworzeniu jej ścieżki i sprawdzeniu weryfikacji przeprowadzonych przez serwer, który je dodał. Nie każdy nagłówek jest wiarygodny: nagłówki dostarczone przez nadawcę mogą zostać sfałszowane. Weryfikacja TLS wymaga również sprawdzenia certyfikatu i nazwy węzła; same rekordy MX nie dowodzą ani E2EE, ani fizycznej lokalizacji każdego zaangażowanego systemu."
+        },
+        {
+          "type": "p",
+          "text": "Niniejsza aktualizacja uzupełnia architekturę opisaną 18 grudnia: Argon2id dla Master Password, nieeksportowalne klucze prywatne po odblokowaniu oraz wiadomości wewnętrzne powiązane z kluczem odbiorcy. Są to zabezpieczenia komplementarne, a nie powód do pomijania ograniczeń zewnętrznej poczty e-mail."
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "Architektura bezpieczeństwa: deklarowane parametry i ograniczenia E2EE"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "Prywatność poczty e-mail: metadane i jurysdykcja"
+            },
+            {
+              "slug": "corporate-information-security-protecting-assets-2026",
+              "text": "Bezpieczeństwo informacji korporacyjnych"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy cała poczta MailCripty trafia już bezpośrednio do Hetzner?",
+      "a": "Nie. Brama działa na domenie mxtest. Stan na 23 grudnia 2026 r.: rekordy MX głównej domeny mailcripty.com nadal wskazują na Cloudflare Email Routing."
+    },
+    {
+      "q": "Czy MailCripty wysyła zewnętrzną pocztę e-mail z serwera w Niemczech?",
+      "a": "Nie. mx1 to brama przychodząca. Poczta wychodząca nadal korzysta z zarządzanego interfejsu API poczty e-mail Lovable."
+    },
+    {
+      "q": "Czy wiadomości e-mail odebrane z Gmaila stają się szyfrowane end-to-end?",
+      "a": "Nie. Zwykły odbiór przez SMTP to nie E2EE. Oryginalny kod HTML i załączniki mogą być chronione po odebraniu, ale zewnętrzna wiadomość zachowuje status wiadomości bez E2EE."
+    },
+    {
+      "q": "Czy dotychczasowe załączniki zostały przeniesione do Norymbergi?",
+      "a": "Nie. Nowy magazyn dotyczy nowych zaszyfrowanych załączników; wcześniejsze pozostają dostępne za pośrednictwem dotychczasowej ścieżki."
+    },
+    {
+      "q": "Czy samo niemieckie centrum danych gwarantuje zgodność z GDPR?",
+      "a": "Nie. Ocenie podlegają również role, umowy, cele, dostęp, retencja oraz każdy zaangażowany dostawca. Lokalizacja bramy i zasobnika nie stanowi certyfikacji całej usługi."
+    }
+  ],
+  "checklist": {
+    "title": "Lista kontrolna: weryfikacja aktualizacji infrastruktury",
+    "items": [
+      "Rozróżniaj odbiór, wysyłkę, aplikację internetową i magazyn danych: to nie są te same usługi.",
+      "Porównaj rekordy MX domeny głównej z rekordami domeny testowej.",
+      "Weryfikuj TLS i uwierzytelnianie nadawcy, nie myląc ich z E2EE.",
+      "Sprawdź, które pliki są nowe, a które pozostają w starszym magazynie danych.",
+      "Zapytaj, które etapy pozostają do zrealizowania: redundancja, migracja MX i cykl życia usuwania danych."
+    ]
+  }
+}

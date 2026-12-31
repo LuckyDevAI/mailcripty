@@ -1,0 +1,240 @@
+{
+  "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--nl",
+  "lang": "nl",
+  "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+  "author": "Luke Algers",
+  "title": "Privacy en encryptie: Duitsland en Zwitserland vergeleken voor e-mailbescherming",
+  "description": "Duitse GDPR of Zwitserse federale wet op gegevensbescherming? Rechtshulp, metadata, encryptieverplichtingen en waarom zero-knowledge encryptie verder beschermt dan de geografie van de server.",
+  "date": "2027-01-07",
+  "dateLabel": "7 januari 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Duitsland past de GDPR toe samen met de federale BDSG; Zwitserland past zijn eigen federale wet inzake gegevensbescherming (FADP) toe, waarvan de herziene versie in 2023 in werking is getreden.",
+    "Verzoeken van autoriteiten volgen verschillende procedures: Europese samenwerking maakt gebruik van gedeelde instrumenten, terwijl verzoeken waarbij Zwitserland betrokken is rechtshulp en toetsing aan het Zwitserse recht kunnen vereisen.",
+    "Geen van beide jurisdicties maakt een dienst automatisch immuun voor rechtmatige verzoeken; cijfertekst, metadata en accountgegevens kunnen eveneens vatbaar zijn voor openbaarmaking.",
+    "End-to-end encryptie verwijdert geen metadata en maakt van gewone externe SMTP-e-mail geen E2EE-communicatie.",
+    "De sterkste bescherming combineert jurisdictie, dataminimalisatie en encryptiesleutels die de provider niet bezit."
+  ],
+  "sections": [
+    {
+      "id": "framework",
+      "title": "Passen Duitsland en Zwitserland dezelfde privacyregels toe?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nee. Beide landen nemen de bescherming van persoonsgegevens serieus, maar ze hanteren verschillende juridische kaders. Duitsland is een EU-lidstaat: de Algemene verordening gegevensbescherming (GDPR), de Duitse federale wet op gegevensbescherming (BDSG) en toepasselijke nationale en Europese sectorale regels zijn van toepassing. Zwitserland ligt buiten de EU en past de federale wet inzake gegevensbescherming (FADP) toe, waarvan de herziene versie op 1 september 2023 in werking is getreden."
+        },
+        {
+          "type": "p",
+          "text": "De praktische conclusie is niet dat het ene systeem altijd veiliger is. Bevoegde autoriteiten, samenwerkingsinstrumenten, sancties en bepaalde procedures verschillen. Het beoordelen van een e-maildienst vereist daarom een blik op de provider als geheel: juridische vestiging, datacenters, subverwerkers, logbewaring en het technische vermogen om toegang te krijgen tot inhoud."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Aspect",
+            "Duitsland",
+            "Zwitserland"
+          ],
+          "rows": [
+            [
+              "Belangrijkste kader",
+              "GDPR, BDSG en toepasselijke sectorale regels",
+              "Federale FADP en toepasselijke sectorale regels"
+            ],
+            [
+              "Gegevensbeschermingsautoriteiten",
+              "BfDI en deelstaatale autoriteiten, afhankelijk van het geval",
+              "Federale commissaris voor gegevensbescherming en informatie (FDPIC)"
+            ],
+            [
+              "Sancties",
+              "In de ernstigste gevallen voorziet de GDPR in administratieve boetes tot € 20 miljoen of 4% van de wereldwijde jaaromzet",
+              "De FADP voorziet in strafrechtelijke sancties voor bepaalde opzettelijke overtredingen tegen verantwoordelijke individuen; zij repliceert niet hetzelfde boetemodel op basis van omzet"
+            ],
+            [
+              "Samenwerking tussen autoriteiten",
+              "Europese instrumenten en samenwerkingsprocedures tussen lidstaten",
+              "Gerechtelijke en administratieve bijstand op grond van verdragen, Zwitsers recht en nationale waarborgen"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Primaire bronnen omvatten Verordening (EU) 2016/679, de huidige BDSG-tekst, de Zwitserse FADP en richtlijnen van de bevoegde autoriteiten. Dit artikel is een informatieve vergelijking, geen juridisch advies voor een specifiek geval."
+        }
+      ]
+    },
+    {
+      "id": "authorities",
+      "title": "Wat verandert er wanneer een autoriteit gegevens opvraagt?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Een rechtmatig verzoek betekent niet automatisch dat elk stukje informatie wordt overhandigd. De autoriteit moet bevoegd zijn, een rechtsgrondslag hebben en een geldig bevel; de ontvanger moet de reikwijdte, evenredigheid en de daadwerkelijk beschikbare gegevens beoordelen. Dit geldt zowel in Duitsland als in Zwitserland."
+        },
+        {
+          "type": "p",
+          "text": "Binnen de Europese Unie kan gerechtelijke samenwerking gebruikmaken van gedeelde instrumenten zoals het Europees onderzoeksbevel in de gevallen waarin dat is voorzien. Een verzoek van een buitenlandse staat gericht aan Zwitserland kan daarentegen gerechtelijke of administratieve bijstand vereisen, met toetsing aan het Zwitserse recht. Het zou onjuist zijn om Zwitserland af te schilderen als een plaats waar buitenlandse verzoeken onmogelijk zijn: ze zijn onderworpen aan hun eigen juridische procedure."
+        },
+        {
+          "type": "p",
+          "text": "Zelfs een provider die de privésleutels van gebruikers niet bezit, kan verplicht zijn om openbaar te maken wat hij opslaat: cijfertekst, accountgegevens, betalingsgegevens, beschikbare metadata of logs die vereist zijn door de wet en zijn beleid. Encryptie vermindert de hoeveelheid leesbare inhoud die een provider kan leveren, maar neemt wettelijke verplichtingen niet weg en garandeert geen anonimiteit."
+        }
+      ]
+    },
+    {
+      "id": "encryption",
+      "title": "Kan de wet een provider verplichten om encryptie te breken?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Er is geen algemene regel dat elke Duitse of Zwitserse e-maildienst een achterdeur moet installeren. Concrete verplichtingen hangen af van het toepasselijke recht, de juridische kwalificatie van de dienst en het specifieke bevel. Rechtszaken over versleutelde communicatiediensten kunnen niet worden gelezen als een universele vrijstelling voor elke provider."
+        },
+        {
+          "type": "p",
+          "text": "In Duitsland erkent de grondwettelijke jurisprudentie bescherming voor de vertrouwelijkheid en integriteit van informatietechnologiesystemen; in Zwitserland stellen de FADP en andere federale regels rechten en plichten vast die verschillen van die van de EU. Geen van deze waarborgen betekent dat een rechtbank nooit een bevel tot toegang of bewaring kan uitvaardigen in de door de wet voorziene gevallen."
+        },
+        {
+          "type": "p",
+          "text": "Het doorslaggevende technische punt is anders: als de provider niet beschikt over de vereiste privésleutel, kan hij end-to-end versleutelde inhoud niet ontcijferen simpelweg omdat hem dat wordt bevolen. Hij kan nog steeds verplicht zijn cijfertekst en andere beschikbare gegevens te overhandigen. Dit is een technische beperking van wat kan worden overhandigd, geen immuniteit voor de wet."
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "title": "Wat blijft zichtbaar, zelfs met end-to-end encryptie?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Het versleutelen van inhoud doet niet elk spoor verdwijnen. Het afleveren van e-mail vereist routerings- en technisch beheergegevens. Afhankelijk van het traject en de configuratie kunnen adressen van afzender en ontvanger, tijdstempels, groottes, technische identificatiemiddelen, toegangsgegevens of informatie die nodig is voor misbruikpreventie beschikbaar blijven."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Element",
+            "Wat E2EE kan beschermen",
+            "Wat een afzonderlijke beoordeling vereist"
+          ],
+          "rows": [
+            [
+              "Versleutelde interne inhoud",
+              "De provider beschikt niet over de sleutels die nodig zijn om deze te lezen",
+              "Gecompromitteerde apparaten en de geautoriseerde ontvanger"
+            ],
+            [
+              "Metadata",
+              "Inhoudsencryptie verbergt deze niet noodzakelijkerwijs",
+              "Bewaarbeleid, logs en wettelijke verplichtingen"
+            ],
+            [
+              "Gewone externe SMTP-e-mail",
+              "Wordt niet met terugwerkende kracht E2EE omdat deze na ontvangst wordt beschermd",
+              "Verzendende servers, transit en inkomende verwerking"
+            ],
+            [
+              "Back-up en herstel",
+              "Sleutels blijven onder controle van de gebruiker",
+              "Bewaring van de Recovery Kit en bedrijfscontinuïteit"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Daarom moeten TLS, encryptie in rust en E2EE van elkaar worden onderscheiden. TLS beschermt een verbinding; encryptie in rust beschermt opgeslagen gegevens; E2EE voorkomt dat de provider gedekte inhoud kan lezen wanneer sleutels uitsluitend bij gebruikers blijven. Het zijn complementaire beschermingen, geen synoniemen."
+        }
+      ]
+    },
+    {
+      "id": "mailcripty",
+      "title": "Wat beschermt de architectuur van MailCripty daadwerkelijk?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Voor versleutelde interne berichten combineert MailCripty de berichtgegevens en versleutelt deze op het apparaat vóór het uploaden. Inhoudsencryptie maakt gebruik van AES-256-GCM; de symmetrische sleutel wordt voor de ontvanger beschermd met RSA-OAEP. Het Master Password beschermt de toegang tot sleutels via Argon2id-afleiding en na ontgrendeling wordt de privésleutel die door de browser wordt gebruikt geconfigureerd als niet-exporteerbaar."
+        },
+        {
+          "type": "p",
+          "text": "Als gevolg hiervan slaat de dienst versleutelde blokken en de voor de werking benodigde metadata op, niet de privésleutels van gebruikers. In het geval van een rechtmatig verzoek of een inbreuk op uitsluitend de opslaglaag, blijft de door dit schema gedekte inhoud onleesbaar zonder de juiste sleutels. Geen enkele beheerder van MailCripty kan een vergeten Master Password herstellen, en daarom moet de persoonlijke Recovery Kit offline worden bewaard."
+        },
+        {
+          "type": "p",
+          "text": "Het gedocumenteerde Duitse onderdeel omvat de mx1 inkomende gateway en opslag voor nieuwe versleutelde bijlagen in Neurenberg. Deze locatie toont niet aan dat elke aangesloten dienst uitsluitend in Duitsland of de EU opereert, en is op zichzelf geen GDPR-certificering. Uitgaande bezorging en gewone SMTP-e-mail hebben eveneens duidelijke technische grenzen."
+        },
+        {
+          "type": "p",
+          "text": "In het bijzonder wordt een externe e-mail die zonder E2EE is ontvangen, na aankomst niet end-to-end versleuteld. Beschermingen die tijdens de opslag worden toegepast, kunnen latere blootstelling verminderen, maar wissen het feit niet uit dat het bericht door het ontvangende traject is verwerkt. Een privacybeoordeling moet daarom zowel de inhoud als het traject vóór aflevering bestrijken."
+        }
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "Hoe moet u kiezen tussen Duitse en Zwitserse jurisdictie?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "De keuze moet niet beginnen met een abstracte rangschikking tussen landen. Voor een bedrijf of professional zijn relevante factoren onder meer de betrokken tegenpartijen, de juridische vestiging van de provider, internationale doorgiften, contracten, bewaartermijnen en de praktische gevolgen van een rechtmatig verzoek. Een Zwitsers datacenter heft Europese verplichtingen niet op wanneer deze van toepassing zijn; een Duits datacenter maakt een dienst niet automatisch conform of niet-conform."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Controleer wie inhoud kan ontcijferen en waar encryptiesleutels worden gegenereerd.",
+            "Vraag welke metadata wordt bewaard, voor hoe lang en voor welke doeleinden.",
+            "Beoordeel de juridische vestiging, subverwerkers en doorgiften, niet alleen de locatie van één server.",
+            "Onderscheid interne E2EE-berichten van gewone externe e-mail en beveiligde kluizen met beschermde toegang.",
+            "Laat voor bindende beslissingen de casus beoordelen door een jurist die bekend is met de relevante jurisdicties en sector."
+          ]
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+              "text": "De Duitse infrastructuur van MailCripty: gateway en versleutelde bijlagen"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "E-mailprivacy: metadata, jurisdictie en inhoudsbescherming"
+            },
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "De beveiligingsarchitectuur van MailCripty en E2EE-limieten"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Biedt Zwitserland een sterkere privacybescherming dan Duitsland?",
+      "a": "Niet in absolute termen. Zwitserland heeft een soeverein kader dat losstaat van de EU; Duitsland combineert de GDPR, BDSG en grondwettelijke waarborgen. Daadwerkelijke bescherming hangt af van de provider, bewaarde gegevens, toepasselijke procedures en technische architectuur."
+    },
+    {
+      "q": "Kan een Zwitserse of Duitse rechter de ontcijfering van een MailCripty-e-mail bevelen?",
+      "a": "Een autoriteit kan bij wet voorziene bevelen uitvaardigen, maar MailCripty kan geen platte E2EE-inhoud leveren die het technisch niet kan ontcijferen. Cijfertekst en andere beschikbare gegevens kunnen nog steeds worden opgevraagd."
+    },
+    {
+      "q": "Welke gegevens kunnen autoriteiten opvragen?",
+      "a": "Dat hangt af van het bevel en wat de dienst bewaart: cijfertekst, accountgegevens, metadata, logs of administratieve gegevens kunnen daaronder vallen. E2EE beschermt gedekte inhoud; het zorgt er niet voor dat elk ander gegeven niet meer bestaat."
+    },
+    {
+      "q": "Zijn de Duitse servers van MailCripty automatisch GDPR-conform?",
+      "a": "Nee. De locatie van een gateway of opslagsysteem is slechts één element. Naleving vereist ook passende rollen, contracten, doeleinden, beveiliging, bewaring en beheer van elke betrokken provider."
+    },
+    {
+      "q": "Maakt het verplaatsen van een server naar Zwitserland alle e-mail end-to-end versleuteld?",
+      "a": "Nee. Geografische locatie verandert niets aan het protocol dat wordt gebruikt om een bericht te verzenden. Gewone externe SMTP-e-mail blijft niet-E2EE; encryptie na ontvangst beschermt de opslag, niet het reeds afgelegde traject."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: privacy, jurisdictie en encryptie beoordelen",
+    "items": [
+      "Verifieer waar encryptiesleutels worden gegenereerd en opgeslagen: op het apparaat of op de server.",
+      "Controleer de bewaring van logs, metadata, administratieve gegevens en betalingsgegevens.",
+      "Onderscheid TLS, encryptie in rust en zero-knowledge E2EE.",
+      "Breng de juridische vestiging, datacenters, subverwerkers en internationale doorgiften in kaart.",
+      "Scheid daadwerkelijk versleutelde inhoud van gewone externe SMTP-e-mail.",
+      "Raadpleeg een jurist over verzoeken, sectorspecifieke verplichtingen en concrete gevallen."
+    ]
+  }
+}

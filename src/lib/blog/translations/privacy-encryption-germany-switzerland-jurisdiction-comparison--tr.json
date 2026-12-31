@@ -1,0 +1,240 @@
+{
+  "slug": "privacy-encryption-germany-switzerland-jurisdiction-comparison--tr",
+  "lang": "tr",
+  "alternate": "privacy-encryption-germany-switzerland-jurisdiction-comparison",
+  "author": "Luke Algers",
+  "title": "Gizlilik ve şifreleme: E-posta korumasında Almanya ve İsviçre karşılaştırması",
+  "description": "Alman GDPR düzenlemesi mi, İsviçre federal veri koruma kanunu mu? Adli yardımlaşma, meta veriler, şifreleme yükümlülükleri ve sıfır bilgi (zero-knowledge) şifrelemenin sunucu coğrafyasının ötesinde neden koruma sağladığı.",
+  "date": "2027-01-07",
+  "dateLabel": "7 Ocak 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Almanya, GDPR'yi federal BDSG ile birlikte uygular; İsviçre ise revize edilmiş hali 2023'te yürürlüğe giren kendi Federal Veri Koruma Kanunu'nu (FADP) uygular.",
+    "Resmi makam talepleri farklı prosedürlere tabidir: Avrupa iş birliği ortak mekanizmaları kullanırken, İsviçre'yi ilgilendiren talepler karşılıklı adli yardımlaşma ve İsviçre hukuku kapsamında inceleme gerektirebilir.",
+    "Hiçbir yargı yetkisi bir hizmeti yasal taleplere karşı kendiliğinden muaf kılmaz; şifreli metin (ciphertext), meta veriler ve hesap bilgileri de ifşaya tabi olabilir.",
+    "Uçtan uca şifreleme meta verileri ortadan kaldırmaz ve sıradan harici SMTP e-postalarını bir E2EE iletişimine dönüştürmez.",
+    "En güçlü koruma; yargı yetkisi, veri minimizasyonu ve sağlayıcının sahip olmadığı şifreleme anahtarlarını bir araya getirir."
+  ],
+  "sections": [
+    {
+      "id": "framework",
+      "title": "Almanya ve İsviçre aynı gizlilik kurallarını mı uygular?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hayır. Her iki ülke de kişisel verilerin korunmasını ciddiye alır ancak farklı yasal çerçeveler kullanırlar. Almanya bir AB üyesi devlettir: Genel Veri Koruma Tüzüğü (GDPR), Alman Federal Veri Koruma Kanunu (BDSG) ve geçerli ulusal ile Avrupa sektörel kuralları uygulanır. İsviçre AB dışındadır ve revize edilmiş hali 1 Eylül 2023'te yürürlüğe giren Federal Veri Koruma Kanunu'nu (FADP) uygular."
+        },
+        {
+          "type": "p",
+          "text": "Pratikte varılacak sonuç, sistemlerden birinin her zaman daha güvenli olduğu anlamına gelmez. Yetkili makamlar, iş birliği araçları, yaptırımlar ve bazı prosedürler farklılık gösterir. Bu nedenle bir e-posta hizmetini değerlendirmek, sağlayıcıyı bir bütün olarak incelemeyi gerektirir: yasal merkez, veri merkezleri, alt veri işleyiciler, günlük (log) saklama süreleri ve içeriğe erişim konusundaki teknik yeterlilik."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Konu",
+            "Almanya",
+            "İsviçre"
+          ],
+          "rows": [
+            [
+              "Temel yasal çerçeve",
+              "GDPR, BDSG ve geçerli sektörel kurallar",
+              "Federal FADP ve geçerli sektörel kurallar"
+            ],
+            [
+              "Veri koruma makamları",
+              "Duruma göre BfDI ve eyalet makamları",
+              "Federal Veri Koruma ve Bilgi Komisyoneri (FDPIC)"
+            ],
+            [
+              "Yaptırımlar",
+              "En ciddi vakalarda GDPR, 20 milyon euroya veya dünya çapındaki yıllık cironun %4'üne kadar idari para cezaları öngörür",
+              "FADP, sorumlu kişilere yönelik belirli kasıtlı ihlaller için cezai yaptırımlar öngörür; ciroya dayalı aynı para cezası modelini uygulamaz"
+            ],
+            [
+              "Makamlar arası iş birliği",
+              "Üye devletler arasındaki Avrupa mekanizmaları ve iş birliği prosedürleri",
+              "Anlaşmalar, İsviçre hukuku ve ulusal güvenceler kapsamındaki adli ve idari yardımlaşma"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Birincil kaynaklar arasında (AB) 2016/679 sayılı Tüzük, güncel BDSG metni, İsviçre FADP düzenlemesi ve yetkili makamların rehberleri yer alır. Bu makale bilgilendirme amaçlı bir karşılaştırmadır; belirli bir duruma yönelik hukuki danışmanlık niteliği taşımaz."
+        }
+      ]
+    },
+    {
+      "id": "authorities",
+      "title": "Bir resmi makam veri talep ettiğinde ne değişir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Yasal bir talep, her bilginin otomatik olarak teslim edileceği anlamına gelmez. Makamın yetkisi, yasal bir dayanağı ve geçerli bir kararı olmalıdır; muhatap taraf ise kapsamı, orantılılığı ve fiilen mevcut olan verileri değerlendirmelidir. Bu durum hem Almanya hem de İsviçre için geçerlidir."
+        },
+        {
+          "type": "p",
+          "text": "Avrupa Birliği içinde adli iş birliği, öngörüldüğü durumlarda Avrupa Soruşturma Emri gibi ortak araçlardan yararlanabilir. Yabancı bir devletten İsviçre'ye yöneltilen bir talep ise İsviçre hukuku kapsamında incelemeyle birlikte adli veya idari yardımlaşma gerektirebilir. İsviçre'yi yabancı taleplerin imkansız olduğu bir yer olarak tanımlamak yanıltıcı olur: bu talepler kendi yasal süreçlerine tabidir."
+        },
+        {
+          "type": "p",
+          "text": "Kullanıcıların özel anahtarlarına sahip olmayan bir sağlayıcı bile sakladığı verileri ifşa etmek zorunda kalabilir: şifreli metin, hesap bilgileri, ödeme kayıtları, mevcut meta veriler veya yasalar ile kendi politikalarının gerektirdiği günlükler. Şifreleme, sağlayıcının sunabileceği okunabilir içerik miktarını azaltır; ancak yasal yükümlülükleri ortadan kaldırmaz veya anonimliği garanti etmez."
+        }
+      ]
+    },
+    {
+      "id": "encryption",
+      "title": "Yasalar bir sağlayıcıdan şifrelemeyi kırmasını talep edebilir mi?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Alman veya İsviçreli her e-posta hizmetinin bir arka kapı yerleştirmesini zorunlu kılan genel bir kural yoktur. Somut yükümlülükler uygulanacak hukuka, hizmetin yasal sınıflandırmasına ve belirli karara bağlıdır. Şifreli iletişim hizmetlerini içeren mahkeme kararları, her sağlayıcı için evrensel bir muafiyet olarak yorumlanamaz."
+        },
+        {
+          "type": "p",
+          "text": "Almanya'da anayasal içtihat, bilgi teknolojisi sistemlerinin gizliliği ve bütünlüğünün korunmasını tanır; İsviçre'de ise FADP ve diğer federal kurallar AB'den farklı hak ve yükümlülükler tesis eder. Bu güvencelerin hiçbiri, yasaların öngördüğü durumlarda bir mahkemenin asla erişim veya muhafaza kararı veremeyeceği anlamına gelmez."
+        },
+        {
+          "type": "p",
+          "text": "Belirleyici teknik nokta ise farklıdır: sağlayıcı gereken özel anahtara sahip değilse, sırf kendisine bu yönde bir emir verildiği için uçtan uca şifrelenmiş içeriği çözemez. Yine de şifreli metni ve mevcut diğer verileri ifşa etmek zorunda kalabilir. Bu durum yasalar karşısında bir dokunulmazlık değil, sunulabilecek veriler üzerindeki teknik bir kısıtlamadır."
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "title": "Uçtan uca şifrelemede bile hangi veriler görünür kalır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "İçeriğin şifrelenmesi her izin kaybolmasını sağlamaz. E-postaların teslim edilmesi yönlendirme ve teknik yönetim bilgileri gerektirir. İzlenen yola ve yapılandırmaya bağlı olarak gönderici ve alıcı adresleri, zaman damgaları, boyutlar, teknik tanımlayıcılar, erişim verileri veya kötüye kullanımı önlemek için gereken bilgiler mevcut kalabilir."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Unsur",
+            "E2EE neyi koruyabilir?",
+            "Neler ayrıca değerlendirme gerektirir?"
+          ],
+          "rows": [
+            [
+              "Şifrelenmiş dahili içerik",
+              "Sağlayıcı içeriği okumak için gereken anahtarlara sahip değildir",
+              "Güvenliği ihlal edilmiş cihazlar ve yetkili alıcı"
+            ],
+            [
+              "Meta veriler",
+              "İçerik şifreleme bunları zorunlu olarak gizlemez",
+              "Saklama politikaları, günlükler ve yasal yükümlülükler"
+            ],
+            [
+              "Sıradan harici SMTP e-postası",
+              "Alındıktan sonra korunması onu geriye dönük olarak E2EE yapmaz",
+              "Gönderici sunucular, aktarım ve gelen ileti işleme"
+            ],
+            [
+              "Yedekleme ve kurtarma",
+              "Anahtarlar kullanıcının kontrolünde kalır",
+              "Recovery Kit muhafazası ve iş sürekliliği"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Bu nedenle TLS, durağan veri şifrelemesi (encryption at rest) ve E2EE birbirinden ayırt edilmelidir. TLS bir bağlantıyı korur; durağan veri şifrelemesi depolanan verileri korur; E2EE ise anahtarlar yalnızca kullanıcılarda kaldığında sağlayıcının kapsam dahilindeki içeriği okumasını engeller. Bunlar birbirinin eş anlamlısı değil, tamamlayıcı korumalardır."
+        }
+      ]
+    },
+    {
+      "id": "mailcripty",
+      "title": "MailCripty mimarisi gerçekte neyi korur?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Şifreli dahili iletiler için MailCripty, ileti verilerini bir araya getirir ve yüklemeden önce cihaz üzerinde şifreler. İçerik şifrelemesinde AES-256-GCM kullanılır; simetrik anahtar alıcı için RSA-OAEP ile korunur. Master Password, Argon2id türetme yoluyla anahtarlara erişimi korur ve kilit açıldıktan sonra tarayıcı tarafından kullanılan özel anahtar dışa aktarılamaz olarak yapılandırılır."
+        },
+        {
+          "type": "p",
+          "text": "Sonuç olarak hizmet, kullanıcıların özel anahtarlarını değil, şifreli blokları ve işleyiş için gereken meta verileri saklar. Yasal bir talep veya yalnızca depolama katmanının tehlikeye girmesi durumunda, bu şema kapsamındaki içerik doğru anahtarlar olmadan okunamaz durumda kalır. Hiçbir MailCripty yöneticisi unutulan bir Master Password'ü kurtaramaz; bu nedenle kişisel Recovery Kit çevrimdışı olarak saklanmalıdır."
+        },
+        {
+          "type": "p",
+          "text": "Belgelenmiş Alman bileşeni, Nürnberg'deki mx1 gelen ağ geçidini ve yeni şifreli eklerin depolanmasını içerir. Bu konum, bağlı her hizmetin yalnızca Almanya'da veya AB'de çalıştığını göstermez ve tek başına bir GDPR sertifikası niteliği taşımaz. Giden teslimat ve sıradan SMTP e-postaları da ayrı teknik sınırlara sahiptir."
+        },
+        {
+          "type": "p",
+          "text": "Özellikle E2EE olmadan alınan harici bir e-posta, ulaştıktan sonra uçtan uca şifrelenmiş hale gelmez. Depolama sırasında uygulanan korumalar sonraki riskleri azaltabilir ancak iletinin alıcı yolu tarafından işlendiği gerçeğini ortadan kaldırmaz. Bu nedenle bir gizlilik değerlendirmesi, hem içeriği hem de teslimattan önce kat edilen süreci kapsamalıdır."
+        }
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "Alman ve İsviçre yargı yetkileri arasında nasıl seçim yapılmalıdır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Seçim, ülkeler arasında soyut bir sıralamayla başlamamalıdır. Bir işletme veya profesyonel için ilgili faktörler arasında muhatap taraflar, sağlayıcının yasal merkezi, uluslararası aktarımlar, sözleşmeler, saklama süreleri ve yasal bir talebin pratik sonuçları yer alır. İsviçre'deki bir veri merkezi, geçerli olduklarında Avrupa yükümlülüklerini ortadan kaldırmaz; Almanya'daki bir veri merkezi ise bir hizmeti kendiliğinden uyumlu ya da uyumsuz hale getirmez."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "İçeriği kimlerin çözebileceğini ve şifreleme anahtarlarının nerede oluşturulduğunu kontrol edin.",
+            "Hangi meta verilerin ne kadar süreyle ve hangi amaçlarla saklandığını öğrenin.",
+            "Yalnızca tek bir sunucunun konumunu değil; yasal merkezi, alt veri işleyicileri ve aktarımları inceleyin.",
+            "Dahili E2EE iletilerini sıradan harici e-postalardan ve korumalı erişime sahip güvenli kasalardan ayırt edin.",
+            "Bağlayıcı kararlar için durumu ilgili yargı yetkilerine ve sektöre hakim bir hukukçuya değerlendirtin."
+          ]
+        },
+        {
+          "type": "articles",
+          "items": [
+            {
+              "slug": "mailcripty-germany-infrastructure-email-gateway-encrypted-attachments",
+              "text": "MailCripty'nin Almanya altyapısı: ağ geçidi ve şifreli ekler"
+            },
+            {
+              "slug": "email-privacy-for-high-net-worth-individuals-a-2026-guide",
+              "text": "E-posta gizliliği: meta veriler, yargı yetkisi ve içerik koruması"
+            },
+            {
+              "slug": "mailcripty-security-architecture-argon2id-non-exportable-keys-e2ee",
+              "text": "MailCripty'nin güvenlik mimarisi ve E2EE sınırları"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "İsviçre, Almanya'dan daha güçlü bir gizlilik koruması sunar mı?",
+      "a": "Mutlak anlamda hayır. İsviçre, AB'den ayrı bağımsız bir çerçeveye sahiptir; Almanya ise GDPR, BDSG ve anayasal güvenceleri bir araya getirir. Gerçek koruma sağlayıcıya, saklanan verilere, geçerli prosedürlere ve teknik mimariye bağlıdır."
+    },
+    {
+      "q": "Bir İsviçre veya Alman yargıcı bir MailCripty e-postasının şifresinin çözülmesini emredebilir mi?",
+      "a": "Bir resmi makam yasaların öngördüğü kararları verebilir ancak MailCripty teknik olarak şifresini çözemediği düz metin halindeki E2EE içeriği sağlayamaz. Şifreli metin ve mevcut diğer veriler yine de talep edilebilir."
+    },
+    {
+      "q": "Resmi makamlar hangi verileri talep edebilir?",
+      "a": "Bu durum karara ve hizmetin neleri sakladığına bağlıdır: şifreli metin, hesap bilgileri, meta veriler, günlükler veya idari kayıtlar dahil edilebilir. E2EE kapsam dahilindeki içeriği korur; diğer tüm kayıtları yok kılmaz."
+    },
+    {
+      "q": "MailCripty'nin Almanya sunucuları otomatik olarak GDPR uyumlu mudur?",
+      "a": "Hayır. Bir ağ geçidinin veya depolama sisteminin konumu unsurlardan yalnızca biridir. Uyumluluk ayrıca sürece dahil olan her sağlayıcının uygun rollerini, sözleşmelerini, amaçlarını, güvenliğini, saklama koşullarını ve yönetimini gerektirir."
+    },
+    {
+      "q": "Bir sunucuyu İsviçre'ye taşımak tüm e-postaları uçtan uca şifrelenmiş hale getirir mi?",
+      "a": "Hayır. Coğrafi konum, bir iletiyi göndermek için kullanılan protokolü değiştirmez. Sıradan harici SMTP e-postaları E2EE olmadan kalmaya devam eder; alımdan sonraki şifreleme depolamayı korur, tamamlanmış olan yolculuğu değil."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: gizlilik, yargı yetkisi ve şifrelemeyi değerlendirme",
+    "items": [
+      "Şifreleme anahtarlarının nerede oluşturulduğunu ve saklandığını doğrulayın: cihazda mı yoksa sunucuda mı?",
+      "Günlüklerin, meta verilerin, idari verilerin ve ödeme kayıtlarının saklanma durumunu inceleyin.",
+      "TLS, durağan veri şifrelemesi ve sıfır bilgi E2EE arasındaki farkı gözetin.",
+      "Yasal merkezi, veri merkezlerini, alt veri işleyicileri ve uluslararası aktarımları haritalandırın.",
+      "Gerçek anlamda şifrelenmiş içeriği sıradan harici SMTP e-postasından ayırın.",
+      "Talepler, sektöre özgü yükümlülükler ve somut vakalar hakkında bir hukukçuya danışın."
+    ]
+  }
+}

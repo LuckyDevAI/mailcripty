@@ -1,0 +1,238 @@
+{
+  "slug": "eu-ai-act-email-encryption-ai-training-2026--pl",
+  "lang": "pl",
+  "alternate": "eu-ai-act-email-encryption-ai-training-2026",
+  "author": "Luke Algers",
+  "title": "Akt o sztucznej inteligencji UE (rozporządzenie 2024/1689): co oznacza dla Twojej poczty e-mail i dlaczego szyfrowanie end-to-end chroni Twoje wiadomości przed trenowaniem sztucznej inteligencji",
+  "description": "Europejski akt o sztucznej inteligencji wyjaśniony dla użytkowników poczty elektronicznej: poziomy ryzyka, terminy po pakiecie Digital Omnibus z 2026 r., obowiązek przejrzystości z art. 50 oraz obszary, w których MailCripty stosuje i nie stosuje sztucznej inteligencji.",
+  "date": "2026-12-04",
+  "dateLabel": "4 grudnia 2026",
+  "readMinutes": 12,
+  "takeaways": [
+    "Akt o sztucznej inteligencji (rozporządzenie (UE) 2024/1689) klasyfikuje systemy AI według ryzyka: zakazane, wysokiego ryzyka, podlegające obowiązkowi przejrzystości oraz o minimalnym ryzyku.",
+    "Zasady przejrzystości określone w art. 50 obowiązują od 2 sierpnia 2026 r.: użytkownicy muszą wiedzieć, kiedy wchodzą w interakcję ze sztuczną inteligencją.",
+    "Pakiet Digital Omnibus z 2026 r. (rozporządzenie (UE) 2026/1744) przesunął przepisy dotyczące wysokiego ryzyka na 2 grudnia 2027 r. i 2 sierpnia 2028 r.",
+    "Wiadomości szyfrowane end-to-end docierają na serwer w formie całkowicie nieczytelnej, dzięki czemu nikt nie może ich analizować ani trenować na nich modeli.",
+    "Odpowiedzialny dostawca precyzyjnie informuje, gdzie korzysta ze sztucznej inteligencji. MailCripty używa jej w trzech miejscach i otwarcie je wymienia."
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "title": "Czym jest akt o sztucznej inteligencji w prostych słowach?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Rozporządzenie (UE) 2024/1689, znane jako akt o sztucznej inteligencji (AI Act), to unijne prawo regulujące sztuczną inteligencję. Nie reguluje ono technologii jako takiej: określa cele, w jakich system AI jest wykorzystywany, i wymaga tym większych zabezpieczeń, im większe jest ryzyko dla ludzi."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Poziom ryzyka",
+            "Czego dotyczy",
+            "Wymogi prawne"
+          ],
+          "rows": [
+            [
+              "Niedopuszczalne",
+              "Ocena punktowa obywateli (social scoring), techniki manipulacyjne, wybrane zastosowania biometryczne, AI generująca intymne treści bez zgody",
+              "Zakazane"
+            ],
+            [
+              "Wysokie",
+              "AI wykorzystywana w takich obszarach jak zatrudnienie, kredyty, edukacja, usługi podstawowe, organy ścigania",
+              "Zarządzanie ryzykiem, dokumentacja, nadzór człowieka, rejestracja"
+            ],
+            [
+              "Przejrzystość",
+              "Chatboty, treści generowane lub modyfikowane przez AI, deepfake",
+              "Obowiązek poinformowania użytkowników o kontakcie z AI lub treściami stworzonymi przez AI"
+            ],
+            [
+              "Minimalne",
+              "Filtry antyspamowe, korekta pisowni, narzędzia do tłumaczenia i większość codziennego oprogramowania",
+              "Brak szczególnych obowiązków"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "title": "Które daty mają znaczenie po pakiecie Digital Omnibus z 2026 roku?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Akt o sztucznej inteligencji wszedł w życie 1 sierpnia 2024 r. i jest stosowany etapami. W lipcu 2026 r. pakiet Digital Omnibus dotyczący AI (rozporządzenie (UE) 2026/1744) zmienił część harmonogramu; tekst jednolity w bazie EUR-Lex nosi datę 27 lipca 2026 r."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Data",
+            "Co wchodzi w życie"
+          ],
+          "rows": [
+            [
+              "1 sierpnia 2024 r.",
+              "Wejście w życie rozporządzenia"
+            ],
+            [
+              "2 lutego 2025 r.",
+              "Praktyki zakazane i definicje"
+            ],
+            [
+              "2 sierpnia 2025 r.",
+              "Zarządzanie i obowiązki dotyczące modeli AI ogólnego przeznaczenia"
+            ],
+            [
+              "2 sierpnia 2026 r.",
+              "Zasady przejrzystości z art. 50; rozpoczęcie egzekwowania przepisów"
+            ],
+            [
+              "2 grudnia 2026 r.",
+              "Koniec okresu przejściowego na oznaczanie treści generowanych przez AI w systemach już wprowadzonych do obrotu"
+            ],
+            [
+              "2 grudnia 2027 r.",
+              "Systemy wysokiego ryzyka wymienione w załączniku III"
+            ],
+            [
+              "2 sierpnia 2028 r.",
+              "Systemy AI wysokiego ryzyka wbudowane w produkty regulowane (załącznik I)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "Co sztuczna inteligencja ma wspólnego z pocztą e-mail?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Skrzynka pocztowa to jeden z najbogatszych zbiorów danych osobowych, jakie posiada człowiek: umowy, faktury, dokumentacja medyczna, prywatne rozmowy. Dostawca, który może odczytywać przechowywaną pocztę, może ją również automatycznie analizować: w celu sortowania, sugerowania odpowiedzi, budowania profili reklamowych lub ulepszania własnych modeli."
+        },
+        {
+          "type": "p",
+          "text": "Akt o sztucznej inteligencji nie zabrania generalnie takich zastosowań. Wymaga przejrzystości, a w przypadku modeli ogólnego przeznaczenia – publicznego podsumowania treści wykorzystanych do trenowania. Prawo do sprzeciwu wobec wykorzystywania danych osobowych wynika nadal głównie z GDPR. Praktyczne pytanie dla użytkownika ma zatem charakter techniczny: czy mój dostawca w ogóle może czytać moje wiadomości?"
+        }
+      ]
+    },
+    {
+      "id": "e2ee",
+      "title": "Dlaczego szyfrowanie na urządzeniu zmienia postać rzeczy?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pomiędzy użytkownikami MailCripty każda wiadomość jest szyfrowana na urządzeniu nadawcy za pomocą AES-256-GCM, a klucz sesji jest opakowywany kluczem publicznym RSA-OAEP 2048 odbiorcy. Serwer otrzymuje wyłącznie szyfrogram. Tego, czego nie da się odczytać, nie można analizować, streszczać ani wykorzystywać do trenowania modeli – ani przez nas, ani przez kogokolwiek, kto uzyskałby kopię bazy danych."
+        },
+        {
+          "type": "p",
+          "text": "Istnieje jedno ograniczenie, o którym mówimy otwarcie. Zwykła poczta przychodząca od innych dostawców, takich jak Gmail czy Outlook, nie jest szyfrowana end-to-end, ponieważ nadawca nie korzysta z naszych kluczy. Te wiadomości są czytelne w momencie doręczenia, tak jak w każdej innej usłudze."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Pytanie",
+            "Tradycyjna poczta",
+            "Poczta szyfrowana end-to-end między użytkownikami MailCripty"
+          ],
+          "rows": [
+            [
+              "Czy dostawca może czytać przechowywane wiadomości?",
+              "Tak",
+              "Nie"
+            ],
+            [
+              "Czy treść może być automatycznie analizowana na serwerze?",
+              "Tak",
+              "Nie"
+            ],
+            [
+              "Czy treść może zasilać reklamy lub trenowanie modeli?",
+              "Technicznie tak; zależy to od polityki dostawcy",
+              "Technicznie nie"
+            ],
+            [
+              "Co stanowi Twoją ochronę?",
+              "Obietnica w regulaminie usługi",
+              "Matematyka oraz regulamin usługi"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "title": "Gdzie MailCripty faktycznie wykorzystuje sztuczną inteligencję?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Przejrzystość oznacza jawne wskazanie każdego przypadku, także tych mniej wygodnych. MailCripty korzysta ze zautomatyzowanych systemów AI w trzech miejscach."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Tłumaczenie wiadomości e-mail: działa lokalnie na Twoim urządzeniu przy użyciu pobranego jednorazowo modelu. Tekst nie jest przesyłany do żadnej zewnętrznej usługi.",
+            "Asystent wsparcia: na zapytania w oknie pomocy na stronie odpowiada system AI, a nie człowiek. Otrzymuje on wyłącznie to, co wpiszesz w tym oknie, i nigdy nie ma dostępu do Twojej skrzynki pocztowej.",
+            "Filtr antyspamowy: zwykła poczta przychodząca z zewnątrz jest sprawdzana automatycznie, również za pomocą modeli AI, wyłącznie w celu oceny, czy jest spamem. Twoje zgłoszenia „spam” i „nie-spam” uczą filtr rozpoznawania podobnych kampanii. Wiadomości szyfrowane end-to-end nie mogą być analizowane."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Wszystkie trzy przypadki mieszczą się w kategoriach minimalnego ryzyka lub wymogów przejrzystości określonych w akcie o sztucznej inteligencji. Ta sama lista jest opublikowana na stronie /trasparenza."
+        }
+      ]
+    },
+    {
+      "id": "not",
+      "title": "Czego MailCripty nie robi?",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Nie wykorzystujemy Twoich wiadomości e-mail, załączników, kontaktów ani czatów do trenowania modeli AI ogólnego przeznaczenia.",
+            "Nie budujemy profili reklamowych na podstawie treści i nie sprzedajemy danych.",
+            "Nie stosujemy rozpoznawania biometrycznego, rozpoznawania emocji ani oceny punktowej ludzi (scoringu).",
+            "Nie podejmujemy zautomatyzowanych decyzji wywołujących skutki prawne wobec użytkowników."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy akt o sztucznej inteligencji zabrania trenowania AI na wiadomościach e-mail?",
+      "a": "Nie. Akt o sztucznej inteligencji wymaga przejrzystości i dokumentacji, w tym publicznego podsumowania treści szkoleniowych dla modeli ogólnego przeznaczenia. O tym, czy Twoje dane osobowe mogą zostać wykorzystane, decyduje przede wszystkim GDPR. Szyfrowanie end-to-end sprawia, że to pytanie staje się bezprzedmiotowe w przypadku zaszyfrowanych wiadomości, ponieważ dostawca nie jest w stanie ich odczytać."
+    },
+    {
+      "q": "Czy MailCripty wykorzystuje moje wiadomości e-mail do trenowania modeli AI?",
+      "a": "Nie. Wiadomości między użytkownikami MailCripty są szyfrowane na urządzeniu i pozostają dla nas nieczytelne. Zwykła poczta przychodząca jest sprawdzana przez filtr antyspamowy wyłącznie w celu wykrywania spamu, a Twoje zgłoszenia spamu pomagają udoskonalać ten filtr. Żadne treści nie są wykorzystywane do trenowania modeli ogólnego przeznaczenia ani do celów reklamowych."
+    },
+    {
+      "q": "Czy asystent wsparcia to sztuczna inteligencja?",
+      "a": "Tak. W oknie wsparcia odpowiada system AI, który otrzymuje wyłącznie tekst wpisany przez Ciebie w tym oknie. Aby uzyskać odpowiedź od człowieka, napisz na adres info@mailcripty.com lub skorzystaj z formularza kontaktowego: odpowiadamy w ciągu 24 godzin."
+    },
+    {
+      "q": "Czy tłumacz wysyła mój tekst na zewnętrzne serwery?",
+      "a": "Nie. Tłumaczenie działa na Twoim urządzeniu przy użyciu lokalnego modelu pobieranego jednorazowo."
+    },
+    {
+      "q": "Czy akt o sztucznej inteligencji zastępuje GDPR?",
+      "a": "Nie. Oba akty prawne stosuje się łącznie: GDPR chroni dane osobowe, natomiast akt o sztucznej inteligencji reguluje systemy AI w zależności od stwarzanego przez nie ryzyka."
+    },
+    {
+      "q": "Od kiedy obowiązują zasady przejrzystości?",
+      "a": "Artykuł 50 obowiązuje od 2 sierpnia 2026 r. Pakiet Digital Omnibus z 2026 r. odroczył przepisy dotyczące systemów wysokiego ryzyka do 2 grudnia 2027 r. (załącznik III) oraz 2 sierpnia 2028 r. (produkty regulowane)."
+    }
+  ],
+  "checklist": {
+    "title": "5 pytań o sztuczną inteligencję, które warto zadać swojemu dostawcy poczty",
+    "items": [
+      "Czy możecie odczytać moje przechowywane wiadomości, czy są one szyfrowane na moim urządzeniu?",
+      "Jakie systemy automatyczne lub AI analizują moją pocztę i w jakim celu?",
+      "Czy jakiekolwiek treści są wykorzystywane do trenowania modeli lub budowania profili reklamowych?",
+      "Czy Wasz asystent to AI i jakie dane otrzymuje?",
+      "Gdzie zostało to opisane na publicznej stronie z podaną datą?"
+    ]
+  }
+}
