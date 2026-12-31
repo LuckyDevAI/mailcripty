@@ -1,0 +1,213 @@
+{
+  "slug": "post-quantum-email-protection-rsa-ml-kem-768--vi",
+  "lang": "vi",
+  "alternate": "post-quantum-email-protection-rsa-ml-kem-768",
+  "author": "Luke Algers",
+  "title": "Bảo vệ email hậu lượng tử: cách MailCripty kết hợp RSA và ML-KEM-768",
+  "description": "Mật mã học hậu lượng tử có ý nghĩa gì đối với email, vì sao các cuộc tấn công thu thập trước giải mã sau lại đáng lo ngại, và cách thiết kế lai RSA-OAEP cùng ML-KEM-768 của MailCripty bảo vệ thư mới, tệp đính kèm và cuộc trò chuyện.",
+  "date": "2027-01-24",
+  "dateLabel": "24 tháng 1 năm 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Mật mã học hậu lượng tử giải quyết rủi ro rằng các máy tính lượng tử trong tương lai có thể bẻ gãy các thuật toán khóa công khai được sử dụng rộng rãi như RSA.",
+    "MailCripty kết hợp RSA-OAEP với ML-KEM-768, cơ chế đóng gói khóa được NIST chuẩn hóa trong FIPS 203.",
+    "AES-256-GCM vẫn mã hóa nội dung; lớp lai bảo vệ khóa dùng để mở khóa nội dung đó.",
+    "Việc mở một phong bì lai yêu cầu cả bí mật RSA và bí mật ML-KEM, được kết hợp thông qua HKDF-SHA-256.",
+    "Bảo vệ lai áp dụng cho nội dung mã hóa mới khi người nhận có khóa tương thích; các thư cũ hơn và email SMTP thông thường vẫn giữ nguyên các đặc tính hiện có."
+  ],
+  "sections": [
+    {
+      "id": "why-post-quantum",
+      "title": "Vì sao email cần được bảo vệ trước các máy tính lượng tử trong tương lai?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Email thường có vòng đời rất dài. Một hợp đồng, tài liệu y tế, đề xuất kinh doanh bảo mật hoặc cuộc trò chuyện cá nhân có thể vẫn nhạy cảm trong nhiều năm sau khi được gửi đi. Do đó, việc chỉ bảo vệ email trước các máy tính ngày nay là chưa đủ: thời gian hữu ích của bí mật có thể dài hơn tuổi thọ của giả định mật mã học đang bảo vệ nó."
+        },
+        {
+          "type": "p",
+          "text": "Lý do được biết đến nhiều nhất là chiến lược được gọi là thu thập trước, giải mã sau (harvest now, decrypt later). Kẻ tấn công có thể thu thập các liên lạc được mã hóa hôm nay và lưu trữ chúng, hy vọng rằng các máy tính lượng tử trong tương lai sẽ giúp khôi phục các khóa. Kẻ tấn công không cần phải đọc thư ngay lập tức để gây ra thiệt hại về sau."
+        },
+        {
+          "type": "p",
+          "text": "Máy tính lượng tử có khả năng bẻ gãy các khóa RSA trong thực tế hiện chưa phải là công cụ phổ biến hàng ngày. Dù vậy, thiết kế hậu lượng tử vẫn là một biện pháp phòng ngừa đáng thực hiện trước khi khả năng đó xuất hiện, bởi việc thay thế mật mã học sau khi nhiều năm thư từ đã được lưu trữ không thể bảo vệ hồi tố những gì đã bị thu thập."
+        }
+      ]
+    },
+    {
+      "id": "what-is-ml-kem",
+      "title": "ML-KEM-768 là gì và nó không làm những gì?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ML-KEM-768 là cơ chế đóng gói khóa hậu lượng tử được NIST chuẩn hóa trong FIPS 203. Nhiệm vụ của nó là cho phép hai bên thiết lập một bí mật chung bằng cách sử dụng khóa công khai của người nhận, mà không truyền bí mật đó ở dạng có thể đọc được. Nó dựa trên các bài toán toán học mà hiện chưa có cuộc tấn công lượng tử tổng quát và hiệu quả nào có thể so sánh được với thuật toán Shor chống lại RSA."
+        },
+        {
+          "type": "p",
+          "text": "ML-KEM không thay thế việc mã hóa chính email đó, và nó không phải là một máy tính lượng tử hay một dịch vụ yêu cầu phần cứng lượng tử. Nó là phần mềm thông thường chạy trên các thiết bị mà mọi người đã sử dụng. Mục đích của nó là bổ sung một cơ chế thiết lập khóa được thiết kế cho tương lai, nơi các cuộc tấn công lượng tử là một phần của mô hình mối đe dọa."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Lớp",
+            "Vai trò trong MailCripty",
+            "Những gì được bảo vệ"
+          ],
+          "rows": [
+            [
+              "AES-256-GCM",
+              "Mã hóa và xác thực nội dung",
+              "Văn bản thư, tệp đính kèm và nội dung trò chuyện"
+            ],
+            [
+              "RSA-OAEP",
+              "Cung cấp một bí mật độc lập",
+              "Bảo vệ khóa nội dung bằng khóa công khai cổ điển"
+            ],
+            [
+              "ML-KEM-768",
+              "Cung cấp một bí mật độc lập khác",
+              "Bảo vệ khóa nội dung theo phương pháp hậu lượng tử"
+            ],
+            [
+              "HKDF-SHA-256",
+              "Kết hợp hai bí mật",
+              "Dẫn xuất khóa dùng để bao bọc khóa nội dung"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid-envelope",
+      "title": "Phong bì lai của MailCripty hoạt động như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty tiếp tục mã hóa nội dung bằng AES-256-GCM. Thay vì dựa vào một cơ chế khóa công khai duy nhất để bảo vệ khóa AES, định dạng lai tạo ra hai bí mật độc lập: một bí mật được mã hóa bằng RSA-OAEP và bí mật còn lại được thiết lập thông qua đóng gói ML-KEM-768."
+        },
+        {
+          "type": "p",
+          "text": "Hai bí mật được kết hợp bằng HKDF-SHA-256. Quá trình dẫn xuất được liên kết với khóa công khai ML-KEM của người nhận cũng như bản mã RSA và ML-KEM, do đó khóa bao bọc thuộc về riêng phong bì cụ thể đó. Khóa thu được sẽ mã hóa khóa nội dung AES bằng AES-GCM."
+        },
+        {
+          "type": "p",
+          "text": "Để mở một phong bì lai, người nhận phải khôi phục bí mật RSA bằng khóa riêng tư RSA và mở đóng gói bí mật ML-KEM bằng khóa riêng tư tương ứng. Cả hai đều cần thiết để dẫn xuất khóa bao bọc và mở khóa nội dung. Đây là lý do vì sao thiết kế này không phụ thuộc vào việc chỉ một trong hai họ thuật toán duy trì được tính an toàn."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Khóa nội dung vẫn tách biệt khỏi các khóa tài khoản dài hạn.",
+            "Hạt giống ML-KEM được tạo độc lập với khóa RSA.",
+            "Dữ liệu ML-KEM riêng tư vẫn nằm cùng với dữ liệu khóa được bảo vệ của tài khoản và không được gửi dưới dạng bí mật có thể đọc được ở phía máy chủ.",
+            "Phong bì lai được xác định là phiên bản 3, để người đọc có thể phân biệt nó với các định dạng trước đó."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-hybrid",
+      "title": "Vì sao lại kết hợp bảo vệ cổ điển và hậu lượng tử thay vì thay thế RSA?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Thiết kế lai làm giảm rủi ro khi đặt cược toàn bộ hệ thống vào một giả định mới duy nhất. RSA-OAEP có lịch sử vận hành lâu dài, trong khi ML-KEM-768 bổ sung khả năng bảo vệ trước một nhóm tấn công tương lai khác biệt. Việc yêu cầu cả hai bí mật đồng nghĩa với việc kẻ tấn công nếu chỉ phá vỡ được một lớp thì vẫn không lấy được khóa nội dung."
+        },
+        {
+          "type": "p",
+          "text": "Mã hóa lai cũng hỗ trợ quá trình chuyển đổi dần dần. Người nhận có khóa bao gồm ML-KEM có thể nhận phong bì mới, trong khi người nhận có khóa cũ hơn vẫn có thể sử dụng định dạng RSA-OAEP trước đây. Tính tương thích không được coi là sự bảo vệ hậu lượng tử: một thư chỉ dùng RSA vẫn là thư chỉ dùng RSA."
+        },
+        {
+          "type": "p",
+          "text": "Cách tiếp cận này đôi khi được gọi là tính linh hoạt mật mã học (cryptographic agility): khả năng đưa vào các cơ chế mạnh hơn mà không làm cho mọi thư hiện có trở nên không thể đọc được hoặc buộc mọi đối tác liên lạc phải đổi khóa vào cùng một thời điểm."
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Những nội dung nào của MailCripty có thể sử dụng bảo vệ lai hậu lượng tử?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Định dạng lai khả dụng cho các thư, tệp đính kèm và cuộc trò chuyện được mã hóa mới khi khóa công khai của người nhận có chứa thành phần ML-KEM. Cùng một nguyên tắc có thể bảo vệ các loại nội dung khác nhau mà không biến máy chủ thành bên đọc được văn bản gốc."
+        },
+        {
+          "type": "p",
+          "text": "Tài khoản nhận dữ liệu khóa bổ sung thông qua kho lưu trữ được bảo vệ và quy trình khôi phục. Recovery Kit rất quan trọng vì nó là một phần trong việc duy trì quyền truy cập vào các khóa riêng tư: mã hóa hậu lượng tử sẽ không hữu ích nếu chủ sở hữu hợp pháp không thể khôi phục tài khoản một cách an toàn."
+        },
+        {
+          "type": "p",
+          "text": "Các thư đã được lưu trữ không tự động chuyển thành định dạng lai. Chúng vẫn có thể đọc được ở định dạng ban đầu, điều này giúp tránh làm hỏng các bản lưu trữ và làm rõ mức độ bảo vệ thực tế của từng mục. Sự bảo vệ mới không bao giờ nên được mô tả như một sự thay đổi hồi tố đối với bản mã cũ."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Những giới hạn của bảo vệ email hậu lượng tử là gì?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Mã hóa hậu lượng tử không làm cho mọi email đều được mã hóa đầu cuối. Các thư SMTP thông thường trao đổi với các nhà cung cấp bên ngoài vẫn phụ thuộc vào nhà cung cấp còn lại và đường truyền tải. Phong bì lai của MailCripty bảo vệ nội dung mã hóa nội bộ được hỗ trợ; nó không viết lại các đặc tính bảo mật của hệ thống email rộng lớn hơn."
+        },
+        {
+          "type": "p",
+          "text": "Nó cũng không ẩn mọi thành phần siêu dữ liệu, không ngăn chặn phần mềm độc hại trên thiết bị, hoặc không bảo vệ thư sau khi một người được ủy quyền đã giải mã thư trên máy tính bị xâm phạm. Địa chỉ, dấu thời gian và thông tin gửi thư vẫn có thể quan trọng đối với quyền riêng tư và phải được xem xét riêng."
+        },
+        {
+          "type": "p",
+          "text": "Cuối cùng, không có thuật toán nào là lời hứa về bảo mật tuyệt đối. Chất lượng triển khai, việc tạo số ngẫu nhiên, lưu ký khóa, khôi phục tài khoản và bảo vệ thiết bị đều vẫn rất thiết yếu. Mật mã học hậu lượng tử là một lớp trong một thiết kế bảo mật rộng lớn hơn, chứ không phải là sự thay thế cho nó."
+        }
+      ]
+    },
+    {
+      "id": "practical-value",
+      "title": "Vì sao điều này lại quan trọng đối với các cá nhân và tổ chức ngày nay?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Giá trị thực tiễn là thời gian. Một thỏa thuận pháp lý, hồ sơ y tế, cuộc đàm phán kinh doanh hoặc bản lưu trữ cá nhân có thể cần bảo mật rất lâu sau ngày được gửi đi. Việc bổ sung bảo vệ hậu lượng tử cho nội dung mới sẽ làm giảm nguy cơ bản mã được lưu trữ hôm nay trở thành kho lưu trữ đọc được vào ngày mai."
+        },
+        {
+          "type": "p",
+          "text": "Đối với các tổ chức, câu hỏi quan trọng không chỉ đơn giản là liệu một sản phẩm có đề cập đến điện toán lượng tử hay không. Đó là liệu thiết kế có giải thích rõ thuật toán nào bảo vệ lớp nào, khóa được lưu trữ ra sao, điều gì xảy ra với các thư cũ và việc mã hóa dừng lại ở đâu. Những câu trả lời rõ ràng giúp chúng ta có thể đánh giá mức độ bảo vệ thay vì chỉ chấp nhận một nhãn mác bên ngoài."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ML-KEM-768 có trực tiếp mã hóa văn bản của một email không?",
+      "a": "Không. AES-256-GCM mã hóa nội dung. ML-KEM-768 giúp thiết lập một trong các bí mật được sử dụng để bảo vệ khóa nội dung AES."
+    },
+    {
+      "q": "Vì sao MailCripty vẫn sử dụng RSA nếu dịch vụ này hỗ trợ mật mã học hậu lượng tử?",
+      "a": "Thiết kế lai sử dụng RSA-OAEP và ML-KEM-768 cùng nhau. Việc mở một phong bì lai yêu cầu cả hai bí mật, do đó hệ thống không phụ thuộc vào chỉ một họ thuật toán duy nhất."
+    },
+    {
+      "q": "Các thư cũ trên MailCripty có tự động được bảo vệ theo phương pháp hậu lượng tử không?",
+      "a": "Không. Các thư hiện có vẫn giữ nguyên định dạng ban đầu của chúng. Bảo vệ lai áp dụng cho nội dung mã hóa mới khi người nhận có khóa tương thích."
+    },
+    {
+      "q": "Bảo vệ hậu lượng tử có làm cho email SMTP bên ngoài được mã hóa đầu cuối không?",
+      "a": "Không. Email thông thường được trao đổi với các nhà cung cấp bên ngoài vẫn chịu các giới hạn của SMTP và cách xử lý của nhà cung cấp đó. Phong bì lai áp dụng cho nội dung MailCripty được mã hóa và được hỗ trợ."
+    },
+    {
+      "q": "Tôi có cần máy tính lượng tử để sử dụng ML-KEM không?",
+      "a": "Không. ML-KEM chạy trong phần mềm thông thường trên các thiết bị hiện tại. Nó được thiết kế để chống lại các cuộc tấn công lượng tử trong tương lai, chứ không yêu cầu phần cứng lượng tử."
+    },
+    {
+      "q": "Điều gì xảy ra nếu người nhận không có khóa lai?",
+      "a": "MailCripty có thể sử dụng định dạng RSA-OAEP trước đây để tương thích. Thư đó không nên được mô tả là có sự bảo vệ hậu lượng tử lai."
+    }
+  ],
+  "checklist": {
+    "title": "Danh sách kiểm tra: đánh giá bảo vệ email hậu lượng tử",
+    "items": [
+      "Kiểm tra xem dịch vụ có giải thích rõ lớp nào là hậu lượng tử và lớp nào mã hóa nội dung hay không.",
+      "Phân biệt giữa bảo vệ lai và các thư chỉ tương thích RSA.",
+      "Hỏi xem các thư cũ được chuyển đổi hay vẫn giữ nguyên định dạng ban đầu của chúng.",
+      "Bảo vệ Master Password, Recovery Kit và các thiết bị, không chỉ riêng các thuật toán.",
+      "Hãy nhớ rằng email SMTP bên ngoài và siêu dữ liệu cần được xem xét riêng."
+    ]
+  }
+}

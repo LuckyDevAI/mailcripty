@@ -1,0 +1,213 @@
+{
+  "slug": "post-quantum-email-protection-rsa-ml-kem-768--pl",
+  "lang": "pl",
+  "alternate": "post-quantum-email-protection-rsa-ml-kem-768",
+  "author": "Luke Algers",
+  "title": "Postkwantowa ochrona poczty elektronicznej: jak MailCripty łączy RSA i ML-KEM-768",
+  "description": "Co kryptografia postkwantowa oznacza dla poczty elektronicznej, dlaczego ataki typu „zbierz teraz, odszyfruj później” mają znaczenie oraz jak hybrydowy model MailCripty oparty na RSA-OAEP i ML-KEM-768 chroni nowe wiadomości, załączniki i czaty.",
+  "date": "2027-01-24",
+  "dateLabel": "24 stycznia 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Kryptografia postkwantowa odpowiada na ryzyko, że przyszłe komputery kwantowe mogą złamać powszechnie stosowane algorytmy klucza publicznego, takie jak RSA.",
+    "MailCripty łączy RSA-OAEP z ML-KEM-768, mechanizmem enkapsulacji klucza standaryzowanym przez NIST w FIPS 203.",
+    "AES-256-GCM nadal szyfruje treść; warstwa hybrydowa chroni klucz, który ją odblokowuje.",
+    "Otwarcie koperty hybrydowej wymaga zarówno sekretu RSA, jak i sekretu ML-KEM, połączonych za pomocą HKDF-SHA-256.",
+    "Ochrona hybrydowa dotyczy nowych zaszyfrowanych treści, gdy odbiorca posiada zgodny klucz; starsze wiadomości oraz zwykłe wiadomości SMTP zachowują swoje dotychczasowe właściwości."
+  ],
+  "sections": [
+    {
+      "id": "why-post-quantum",
+      "title": "Dlaczego poczta elektroniczna powinna być chroniona przed przyszłymi komputerami kwantowymi?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Poczta elektroniczna często ma bardzo długą żywotność. Umowa, dokument medyczny, poufna propozycja biznesowa lub prywatna rozmowa mogą pozostać wrażliwe przez wiele lat po ich wysłaniu. Ochrona wyłącznie przed dzisiejszymi komputerami jest zatem niewystarczająca: okres przydatności tajemnicy może być dłuższy niż trwałość założeń kryptograficznych, które ją chronią."
+        },
+        {
+          "type": "p",
+          "text": "Najbardziej znanym powodem jest tak zwana strategia „zbierz teraz, odszyfruj później” (ang. harvest now, decrypt later). Atakujący może przechwytywać dziś zaszyfrowaną komunikację i ją przechowywać, licząc na to, że przyszłe komputery kwantowe umożliwią odzyskanie kluczy. Atakujący nie musi czytać wiadomości od razu, aby szkody miały znaczenie w przyszłości."
+        },
+        {
+          "type": "p",
+          "text": "Komputery kwantowe zdolne do złamania rzeczywistych kluczy RSA nie są dziś powszechnym narzędziem. Projektowanie postkwantowe jest jednak środkiem ostrożności, który warto podjąć, zanim taka zdolność się pojawi, ponieważ wymiana kryptografii po latach archiwizowania wiadomości nie może z mocą wsteczną ochronić tego, co zostało już przechwycone."
+        }
+      ]
+    },
+    {
+      "id": "what-is-ml-kem",
+      "title": "Czym jest ML-KEM-768 i czego nie robi?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ML-KEM-768 to postkwantowy mechanizm enkapsulacji klucza standaryzowany przez NIST w FIPS 203. Jego zadaniem jest umożliwienie dwóm stronom ustalenia wspólnego sekretu przy użyciu klucza publicznego odbiorcy, bez przesyłania tego sekretu w czytelnej formie. Opiera się na problemach matematycznych, dla których nie jest znany żaden efektywny ogólny atak kwantowy porównywalny z algorytmem Shora przeciwko RSA."
+        },
+        {
+          "type": "p",
+          "text": "ML-KEM nie zastępuje szyfrowania samej wiadomości e-mail, nie jest też komputerem kwantowym ani usługą wymagającą sprzętu kwantowego. To zwykłe oprogramowanie działające na urządzeniach, z których ludzie już korzystają. Jego celem jest dodanie mechanizmu uzgadniania kluczy zaprojektowanego na przyszłość, w której ataki kwantowe staną się częścią modelu zagrożeń."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Warstwa",
+            "Rola w MailCripty",
+            "Co chroni"
+          ],
+          "rows": [
+            [
+              "AES-256-GCM",
+              "Szyfruje i uwierzytelnia treść",
+              "Treść wiadomości, załączniki i treść czatu"
+            ],
+            [
+              "RSA-OAEP",
+              "Dostarcza jeden niezależny sekret",
+              "Klasyczna ochrona klucza treści za pomocą klucza publicznego"
+            ],
+            [
+              "ML-KEM-768",
+              "Dostarcza drugi niezależny sekret",
+              "Postkwantowa ochrona klucza treści"
+            ],
+            [
+              "HKDF-SHA-256",
+              "Łączy oba sekrety",
+              "Derywacja klucza opakowującego klucz treści"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid-envelope",
+      "title": "Jak działa hybrydowa koperta w MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty nadal szyfruje treść za pomocą AES-256-GCM. Zamiast polegać na pojedynczym mechanizmie klucza publicznego do ochrony klucza AES, format hybrydowy tworzy dwa niezależne sekrety: jeden jest szyfrowany za pomocą RSA-OAEP, a drugi ustalany poprzez enkapsulację ML-KEM-768."
+        },
+        {
+          "type": "p",
+          "text": "Oba sekrety są łączone przy użyciu HKDF-SHA-256. Derywacja jest powiązana z kluczem publicznym ML-KEM odbiorcy oraz z szyfrogramami RSA i ML-KEM, dzięki czemu klucz opakowujący należy do tej konkretnej koperty. Wynikowy klucz szyfruje klucz treści AES za pomocą AES-GCM."
+        },
+        {
+          "type": "p",
+          "text": "Aby otworzyć kopertę hybrydową, odbiorca musi odzyskać sekret RSA za pomocą klucza prywatnego RSA oraz zdekapsulować sekret ML-KEM za pomocą odpowiedniego klucza prywatnego. Oba są niezbędne do wyprowadzenia klucza opakowującego i odblokowania klucza treści. Dlatego ta architektura nie zależy od tego, czy bezpieczna pozostanie tylko jedna z dwóch rodzin algorytmów."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Klucz treści pozostaje oddzielony od długoterminowych kluczy konta.",
+            "Ziarno ML-KEM jest generowane niezależnie od klucza RSA.",
+            "Prywatny materiał ML-KEM pozostaje w chronionym magazynie kluczy konta i nie jest przesyłany jako czytelny sekret po stronie serwera.",
+            "Koperta hybrydowa jest oznaczona jako wersja 3, dzięki czemu aplikacje odczytujące mogą odróżnić ją od wcześniejszych formatów."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-hybrid",
+      "title": "Dlaczego warto łączyć ochronę klasyczną i postkwantową zamiast zastępować RSA?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Konstrukcja hybrydowa zmniejsza ryzyko oparcia całego systemu na jednym nowym założeniu. RSA-OAEP ma długą historię operacyjną, podczas gdy ML-KEM-768 dodaje ochronę przed inną klasą przyszłych ataków. Wymóg obu sekretów oznacza, że atakujący, który pokona tylko jedną warstwę, nadal nie uzyska klucza treści."
+        },
+        {
+          "type": "p",
+          "text": "Szyfrowanie hybrydowe ułatwia także stopniową migrację. Odbiorcy, których klucze zawierają ML-KEM, mogą otrzymywać nową kopertę, podczas gdy odbiorcy ze starszymi kluczami mogą nadal korzystać z poprzedniego formatu RSA-OAEP. Zgodność wsteczna nie jest przedstawiana jako ochrona postkwantowa: wiadomość zabezpieczona wyłącznie RSA pozostaje wiadomością wyłącznie RSA."
+        },
+        {
+          "type": "p",
+          "text": "Takie podejście bywa nazywane zwinnością kryptograficzną: jest to zdolność do wprowadzania silniejszych mechanizmów bez uniemożliwiania odczytu istniejących wiadomości i bez zmuszania wszystkich korespondentów do jednoczesnej wymiany kluczy."
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Jakie treści w MailCripty mogą korzystać z hybrydowej ochrony postkwantowej?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Format hybrydowy jest dostępny dla nowych zaszyfrowanych wiadomości, załączników i czatów, gdy klucz publiczny odbiorcy zawiera komponent ML-KEM. Ta sama zasada może chronić różne rodzaje treści bez umożliwiania serwerowi wglądu w tekst jawny."
+        },
+        {
+          "type": "p",
+          "text": "Konta otrzymują dodatkowy materiał klucza za pośrednictwem chronionego sejfu i procedury odzyskiwania. Recovery Kit ma kluczowe znaczenie, ponieważ jest elementem zachowania dostępu do kluczy prywatnych: szyfrowanie postkwantowe na nic się nie przyda, jeśli prawowity właściciel nie będzie mógł bezpiecznie odzyskać konta."
+        },
+        {
+          "type": "p",
+          "text": "Wiadomości już zapisane nie stają się automatycznie hybrydowe. Pozostają czytelne w swoim pierwotnym formacie, co zapobiega uszkodzeniu archiwów i jasno wskazuje, jaki poziom ochrony ma dany element. Nowa ochrona nigdy nie powinna być opisywana jako wsteczna zmiana starego szyfrogramu."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Jakie są ograniczenia postkwantowej ochrony poczty elektronicznej?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Szyfrowanie postkwantowe nie sprawia, że każda wiadomość e-mail staje się szyfrowana end-to-end. Zwykłe wiadomości SMTP wymieniane z zewnętrznymi dostawcami nadal zależą od drugiego dostawcy oraz od ścieżki transportowej. Hybrydowa koperta MailCripty chroni obsługiwane wewnętrzne zaszyfrowane treści; nie zmienia właściwości bezpieczeństwa całego globalnego systemu poczty elektronicznej."
+        },
+        {
+          "type": "p",
+          "text": "Nie ukrywa również wszystkich metadanych, nie zapobiega działaniu złośliwego oprogramowania na urządzeniu ani nie chroni wiadomości po jej odszyfrowaniu przez uprawnioną osobę na zainfekowanym komputerze. Adresy, znaczniki czasu i informacje o doręczeniu mogą nadal mieć znaczenie dla prywatności i należy je rozpatrywać osobno."
+        },
+        {
+          "type": "p",
+          "text": "Wreszcie żaden algorytm nie stanowi obietnicy absolutnego bezpieczeństwa. Jakość implementacji, generowanie liczb losowych, zarządzanie kluczami, odzyskiwanie konta oraz ochrona urządzeń pozostają kluczowe. Kryptografia postkwantowa jest jedną z warstw szerszego systemu bezpieczeństwa, a nie jego substytutem."
+        }
+      ]
+    },
+    {
+      "id": "practical-value",
+      "title": "Dlaczego ma to znaczenie dla osób i organizacji już dzisiaj?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Praktyczną wartością jest czas. Porozumienie prawne, dokumentacja medyczna, negocjacje biznesowe lub prywatne archiwum mogą wymagać poufności długo po dniu wysłania. Dodanie ochrony postkwantowej do nowych treści zmniejsza ryzyko, że dzisiejszy zapisany szyfrogram stanie się jutrzejszym czytelnym archiwum."
+        },
+        {
+          "type": "p",
+          "text": "W przypadku organizacji kluczowe pytanie nie sprowadza się do tego, czy produkt wspomina o obliczeniach kwantowych. Chodzi o to, czy architektura wyjaśnia, który algorytm chroni daną warstwę, jak przechowywane są klucze, co dzieje się ze starymi wiadomościami i gdzie kończy się szyfrowanie. Jasne odpowiedzi pozwalają rzetelnie ocenić ochronę, zamiast bezkrytycznie polegać na marketingowych hasłach."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy ML-KEM-768 szyfruje bezpośrednio treść wiadomości e-mail?",
+      "a": "Nie. Treść szyfruje AES-256-GCM. ML-KEM-768 pomaga ustalić jeden z sekretów używanych do ochrony klucza treści AES."
+    },
+    {
+      "q": "Dlaczego MailCripty nadal używa RSA, skoro obsługuje kryptografię postkwantową?",
+      "a": "Model hybrydowy łączy RSA-OAEP i ML-KEM-768. Otwarcie koperty hybrydowej wymaga obu sekretów, dzięki czemu system nie polega wyłącznie na jednej rodzinie algorytmów."
+    },
+    {
+      "q": "Czy stare wiadomości w MailCripty są automatycznie chronione postkwantowo?",
+      "a": "Nie. Istniejące wiadomości pozostają w swoim pierwotnym formacie. Ochrona hybrydowa dotyczy nowych zaszyfrowanych treści, gdy odbiorca posiada zgodny klucz."
+    },
+    {
+      "q": "Czy ochrona postkwantowa sprawia, że zewnętrzna poczta SMTP staje się szyfrowana end-to-end?",
+      "a": "Nie. Zwykła poczta wymieniana z zewnętrznymi dostawcami zachowuje ograniczenia protokołu SMTP i sposobu przetwarzania przez drugiego dostawcę. Koperta hybrydowa ma zastosowanie do obsługiwanych zaszyfrowanych treści w MailCripty."
+    },
+    {
+      "q": "Czy do korzystania z ML-KEM potrzebuję komputera kwantowego?",
+      "a": "Nie. ML-KEM działa w standardowym oprogramowaniu na obecnych urządzeniach. Został zaprojektowany z myślą o odporności na przyszłe ataki kwantowe, a nie o wymaganiu sprzętu kwantowego."
+    },
+    {
+      "q": "Co się stanie, jeśli odbiorca nie posiada klucza hybrydowego?",
+      "a": "MailCripty może użyć poprzedniego formatu RSA-OAEP w celu zachowania zgodności. Taka wiadomość nie powinna być określana jako posiadająca hybrydową ochronę postkwantową."
+    }
+  ],
+  "checklist": {
+    "title": "Lista kontrolna: ocena postkwantowej ochrony poczty elektronicznej",
+    "items": [
+      "Sprawdź, czy usługa wyjaśnia, która warstwa jest postkwantowa, a która szyfruje treść.",
+      "Odróżniaj ochronę hybrydową od wiadomości zgodnościowych opartych wyłącznie na RSA.",
+      "Zapytaj, czy stare wiadomości są konwertowane, czy pozostają w pierwotnym formacie.",
+      "Chroń Master Password, Recovery Kit i urządzenia, a nie tylko same algorytmy.",
+      "Pamiętaj, że zewnętrzna poczta SMTP i metadane wymagają osobnej oceny."
+    ]
+  }
+}

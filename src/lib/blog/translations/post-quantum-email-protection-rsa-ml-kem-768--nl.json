@@ -1,0 +1,213 @@
+{
+  "slug": "post-quantum-email-protection-rsa-ml-kem-768--nl",
+  "lang": "nl",
+  "alternate": "post-quantum-email-protection-rsa-ml-kem-768",
+  "author": "Luke Algers",
+  "title": "Post-kwantumbescherming voor e-mail: hoe MailCripty RSA en ML-KEM-768 combineert",
+  "description": "Wat post-kwantumcryptografie betekent voor e-mail, waarom 'harvest-now-decrypt-later'-aanvallen ertoe doen en hoe het hybride RSA-OAEP- en ML-KEM-768-ontwerp van MailCripty nieuwe berichten, bijlagen en chats beschermt.",
+  "date": "2027-01-24",
+  "dateLabel": "24 januari 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Post-kwantumcryptografie richt zich op het risico dat toekomstige kwantumcomputers veelgebruikte publieke-sleutelalgoritmen zoals RSA kunnen breken.",
+    "MailCripty combineert RSA-OAEP met ML-KEM-768, het sleutelinkapselingsmechanisme dat door NIST is gestandaardiseerd in FIPS 203.",
+    "AES-256-GCM versleutelt nog steeds de inhoud; de hybride laag beschermt de sleutel die deze ontgrendelt.",
+    "Het openen van een hybride envelop vereist zowel het RSA-geheim als het ML-KEM-geheim, gecombineerd via HKDF-SHA-256.",
+    "Hybride bescherming is van toepassing op nieuwe versleutelde inhoud wanneer de ontvanger over een compatibele sleutel beschikt; oudere berichten en gewone SMTP-e-mail behouden hun bestaande eigenschappen."
+  ],
+  "sections": [
+    {
+      "id": "why-post-quantum",
+      "title": "Waarom moet e-mail worden beschermd tegen toekomstige kwantumcomputers?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "E-mail heeft vaak een zeer lange levensduur. Een contract, een medisch dossier, een vertrouwelijk zakelijk voorstel of een persoonlijk gesprek kan nog jaren na verzending gevoelig blijven. Bescherming tegen uitsluitend de computers van vandaag is daarom niet voldoende: de nuttige levensduur van het geheim kan langer zijn dan de levensduur van de cryptografische aanname die het beschermt."
+        },
+        {
+          "type": "p",
+          "text": "De bekendste reden is de zogeheten 'harvest now, decrypt later'-strategie (nu verzamelen, later ontsleutelen). Een aanvaller kan vandaag versleutelde communicatie verzamelen en opslaan, in de hoop dat toekomstige kwantumcomputers het mogelijk maken de sleutels te achterhalen. De aanvaller hoeft het bericht niet meteen te lezen om de schade later van betekenis te laten zijn."
+        },
+        {
+          "type": "p",
+          "text": "Kwantumcomputers die in staat zijn om echte RSA-sleutels te breken, zijn vandaag de dag nog geen dagelijks gereedschap. Desondanks is een post-kwantumontwerp een voorzorgsmaatregel die de moeite waard is om te nemen voordat die capaciteit bestaat, omdat het vervangen van cryptografie nadat jaren aan berichten zijn gearchiveerd niet met terugwerkende kracht alles kan beschermen wat al is buitgemaakt."
+        }
+      ]
+    },
+    {
+      "id": "what-is-ml-kem",
+      "title": "Wat is ML-KEM-768, en wat doet het niet?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ML-KEM-768 is een post-kwantum sleutelinkapselingsmechanisme dat door NIST is gestandaardiseerd in FIPS 203. De taak ervan is om twee partijen een gedeeld geheim tot stand te laten brengen met behulp van de publieke sleutel van de ontvanger, zonder dat geheim in leesbare vorm te verzenden. Het is gebaseerd op wiskundige problemen waarvoor geen efficiënte algemene kwantumaanval bekend is die vergelijkbaar is met het algoritme van Shor tegen RSA."
+        },
+        {
+          "type": "p",
+          "text": "ML-KEM vervangt niet de versleuteling van de e-mail zelf, en het is geen kwantumcomputer of een dienst die kwantumhardware vereist. Het is gewone software die draait op de apparaten die mensen nu al gebruiken. Het doel is om een mechanisme voor sleutelovereenkomst toe te voegen dat is ontworpen voor een toekomst waarin kwantumaanvallen deel uitmaken van het dreigingsmodel."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Laag",
+            "Rol in MailCripty",
+            "Wat het beschermt"
+          ],
+          "rows": [
+            [
+              "AES-256-GCM",
+              "Versleutelt en authenticeert de inhoud",
+              "Berichttekst, bijlagen en chatinhoud"
+            ],
+            [
+              "RSA-OAEP",
+              "Levert één onafhankelijk geheim op",
+              "Klassieke publieke-sleutelbescherming van de inhoudssleutel"
+            ],
+            [
+              "ML-KEM-768",
+              "Levert een ander onafhankelijk geheim op",
+              "Post-kwantumbescherming van de inhoudssleutel"
+            ],
+            [
+              "HKDF-SHA-256",
+              "Combineert de twee geheimen",
+              "Afleiding van de sleutel die de inhoudssleutel inpakt"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid-envelope",
+      "title": "Hoe werkt de hybride envelop van MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty blijft inhoud versleutelen met AES-256-GCM. In plaats van te vertrouwen op één enkel publieke-sleutelmechanisme om de AES-sleutel te beschermen, creëert het hybride formaat twee onafhankelijke geheimen: het ene wordt versleuteld met RSA-OAEP en het andere wordt tot stand gebracht via ML-KEM-768-inkapseling."
+        },
+        {
+          "type": "p",
+          "text": "De twee geheimen worden gecombineerd met HKDF-SHA-256. De afleiding is gekoppeld aan de publieke ML-KEM-sleutel van de ontvanger en aan de RSA- en ML-KEM-cijferteksten, zodat de invalsleutel bij die specifieke envelop hoort. De resulterende sleutel versleutelt de AES-inhoudssleutel met AES-GCM."
+        },
+        {
+          "type": "p",
+          "text": "Om een hybride envelop te openen, moet de ontvanger het RSA-geheim herstellen met de private RSA-sleutel en het ML-KEM-geheim ontkapselen met de bijbehorende private sleutel. Beide zijn nodig om de wrapping-sleutel af te leiden en de inhoudssleutel te ontgrendelen. Daarom is het ontwerp niet afhankelijk van de aanhoudende veiligheid van slechts één van de twee algoritme-families."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "De inhoudssleutel blijft gescheiden van de langetermijnsleutels van het account.",
+            "De ML-KEM-seed wordt onafhankelijk van de RSA-sleutel gegenereerd.",
+            "Het private ML-KEM-materiaal blijft bij het beschermde sleutelmateriaal van het account en wordt niet verzonden als een leesbaar geheim aan de serverzijde.",
+            "De hybride envelop wordt aangeduid als versie 3, zodat lezers deze kunnen onderscheiden van eerdere formaten."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-hybrid",
+      "title": "Waarom klassieke en post-kwantumbescherming combineren in plaats van RSA te vervangen?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Een hybride ontwerp verkleint het risico om het hele systeem vast te pinnen op één enkele nieuwe aanname. RSA-OAEP heeft een lange operationele geschiedenis, terwijl ML-KEM-768 bescherming toevoegt tegen een andere klasse van toekomstige aanvallen. Doordat beide geheimen vereist zijn, verkrijgt een aanvaller die slechts één laag kraakt nog steeds niet de inhoudssleutel."
+        },
+        {
+          "type": "p",
+          "text": "Hybride versleuteling ondersteunt bovendien een geleidelijke overgang. Ontvangers van wie de sleutels ML-KEM bevatten, kunnen de nieuwe envelop ontvangen, terwijl ontvangers met oudere sleutels nog steeds het eerdere RSA-OAEP-formaat kunnen gebruiken. Compatibiliteit wordt niet gepresenteerd als post-kwantumbescherming: een bericht dat uitsluitend RSA gebruikt, blijft uitsluitend RSA."
+        },
+        {
+          "type": "p",
+          "text": "Deze aanpak wordt ook wel cryptografische wendbaarheid genoemd: het vermogen om sterkere mechanismen te introduceren zonder elk bestaand bericht onleesbaar te maken of elke correspondent te dwingen op hetzelfde moment van sleutels te wisselen."
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Welke inhoud in MailCripty kan post-kwantum hybride bescherming gebruiken?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Het hybride formaat is beschikbaar voor nieuwe versleutelde berichten, bijlagen en chats wanneer de publieke sleutel van de ontvanger zijn ML-KEM-component bevat. Ditzelfde principe kan de verschillende typen inhoud beschermen zonder de server tot een lezer van de platte tekst te maken."
+        },
+        {
+          "type": "p",
+          "text": "Accounts ontvangen het extra sleutelmateriaal via de beschermde kluis en herstelprocedure. De Recovery Kit is van groot belang omdat deze helpt de toegang tot de private sleutels te behouden: post-kwantumversleuteling heeft geen nut als de rechtmatige eigenaar het account niet veilig kan herstellen."
+        },
+        {
+          "type": "p",
+          "text": "Berichten die al zijn opgeslagen, worden niet automatisch hybride. Ze blijven leesbaar in hun oorspronkelijke formaat, wat voorkomt dat archieven onbruikbaar worden en duidelijk maakt welke bescherming elk item daadwerkelijk geniet. Nieuwe bescherming mag nooit worden omschreven als een aanpassing met terugwerkende kracht van oude cijfertekst."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Wat zijn de beperkingen van post-kwantumbescherming voor e-mail?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Post-kwantumversleuteling maakt niet elke e-mail end-to-end versleuteld. Gewone SMTP-berichten die worden uitgewisseld met externe providers blijven afhankelijk van de andere provider en van het transporttraject. De hybride envelop van MailCripty beschermt ondersteunde interne versleutelde inhoud; het verandert niets aan de beveiligingseigenschappen van het bredere e-mailsysteem."
+        },
+        {
+          "type": "p",
+          "text": "Het verbergt evenmin elk metadata-element, voorkomt geen malware op een apparaat en beschermt een bericht niet nadat een bevoegde persoon het heeft ontsleuteld op een gecompromitteerde computer. Adressen, tijdstempels en bezorginformatie kunnen nog steeds van belang zijn voor de privacy en moeten afzonderlijk worden beschouwd."
+        },
+        {
+          "type": "p",
+          "text": "Tot slot is geen enkel algoritme een garantie voor absolute veiligheid. Implementatiekwaliteit, het genereren van willekeurige getallen, sleutelbeheer, accountherstel en apparaatbeveiliging blijven allemaal essentieel. Post-kwantumcryptografie is één laag binnen een breder beveiligingsontwerp, geen vervanging ervan."
+        }
+      ]
+    },
+    {
+      "id": "practical-value",
+      "title": "Waarom is dit vandaag al van belang voor mensen en organisaties?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "De praktische waarde schuilt in tijd. Een juridische overeenkomst, een medisch dossier, een zakelijke onderhandeling of een persoonlijk archief kan nog lang na de verzenddatum vertrouwelijkheid vereisen. Het toevoegen van post-kwantumbescherming aan nieuwe inhoud verkleint de kans dat de opgeslagen cijfertekst van vandaag het leesbare archief van morgen wordt."
+        },
+        {
+          "type": "p",
+          "text": "Voor organisaties is de belangrijkste vraag niet simpelweg of een product kwantumcomputers vermeldt. Het gaat erom of het ontwerp verklaart welk algoritme welke laag beschermt, hoe sleutels worden opgeslagen, wat er met oude berichten gebeurt en waar de versleuteling ophoudt. Duidelijke antwoorden maken het mogelijk om de bescherming daadwerkelijk te beoordelen in plaats van blindelings een etiket te accepteren."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Versleutelt ML-KEM-768 de tekst van een e-mail rechtstreeks?",
+      "a": "Nee. AES-256-GCM versleutelt de inhoud. ML-KEM-768 helpt bij het tot stand brengen van een van de geheimen die worden gebruikt om de AES-inhoudssleutel te beschermen."
+    },
+    {
+      "q": "Waarom gebruikt MailCripty nog steeds RSA als het post-kwantumcryptografie ondersteunt?",
+      "a": "Het hybride ontwerp gebruikt RSA-OAEP en ML-KEM-768 samen. Het openen van een hybride envelop vereist beide geheimen, waardoor het systeem niet afhankelijk is van slechts één algoritme-familie."
+    },
+    {
+      "q": "Zijn oude berichten in MailCripty automatisch beschermd tegen kwantumcomputers?",
+      "a": "Nee. Bestaande berichten blijven in hun oorspronkelijke formaat. Hybride bescherming is van toepassing op nieuwe versleutelde inhoud wanneer de ontvanger over een compatibele sleutel beschikt."
+    },
+    {
+      "q": "Maakt post-kwantumbescherming externe SMTP-e-mail end-to-end versleuteld?",
+      "a": "Nee. Gewone e-mail die wordt uitgewisseld met externe providers behoudt de beperkingen van SMTP en de verwerking door de andere provider. De hybride envelop is van toepassing op ondersteunde versleutelde MailCripty-inhoud."
+    },
+    {
+      "q": "Heb ik een kwantumcomputer nodig om ML-KEM te gebruiken?",
+      "a": "Nee. ML-KEM draait in gewone software op huidige apparaten. Het is ontworpen om bestand te zijn tegen toekomstige kwantumaanvallen, niet om kwantumhardware te vereisen."
+    },
+    {
+      "q": "Wat gebeurt er als een ontvanger geen hybride sleutel heeft?",
+      "a": "MailCripty kan het eerdere RSA-OAEP-formaat gebruiken voor compatibiliteit. Dat bericht mag niet worden omschreven als voorzien van hybride post-kwantumbescherming."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: beoordeel post-kwantumbescherming voor e-mail",
+    "items": [
+      "Controleer of de dienst uitlegt welke laag post-kwantum is en welke laag de inhoud versleutelt.",
+      "Maak onderscheid tussen hybride bescherming en berichten voor compatibiliteit die alleen RSA gebruiken.",
+      "Vraag na of oude berichten worden geconverteerd of in hun oorspronkelijke formaat blijven.",
+      "Bescherm het Master Password, de Recovery Kit en apparaten, niet alleen de algoritmen.",
+      "Bedenk dat externe SMTP-e-mail en metadata afzonderlijke aandacht vereisen."
+    ]
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "slug": "post-quantum-email-protection-rsa-ml-kem-768--id",
+  "lang": "id",
+  "alternate": "post-quantum-email-protection-rsa-ml-kem-768",
+  "author": "Luke Algers",
+  "title": "Perlindungan email pasca-kuantum: bagaimana MailCripty menggabungkan RSA dan ML-KEM-768",
+  "description": "Arti kriptografi pasca-kuantum untuk email, mengapa serangan panen sekarang dekripsi nanti berbahaya, dan bagaimana desain hibrida RSA-OAEP serta ML-KEM-768 dari MailCripty melindungi pesan baru, lampiran, dan obrolan.",
+  "date": "2027-01-24",
+  "dateLabel": "24 Januari 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Kriptografi pasca-kuantum mengatasi risiko bahwa komputer kuantum di masa depan dapat memecahkan algoritma kunci publik yang banyak digunakan seperti RSA.",
+    "MailCripty menggabungkan RSA-OAEP dengan ML-KEM-768, mekanisme enkapsulasi kunci yang distandarisasi oleh NIST dalam FIPS 203.",
+    "AES-256-GCM tetap mengenkripsi konten; lapisan hibrida melindungi kunci yang membukanya.",
+    "Membuka amplop hibrida memerlukan rahasia RSA dan rahasia ML-KEM, yang digabungkan melalui HKDF-SHA-256.",
+    "Perlindungan hibrida berlaku untuk konten terenkripsi baru ketika penerima memiliki kunci yang kompatibel; pesan lama dan email SMTP biasa mempertahankan properti yang ada."
+  ],
+  "sections": [
+    {
+      "id": "why-post-quantum",
+      "title": "Mengapa email harus dilindungi dari komputer kuantum masa depan?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Email sering kali memiliki masa simpan yang sangat panjang. Kontrak, dokumen medis, proposal bisnis rahasia, atau percakapan pribadi dapat tetap sensitif selama bertahun-tahun setelah dikirim. Oleh karena itu, melindunginya hanya dari komputer saat ini tidaklah cukup: masa manfaat rahasia tersebut mungkin lebih lama daripada masa pakai asumsi kriptografi yang melindunginya."
+        },
+        {
+          "type": "p",
+          "text": "Alasan yang paling dikenal adalah strategi yang disebut panen sekarang, dekripsi nanti. Penyerang dapat mengumpulkan komunikasi terenkripsi hari ini dan menyimpannya, dengan harapan komputer kuantum di masa depan akan memungkinkan mereka memulihkan kuncinya. Penyerang tidak perlu langsung membaca pesan tersebut saat ini agar dampak kerusakannya terasa di kemudian hari."
+        },
+        {
+          "type": "p",
+          "text": "Komputer kuantum yang mampu memecahkan kunci RSA dunia nyata bukanlah alat sehari-hari saat ini. Meskipun demikian, desain pasca-kuantum adalah tindakan pencegahan yang layak diambil sebelum kemampuan tersebut terwujud, karena mengganti kriptografi setelah pesan diarsipkan selama bertahun-tahun tidak dapat melindungi kembali semua data yang telah ditangkap secara retroaktif."
+        }
+      ]
+    },
+    {
+      "id": "what-is-ml-kem",
+      "title": "Apa itu ML-KEM-768, dan apa yang tidak dilakukannya?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ML-KEM-768 adalah mekanisme enkapsulasi kunci pasca-kuantum yang distandarisasi oleh NIST dalam FIPS 203. Fungsinya adalah memungkinkan dua pihak menetapkan rahasia bersama menggunakan kunci publik penerima, tanpa mengirimkan rahasia tersebut dalam bentuk yang dapat dibaca. Mekanisme ini didasarkan pada masalah matematika yang belum diketahui memiliki serangan kuantum umum yang efisien sebanding dengan algoritma Shor terhadap RSA."
+        },
+        {
+          "type": "p",
+          "text": "ML-KEM tidak menggantikan enkripsi email itu sendiri, dan ini bukanlah komputer kuantum atau layanan yang membutuhkan perangkat keras kuantum. Ini adalah perangkat lunak biasa yang berjalan pada perangkat yang sudah digunakan masyarakat saat ini. Tujuannya adalah menambahkan mekanisme penetapan kunci yang dirancang untuk masa depan ketika serangan kuantum menjadi bagian dari model ancaman."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Lapisan",
+            "Peran di MailCripty",
+            "Apa yang dilindungi"
+          ],
+          "rows": [
+            [
+              "AES-256-GCM",
+              "Mengenkripsi dan mengautentikasi konten",
+              "Teks pesan, lampiran, dan konten obrolan"
+            ],
+            [
+              "RSA-OAEP",
+              "Mengirimkan satu rahasia independen",
+              "Perlindungan kunci publik klasik untuk kunci konten"
+            ],
+            [
+              "ML-KEM-768",
+              "Mengirimkan rahasia independen lainnya",
+              "Perlindungan pasca-kuantum untuk kunci konten"
+            ],
+            [
+              "HKDF-SHA-256",
+              "Menggabungkan kedua rahasia",
+              "Derivasi kunci yang membungkus kunci konten"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid-envelope",
+      "title": "Bagaimana cara kerja amplop hibrida MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty terus mengenkripsi konten dengan AES-256-GCM. Alih-alih mengandalkan satu mekanisme kunci publik untuk melindungi kunci AES, format hibrida menciptakan dua rahasia independen: satu dienkripsi dengan RSA-OAEP dan yang lainnya ditetapkan melalui enkapsulasi ML-KEM-768."
+        },
+        {
+          "type": "p",
+          "text": "Kedua rahasia tersebut digabungkan dengan HKDF-SHA-256. Derivasi ini terikat pada kunci publik ML-KEM penerima serta pada teks tersandi RSA dan ML-KEM, sehingga kunci pembungkus hanya berlaku untuk amplop spesifik tersebut. Kunci yang dihasilkan kemudian mengenkripsi kunci konten AES dengan AES-GCM."
+        },
+        {
+          "type": "p",
+          "text": "Untuk membuka amplop hibrida, penerima harus memulihkan rahasia RSA dengan kunci privat RSA dan mendekapsulasi rahasia ML-KEM dengan kunci privat yang sesuai. Keduanya diperlukan untuk menurunkan kunci pembungkus dan membuka kunci konten. Inilah sebabnya desain ini tidak bergantung pada keamanan salah satu dari kedua kelompok algoritma saja."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Kunci konten tetap terpisah dari kunci akun jangka panjang.",
+            "Seed ML-KEM dibuat secara independen dari kunci RSA.",
+            "Materi privat ML-KEM tetap berada bersama materi kunci terlindungi milik akun dan tidak dikirim sebagai rahasia sisi server yang dapat dibaca.",
+            "Amplop hibrida diidentifikasi sebagai versi 3, sehingga pembaca dapat membedakannya dari format sebelumnya."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-hybrid",
+      "title": "Mengapa menggabungkan perlindungan klasik dan pasca-kuantum alih-alih menggantikan RSA?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Desain hibrida mengurangi risiko ketergantungan seluruh sistem pada satu asumsi baru. RSA-OAEP memiliki rekam jejak operasional yang panjang, sementara ML-KEM-768 menambahkan perlindungan terhadap kelas serangan masa depan yang berbeda. Mewajibkan kedua rahasia berarti bahwa penyerang yang hanya menembus satu lapisan tetap tidak akan mendapatkan kunci konten."
+        },
+        {
+          "type": "p",
+          "text": "Enkripsi hibrida juga mendukung transisi bertahap. Penerima yang kuncinya mencakup ML-KEM dapat menerima amplop baru, sementara penerima dengan kunci lama tetap dapat menggunakan format RSA-OAEP sebelumnya. Kompatibilitas ini tidak dihadirkan sebagai perlindungan pasca-kuantum: pesan khusus RSA tetap berstatus khusus RSA."
+        },
+        {
+          "type": "p",
+          "text": "Pendekatan ini kadang-kadang disebut kelincahan kriptografi: kemampuan untuk memperkenalkan mekanisme yang lebih kuat tanpa membuat setiap pesan yang ada menjadi tidak terbaca atau memaksa setiap koresponden untuk mengganti kunci pada saat yang sama."
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Konten MailCripty mana yang dapat menggunakan perlindungan hibrida pasca-kuantum?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Format hibrida tersedia untuk pesan terenkripsi, lampiran, dan obrolan baru ketika kunci publik penerima menyertakan komponen ML-KEM miliknya. Prinsip yang sama dapat melindungi berbagai jenis konten tanpa mengubah server menjadi pembaca teks biasa."
+        },
+        {
+          "type": "p",
+          "text": "Akun menerima materi kunci tambahan melalui brankas terlindungi dan alur pemulihan. Recovery Kit penting karena merupakan bagian dari menjaga akses ke kunci privat: enkripsi pasca-kuantum tidak berguna jika pemilik yang sah tidak dapat memulihkan akun dengan aman."
+        },
+        {
+          "type": "p",
+          "text": "Pesan yang sudah disimpan tidak otomatis menjadi hibrida. Pesan-pesan tersebut tetap dapat dibaca dalam format aslinya, yang menghindari kerusakan arsip dan memperjelas perlindungan sebenarnya dari setiap item. Perlindungan baru tidak boleh digambarkan sebagai perubahan retroaktif terhadap teks tersandi lama."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Apa saja batasan dari perlindungan email pasca-kuantum?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Enkripsi pasca-kuantum tidak membuat setiap email menjadi terenkripsi ujung-ke-ujung. Pesan SMTP biasa yang dipertukarkan dengan penyedia eksternal tetap bergantung pada penyedia lain tersebut dan pada jalur transportasinya. Amplop hibrida MailCripty melindungi konten terenkripsi internal yang didukung; mekanisme ini tidak mengubah properti keamanan dari sistem email yang lebih luas."
+        },
+        {
+          "type": "p",
+          "text": "Mekanisme ini juga tidak menyembunyikan setiap elemen metadata, mencegah malware pada perangkat, atau melindungi pesan setelah orang yang berwenang mendekripsinya di komputer yang telah disusupi. Alamat, stempel waktu, dan informasi pengiriman mungkin masih penting untuk privasi dan harus dipertimbangkan secara terpisah."
+        },
+        {
+          "type": "p",
+          "text": "Terakhir, tidak ada algoritma yang menjamin keamanan mutlak. Kualitas implementasi, pembuatan angka acak, pengelolaan kunci, pemulihan akun, dan perlindungan perangkat semuanya tetap penting. Kriptografi pasca-kuantum adalah satu lapisan dari desain keamanan yang lebih luas, bukan penggantinya."
+        }
+      ]
+    },
+    {
+      "id": "practical-value",
+      "title": "Mengapa hal ini penting bagi individu dan organisasi saat ini?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nilai praktisnya adalah waktu. Perjanjian hukum, rekam medis, negosiasi bisnis, atau arsip pribadi mungkin memerlukan kerahasiaan jauh setelah hari pengirimannya. Menambahkan perlindungan pasca-kuantum ke konten baru mengurangi kemungkinan bahwa teks tersandi yang tersimpan hari ini menjadi arsip yang dapat dibaca di masa depan."
+        },
+        {
+          "type": "p",
+          "text": "Bagi organisasi, pertanyaan pentingnya bukan sekadar apakah suatu produk menyebutkan komputasi kuantum. Melainkan apakah desain tersebut menjelaskan algoritma mana yang melindungi lapisan mana, bagaimana kunci disimpan, apa yang terjadi pada pesan lama, dan di mana enkripsi berhenti. Jawaban yang jelas memungkinkan evaluasi perlindungan secara nyata daripada sekadar menerima sebuah label."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah ML-KEM-768 mengenkripsi teks email secara langsung?",
+      "a": "Tidak. AES-256-GCM mengenkripsi kontennya. ML-KEM-768 membantu menetapkan salah satu rahasia yang digunakan untuk melindungi kunci konten AES."
+    },
+    {
+      "q": "Mengapa MailCripty masih menggunakan RSA jika sudah mendukung kriptografi pasca-kuantum?",
+      "a": "Desain hibrida menggunakan RSA-OAEP dan ML-KEM-768 secara bersamaan. Membuka amplop hibrida memerlukan kedua rahasia, sehingga sistem tidak hanya bergantung pada satu kelompok algoritma."
+    },
+    {
+      "q": "Apakah pesan lama MailCripty otomatis dilindungi pasca-kuantum?",
+      "a": "Tidak. Pesan yang ada tetap dalam format aslinya. Perlindungan hibrida berlaku untuk konten terenkripsi baru ketika penerima memiliki kunci yang kompatibel."
+    },
+    {
+      "q": "Apakah perlindungan pasca-kuantum membuat email SMTP eksternal terenkripsi ujung-ke-ujung?",
+      "a": "Tidak. Email biasa yang dipertukarkan dengan penyedia eksternal tetap memiliki batasan SMTP dan penanganan dari penyedia lain tersebut. Amplop hibrida hanya berlaku untuk konten terenkripsi MailCripty yang didukung."
+    },
+    {
+      "q": "Apakah saya memerlukan komputer kuantum untuk menggunakan ML-KEM?",
+      "a": "Tidak. ML-KEM berjalan dalam perangkat lunak biasa pada perangkat saat ini. Algoritma ini dirancang untuk menahan serangan kuantum di masa depan, bukan membutuhkan perangkat keras kuantum."
+    },
+    {
+      "q": "Apa yang terjadi jika penerima tidak memiliki kunci hibrida?",
+      "a": "MailCripty dapat menggunakan format RSA-OAEP sebelumnya demi kompatibilitas. Pesan tersebut tidak boleh digambarkan memiliki perlindungan pasca-kuantum hibrida."
+    }
+  ],
+  "checklist": {
+    "title": "Daftar periksa: mengevaluasi perlindungan email pasca-kuantum",
+    "items": [
+      "Periksa apakah layanan menjelaskan lapisan mana yang pasca-kuantum dan lapisan mana yang mengenkripsi konten.",
+      "Bedakan perlindungan hibrida dari pesan kompatibilitas khusus RSA.",
+      "Tanyakan apakah pesan lama dikonversi atau tetap dalam format aslinya.",
+      "Lindungi Master Password, Recovery Kit, dan perangkat, bukan hanya algoritmanya.",
+      "Ingatlah bahwa email SMTP eksternal dan metadata memerlukan pertimbangan terpisah."
+    ]
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "slug": "post-quantum-email-protection-rsa-ml-kem-768--fr",
+  "lang": "fr",
+  "alternate": "post-quantum-email-protection-rsa-ml-kem-768",
+  "author": "Luke Algers",
+  "title": "Protection post-quantique des e-mails : comment MailCripty associe RSA et ML-KEM-768",
+  "description": "Ce que la cryptographie post-quantique implique pour les e-mails, pourquoi les attaques de type « intercepter maintenant, déchiffrer plus tard » comptent, et comment la conception hybride RSA-OAEP et ML-KEM-768 de MailCripty protège les nouveaux messages, pièces jointes et discussions.",
+  "date": "2027-01-24",
+  "dateLabel": "24 janvier 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "La cryptographie post-quantique répond au risque que de futurs ordinateurs quantiques puissent casser les algorithmes à clé publique largement répandus comme RSA.",
+    "MailCripty associe RSA-OAEP à ML-KEM-768, le mécanisme d'encapsulation de clé standardisé par le NIST dans le FIPS 203.",
+    "AES-256-GCM chiffre toujours le contenu ; la couche hybride protège la clé qui permet de le déverrouiller.",
+    "L'ouverture d'une enveloppe hybride nécessite à la fois le secret RSA et le secret ML-KEM, combinés via HKDF-SHA-256.",
+    "La protection hybride s'applique aux nouveaux contenus chiffrés lorsque le destinataire dispose d'une clé compatible ; les messages plus anciens et les e-mails SMTP ordinaires conservent leurs propriétés existantes."
+  ],
+  "sections": [
+    {
+      "id": "why-post-quantum",
+      "title": "Pourquoi protéger les e-mails contre les futurs ordinateurs quantiques ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Les e-mails ont souvent une durée de vie très longue. Un contrat, un document médical, une proposition commerciale confidentielle ou une conversation personnelle peuvent rester sensibles des années après leur envoi. Les protéger uniquement contre les ordinateurs d'aujourd'hui ne suffit donc pas : la durée de vie utile du secret peut dépasser la durée de validité de l'hypothèse cryptographique qui le protège."
+        },
+        {
+          "type": "p",
+          "text": "La raison la plus connue est la stratégie dite « intercepter maintenant, déchiffrer plus tard » (harvest now, decrypt later). Un attaquant pourrait collecter des communications chiffrées aujourd'hui et les stocker, dans l'espoir que de futurs ordinateurs quantiques permettront d'en récupérer les clés. L'attaquant n'a pas besoin de lire le message immédiatement pour que le préjudice soit bien réel plus tard."
+        },
+        {
+          "type": "p",
+          "text": "Les ordinateurs quantiques capables de casser des clés RSA en conditions réelles ne sont pas des outils du quotidien aujourd'hui. Une conception post-quantique constitue néanmoins une précaution essentielle à prendre avant que cette capacité n'existe, car remplacer la cryptographie après des années de messages archivés ne peut pas protéger rétroactivement ce qui a déjà été intercepté."
+        }
+      ]
+    },
+    {
+      "id": "what-is-ml-kem",
+      "title": "Qu'est-ce que ML-KEM-768, et que ne fait-il pas ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ML-KEM-768 est un mécanisme d'encapsulation de clé post-quantique standardisé par le NIST dans le FIPS 203. Sa fonction consiste à permettre à deux parties d'établir un secret partagé à l'aide de la clé publique du destinataire, sans transmettre ce secret en clair. Il repose sur des problèmes mathématiques pour lesquels aucune attaque quantique générale efficace comparable à l'algorithme de Shor contre RSA n'est connue."
+        },
+        {
+          "type": "p",
+          "text": "ML-KEM ne remplace pas le chiffrement de l'e-mail lui-même, et ce n'est ni un ordinateur quantique ni un service nécessitant du matériel quantique. Il s'agit d'un logiciel ordinaire qui s'exécute sur les appareils déjà utilisés. Son objectif est d'ajouter un mécanisme d'établissement de clé conçu pour un avenir où les attaques quantiques feront partie du modèle de menace."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Couche",
+            "Rôle dans MailCripty",
+            "Ce qu'elle protège"
+          ],
+          "rows": [
+            [
+              "AES-256-GCM",
+              "Chiffre et authentifie le contenu",
+              "Texte du message, pièces jointes et contenu des discussions"
+            ],
+            [
+              "RSA-OAEP",
+              "Transmet un premier secret indépendant",
+              "Protection classique par clé publique de la clé de contenu"
+            ],
+            [
+              "ML-KEM-768",
+              "Transmet un second secret indépendant",
+              "Protection post-quantique de la clé de contenu"
+            ],
+            [
+              "HKDF-SHA-256",
+              "Combine les deux secrets",
+              "Dérivation de la clé qui encapsule la clé de contenu"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid-envelope",
+      "title": "Comment fonctionne l'enveloppe hybride de MailCripty ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty continue de chiffrer le contenu avec AES-256-GCM. Au lieu de s'appuyer sur un mécanisme unique à clé publique pour protéger la clé AES, le format hybride génère deux secrets indépendants : l'un est chiffré avec RSA-OAEP et l'autre est établi par encapsulation ML-KEM-768."
+        },
+        {
+          "type": "p",
+          "text": "Les deux secrets sont combinés avec HKDF-SHA-256. La dérivation est liée à la clé publique ML-KEM du destinataire ainsi qu'aux cryptogrammes RSA et ML-KEM, de sorte que la clé de chiffrement appartient à cette enveloppe spécifique. La clé obtenue chiffre la clé de contenu AES à l'aide d'AES-GCM."
+        },
+        {
+          "type": "p",
+          "text": "Pour ouvrir une enveloppe hybride, le destinataire doit récupérer le secret RSA avec la clé privée RSA et désencapsuler le secret ML-KEM avec la clé privée correspondante. Les deux sont requis pour dériver la clé d'encapsulation et déverrouiller la clé de contenu. C'est pourquoi cette architecture ne dépend pas de la sécurité d'une seule famille d'algorithmes."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "La clé de contenu reste séparée des clés de compte à long terme.",
+            "La graine ML-KEM est générée indépendamment de la clé RSA.",
+            "Les éléments privés ML-KEM restent dans le matériel de clé protégé du compte et ne sont jamais envoyés en clair côté serveur.",
+            "L'enveloppe hybride est identifiée comme version 3, ce qui permet aux applications clientes de la distinguer des formats antérieurs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-hybrid",
+      "title": "Pourquoi associer protection classique et post-quantique plutôt que de remplacer RSA ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Une architecture hybride réduit le risque de miser l'ensemble du système sur une seule nouvelle hypothèse. RSA-OAEP bénéficie d'un long historique opérationnel, tandis que ML-KEM-768 apporte une protection contre une autre catégorie de menaces futures. Exiger les deux secrets signifie qu'un attaquant parvenant à casser une seule couche ne peut toujours pas obtenir la clé de contenu."
+        },
+        {
+          "type": "p",
+          "text": "Le chiffrement hybride facilite également une transition progressive. Les destinataires dont les clés intègrent ML-KEM peuvent recevoir la nouvelle enveloppe, tandis que ceux utilisant d'anciennes clés continuent de bénéficier du format RSA-OAEP antérieur. La compatibilité n'est pas présentée comme une protection post-quantique : un message exclusivement RSA reste exclusivement RSA."
+        },
+        {
+          "type": "p",
+          "text": "Cette approche est parfois qualifiée d'agilité cryptographique : la capacité d'introduire des mécanismes plus robustes sans rendre illisibles les messages existants ni obliger chaque correspondant à renouveler ses clés au même moment."
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Quels contenus MailCripty peuvent bénéficier de la protection hybride post-quantique ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le format hybride est disponible pour les nouveaux messages, pièces jointes et discussions chiffrés lorsque la clé publique du destinataire inclut sa composante ML-KEM. Le même principe protège ces différents types de contenus sans que le serveur n'ait jamais accès au texte en clair."
+        },
+        {
+          "type": "p",
+          "text": "Les comptes reçoivent ce matériel de clé supplémentaire via le coffre-fort protégé et le processus de récupération. Le Recovery Kit est essentiel, car il garantit l'accès aux clés privées : le chiffrement post-quantique est inutile si le propriétaire légitime ne peut pas récupérer son compte en toute sécurité."
+        },
+        {
+          "type": "p",
+          "text": "Les messages déjà stockés ne deviennent pas automatiquement hybrides. Ils restent lisibles dans leur format d'origine, ce qui évite de compromettre les archives et clarifie le niveau de protection dont bénéficie réellement chaque élément. Une nouvelle protection ne doit jamais être présentée comme une modification rétroactive d'anciens cryptogrammes."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Quelles sont les limites de la protection post-quantique des e-mails ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le chiffrement post-quantique ne rend pas tous les e-mails chiffrés de bout en bout. Les messages SMTP ordinaires échangés avec des fournisseurs externes dépendent toujours de l'autre fournisseur et du chemin d'acheminement. L'enveloppe hybride de MailCripty protège les contenus internes chiffrés compatibles ; elle ne modifie pas les propriétés de sécurité de l'écosystème e-mail général."
+        },
+        {
+          "type": "p",
+          "text": "Elle ne masque pas non plus chaque élément de métadonnées, n'empêche pas les logiciels malveillants sur un appareil et ne protège pas un message après son déchiffrement par une personne autorisée sur un ordinateur compromis. Les adresses, horodatages et informations d'acheminement restent pertinents pour la confidentialité et doivent être évalués séparément."
+        },
+        {
+          "type": "p",
+          "text": "Enfin, aucun algorithme ne garantit une sécurité absolue. La qualité de l'implémentation, la génération de nombres aléatoires, la garde des clés, la récupération du compte et la sécurité des appareils demeurent fondamentales. La cryptographie post-quantique constitue une couche au sein d'une architecture de sécurité plus large, et non un substitut à celle-ci."
+        }
+      ]
+    },
+    {
+      "id": "practical-value",
+      "title": "Pourquoi ce sujet est-il important pour les particuliers et les organisations aujourd'hui ?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "La valeur concrète réside dans le temps. Un accord juridique, un dossier médical, une négociation commerciale ou des archives personnelles peuvent exiger une confidentialité bien après leur date d'envoi. Ajouter une protection post-quantique aux nouveaux contenus réduit le risque que les cryptogrammes stockés aujourd'hui ne deviennent des archives lisibles demain."
+        },
+        {
+          "type": "p",
+          "text": "Pour les organisations, la question essentielle n'est pas seulement de savoir si un produit mentionne l'informatique quantique. Il s'agit de vérifier si sa conception explique quel algorithme protège chaque couche, comment les clés sont conservées, ce qu'il advient des anciens messages et où s'arrête le chiffrement. Des réponses claires permettent d'évaluer la protection réelle plutôt que de se contenter d'un simple argument commercial."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ML-KEM-768 chiffre-t-il directement le texte d'un e-mail ?",
+      "a": "Non. AES-256-GCM chiffre le contenu. ML-KEM-768 permet d'établir l'un des secrets utilisés pour protéger la clé de contenu AES."
+    },
+    {
+      "q": "Pourquoi MailCripty utilise-t-il encore RSA s'il prend en charge la cryptographie post-quantique ?",
+      "a": "La conception hybride associe RSA-OAEP et ML-KEM-768. L'ouverture d'une enveloppe hybride requiert les deux secrets, de sorte que le système ne dépend pas d'une seule famille d'algorithmes."
+    },
+    {
+      "q": "Les anciens messages MailCripty bénéficient-ils automatiquement de la protection post-quantique ?",
+      "a": "Non. Les messages existants conservent leur format d'origine. La protection hybride s'applique aux nouveaux contenus chiffrés lorsque le destinataire possède une clé compatible."
+    },
+    {
+      "q": "La protection post-quantique rend-elle les e-mails SMTP externes chiffrés de bout en bout ?",
+      "a": "Non. Les e-mails ordinaires échangés avec des fournisseurs externes restent soumis aux limites de SMTP et aux pratiques de l'autre fournisseur. L'enveloppe hybride s'applique aux contenus MailCripty chiffrés compatibles."
+    },
+    {
+      "q": "Faut-il un ordinateur quantique pour utiliser ML-KEM ?",
+      "a": "Non. ML-KEM fonctionne sous forme logicielle classique sur les appareils actuels. Il est conçu pour résister aux futures attaques quantiques, et non pour nécessiter du matériel quantique."
+    },
+    {
+      "q": "Que se passe-t-il si un destinataire ne dispose pas d'une clé hybride ?",
+      "a": "MailCripty peut utiliser le format RSA-OAEP antérieur à des fins de compatibilité. Ce message ne doit pas être qualifié de protégé par un chiffrement hybride post-quantique."
+    }
+  ],
+  "checklist": {
+    "title": "Liste de contrôle : évaluer la protection post-quantique des e-mails",
+    "items": [
+      "Vérifier si le service explique quelle couche est post-quantique et quelle couche chiffre le contenu.",
+      "Distinguer la protection hybride des messages de compatibilité uniquement sous RSA.",
+      "Se renseigner pour savoir si les anciens messages sont convertis ou s'ils restent dans leur format d'origine.",
+      "Protéger le Master Password, le Recovery Kit et les appareils, et pas seulement les algorithmes.",
+      "Garder à l'esprit que les e-mails SMTP externes et les métadonnées doivent être évalués séparément."
+    ]
+  }
+}

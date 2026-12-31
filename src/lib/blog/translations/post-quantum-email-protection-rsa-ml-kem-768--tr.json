@@ -1,0 +1,213 @@
+{
+  "slug": "post-quantum-email-protection-rsa-ml-kem-768--tr",
+  "lang": "tr",
+  "alternate": "post-quantum-email-protection-rsa-ml-kem-768",
+  "author": "Luke Algers",
+  "title": "Post-quantum e-posta koruması: MailCripty RSA ve ML-KEM-768'i nasıl birleştirir",
+  "description": "E-posta için kuantum sonrası kriptografinin ne anlama geldiği, şimdi topla sonra çöz saldırılarının neden önemli olduğu ve MailCripty'nin hibrit RSA-OAEP ve ML-KEM-768 tasarımının yeni iletileri, ekleri ve sohbetleri nasıl koruduğu.",
+  "date": "2027-01-24",
+  "dateLabel": "24 Ocak 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Kuantum sonrası kriptografi, gelecekteki kuantum bilgisayarlarının RSA gibi yaygın olarak kullanılan açık anahtarlı algoritmaları kırabileceği riskini ele alır.",
+    "MailCripty, RSA-OAEP'yi NIST tarafından FIPS 203'te standartlaştırılan anahtar kapsülleme mekanizması ML-KEM-768 ile birleştirir.",
+    "İçeriği yine AES-256-GCM şifreler; hibrit katman ise bu içeriğin kilidini açan anahtarı korur.",
+    "Hibrit bir zarfı açmak, HKDF-SHA-256 aracılığıyla birleştirilen hem RSA sırrını hem de ML-KEM sırrını gerektirir.",
+    "Hibrit koruma, alıcının uyumlu bir anahtarı olduğunda yeni şifrelenmiş içerik için geçerlidir; eski iletiler ve sıradan SMTP e-postaları mevcut özelliklerini korur."
+  ],
+  "sections": [
+    {
+      "id": "why-post-quantum",
+      "title": "E-posta neden gelecekteki kuantum bilgisayarlarına karşı korunmalıdır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "E-postaların genellikle çok uzun bir ömrü vardır. Bir sözleşme, tıbbi bir belge, gizli bir iş teklifi veya kişisel bir konuşma, gönderildikten yıllar sonra bile hassas kalabilir. Bu nedenle e-postayı yalnızca günümüz bilgisayarlarına karşı korumak yeterli değildir: sırrın kullanım ömrü, onu koruyan kriptografik varsayımın ömründen daha uzun olabilir."
+        },
+        {
+          "type": "p",
+          "text": "En bilinen neden, şimdi topla sonra çöz (harvest now, decrypt later) olarak adlandırılan stratejidir. Bir saldırgan, gelecekteki kuantum bilgisayarlarının anahtarları kurtarmayı mümkün kılacağı umuduyla şifrelenmiş iletişimleri bugün toplayabilir ve saklayabilir. Saldırganın zararın daha sonra ortaya çıkması için iletiyi hemen okumasına gerek yoktur."
+        },
+        {
+          "type": "p",
+          "text": "Gerçek dünyadaki RSA anahtarlarını kırabilecek güçteki kuantum bilgisayarlar bugün gündelik bir araç değildir. Buna rağmen kuantum sonrası tasarım, bu yetenek ortaya çıkmadan önce alınmaya değer bir önlemdir; çünkü yıllarca biriken iletiler arşivlendiğinde kriptografiyi değiştirmek, halihazırda ele geçirilmiş olan hiçbir şeyi geriye dönük olarak koruyamaz."
+        }
+      ]
+    },
+    {
+      "id": "what-is-ml-kem",
+      "title": "ML-KEM-768 nedir ve ne yapmaz?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ML-KEM-768, NIST tarafından FIPS 203'te standartlaştırılmış kuantum sonrası bir anahtar kapsülleme mekanizmasıdır. Görevi, iki tarafın alıcının açık anahtarını kullanarak, bu sırrı okunabilir biçimde iletmeden paylaşılan bir sır oluşturmasını sağlamaktır. RSA'ya karşı geliştirilen Shor algoritmasıyla karşılaştırılabilecek düzeyde genel ve verimli bir kuantum saldırısının bilinmediği matematiksel problemlere dayanır."
+        },
+        {
+          "type": "p",
+          "text": "ML-KEM, e-postanın kendi şifrelemesinin yerini almaz ve bir kuantum bilgisayarı ya da kuantum donanımı gerektiren bir hizmet değildir. İnsanların halihazırda kullandığı cihazlarda çalışan sıradan bir yazılımdır. Amacı, kuantum saldırılarının tehdit modelinin bir parçası olduğu bir gelecek için tasarlanmış bir anahtar oluşturma mekanizması eklemektir."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Katman",
+            "MailCripty içindeki rolü",
+            "Neyi korur"
+          ],
+          "rows": [
+            [
+              "AES-256-GCM",
+              "İçeriği şifreler ve doğrular",
+              "İleti metni, ekler ve sohbet içeriği"
+            ],
+            [
+              "RSA-OAEP",
+              "Bağımsız bir sır sağlar",
+              "İçerik anahtarının klasik açık anahtarlı koruması"
+            ],
+            [
+              "ML-KEM-768",
+              "Başka bir bağımsız sır sağlar",
+              "İçerik anahtarının kuantum sonrası koruması"
+            ],
+            [
+              "HKDF-SHA-256",
+              "İki sırrı birleştirir",
+              "İçerik anahtarını saran anahtarın türetilmesi"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid-envelope",
+      "title": "MailCripty'nin hibrit zarfı nasıl çalışır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty, içeriği AES-256-GCM ile şifrelemeye devam eder. AES anahtarını korumak için tek bir açık anahtar mekanizmasına güvenmek yerine, hibrit biçim iki bağımsız sır oluşturur: biri RSA-OAEP ile şifrelenir, diğeri ise ML-KEM-768 kapsüllemesi yoluyla kurulur."
+        },
+        {
+          "type": "p",
+          "text": "Bu iki sır HKDF-SHA-256 ile birleştirilir. Türetim, alıcının ML-KEM açık anahtarına ve RSA ile ML-KEM şifreli metinlerine bağlanır; böylece sarma anahtarı o belirli zarfa ait olur. Elde edilen anahtar, AES içerik anahtarını AES-GCM ile şifreler."
+        },
+        {
+          "type": "p",
+          "text": "Hibrit bir zarfı açmak için alıcı, RSA özel anahtarıyla RSA sırrını kurtarmalı ve karşılık gelen özel anahtarla ML-KEM sırrının kapsüllemesini çözmelidir. Sarma anahtarını türetmek ve içerik anahtarının kilidini açmak için her ikisine de ihtiyaç vardır. Bu tasarımın iki algoritma ailesinden yalnızca birinin güvenli kalmasına bağımlı olmamasının nedeni budur."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "İçerik anahtarı, uzun vadeli hesap anahtarlarından ayrı kalır.",
+            "ML-KEM tohumu, RSA anahtarından bağımsız olarak üretilir.",
+            "Özel ML-KEM materyali hesabın korunan anahtar materyaliyle birlikte kalır ve sunucu tarafında okunabilir bir sır olarak gönderilmez.",
+            "Hibrit zarf sürüm 3 olarak tanımlanır, böylece okuyucular onu önceki biçimlerden ayırt edebilir."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-hybrid",
+      "title": "RSA'yı değiştirmek yerine klasik ve kuantum sonrası koruma neden birleştirilir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hibrit bir tasarım, tüm sistemi tek bir yeni varsayıma bağlama riskini azaltır. RSA-OAEP uzun bir operasyonel geçmişe sahipken, ML-KEM-768 gelecekteki farklı bir saldırı sınıfına karşı koruma ekler. Her iki sırrın da zorunlu kılınması, yalnızca bir katmanı aşan bir saldırganın yine de içerik anahtarını elde edemeyeceği anlamına gelir."
+        },
+        {
+          "type": "p",
+          "text": "Hibrit şifreleme ayrıca kademeli bir geçişi de destekler. Anahtarları ML-KEM içeren alıcılar yeni zarfı alabilirken, daha eski anahtarlara sahip alıcılar önceki RSA-OAEP biçimini kullanmaya devam edebilir. Uyumluluk, kuantum sonrası koruma olarak sunulmaz: yalnızca RSA kullanan bir ileti, yalnızca RSA olarak kalır."
+        },
+        {
+          "type": "p",
+          "text": "Bu yaklaşım bazen kriptografik çeviklik olarak adlandırılır: mevcut her iletiyi okunamaz hale getirmeden veya her muhatabı aynı anda anahtar değiştirmeye zorlamadan daha güçlü mekanizmalar sunma yeteneği."
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "Hangi MailCripty içerikleri kuantum sonrası hibrit korumayı kullanabilir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hibrit biçim, alıcının açık anahtarı ML-KEM bileşenini içerdiğinde yeni şifrelenmiş iletiler, ekler ve sohbetler için kullanılabilir. Aynı ilke, sunucuyu düz metnin bir okuyucusu haline getirmeden farklı içerik türlerini koruyabilir."
+        },
+        {
+          "type": "p",
+          "text": "Hesaplar ek anahtar materyalini korumalı kasa ve kurtarma akışı aracılığıyla alır. Recovery Kit önemlidir çünkü özel anahtarlara erişimin sürdürülmesinin bir parçasıdır: meşru sahip hesabı güvenli bir şekilde kurtaramazsa kuantum sonrası şifreleme faydalı olmaz."
+        },
+        {
+          "type": "p",
+          "text": "Halihazırda saklanan iletiler otomatik olarak hibrit hale gelmez. Orijinal biçimlerinde okunabilir kalırlar; bu da arşivlerin bozulmasını önler ve her bir öğenin gerçekte hangi korumaya sahip olduğunu netleştirir. Yeni koruma, hiçbir zaman eski şifreli metin üzerinde geriye dönük bir değişiklik olarak tanımlanmamalıdır."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Kuantum sonrası e-posta korumasının sınırları nelerdir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Kuantum sonrası şifreleme, her e-postayı uçtan uca şifrelenmiş yapmaz. Harici sağlayıcılarla alınıp verilen sıradan SMTP iletileri, yine diğer sağlayıcıya ve aktarım yoluna bağlıdır. MailCripty'nin hibrit zarfı, desteklenen dahili şifrelenmiş içeriği korur; daha geniş e-posta sisteminin güvenlik özelliklerini yeniden yazmaz."
+        },
+        {
+          "type": "p",
+          "text": "Ayrıca her meta veri öğesini gizlemez, bir cihazdaki kötü amaçlı yazılımları engellemez veya yetkili bir kişi iletiyi güvenliği ihlal edilmiş bir bilgisayarda çözdükten sonra iletiyi korumaz. Adresler, zaman damgaları ve teslimat bilgileri gizlilik açısından yine de önem taşıyabilir ve ayrı olarak ele alınmalıdır."
+        },
+        {
+          "type": "p",
+          "text": "Son olarak, hiçbir algoritma mutlak güvenlik vaadi değildir. Uygulama kalitesi, rastgele sayı üretimi, anahtar gözetimi, hesap kurtarma ve cihaz koruması temel unsurlar olmaya devam eder. Kuantum sonrası kriptografi, daha kapsamlı bir güvenlik tasarımının bir katmanıdır; onun yerine geçecek bir unsur değildir."
+        }
+      ]
+    },
+    {
+      "id": "practical-value",
+      "title": "Bu durum bugün insanlar ve kuruluşlar için neden önemlidir?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pratik değer zamandır. Yasal bir anlaşma, tıbbi bir kayıt, bir iş görüşmesi veya kişisel bir arşiv, gönderildiği günün üzerinden çok zaman geçtikten sonra bile gizliliğe ihtiyaç duyabilir. Yeni içeriğe kuantum sonrası koruma eklemek, bugünün saklanan şifreli metninin yarının okunabilir arşivine dönüşme olasılığını azaltır."
+        },
+        {
+          "type": "p",
+          "text": "Kuruluşlar için önemli olan soru, bir ürünün kuantum bilişimden bahsedip bahsetmemesi değildir. Önemli olan, tasarımın hangi algoritmanın hangi katmanı koruduğunu, anahtarların nasıl saklandığını, eski iletilere ne olduğunu ve şifrelemenin nerede bittiğini açıklayıp açıklamadığıdır. Net yanıtlar, bir etiketi doğrudan kabul etmek yerine korumayı değerlendirmeyi mümkün kılar."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ML-KEM-768 bir e-postanın metnini doğrudan şifreler mi?",
+      "a": "Hayır. İçeriği AES-256-GCM şifreler. ML-KEM-768, AES içerik anahtarını korumak için kullanılan sırlardan birinin oluşturulmasına yardımcı olur."
+    },
+    {
+      "q": "MailCripty kuantum sonrası kriptografiyi destekliyorsa neden hâlâ RSA kullanıyor?",
+      "a": "Hibrit tasarım RSA-OAEP ve ML-KEM-768'i birlikte kullanır. Hibrit bir zarfı açmak her iki sırrı da gerektirir, böylece sistem yalnızca tek bir algoritma ailesine güvenmez."
+    },
+    {
+      "q": "Eski MailCripty iletileri otomatik olarak kuantum sonrası korumaya sahip olur mu?",
+      "a": "Hayır. Mevcut iletiler orijinal biçimlerinde kalır. Hibrit koruma, alıcının uyumlu bir anahtarı olduğunda yeni şifrelenmiş içerik için geçerlidir."
+    },
+    {
+      "q": "Kuantum sonrası koruma, harici SMTP e-postalarını uçtan uca şifrelenmiş hale getirir mi?",
+      "a": "Hayır. Harici sağlayıcılarla alınıp verilen sıradan e-postalar, SMTP'nin ve diğer sağlayıcının işleme biçiminin sınırlarını korur. Hibrit zarf, desteklenen şifrelenmiş MailCripty içeriği için geçerlidir."
+    },
+    {
+      "q": "ML-KEM kullanmak için bir kuantum bilgisayarına ihtiyacım var mı?",
+      "a": "Hayır. ML-KEM, mevcut cihazlardaki sıradan yazılımlarda çalışır. Kuantum donanımı gerektirmek için değil, gelecekteki kuantum saldırılarına direnmek için tasarlanmıştır."
+    },
+    {
+      "q": "Bir alıcının hibrit anahtarı yoksa ne olur?",
+      "a": "MailCripty uyumluluk için önceki RSA-OAEP biçimini kullanabilir. Bu iletinin hibrit kuantum sonrası korumaya sahip olduğu söylenemez."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: Kuantum sonrası e-posta korumasını değerlendirin",
+    "items": [
+      "Hizmetin hangi katmanın kuantum sonrası olduğunu ve hangi katmanın içeriği şifrelediğini açıklayıp açıklamadığını kontrol edin.",
+      "Hibrit korumayı yalnızca RSA kullanan uyumluluk iletilerinden ayırt edin.",
+      "Eski iletilerin dönüştürülüp dönüştürülmediğini veya orijinal biçimlerinde kalıp kalmadığını sorun.",
+      "Yalnızca algoritmaları değil; Master Password, Recovery Kit ve cihazları da koruyun.",
+      "Harici SMTP e-postalarının ve meta verilerin ayrı olarak ele alınması gerektiğini unutmayın."
+    ]
+  }
+}

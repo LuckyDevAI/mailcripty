@@ -1,0 +1,213 @@
+{
+  "slug": "post-quantum-email-protection-rsa-ml-kem-768--es",
+  "lang": "es",
+  "alternate": "post-quantum-email-protection-rsa-ml-kem-768",
+  "author": "Luke Algers",
+  "title": "Protección de correo electrónico poscuántica: cómo MailCripty combina RSA y ML-KEM-768",
+  "description": "Qué significa la criptografía poscuántica para el correo electrónico, por qué son importantes los ataques de recopilar ahora y descifrar después, y cómo el diseño híbrido de RSA-OAEP y ML-KEM-768 de MailCripty protege nuevos mensajes, archivos adjuntos y chats.",
+  "date": "2027-01-24",
+  "dateLabel": "24 de enero de 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "La criptografía poscuántica aborda el riesgo de que las futuras computadoras cuánticas puedan romper algoritmos de clave pública ampliamente utilizados como RSA.",
+    "MailCripty combina RSA-OAEP con ML-KEM-768, el mecanismo de encapsulamiento de claves estandarizado por el NIST en FIPS 203.",
+    "AES-256-GCM sigue cifrando el contenido; la capa híbrida protege la clave que lo desbloquea.",
+    "Abrir un sobre híbrido requiere tanto el secreto de RSA como el de ML-KEM, combinados mediante HKDF-SHA-256.",
+    "La protección híbrida se aplica al nuevo contenido cifrado cuando el destinatario tiene una clave compatible; los mensajes más antiguos y el correo SMTP ordinario conservan sus propiedades existentes."
+  ],
+  "sections": [
+    {
+      "id": "why-post-quantum",
+      "title": "¿Por qué debería protegerse el correo electrónico contra futuras computadoras cuánticas?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El correo electrónico suele tener una vida muy larga. Un contrato, un documento médico, una propuesta comercial confidencial o una conversación personal pueden seguir siendo confidenciales durante años después de su envío. Por lo tanto, protegerlos únicamente contra las computadoras actuales no es suficiente: la vida útil del secreto puede ser más larga que la vida útil de la hipótesis criptográfica que lo protege."
+        },
+        {
+          "type": "p",
+          "text": "El motivo más conocido es la estrategia denominada recopilar ahora, descifrar después («harvest now, decrypt later»). Un atacante podría recolectar comunicaciones cifradas hoy y almacenarlas, con la esperanza de que las futuras computadoras cuánticas permitan recuperar las claves. No es necesario que el atacante lea el mensaje de inmediato para que el daño sea grave más adelante."
+        },
+        {
+          "type": "p",
+          "text": "Las computadoras cuánticas capaces de romper claves RSA del mundo real no son una herramienta cotidiana en la actualidad. No obstante, el diseño poscuántico es una precaución que conviene adoptar antes de que exista esa capacidad, porque sustituir la criptografía después de años de archivar mensajes no puede proteger de forma retroactiva todo lo que ya fue capturado."
+        }
+      ]
+    },
+    {
+      "id": "what-is-ml-kem",
+      "title": "¿Qué es ML-KEM-768 y qué no hace?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ML-KEM-768 es un mecanismo de encapsulamiento de claves poscuántico estandarizado por el NIST en FIPS 203. Su función es permitir que dos partes establezcan un secreto compartido utilizando la clave pública del destinatario, sin transmitir dicho secreto en formato legible. Se basa en problemas matemáticos para los cuales no se conoce ningún ataque cuántico general eficiente comparable al algoritmo de Shor contra RSA."
+        },
+        {
+          "type": "p",
+          "text": "ML-KEM no sustituye el cifrado del correo electrónico en sí, ni es una computadora cuántica o un servicio que requiera hardware cuántico. Es software ordinario que se ejecuta en los dispositivos que la gente ya utiliza. Su propósito es añadir un mecanismo de establecimiento de claves diseñado para un futuro en el que los ataques cuánticos formen parte del modelo de amenazas."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Capa",
+            "Función en MailCripty",
+            "Qué protege"
+          ],
+          "rows": [
+            [
+              "AES-256-GCM",
+              "Cifra y autentica el contenido",
+              "Texto del mensaje, archivos adjuntos y contenido del chat"
+            ],
+            [
+              "RSA-OAEP",
+              "Entrega un secreto independiente",
+              "Protección clásica de clave pública de la clave de contenido"
+            ],
+            [
+              "ML-KEM-768",
+              "Entrega otro secreto independiente",
+              "Protección poscuántica de la clave de contenido"
+            ],
+            [
+              "HKDF-SHA-256",
+              "Combina los dos secretos",
+              "Derivación de la clave que envuelve la clave de contenido"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid-envelope",
+      "title": "¿Cómo funciona el sobre híbrido de MailCripty?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty continúa cifrando el contenido con AES-256-GCM. En lugar de depender de un único mecanismo de clave pública para proteger la clave AES, el formato híbrido crea dos secretos independientes: uno se cifra con RSA-OAEP y el otro se establece mediante el encapsulamiento de ML-KEM-768."
+        },
+        {
+          "type": "p",
+          "text": "Los dos secretos se combinan con HKDF-SHA-256. La derivación está vinculada a la clave pública ML-KEM del destinatario y a los textos cifrados de RSA y ML-KEM, de modo que la clave de envoltura pertenece a ese sobre específico. La clave resultante cifra la clave de contenido AES mediante AES-GCM."
+        },
+        {
+          "type": "p",
+          "text": "Para abrir un sobre híbrido, el destinatario debe recuperar el secreto de RSA con la clave privada de RSA y desencapsular el secreto de ML-KEM con la clave privada correspondiente. Ambos son necesarios para derivar la clave de envoltura y desbloquear la clave de contenido. Por esta razón, el diseño no depende de que solo una de las dos familias de algoritmos siga siendo segura."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "La clave de contenido se mantiene separada de las claves de cuenta a largo plazo.",
+            "La semilla de ML-KEM se genera de forma independiente de la clave RSA.",
+            "El material privado de ML-KEM permanece junto con el material de claves protegido de la cuenta y no se envía como un secreto legible del lado del servidor.",
+            "El sobre híbrido se identifica como versión 3, de modo que los lectores pueden distinguirlo de formatos anteriores."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-hybrid",
+      "title": "¿Por qué combinar protección clásica y poscuántica en lugar de sustituir RSA?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Un diseño híbrido reduce el riesgo de comprometer todo el sistema a una única premisa nueva. RSA-OAEP tiene un largo historial operativo, mientras que ML-KEM-768 añade protección contra una clase diferente de ataques futuros. Requerir ambos secretos significa que un atacante que vulnere solo una capa seguirá sin obtener la clave de contenido."
+        },
+        {
+          "type": "p",
+          "text": "El cifrado híbrido también facilita una transición gradual. Los destinatarios cuyas claves incluyan ML-KEM pueden recibir el nuevo sobre, mientras que los destinatarios con claves más antiguas aún pueden utilizar el formato anterior de RSA-OAEP. La compatibilidad no se presenta como protección poscuántica: un mensaje exclusivo de RSA sigue siendo solo de RSA."
+        },
+        {
+          "type": "p",
+          "text": "Este enfoque se denomina a veces agilidad criptográfica: la capacidad de introducir mecanismos más sólidos sin hacer que todos los mensajes existentes resulten ilegibles ni obligar a todos los corresponsales a cambiar de clave al mismo tiempo."
+        }
+      ]
+    },
+    {
+      "id": "coverage",
+      "title": "¿Qué contenido de MailCripty puede utilizar la protección híbrida poscuántica?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El formato híbrido está disponible para nuevos mensajes cifrados, archivos adjuntos y chats cuando la clave pública del destinatario incluye su componente ML-KEM. El mismo principio puede proteger los diferentes tipos de contenido sin convertir al servidor en un lector del texto sin formato."
+        },
+        {
+          "type": "p",
+          "text": "Las cuentas reciben el material de claves adicional a través de la bóveda protegida y el flujo de recuperación. El Recovery Kit es importante porque forma parte de la preservación del acceso a las claves privadas: el cifrado poscuántico no es útil si el propietario legítimo no puede recuperar su cuenta de manera segura."
+        },
+        {
+          "type": "p",
+          "text": "Los mensajes ya almacenados no se convierten automáticamente en híbridos. Permanecen legibles en su formato original, lo que evita romper los archivos históricos y deja claro qué protección tiene realmente cada elemento. Una nueva protección nunca debe describirse como un cambio retroactivo sobre texto cifrado antiguo."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "¿Cuáles son los límites de la protección de correo electrónico poscuántica?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El cifrado poscuántico no hace que todos los correos electrónicos estén cifrados de extremo a extremo. Los mensajes SMTP ordinarios intercambiados con proveedores externos siguen dependiendo del otro proveedor y de la ruta de transporte. El sobre híbrido de MailCripty protege el contenido cifrado interno compatible; no reescribe las propiedades de seguridad del ecosistema de correo electrónico más amplio."
+        },
+        {
+          "type": "p",
+          "text": "Tampoco oculta todos los elementos de metadatos, no previene el malware en un dispositivo ni protege un mensaje después de que una persona autorizada lo haya descifrado en una computadora comprometida. Las direcciones, las marcas de tiempo y la información de entrega aún pueden ser relevantes para la privacidad y deben considerarse por separado."
+        },
+        {
+          "type": "p",
+          "text": "Por último, ningún algoritmo constituye una promesa de seguridad absoluta. La calidad de la implementación, la generación de números aleatorios, la custodia de claves, la recuperación de cuentas y la protección de los dispositivos siguen siendo esenciales. La criptografía poscuántica es una capa dentro de un diseño de seguridad más amplio, no un sustituto de este."
+        }
+      ]
+    },
+    {
+      "id": "practical-value",
+      "title": "¿Por qué es esto importante para las personas y organizaciones en la actualidad?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El valor práctico es el tiempo. Un acuerdo legal, un historial médico, una negociación comercial o un archivo personal pueden requerir confidencialidad mucho tiempo después del día en que se enviaron. Añadir protección poscuántica al contenido nuevo reduce la probabilidad de que el texto cifrado almacenado hoy se convierta mañana en un archivo legible."
+        },
+        {
+          "type": "p",
+          "text": "Para las organizaciones, la pregunta clave no es simplemente si un producto menciona la computación cuántica. Es si el diseño explica qué algoritmo protege cada capa, cómo se almacenan las claves, qué sucede con los mensajes antiguos y dónde termina el cifrado. Las respuestas claras permiten evaluar la protección en lugar de aceptar una etiqueta."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Cifra ML-KEM-768 el texto de un correo electrónico directamente?",
+      "a": "No. AES-256-GCM cifra el contenido. ML-KEM-768 ayuda a establecer uno de los secretos utilizados para proteger la clave de contenido AES."
+    },
+    {
+      "q": "¿Por qué MailCripty sigue utilizando RSA si admite criptografía poscuántica?",
+      "a": "El diseño híbrido utiliza RSA-OAEP y ML-KEM-768 juntos. Abrir un sobre híbrido requiere ambos secretos, por lo que el sistema no depende de una sola familia de algoritmos."
+    },
+    {
+      "q": "¿Tienen los mensajes antiguos de MailCripty protección poscuántica automáticamente?",
+      "a": "No. Los mensajes existentes permanecen en su formato original. La protección híbrida se aplica al nuevo contenido cifrado cuando el destinatario tiene una clave compatible."
+    },
+    {
+      "q": "¿Hace la protección poscuántica que el correo SMTP externo esté cifrado de extremo a extremo?",
+      "a": "No. El correo electrónico ordinario intercambiado con proveedores externos conserva las limitaciones de SMTP y la gestión del otro proveedor. El sobre híbrido se aplica al contenido cifrado compatible de MailCripty."
+    },
+    {
+      "q": "¿Necesito una computadora cuántica para utilizar ML-KEM?",
+      "a": "No. ML-KEM se ejecuta en software ordinario en dispositivos actuales. Está diseñado para resistir futuros ataques cuánticos, no para requerir hardware cuántico."
+    },
+    {
+      "q": "¿Qué sucede si un destinatario no tiene una clave híbrida?",
+      "a": "MailCripty puede utilizar el formato anterior de RSA-OAEP por compatibilidad. Ese mensaje no debe describirse como dotado de protección híbrida poscuántica."
+    }
+  ],
+  "checklist": {
+    "title": "Lista de verificación: evaluar la protección de correo electrónico poscuántica",
+    "items": [
+      "Compruebe si el servicio explica qué capa es poscuántica y qué capa cifra el contenido.",
+      "Distinga la protección híbrida de los mensajes de compatibilidad que solo usan RSA.",
+      "Pregunte si los mensajes antiguos se convierten o permanecen en su formato original.",
+      "Proteja la Master Password, el Recovery Kit y los dispositivos, no solo los algoritmos.",
+      "Recuerde que el correo SMTP externo y los metadatos requieren una consideración independiente."
+    ]
+  }
+}
