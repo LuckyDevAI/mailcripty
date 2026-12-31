@@ -444,6 +444,7 @@ const es: Dict = {
   "home.faq.a2": "Conservamos solo los metadatos estrictamente necesarios para el funcionamiento del servicio (remitente, destinatario, marca temporal, dirección IP). Ante una orden legalmente válida podemos facilitar únicamente estos metadatos, ya que son los únicos datos no cifrados disponibles en el servidor.",
   "home.faq.q3": "¿Existen puertas traseras o accesos privilegiados?",
   "home.faq.a3": "No. No conservamos ninguna información adicional a la indicada. No existen puertas traseras, accesos privilegiados ni mecanismos de descifrado en el servidor.",
+  "support.faq5": "¿Cómo importo o exporto mi calendario?",
 };
 
 const fr: Dict = {
@@ -593,6 +594,7 @@ const fr: Dict = {
   "home.faq.a2": "Nous conservons uniquement les métadonnées strictement nécessaires au fonctionnement du service (expéditeur, destinataire, horodatage, adresse IP). Sur réquisition légalement valable, nous ne pouvons fournir que ces métadonnées, seules données non chiffrées disponibles côté serveur.",
   "home.faq.q3": "Existe-t-il des portes dérobées ou des accès privilégiés ?",
   "home.faq.a3": "Non. Nous ne conservons aucune information au-delà de celles indiquées. Il n'existe ni porte dérobée, ni accès privilégié, ni mécanisme de déchiffrement côté serveur.",
+  "support.faq5": "Comment importer ou exporter mon calendrier ?",
 };
 
 const de: Dict = {
@@ -742,6 +744,7 @@ const de: Dict = {
   "home.faq.a2": "Wir speichern nur die für den Betrieb unbedingt notwendigen Metadaten (Absender, Empfänger, Zeitstempel, IP-Adresse). Auf rechtsgültige Anordnung können wir ausschließlich diese Metadaten herausgeben, da sie die einzigen unverschlüsselten serverseitigen Daten sind.",
   "home.faq.q3": "Gibt es Hintertüren oder privilegierte Zugänge?",
   "home.faq.a3": "Nein. Wir speichern keine weiteren Informationen als die genannten. Es gibt keine Hintertüren, keine privilegierten Zugänge und keine serverseitige Entschlüsselung.",
+  "support.faq5": "Wie importiere oder exportiere ich meinen Kalender?",
 };
 
 const pt: Dict = {
@@ -891,6 +894,7 @@ const pt: Dict = {
   "home.faq.a2": "Guardamos apenas os metadados estritamente necessários ao funcionamento do serviço (remetente, destinatário, data/hora, endereço IP). Mediante ordem legalmente válida, podemos fornecer apenas estes metadados, pois são os únicos dados não cifrados disponíveis no servidor.",
   "home.faq.q3": "Existem backdoors ou acessos privilegiados?",
   "home.faq.a3": "Não. Não guardamos qualquer informação além das indicadas. Não existem backdoors, acessos privilegiados ou mecanismos de decifragem do lado do servidor.",
+  "support.faq5": "Como importo ou exporto meu calendário?",
 };
 
 const ru: Dict = {
@@ -1040,6 +1044,7 @@ const ru: Dict = {
   "home.faq.a2": "Мы храним только метаданные, строго необходимые для работы сервиса (отправитель, получатель, время, IP-адрес). По юридически действительному запросу мы можем предоставить только эти метаданные, так как это единственные незашифрованные данные на сервере.",
   "home.faq.q3": "Есть ли бэкдоры или привилегированный доступ?",
   "home.faq.a3": "Нет. Мы не храним никакой информации сверх указанной. Нет ни бэкдоров, ни привилегированного доступа, ни серверных механизмов расшифровки.",
+  "support.faq5": "Как импортировать или экспортировать календарь?",
 };
 
 const zh: Dict = {
@@ -1171,6 +1176,7 @@ const zh: Dict = {
   "home.faq.a2": "我们只保存服务运行所必需的元数据（发件人、收件人、时间戳、IP 地址）。在合法有效的命令下，我们只能提供这些元数据，因为它们是服务器端唯一未加密的数据。",
   "home.faq.q3": "是否存在后门或特权访问？",
   "home.faq.a3": "没有。除上述内容外，我们不保存任何其他信息。不存在后门、特权访问或服务器端解密机制。",
+  "support.faq5": "如何导入或导出日历？",
 };
 
 const hi: Dict = {
@@ -1312,6 +1318,7 @@ const hi: Dict = {
   "home.faq.a2": "हम केवल सेवा चलाने के लिए आवश्यक मेटाडेटा रखते हैं (प्रेषक, प्राप्तकर्ता, समय, IP पता)। वैध कानूनी आदेश पर हम केवल यही मेटाडेटा दे सकते हैं, क्योंकि सर्वर पर यही एकमात्र बिना एन्क्रिप्ट किया डेटा है।",
   "home.faq.q3": "क्या कोई बैकडोर या विशेषाधिकार पहुँच है?",
   "home.faq.a3": "नहीं। बताई गई जानकारी के अलावा हम कुछ भी संग्रहीत नहीं करते। कोई बैकडोर, विशेषाधिकार पहुँच या सर्वर-साइड डिक्रिप्शन तंत्र मौजूद नहीं है।",
+  "support.faq5": "मैं अपना कैलेंडर कैसे आयात या निर्यात करूँ?",
 };
 
 export const HOME_DICTS: Record<string, Dict> = {

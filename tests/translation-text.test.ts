@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { splitTranslationText, isUsableTranslation, restoreTranslatedPart } from "../src/lib/translation-text";
 
 describe("private local translation", () => {

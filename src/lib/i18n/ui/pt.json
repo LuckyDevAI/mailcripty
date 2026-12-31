@@ -1,0 +1,203 @@
+{
+ "calendar": {
+  "locale": "pt-BR",
+  "title": "Calendário",
+  "subtitle": "Eventos e lembretes por e-mail",
+  "back": "Voltar ao e-mail",
+  "previousMonth": "Mês anterior",
+  "nextMonth": "Próximo mês",
+  "weekdays": [
+   "Seg",
+   "Ter",
+   "Qua",
+   "Qui",
+   "Sex",
+   "Sáb",
+   "Dom"
+  ],
+  "noEvents": "Nenhum evento nesta data.",
+  "allDay": "O dia todo",
+  "deleteEvent": "Excluir evento",
+  "newEvent": "Novo evento",
+  "eventTitle": "Título",
+  "start": "Início",
+  "location": "Local",
+  "notes": "Notas",
+  "reminderBefore": "Lembrete (antes do evento)",
+  "remindersEmail": "Lembretes por e-mail",
+  "reminderThreeDays": "3 dias antes",
+  "reminderOneDay": "1 dia antes",
+  "reminderThreeHours": "3 horas antes",
+  "customReminder": "Lembrete personalizado",
+  "noReminders": "sem lembretes",
+  "remindersSelected": "Lembretes por e-mail: {reminders}.",
+  "addToCalendar": "Adicionar ao calendário",
+  "emailEventTitle": "Adicionar ao meu calendário MailCripty",
+  "emailEventDescription": "A data e o horário são lidos localmente no e-mail. Revise os detalhes antes de salvar.",
+  "emailEventNoDate": "Nenhuma data foi encontrada no e-mail. Você pode inseri-la aqui manualmente.",
+  "emailEventCheckTime": "A data foi encontrada, mas não o horário: verifique antes de salvar.",
+  "emailEventCreated": "Evento adicionado ao calendário",
+  "emailEventSave": "Salvar no calendário",
+  "reminderType": "Tipo de lembrete",
+  "email": "E-mail",
+  "reminderUnit": "Unidade do lembrete",
+  "minutes": "minutos",
+  "hours": "horas",
+  "days": "dias",
+  "weeks": "semanas",
+  "removeReminder": "Remover lembrete",
+  "addReminder": "Adicionar notificação",
+  "create": "Criar evento",
+  "created": "Evento criado",
+  "reminderEmailBefore": "Lembrete por e-mail {reminder} antes.",
+  "missingFields": "Insira um título e a data/hora de início",
+  "loadError": "Não foi possível carregar os eventos",
+  "createError": "Não foi possível criar o evento",
+  "reminderWord": "lembrete",
+  "before": "antes",
+  "import": "Importar .ics",
+  "export": "Exportar .ics",
+  "transferTitle": "Importe ou exporte seu calendário",
+  "transferDescription": "Apenas quando você escolher: sem conexão automática com o Google, Microsoft ou outros serviços.",
+  "chooseFile": "Escolha um arquivo .ics",
+  "fileTooLarge": "O arquivo tem mais de 5 MB. Exporte um calendário menor e tente novamente.",
+  "invalidFile": "O arquivo não contém um calendário .ics legível e válido.",
+  "tooMany": "O calendário contém eventos demais. O limite é de 2.000 eventos de origem e 5.000 após a expansão dos eventos recorrentes.",
+  "previewTitle": "Confirmar importação",
+  "previewDescription": "Revise o resumo. Nada foi adicionado ao seu calendário ainda.",
+  "found": "Eventos encontrados",
+  "duplicates": "Já existentes, serão ignorados",
+  "unreadable": "Eventos ilegíveis, serão ignorados",
+  "toImport": "Novos eventos a importar",
+  "recurrenceNote": "Eventos recorrentes tornam-se compromissos individuais para os próximos 12 meses.",
+  "pastReminderNote": "Eventos passados são mantidos sem lembretes por e-mail.",
+  "privacyNote": "Os eventos são protegidos pela sua conta, mas não são criptografados ponta a ponta como os e-mails.",
+  "cancel": "Cancelar",
+  "confirmImport": "Importar {count} eventos",
+  "importing": "Importando…",
+  "importSuccess": "Calendário importado",
+  "importedCount": "{count} novos eventos adicionados.",
+  "importError": "Importação interrompida",
+  "partialImport": "{count} eventos foram adicionados antes do erro. Tente novamente: os eventos existentes serão ignorados.",
+  "nothingToImport": "Não há novos eventos para importar.",
+  "exportEmpty": "Não há eventos para exportar.",
+  "exportSuccess": "Arquivo .ics baixado",
+  "untitled": "Sem título"
+ },
+ "interop": {
+  "title": "Interoperabilidade aberta",
+  "body": "O MailCripty troca e-mails criptografados ponta a ponta com qualquer parte igualmente interoperável: provedores, clientes e organizações que utilizem os padrões abertos recomendados na Europa (OpenPGP, WKD, MTA-STS). Caixas de correio tradicionais não criptografadas continuam a receber um link protegido com data de expiração.",
+  "link": "Normas europeias: eIDAS 2.0, REM e ENISA →",
+  "popTitle": "Normas europeias sobre interoperabilidade de e-mail",
+  "eidasT": "Regulamento eIDAS 2.0 (UE 2024/1183) e REM (Registered Electronic Mail)",
+  "eidasD": "A União Europeia não impõe um protocolo proprietário único para o e-mail comum, mas definiu os padrões para o Correio Eletrônico Registrado Qualificado (eIDAS REM) por meio das normas técnicas ETSI EN 319 532 (na Itália, a evolução do PEC para o REM europeu). Esses padrões regulam a interoperabilidade certificada entre provedores europeus, a verificação de identidade por meio da EUDI Wallet (European Digital Identity Wallet) e a validade jurídica da transmissão.",
+  "enisaT": "Padrões técnicos recomendados pela ENISA (Agência da UE para a Cibersegurança)",
+  "enisaD": "Para e-mail com E2EE padrão sobre infraestrutura SMTP, a UE (por meio da ENISA e de diretrizes nacionais como o BSI na Alemanha ou a ACN na Itália) reconhece e recomenda apenas dois padrões internacionais abertos: OpenPGP (RFC 4880 / RFC 9580) e S/MIME (RFC 8551), juntamente com os protocolos de transporte seguro DANE (RFC 7672) e MTA-STS (RFC 8461)."
+ },
+ "spamAi": {
+  "label": "Verificação adicional com IA",
+  "body": "Desativado até que você o ative. Quando ativado, o remetente, o assunto e o texto de e-mails externos que o filtro interno ainda não tenha reconhecido como spam, e o texto daqueles que você denunciar como spam, são enviados aos modelos da OpenAI e da Google por meio do Lovable. Mantemos um trecho dos e-mails classificados como spam para reconhecer mensagens semelhantes. E-mails criptografados entre contas MailCripty nunca são enviados. Aliases compartilhados exigem o consentimento de todos os participantes. Você pode desativar a qualquer momento. Pressione “Salva impostazioni” (Salvar configurações) para confirmar.",
+  "link": "Política de privacidade"
+ },
+ "region": {
+  "needKeys": "Crie primeiro sua Palavra-passe Mestra e as chaves da caixa de correio.",
+  "verifyFailed": "Falha na verificação: Palavra-passe Mestra incorreta, chave ilegível ou conexão indisponível.",
+  "euTitle": "União Europeia (Recomendado)",
+  "euDesc": "Preferência padrão: datacenters na União Europeia.",
+  "globalDesc": "Preferência fora da UE, somente após confirmação explícita.",
+  "note": "Esta opção salva uma preferência neste dispositivo: ela não transfere dados nem altera os servidores atuais.",
+  "storageError": "Não foi possível salvar a preferência. Permita o armazenamento no navegador e tente novamente.",
+  "confirmTitle": "Confirma que deseja sair da localização europeia?",
+  "verifyTitle": "Verifique sua Palavra-passe Mestra",
+  "verifyDesc": "Para mudar da Europa para Global, insira a Palavra-passe Mestra da sua caixa de correio, não a sua senha de acesso. A verificação ocorre apenas neste dispositivo e não desbloqueia a sua caixa de correio.",
+  "confirmDesc": "A preferência Global inclui datacenters fora da União Europeia: uma transferência real deixaria de garantir a residência de dados exclusiva na UE ou proteções locais equivalentes. O GDPR não deixa de se aplicar automaticamente: qualquer transferência exige as salvaguardas previstas por lei.",
+  "cancel": "Cancelar",
+  "verifying": "Verificando…",
+  "verify": "Verificar e continuar",
+  "okNote": "OK apenas salva a sua preferência; nenhuma transferência de dados é iniciada.",
+  "consent": "Sim, alterar a localização do servidor"
+ },
+ "tutorial": {
+  "heading": "Guia de início rápido",
+  "intro": "Seis páginas ilustradas para conhecer o MailCripty em dois minutos.",
+  "skip": "Pular",
+  "later": "Lembrar mais tarde",
+  "prev": "Página anterior",
+  "next": "Próxima página",
+  "finish": "Concluir",
+  "pageOf": "{n} de {total}",
+  "goTo": "Ir para a página {n}",
+  "openSettings": "Abrir Configurações",
+  "footer": "Tutorial",
+  "metaTitle": "Tutorial MailCripty — guia ilustrado para e-mail criptografado",
+  "metaDesc": "Um guia ilustrado em 6 páginas: criptografia ponta a ponta, Palavra-passe Mestra e Recovery Kit, endereços .com e .eu, e-mails protegidos para destinatários externos, chat criptografado e configurações.",
+  "pages": [
+   {
+    "eyebrow": "Criptografia",
+    "title": "Apenas você pode ler suas mensagens",
+    "text": "Entre usuários do MailCripty, uma mensagem é criptografada no seu dispositivo antes de ser enviada e aberta apenas no dispositivo do destinatário.",
+    "points": [
+     "Criptografia ponta a ponta com AES-256-GCM e RSA-OAEP",
+     "Cada envelope é vinculado à chave do destinatário",
+     "Nossos servidores recebem apenas texto cifrado"
+    ],
+    "badge": "Ponta a ponta · Conhecimento zero"
+   },
+   {
+    "eyebrow": "Suas chaves",
+    "title": "Palavra-passe Mestra e Recovery Kit",
+    "text": "A Palavra-passe Mestra abre sua caixa de correio e é separada da sua senha de acesso. Nós não a conhecemos e não podemos recuperá-la.",
+    "points": [
+     "Crie uma longa: o Argon2id atrasa qualquer tentativa de adivinhá-la",
+     "Baixe o Recovery Kit e guarde-o offline",
+     "Sem a Palavra-passe Mestra ou o Kit, seus e-mails permanecem ilegíveis"
+    ],
+    "badge": "Só você tem a chave"
+   },
+   {
+    "eyebrow": "Endereços",
+    "title": "Uma conta, dois domínios e aliases",
+    "text": "A mesma caixa de correio recebe em @mailcripty.com e @mailcripty.eu. Os aliases permitem usar um endereço diferente para cada serviço.",
+    "points": [
+     "Escolha qual domínio seus contatos veem",
+     "Aliases incluídos: 4 no Pro, 10 no Top",
+     "Desative um alias sem trocar de caixa de correio"
+    ],
+    "badge": ".com + .eu · Aliases"
+   },
+   {
+    "eyebrow": "Destinatários externos",
+    "title": "E-mail protegido para quem não usa o MailCripty",
+    "text": "Quem usa Gmail, Outlook ou outro serviço recebe um link para uma caixa segura onde lê a mensagem e responde com criptografia.",
+    "points": [
+     "O link expira quando você definir",
+     "Você pode protegê-lo com uma senha",
+     "Envios não criptografados sempre pedem confirmação"
+    ],
+    "badge": "Link protegido com expiração"
+   },
+   {
+    "eyebrow": "Chat",
+    "title": "Chat privado criptografado ponta a ponta",
+    "text": "Para conversas rápidas, há o chat criptografado, incluído nos planos Pro, Top e Enterprise.",
+    "points": [
+     "Mensagens criptografadas no seu dispositivo",
+     "Temporizador de autodestruição de 1 hora a 1 ano",
+     "Ou não defina temporizador algum"
+    ],
+    "badge": "Temporizador de 1 hora a 1 ano"
+   },
+   {
+    "eyebrow": "Configurações",
+    "title": "A tela de Configurações",
+    "text": "Uma única página reúne conta, aparência e segurança. Tudo pode ser alterado a qualquer momento.",
+    "points": [
+     "Tema, idioma, verificação em duas etapas e filtro de spam",
+     "Imagens remotas bloqueadas para cada novo remetente",
+     "Datacenter na UE por padrão: alterá-lo exige a Palavra-passe Mestra"
+    ],
+    "badge": "Personalização · Datacenter na UE"
+   }
+  ]
+ }
+}

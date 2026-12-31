@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { localSpamThreshold, normalizeSpamMode, spamModeFromSwitch } from "../src/spam-filter/mode";
 
 describe("unified spam modes", () => {

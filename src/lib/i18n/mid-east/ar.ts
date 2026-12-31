@@ -3,6 +3,19 @@ import type { LocaleBundle } from "@/lib/i18n/locale-store";
 
 const bundle: LocaleBundle = {
  "core": {
+  "download.kicker": "التنزيلات",
+  "download.title": "احصل على MailCripty لأنظمة Windows وmacOS وLinux",
+  "download.desc": "يتم نشر كل مثبت على GitHub Releases: اختر نظامك، ونزّل الحزمة، وتحقق من رمز SHA-256 الخاص بها قبل التثبيت.",
+  "download.cta": "فتح GitHub Releases",
+  "download.open": "تنزيل",
+  "download.win": "مثبت Windows x64",
+  "download.mac": "حزمة macOS (معالجات Intel وApple Silicon)",
+  "download.linux": "حزمة Linux (بصيغتي .AppImage و.deb)",
+  "download.verifyTitle": "التحقق من الملف",
+  "download.verifyDesc": "قارن رمز SHA-256 للملف الذي تم تنزيله مع المجموع الاختباري المنشور بجانب الإصدار، ثم ثبّت البرنامج.",
+  "download.note": "يتم بناء الحزم تلقائيًا على GitHub وتُنشر في صفحة Releases لمستودع MailCripty.",
+  "download.desktopPage": "عرض صفحة تطبيق سطح المكتب",
+  "support.faq5": "كيف أستورد تقويمي أو أصدّره؟",
   "contact.title": "تواصل معنا",
   "contact.subtitle": "لديك أسئلة عن الخطط، أو تحتاج إلى عرض سعر لخطة Enterprise، أو تواجه مشكلة تقنية؟ راسلنا: سنرد عليك من info@mailcripty.com.",
   "contact.name": "الاسم",

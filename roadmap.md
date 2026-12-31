@@ -220,3 +220,4 @@
 - [x] Integrate le 18 traduzioni del nuovo articolo post-quantum: 20 lingue totali, catalogo aggiornato, 15 test superati, data programmata e arabo RTL con ritorno inglese verificati nel browser. Traduzioni automatiche, non revisionate da madrelingua.
 
 - [x] Ridurre app e assistenza alle 20 lingue principali e conservare le altre 50 in `archive/lingue-70`.
+- [x] Tradurre in 18 lingue i testi dell'interfaccia rimasti in inglese (download, calendario, guida, interoperabilità, controllo AI, datacenter) e sistemare i test falliti: tutti superati, build OK; download, guida e home verificati nel browser in 7 lingue. Traduzioni automatiche, non riviste da madrelingua.

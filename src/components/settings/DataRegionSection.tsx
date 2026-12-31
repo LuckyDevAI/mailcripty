@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { verifyDataRegionPassword } from "@/lib/data-region-password";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n";
+import { dataRegionText } from "@/lib/i18n-sections";
 import { DATA_REGION_KEY, DATA_REGION_CONSENT_KEY, dataRegionReducer, getDataRegion, type DataRegion } from "@/lib/data-region";
 
 export { getDataRegion, type DataRegion } from "@/lib/data-region";
@@ -29,7 +30,7 @@ function EuFlag() {
 
 export function DataRegionSettingsSection({ userId }: { userId: string | null }) {
   const { lang } = useI18n();
-  const it = lang === "it";
+  const copy = dataRegionText(lang);
   const [state, dispatch] = useReducer(dataRegionReducer, { region: "eu", open: false, checked: false, verified: false });
   const [password, setPassword] = useState("");
   const [verifying, setVerifying] = useState(false);
@@ -81,17 +82,13 @@ export function DataRegionSettingsSection({ userId }: { userId: string | null })
         .select("encrypted_private_key").eq("id", userId).maybeSingle();
       if (error) throw error;
       if (!data?.encrypted_private_key) {
-        if (currentAttempt === attempt.current) setPasswordError(it
-          ? "Crea prima la Master Password e le chiavi della cassetta postale."
-          : "First create your Master Password and mailbox keys.");
+        if (currentAttempt === attempt.current) setPasswordError(copy.needKeys);
         return;
       }
       await verifyDataRegionPassword(data.encrypted_private_key, password);
       if (currentAttempt === attempt.current) dispatch({ type: "verified" });
     } catch {
-      if (currentAttempt === attempt.current) setPasswordError(it
-        ? "Verifica non riuscita: Master Password errata, chiave non leggibile o connessione non disponibile."
-        : "Verification failed: incorrect Master Password, unreadable key or unavailable connection.");
+      if (currentAttempt === attempt.current) setPasswordError(copy.verifyFailed);
     } finally {
       if (currentAttempt === attempt.current) {
         setPassword("");
@@ -103,14 +100,14 @@ export function DataRegionSettingsSection({ userId }: { userId: string | null })
     {
       id: "eu" as const,
       icon: <EuFlag />,
-      title: it ? "Unione Europea (consigliata)" : "European Union (Recommended)",
-      desc: it ? "Preferenza predefinita: datacenter nell'Unione Europea." : "Default preference: datacenters in the European Union.",
+      title: copy.euTitle,
+      desc: copy.euDesc,
     },
     {
       id: "global" as const,
       icon: <Globe className="size-5 shrink-0" />,
       title: "Global / International",
-      desc: it ? "Preferenza extra-UE, solo dopo conferma esplicita." : "Non-EU preference, only after explicit confirmation.",
+      desc: copy.globalDesc,
     },
   ];
   return (
@@ -134,24 +131,18 @@ export function DataRegionSettingsSection({ userId }: { userId: string | null })
         </Button>
       ))}
       <p className="text-xs text-muted-foreground">
-        {it
-          ? "Questa scelta salva una preferenza su questo dispositivo: non trasferisce i dati né cambia i server attuali."
-          : "This choice saves a preference on this device: it does not transfer data or change the current servers."}
+        {copy.note}
       </p>
-      {storageError && <p role="alert" className="text-xs text-destructive">{it ? "Impossibile salvare la preferenza. Consenti l'archiviazione nel browser e riprova." : "Could not save the preference. Allow browser storage and try again."}</p>}
+      {storageError && <p role="alert" className="text-xs text-destructive">{copy.storageError}</p>}
       <Dialog open={state.open} onOpenChange={(open) => { if (!open) cancel(); }}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-lg">
           <DialogHeader className="text-left">
             <ShieldAlert className="mb-2 size-6 text-destructive" aria-hidden="true" />
             <DialogTitle className="pr-6 leading-snug tracking-normal">{state.verified
-              ? (it ? "Confermi di voler lasciare la location europea?" : "Do you confirm you want to leave the European location?")
-              : (it ? "Verifica la Master Password" : "Verify your Master Password")}</DialogTitle>
+              ? copy.confirmTitle
+              : copy.verifyTitle}</DialogTitle>
             <DialogDescription className="leading-relaxed">
-              {!state.verified ? (it
-                ? "Per passare da Europa a Global, inserisci la Master Password della cassetta postale, non la password di accesso. La verifica avviene solo su questo dispositivo e non sblocca la posta."
-                : "To switch from Europe to Global, enter your mailbox Master Password, not your sign-in password. Verification takes place only on this device and does not unlock your mailbox.") : it
-                ? "La preferenza Global riguarda datacenter anche fuori dall'Unione Europea: in caso di trasferimento effettivo, non sarebbe più garantita la localizzazione esclusiva nell'area europea, né tutele locali equivalenti. Il GDPR non cessa automaticamente di applicarsi: eventuali trasferimenti richiedono le garanzie previste dalla normativa."
-                : "The Global preference includes datacenters outside the European Union: an actual transfer would no longer guarantee EU-only data residency or equivalent local protections. GDPR does not automatically stop applying: any transfer requires the safeguards prescribed by law."}
+              {!state.verified ? copy.verifyDesc : copy.confirmDesc}
             </DialogDescription>
           </DialogHeader>
           {!state.verified ? (
@@ -163,20 +154,20 @@ export function DataRegionSettingsSection({ userId }: { userId: string | null })
               </div>
               {passwordError && <p role="alert" className="text-sm text-destructive">{passwordError}</p>}
               <DialogFooter className="gap-2">
-                <Button type="button" variant="outline" onClick={cancel}>{it ? "Annulla" : "Cancel"}</Button>
+                <Button type="button" variant="outline" onClick={cancel}>{copy.cancel}</Button>
                 <Button type="submit" disabled={!password || !userId || verifying}>
-                  {verifying ? (it ? "Verifica in corso…" : "Verifying…") : (it ? "Verifica e continua" : "Verify and continue")}
+                  {verifying ? copy.verifying : copy.verify}
                 </Button>
               </DialogFooter>
             </form>
           ) : <>
-          <p className="text-xs leading-relaxed text-muted-foreground">{it ? "Con OK salvi solo la preferenza; nessun trasferimento di dati viene avviato." : "OK only saves your preference; no data transfer is initiated."}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{copy.okNote}</p>
           <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed" htmlFor="global-datacenter-consent">
             <Checkbox id="global-datacenter-consent" className="mt-1" checked={state.checked} onCheckedChange={(checked) => dispatch({ type: "check", checked: checked === true })} />
-            <span>{it ? "Sì, cambia server location" : "Yes, change server location"}</span>
+            <span>{copy.consent}</span>
           </label>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={cancel}>{it ? "Annulla" : "Cancel"}</Button>
+            <Button variant="outline" onClick={cancel}>{copy.cancel}</Button>
             <Button disabled={!state.checked} onClick={confirm}>OK</Button>
           </DialogFooter>
           </>}

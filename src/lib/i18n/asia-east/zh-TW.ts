@@ -3,6 +3,19 @@ import type { LocaleBundle } from "@/lib/i18n/locale-store";
 
 const bundle: LocaleBundle = {
  "core": {
+  "download.kicker": "下載",
+  "download.title": "下載適用於 Windows、macOS 與 Linux 的 MailCripty",
+  "download.desc": "所有安裝程式皆發布於 GitHub Releases：選擇您的系統、下載套件，並在安裝前核對其 SHA-256。",
+  "download.cta": "前往 GitHub Releases",
+  "download.open": "下載",
+  "download.win": "Windows x64 安裝程式",
+  "download.mac": "macOS 套件（Intel 與 Apple Silicon）",
+  "download.linux": "Linux 套件（.AppImage 與 .deb）",
+  "download.verifyTitle": "驗證檔案",
+  "download.verifyDesc": "將所下載檔案的 SHA-256 與版本資訊旁發布的校驗碼比對，確認無誤後再進行安裝。",
+  "download.note": "套件於 GitHub 自動建置，並發布在 MailCripty 儲存庫的 Releases 頁面。",
+  "download.desktopPage": "查看桌面應用程式頁面",
+  "support.faq5": "如何匯入或匯出我的日曆？",
   "contact.title": "聯絡我們",
   "contact.subtitle": "對方案有疑問、需要 Enterprise 報價，或遇到技術問題？歡迎來信，我們會透過 info@mailcripty.com 回覆。",
   "contact.name": "姓名",

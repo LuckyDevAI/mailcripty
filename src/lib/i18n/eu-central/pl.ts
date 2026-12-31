@@ -3,6 +3,19 @@ import type { LocaleBundle } from "@/lib/i18n/locale-store";
 
 const bundle: LocaleBundle = {
  "core": {
+  "download.kicker": "Do pobrania",
+  "download.title": "Pobierz MailCripty na systemy Windows, macOS i Linux",
+  "download.desc": "Każdy instalator jest publikowany w GitHub Releases: wybierz swój system, pobierz pakiet i sprawdź sumę kontrolną SHA-256 przed instalacją.",
+  "download.cta": "Otwórz GitHub Releases",
+  "download.open": "Pobierz",
+  "download.win": "Instalator dla systemu Windows x64",
+  "download.mac": "Pakiet dla systemu macOS (Intel i Apple Silicon)",
+  "download.linux": "Pakiet dla systemu Linux (.AppImage i .deb)",
+  "download.verifyTitle": "Zweryfikuj plik",
+  "download.verifyDesc": "Porównaj sumę SHA-256 pobranego pliku z sumą kontrolną opublikowaną przy wydaniu, a następnie zainstaluj.",
+  "download.note": "Pakiety są budowane automatycznie w serwisie GitHub i publikowane na stronie Releases w repozytorium MailCripty.",
+  "download.desktopPage": "Zobacz stronę aplikacji komputerowej",
+  "support.faq5": "Jak zaimportować lub wyeksportować kalendarz?",
   "contact.title": "Skontaktuj się z nami",
   "contact.subtitle": "Masz pytania o plany, wycenę Enterprise lub problem techniczny? Napisz do nas — odpowiemy z info@mailcripty.com.",
   "contact.name": "Imię",

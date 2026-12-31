@@ -1,3 +1,5 @@
+import { getUiCopy } from "@/lib/ui-copy";
+
 const it = {
   locale: "it-IT",
   title: "Calendario",
@@ -46,9 +48,6 @@ const it = {
   createError: "Evento non creato",
   reminderWord: "promemoria",
   before: "prima",
-  minute: "minuto",
-  hour: "ora",
-  day: "giorno",
   import: "Importa .ics",
   export: "Esporta .ics",
   transferTitle: "Importa o esporta il tuo calendario",
@@ -81,7 +80,7 @@ const it = {
 
 export type CalendarCopy = typeof it;
 
-const en: CalendarCopy = {
+export const CALENDAR_BASE: CalendarCopy = {
   locale: "en-GB",
   title: "Calendar",
   subtitle: "Events and email reminders",
@@ -129,9 +128,6 @@ const en: CalendarCopy = {
   createError: "Event could not be created",
   reminderWord: "reminder",
   before: "before",
-  minute: "minute",
-  hour: "hour",
-  day: "day",
   import: "Import .ics",
   export: "Export .ics",
   transferTitle: "Import or export your calendar",
@@ -163,17 +159,12 @@ const en: CalendarCopy = {
 };
 
 export function calendarCopy(lang: string): CalendarCopy {
-  return lang === "it" ? it : en;
+  return lang === "it" ? it : getUiCopy(lang)?.calendar ?? CALENDAR_BASE;
 }
 
+/** Durata con il plurale corretto della lingua (es. polacco «3 godziny», «5 godzin»). */
 export function formatCalendarReminder(minutes: number, copy: CalendarCopy): string {
-  if (minutes % 1440 === 0) {
-    const value = minutes / 1440;
-    return `${value} ${value === 1 ? copy.day : copy.days}`;
-  }
-  if (minutes % 60 === 0) {
-    const value = minutes / 60;
-    return `${value} ${value === 1 ? copy.hour : copy.hours}`;
-  }
-  return `${minutes} ${minutes === 1 ? copy.minute : copy.minutes}`;
+  const [value, unit] =
+    minutes % 1440 === 0 ? [minutes / 1440, "day"] : minutes % 60 === 0 ? [minutes / 60, "hour"] : [minutes, "minute"];
+  return new Intl.NumberFormat(copy.locale, { style: "unit", unit: String(unit), unitDisplay: "long" }).format(Number(value));
 }

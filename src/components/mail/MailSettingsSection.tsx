@@ -8,25 +8,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n";
+import { spamAiText } from "@/lib/i18n-sections";
 import { useMailSettings } from "@/hooks/useMailSettings";
 import { ReadingPaneChooser } from "@/components/mail/ReadingPaneChooser";
 import { MailBodyText } from "@/components/mail/MailBodyText";
 import { SpamFilterPanel } from "@/spam-filter/SpamFilterPanel";
 import { useSpamFilter } from "@/spam-filter/useSpamFilter";
 import { localSpamThreshold, normalizeSpamMode, spamModeFromSwitch, type SpamMode } from "@/spam-filter/mode";
-
-const SPAM_AI_TEXT = {
-  it: {
-    label: "Controllo aggiuntivo con AI",
-    body: "Spento finché non lo attivi. Se lo attivi, mittente, oggetto e testo delle email esterne che il filtro interno non riconosce già come spam, e il testo di quelle che segnali come spam, vengono inviati ai modelli di OpenAI e Google tramite Lovable. Delle email classificate come spam conserviamo un estratto per riconoscerne di simili. Le email cifrate tra account MailCripty non vengono mai inviate. Negli alias condivisi serve il consenso di tutti i partecipanti. Puoi spegnerlo quando vuoi. Premi «Salva impostazioni» per confermare.",
-    link: "Informativa sulla privacy",
-  },
-  en: {
-    label: "Additional AI check",
-    body: "Off until you turn it on. When on, the sender, subject and text of external emails that the internal filter has not already recognised as spam, and the text of those you report as spam, are sent to OpenAI and Google models through Lovable. We keep an excerpt of emails classified as spam to recognise similar ones. Encrypted emails between MailCripty accounts are never sent. Shared aliases need the consent of every participant. You can turn it off at any time. Press “Salva impostazioni” (Save settings) to confirm.",
-    link: "Privacy policy",
-  },
-};
 
 function toList(text: string) {
   return Array.from(
@@ -266,7 +254,7 @@ export function SpamFilterSection({ userId, bare, showLearningTools = false }: S
   const { settings, loading, save } = useMailSettings(userId);
   const filter = useSpamFilter(userId);
   const { lang } = useI18n();
-  const aiText = lang === "it" ? SPAM_AI_TEXT.it : SPAM_AI_TEXT.en;
+  const aiText = spamAiText(lang);
   const [spamAi, setSpamAi] = useState(false);
   const [spamEnabled, setSpamEnabled] = useState(true);
   const [spamSeverity, setSpamSeverity] = useState<SpamMode>("normal");

@@ -1,0 +1,203 @@
+{
+ "calendar": {
+  "locale": "es-ES",
+  "title": "Calendario",
+  "subtitle": "Eventos y recordatorios por correo",
+  "back": "Volver al correo",
+  "previousMonth": "Mes anterior",
+  "nextMonth": "Mes siguiente",
+  "weekdays": [
+   "Lun",
+   "Mar",
+   "Mié",
+   "Jue",
+   "Vie",
+   "Sáb",
+   "Dom"
+  ],
+  "noEvents": "No hay eventos en esta fecha.",
+  "allDay": "Todo el día",
+  "deleteEvent": "Eliminar evento",
+  "newEvent": "Nuevo evento",
+  "eventTitle": "Título",
+  "start": "Empieza",
+  "location": "Ubicación",
+  "notes": "Notas",
+  "reminderBefore": "Recordatorio (antes del evento)",
+  "remindersEmail": "Recordatorios por correo",
+  "reminderThreeDays": "3 días antes",
+  "reminderOneDay": "1 día antes",
+  "reminderThreeHours": "3 horas antes",
+  "customReminder": "Recordatorio personalizado",
+  "noReminders": "sin recordatorios",
+  "remindersSelected": "Recordatorios por correo: {reminders}.",
+  "addToCalendar": "Añadir al calendario",
+  "emailEventTitle": "Añadir a mi calendario de MailCripty",
+  "emailEventDescription": "La fecha y la hora se leen localmente desde el correo. Revisa los detalles antes de guardar.",
+  "emailEventNoDate": "No se ha encontrado ninguna fecha en el correo. Puedes introducirla aquí manualmente.",
+  "emailEventCheckTime": "Se ha encontrado la fecha, pero no la hora: revísala antes de guardar.",
+  "emailEventCreated": "Evento añadido al calendario",
+  "emailEventSave": "Guardar en el calendario",
+  "reminderType": "Tipo de recordatorio",
+  "email": "Correo electrónico",
+  "reminderUnit": "Unidad del recordatorio",
+  "minutes": "minutos",
+  "hours": "horas",
+  "days": "días",
+  "weeks": "semanas",
+  "removeReminder": "Eliminar recordatorio",
+  "addReminder": "Añadir notificación",
+  "create": "Crear evento",
+  "created": "Evento creado",
+  "reminderEmailBefore": "Recordatorio por correo {reminder} antes.",
+  "missingFields": "Introduce un título y la fecha/hora de inicio",
+  "loadError": "No se han podido cargar los eventos",
+  "createError": "No se ha podido crear el evento",
+  "reminderWord": "recordatorio",
+  "before": "antes",
+  "import": "Importar .ics",
+  "export": "Exportar .ics",
+  "transferTitle": "Importar o exportar tu calendario",
+  "transferDescription": "Solo cuando tú elijas: sin conexión automática con Google, Microsoft u otros servicios.",
+  "chooseFile": "Elegir un archivo .ics",
+  "fileTooLarge": "El archivo supera los 5 MB. Exporta un calendario más pequeño e inténtalo de nuevo.",
+  "invalidFile": "El archivo no contiene un calendario .ics válido y legible.",
+  "tooMany": "El calendario contiene demasiados eventos. El límite es de 2.000 eventos de origen y 5.000 tras expandir los eventos recurrentes.",
+  "previewTitle": "Confirmar importación",
+  "previewDescription": "Revisa el resumen. Aún no se ha añadido nada a tu calendario.",
+  "found": "Eventos encontrados",
+  "duplicates": "Ya presentes, se omitirán",
+  "unreadable": "Eventos ilegibles, se omitirán",
+  "toImport": "Nuevos eventos para importar",
+  "recurrenceNote": "Los eventos recurrentes se convierten en citas individuales durante los próximos 12 meses.",
+  "pastReminderNote": "Los eventos pasados se conservan sin recordatorios por correo.",
+  "privacyNote": "Los eventos están protegidos por tu cuenta, pero no están cifrados de extremo a extremo como los correos.",
+  "cancel": "Cancelar",
+  "confirmImport": "Importar {count} eventos",
+  "importing": "Importando…",
+  "importSuccess": "Calendario importado",
+  "importedCount": "{count} nuevos eventos añadidos.",
+  "importError": "Importación detenida",
+  "partialImport": "Se han añadido {count} eventos antes del error. Inténtalo de nuevo: los eventos existentes se omitirán.",
+  "nothingToImport": "No hay eventos nuevos que importar.",
+  "exportEmpty": "No hay eventos que exportar.",
+  "exportSuccess": "Archivo .ics descargado",
+  "untitled": "Sin título"
+ },
+ "interop": {
+  "title": "Interoperabilidad abierta",
+  "body": "MailCripty intercambia correo cifrado de extremo a extremo con cualquiera que sea igualmente interoperable: proveedores, clientes y organizaciones que utilicen los estándares abiertos recomendados en Europa (OpenPGP, WKD, MTA-STS). Los buzones tradicionales sin cifrar siguen recibiendo un enlace protegido con caducidad.",
+  "link": "Normativa europea: eIDAS 2.0, REM y ENISA →",
+  "popTitle": "Normativa europea sobre interoperabilidad del correo",
+  "eidasT": "Reglamento eIDAS 2.0 (UE 2024/1183) y REM (Correo Electrónico Certificado)",
+  "eidasD": "La Unión Europea no impone un único protocolo propietario para el correo ordinario, pero ha definido los estándares para el Correo Electrónico Certificado Cualificado (eIDAS REM) mediante las normas técnicas ETSI EN 319 532 (en Italia, la evolución de la PEC hacia el REM europeo). Estas normas regulan la interoperabilidad certificada entre proveedores europeos, la verificación de identidad mediante el EUDI Wallet (Cartera de Identidad Digital Europea) y la validez jurídica de la transmisión.",
+  "enisaT": "Estándares técnicos recomendados por ENISA (Agencia de la UE para la Ciberseguridad)",
+  "enisaD": "Para el correo electrónico estándar con cifrado de extremo a extremo (E2EE) sobre infraestructura SMTP, la UE (a través de ENISA y directrices nacionales como BSI en Alemania o ACN en Italia) solo reconoce y recomienda dos estándares internacionales abiertos: OpenPGP (RFC 4880 / RFC 9580) y S/MIME (RFC 8551), junto con los protocolos de transporte seguro DANE (RFC 7672) y MTA-STS (RFC 8461)."
+ },
+ "spamAi": {
+  "label": "Comprobación adicional con IA",
+  "body": "Desactivada hasta que la actives. Cuando está activada, el remitente, el asunto y el texto de los correos externos que el filtro interno aún no ha reconocido como spam, y el texto de los que marques como spam, se envían a modelos de OpenAI y Google a través de Lovable. Conservamos un extracto de los correos clasificados como spam para reconocer otros similares. Los correos cifrados entre cuentas de MailCripty nunca se envían. Los alias compartidos requieren el consentimiento de cada participante. Puedes desactivarla en cualquier momento. Pulsa “Salva impostazioni” (Guardar ajustes) para confirmar.",
+  "link": "Política de privacidad"
+ },
+ "region": {
+  "needKeys": "Crea primero tu Contraseña Maestra y las claves de tu buzón.",
+  "verifyFailed": "Error de verificación: Contraseña Maestra incorrecta, clave ilegible o conexión no disponible.",
+  "euTitle": "Unión Europea (Recomendado)",
+  "euDesc": "Preferencia predeterminada: centros de datos en la Unión Europea.",
+  "globalDesc": "Preferencia no perteneciente a la UE, solo tras confirmación explícita.",
+  "note": "Esta opción guarda una preferencia en este dispositivo: no transfiere datos ni modifica los servidores actuales.",
+  "storageError": "No se ha podido guardar la preferencia. Permite el almacenamiento en el navegador e inténtalo de nuevo.",
+  "confirmTitle": "¿Confirmas que quieres salir de la ubicación europea?",
+  "verifyTitle": "Verifica tu Contraseña Maestra",
+  "verifyDesc": "Para cambiar de Europa a Global, introduce la Contraseña Maestra de tu buzón, no tu contraseña de acceso. La verificación se realiza únicamente en este dispositivo y no desbloquea tu buzón.",
+  "confirmDesc": "La preferencia Global incluye centros de datos fuera de la Unión Europea: una transferencia real dejaría de garantizar la residencia exclusiva de los datos en la UE o las protecciones locales equivalentes. El RGPD no deja de aplicarse automáticamente: cualquier transferencia requiere las garantías prescritas por la ley.",
+  "cancel": "Cancelar",
+  "verifying": "Verificando…",
+  "verify": "Verificar y continuar",
+  "okNote": "OK solo guarda tu preferencia; no se inicia ninguna transferencia de datos.",
+  "consent": "Sí, cambiar la ubicación del servidor"
+ },
+ "tutorial": {
+  "heading": "Guía de inicio rápido",
+  "intro": "Seis páginas ilustradas para conocer MailCripty en dos minutos.",
+  "skip": "Omitir",
+  "later": "Recordármelo más tarde",
+  "prev": "Página anterior",
+  "next": "Página siguiente",
+  "finish": "Listo",
+  "pageOf": "{n} de {total}",
+  "goTo": "Ir a la página {n}",
+  "openSettings": "Abrir Ajustes",
+  "footer": "Tutorial",
+  "metaTitle": "Tutorial de MailCripty — guía ilustrada del correo cifrado",
+  "metaDesc": "Una guía ilustrada de 6 páginas: cifrado de extremo a extremo, Contraseña Maestra y Kit de Recuperación, direcciones .com y .eu, correo protegido a destinatarios externos, chat cifrado y ajustes.",
+  "pages": [
+   {
+    "eyebrow": "Cifrado",
+    "title": "Solo tú puedes leer tus mensajes",
+    "text": "Entre usuarios de MailCripty, el mensaje se cifra en tu dispositivo antes de salir y solo se abre en el dispositivo del destinatario.",
+    "points": [
+     "Cifrado de extremo a extremo con AES-256-GCM y RSA-OAEP",
+     "Cada sobre queda vinculado a la clave del destinatario",
+     "Nuestros servidores solo reciben texto cifrado"
+    ],
+    "badge": "Extremo a extremo · Zero-knowledge"
+   },
+   {
+    "eyebrow": "Tus claves",
+    "title": "Contraseña Maestra y Kit de Recuperación",
+    "text": "La Contraseña Maestra abre tu buzón y es independiente de tu contraseña de acceso. Nosotros no la conocemos y no podemos recuperarla.",
+    "points": [
+     "Elígela larga: Argon2id frena a cualquiera que intente adivinarla",
+     "Descarga el Kit de Recuperación y guárdalo sin conexión",
+     "Sin la Contraseña Maestra o el Kit, tu correo permanece ilegible"
+    ],
+    "badge": "Solo tú tienes la clave"
+   },
+   {
+    "eyebrow": "Direcciones",
+    "title": "Una cuenta, dos dominios y alias",
+    "text": "El mismo buzón recibe tanto en @mailcripty.com como en @mailcripty.eu. Los alias te permiten dar a cada servicio una dirección distinta.",
+    "points": [
+     "Elige qué dominio ven tus contactos",
+     "Alias incluidos: 4 con Pro, 10 con Top",
+     "Desactiva un alias sin cambiar de buzón"
+    ],
+    "badge": ".com + .eu · Alias"
+   },
+   {
+    "eyebrow": "Destinatarios externos",
+    "title": "Correo protegido para personas ajenas a MailCripty",
+    "text": "Cualquiera que use Gmail, Outlook o cualquier otro servicio recibe un enlace a un buzón seguro donde lee el mensaje y responde con cifrado.",
+    "points": [
+     "El enlace caduca cuando tú decidas",
+     "Puedes protegerlo con contraseña",
+     "El envío sin cifrar siempre pide confirmación"
+    ],
+    "badge": "Enlace protegido con caducidad"
+   },
+   {
+    "eyebrow": "Chat",
+    "title": "Chat privado cifrado de extremo a extremo",
+    "text": "Para conversaciones rápidas dispones del chat cifrado, incluido en los planes Pro, Top y Enterprise.",
+    "points": [
+     "Mensajes cifrados en tu dispositivo",
+     "Temporizador de autodestrucción de 1 hora a 1 año",
+     "O no configures ningún temporizador"
+    ],
+    "badge": "Temporizador de 1 hora a 1 año"
+   },
+   {
+    "eyebrow": "Ajustes",
+    "title": "La pantalla de Ajustes",
+    "text": "Una sola página reúne cuenta, apariencia y seguridad. Todo se puede modificar en cualquier momento.",
+    "points": [
+     "Tema, idioma, verificación en dos pasos y filtro de spam",
+     "Imágenes remotas bloqueadas para cada nuevo remitente",
+     "Centro de datos en la UE por defecto: cambiarlo requiere la Contraseña Maestra"
+    ],
+    "badge": "Personalización · Centro de datos en la UE"
+   }
+  ]
+ }
+}

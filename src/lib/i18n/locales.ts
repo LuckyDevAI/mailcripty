@@ -5,6 +5,7 @@ import { ASIA_EAST } from "@/lib/i18n/asia-east";
 import { SEA_PACIFIC } from "@/lib/i18n/sea-pacific";
 import { MID_EAST } from "@/lib/i18n/mid-east";
 import { ensureSupportCopy } from "@/lib/support-copy";
+import { ensureUiCopy } from "@/lib/ui-copy";
 
 /** Lingue caricate su richiesta, raggruppate per area: ogni lingua è un file scaricato solo quando viene scelta. */
 export const LOCALE_LOADERS: Record<string, LocaleLoader> = {
@@ -20,5 +21,5 @@ export function ensureLocale(lang: string): Promise<void> {
   const core = !loader || getLocale(lang) ? Promise.resolve() : (pending[lang] ??= loader()
     .then((mod) => storeLocale(lang, mod.default))
     .catch(() => { delete pending[lang]; }));
-  return Promise.all([core, ensureSupportCopy(lang)]).then(() => {});
+  return Promise.all([core, ensureSupportCopy(lang), ensureUiCopy(lang)]).then(() => {});
 }

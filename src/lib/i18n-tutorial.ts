@@ -1,4 +1,5 @@
 import { getLocale } from "@/lib/i18n/locale-store";
+import { getUiCopy } from "@/lib/ui-copy";
 type Page = { eyebrow: string; title: string; text: string; points: readonly [string, string, string]; badge: string };
 type TutorialCopy = {
   heading: string; intro: string; skip: string; later: string; prev: string; next: string; finish: string;
@@ -59,7 +60,7 @@ const fill = (template: string, vars: Record<string, number>) =>
 
 export function tutorialText(lang: string): TutorialCopy {
   if (lang === "it") return it;
-  const extra = getLocale(lang)?.tutorial;
+  const extra = getLocale(lang)?.tutorial ?? getUiCopy(lang)?.tutorial;
   if (!extra || extra.pages.length !== en.pages.length) return en;
   return {
     ...extra,

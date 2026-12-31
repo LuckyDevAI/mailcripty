@@ -49,12 +49,11 @@ function alreadyInCatalog(sourceSlug, code) {
 function systemPrompt(language) {
   return [
     `You are a professional translator for MailCripty, an end-to-end encrypted email service made in the EU.`,
-    `Translate the JSON article in the user message into ${language.label} (language code ${language.code}).`,
+    `The user message is a flat JSON object: numbered keys, each holding one text of the same article, in reading order.`,
+    `Translate every value into ${language.label} (language code ${language.code}).`,
     "Rules:",
-    "- Return ONLY the translated JSON object. No markdown fences, no comments, no explanation.",
-    "- Keep the exact same structure, keys, array lengths and block order.",
-    "- Keep unchanged: slug, lang, alternate, date, readMinutes, every section id, and every URL.",
-    "- Translate every human-readable string: title, description, dateLabel, takeaways, section titles, paragraph text, list items, table headers and cells, FAQ questions and answers, checklist title and items.",
+    "- Return ONLY a JSON object with exactly the same keys. No markdown fences, no comments, no explanation.",
+    "- Keep every URL, link target and placeholder unchanged.",
     "- Keep these names as they are: MailCripty, AES-256-GCM, RSA-OAEP, ML-KEM-768, FIPS 203, Argon2id, Ed25519, HKDF-SHA-256, GDPR, SMTP, TLS, Passkey, Master Password, Recovery Kit, Made in UE.",
     "- Write in a professional, clear tone with standard capitalisation. Never use ALL CAPS.",
     "- Do not add or remove information.",
@@ -102,12 +101,32 @@ function validate(source, translated) {
   });
 }
 
+/** Fields that are identifiers or addresses, never prose. */
+const FIXED_KEYS = new Set(["slug", "lang", "alternate", "date", "id", "type", "src", "href", "url", "to", "author"]);
+
+/** Rebuilds the article with each prose string passed through `visit`, so its structure never depends on the model. */
+function mapTexts(value, visit, key = "") {
+  if (typeof value === "string") return FIXED_KEYS.has(key) || !value.trim() ? value : visit(value);
+  if (Array.isArray(value)) return value.map((item) => mapTexts(item, visit, key));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapTexts(v, visit, k)]));
+  }
+  return value;
+}
+
 async function translateOnce(source, language) {
+  const texts = {};
+  let count = 0;
+  mapTexts(source, (text) => {
+    texts[count++] = text;
+    return text;
+  });
   const stream = await streamChatCompletion({
     model: MODEL,
+    response_format: { type: "json_object" },
     messages: [
       { role: "system", content: systemPrompt(language) },
-      { role: "user", content: JSON.stringify(source) },
+      { role: "user", content: JSON.stringify(texts) },
     ],
   });
   let text = "";
@@ -117,7 +136,13 @@ async function translateOnce(source, language) {
       if (delta) text += delta;
     }
   }
-  const parsed = JSON.parse(stripFences(text));
+  const values = JSON.parse(stripFences(text));
+  let index = 0;
+  const parsed = mapTexts(source, () => {
+    const value = values[index++];
+    if (typeof value !== "string" || !value.trim()) throw new Error(`testo mancante: ${index - 1}`);
+    return value;
+  });
   validate(source, parsed);
   return parsed;
 }

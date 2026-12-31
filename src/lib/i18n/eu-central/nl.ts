@@ -3,6 +3,19 @@ import type { LocaleBundle } from "@/lib/i18n/locale-store";
 
 const bundle: LocaleBundle = {
  "core": {
+  "download.kicker": "Downloads",
+  "download.title": "Download MailCripty voor Windows, macOS en Linux",
+  "download.desc": "Elk installatieprogramma wordt gepubliceerd op GitHub Releases: kies je besturingssysteem, download het pakket en controleer de SHA-256 vóór de installatie.",
+  "download.cta": "Open GitHub Releases",
+  "download.open": "Downloaden",
+  "download.win": "Windows x64-installatieprogramma",
+  "download.mac": "macOS-pakket (Intel en Apple Silicon)",
+  "download.linux": "Linux-pakket (.AppImage en .deb)",
+  "download.verifyTitle": "Controleer het bestand",
+  "download.verifyDesc": "Vergelijk de SHA-256 van het gedownloade bestand met de controlesom die bij de release staat en installeer vervolgens.",
+  "download.note": "Pakketten worden automatisch gebouwd op GitHub en gepubliceerd op de Releases-pagina van de MailCripty-repository.",
+  "download.desktopPage": "Bekijk de pagina van de desktopapp",
+  "support.faq5": "Hoe importeer of exporteer ik mijn agenda?",
   "contact.title": "Neem contact op",
   "contact.subtitle": "Vragen over abonnementen, een Enterprise-offerte of een technisch probleem? Schrijf ons: we antwoorden via info@mailcripty.com.",
   "contact.name": "Naam",

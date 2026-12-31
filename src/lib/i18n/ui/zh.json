@@ -1,0 +1,203 @@
+{
+ "calendar": {
+  "locale": "zh-CN",
+  "title": "日历",
+  "subtitle": "日程与邮件提醒",
+  "back": "返回邮件",
+  "previousMonth": "上个月",
+  "nextMonth": "下个月",
+  "weekdays": [
+   "周一",
+   "周二",
+   "周三",
+   "周四",
+   "周五",
+   "周六",
+   "周日"
+  ],
+  "noEvents": "该日期没有日程。",
+  "allDay": "全天",
+  "deleteEvent": "删除日程",
+  "newEvent": "新建日程",
+  "eventTitle": "标题",
+  "start": "开始时间",
+  "location": "地点",
+  "notes": "备注",
+  "reminderBefore": "提醒（日程开始前）",
+  "remindersEmail": "邮件提醒",
+  "reminderThreeDays": "提前 3 天",
+  "reminderOneDay": "提前 1 天",
+  "reminderThreeHours": "提前 3 小时",
+  "customReminder": "自定义提醒",
+  "noReminders": "无提醒",
+  "remindersSelected": "邮件提醒：{reminders}。",
+  "addToCalendar": "添加到日历",
+  "emailEventTitle": "添加到我的 MailCripty 日历",
+  "emailEventDescription": "日期和时间已在本地从邮件中读取。保存前请核对详细信息。",
+  "emailEventNoDate": "邮件中未找到日期。你可以在此处手动输入。",
+  "emailEventCheckTime": "已找到日期但未找到时间：保存前请核对。",
+  "emailEventCreated": "日程已添加到日历",
+  "emailEventSave": "保存到日历",
+  "reminderType": "提醒类型",
+  "email": "邮件",
+  "reminderUnit": "提醒单位",
+  "minutes": "分钟",
+  "hours": "小时",
+  "days": "天",
+  "weeks": "周",
+  "removeReminder": "移除提醒",
+  "addReminder": "添加通知",
+  "create": "创建日程",
+  "created": "日程已创建",
+  "reminderEmailBefore": "提前 {reminder} 发送邮件提醒。",
+  "missingFields": "请输入标题和开始日期/时间",
+  "loadError": "无法加载日程",
+  "createError": "无法创建日程",
+  "reminderWord": "提醒",
+  "before": "提前",
+  "import": "导入 .ics",
+  "export": "导出 .ics",
+  "transferTitle": "导入或导出日历",
+  "transferDescription": "仅在你有意选择时执行：不会自动连接到 Google、Microsoft 或其他服务。",
+  "chooseFile": "选择 .ics 文件",
+  "fileTooLarge": "文件超过 5 MB。请导出较小的日历后重试。",
+  "invalidFile": "该文件不包含有效、可读的 .ics 日历。",
+  "tooMany": "日历包含过多日程。上限为 2,000 个原始日程，展开周期性日程后上限为 5,000 个。",
+  "previewTitle": "确认导入",
+  "previewDescription": "请查看摘要。目前尚未向你的日历中添加任何内容。",
+  "found": "发现日程",
+  "duplicates": "已存在，将跳过",
+  "unreadable": "无法读取的日程，将跳过",
+  "toImport": "待导入的新日程",
+  "recurrenceNote": "重复日程将转换为未来 12 个月内的单个日程安排。",
+  "pastReminderNote": "过去的日程将保留，但不设邮件提醒。",
+  "privacyNote": "日程由你的账户保护，但不像邮件那样经过端到端加密。",
+  "cancel": "取消",
+  "confirmImport": "导入 {count} 个日程",
+  "importing": "正在导入…",
+  "importSuccess": "日历已导入",
+  "importedCount": "已添加 {count} 个新日程。",
+  "importError": "导入已停止",
+  "partialImport": "在发生错误前已添加 {count} 个日程。请重试：已存在的日程将被跳过。",
+  "nothingToImport": "没有新日程需要导入。",
+  "exportEmpty": "没有可导出的日程。",
+  "exportSuccess": ".ics 文件已下载",
+  "untitled": "无标题"
+ },
+ "interop": {
+  "title": "开放互操作性",
+  "body": "MailCripty 可与任何同样具备互操作性的对象交换端到端加密邮件：包括使用欧洲推荐开放标准（OpenPGP、WKD、MTA-STS）的服务商、客户端和机构。传统未加密邮箱仍会收到带有有效期的受保护链接。",
+  "link": "欧洲规则：eIDAS 2.0、REM 与 ENISA →",
+  "popTitle": "欧洲关于电子邮件互操作性的规则",
+  "eidasT": "eIDAS 2.0 条例（EU 2024/1183）与 REM（挂号电子邮件）",
+  "eidasD": "欧盟并未对普通电子邮件强制推行单一专有协议，而是通过 ETSI EN 319 532 技术标准（在意大利，即 PEC 迈向欧洲 REM 的演进）定义了合格挂号电子邮件（eIDAS REM）的标准。这些标准规范了欧洲服务商之间的认证互操作性、通过 EUDI Wallet（欧洲数字身份钱包）进行的身份验证以及传输的法律效力。",
+  "enisaT": "ENISA（欧盟网络安全局）推荐的技术标准",
+  "enisaD": "针对基于 SMTP 基础设施的标准 E2EE 邮件，欧盟（通过 ENISA 以及德国 BSI 或意大利 ACN 等国家级指南）仅认可并推荐两项开放国际标准：OpenPGP（RFC 4880 / RFC 9580）和 S/MIME（RFC 8551），以及安全传输协议 DANE（RFC 7672）和 MTA-STS（RFC 8461）。"
+ },
+ "spamAi": {
+  "label": "AI 辅助检查",
+  "body": "默认关闭，除非你主动开启。开启后，对于内置过滤器尚未识别为垃圾邮件的外部邮件的发件人、主题和正文，以及你举报为垃圾邮件的内容，将通过 Lovable 发送至 OpenAI 和 Google 模型进行分析。我们会保留被归类为垃圾邮件的摘要，以便识别同类邮件。MailCripty 账户之间的加密邮件绝不会被发送。共享别名需要所有使用者的同意。你可以随时关闭此功能。点击 “Salva impostazioni”（保存设置）以确认。",
+  "link": "隐私政策"
+ },
+ "region": {
+  "needKeys": "请先创建你的主密码和邮箱密钥。",
+  "verifyFailed": "验证失败：主密码不正确、密钥无法读取或连接不可用。",
+  "euTitle": "欧盟（推荐）",
+  "euDesc": "默认偏好：数据中心位于欧盟境内。",
+  "globalDesc": "非欧盟偏好，仅在明确确认后生效。",
+  "note": "此选择仅在此设备上保存偏好设置：不会迁移数据，也不会更改当前服务器。",
+  "storageError": "无法保存偏好设置。请允许浏览器本地存储权限并重试。",
+  "confirmTitle": "你确定要离开欧洲位置吗？",
+  "verifyTitle": "验证你的主密码",
+  "verifyDesc": "要从欧洲切换到 Global，请输入你邮箱的主密码，而非登录密码。验证仅在此设备上进行，不会解锁你的邮箱。",
+  "confirmDesc": "Global 偏好包括欧盟境外的数据中心：实际迁移将不再保证仅在欧盟境内的数据驻留或同等的本地保护。GDPR 并不会自动失效：任何迁移均需遵守法律规定的保护措施。",
+  "cancel": "取消",
+  "verifying": "正在验证…",
+  "verify": "验证并继续",
+  "okNote": "点击 OK 仅保存你的偏好设置；不会启动数据迁移。",
+  "consent": "是的，更改服务器位置"
+ },
+ "tutorial": {
+  "heading": "快速入门指南",
+  "intro": "6 页图文介绍，带你在两分钟内了解 MailCripty。",
+  "skip": "跳过",
+  "later": "稍后提醒我",
+  "prev": "上一页",
+  "next": "下一页",
+  "finish": "完成",
+  "pageOf": "{n} / {total}",
+  "goTo": "前往第 {n} 页",
+  "openSettings": "打开设置",
+  "footer": "教程",
+  "metaTitle": "MailCripty 教程 — 加密电子邮件图文指南",
+  "metaDesc": "一份 6 页的图文指南：端到端加密、主密码与恢复工具包（Recovery Kit）、.com 和 .eu 地址、向外部收件人发送受保护邮件、加密聊天以及各项设置。",
+  "pages": [
+   {
+    "eyebrow": "加密",
+    "title": "唯有你能读取自己的消息",
+    "text": "在 MailCripty 用户之间，消息在离开你的设备前就已完成加密，且只能在收件人的设备上打开。",
+    "points": [
+     "采用 AES-256-GCM 和 RSA-OAEP 的端到端加密",
+     "每个信封均与收件人的密钥绑定",
+     "我们的服务器接收到的始终只有密文"
+    ],
+    "badge": "端到端 · 零知识"
+   },
+   {
+    "eyebrow": "你的密钥",
+    "title": "主密码与恢复工具包",
+    "text": "主密码用于打开你的邮箱，它与你的登录密码相互独立。我们既不知道也无法恢复该密码。",
+    "points": [
+     "请设置较长的密码：Argon2id 能有效抵御暴力破解尝试",
+     "下载恢复工具包（Recovery Kit）并离线保存",
+     "若没有主密码或工具包，你的邮件将永久无法读取"
+    ],
+    "badge": "仅你持有密钥"
+   },
+   {
+    "eyebrow": "地址",
+    "title": "一个账户，两个域名与多个别名",
+    "text": "同一个邮箱可同时接收 @mailcripty.com 和 @mailcripty.eu 的邮件。利用别名，你可以为不同服务提供不同的地址。",
+    "points": [
+     "自主选择联系人看到的域名",
+     "内含别名额度：Pro 包含 4 个，Top 包含 10 个",
+     "停用别名而无需更换邮箱"
+    ],
+    "badge": ".com + .eu · 别名"
+   },
+   {
+    "eyebrow": "外部收件人",
+    "title": "为非 MailCripty 用户发送受保护邮件",
+    "text": "使用 Gmail、Outlook 或其他服务的收件人将收到一个安全邮箱链接，可在其中读取邮件并进行加密回复。",
+    "points": [
+     "链接到期时间由你决定",
+     "你可以设置密码保护链接",
+     "未加密发送时始终需要二次确认"
+    ],
+    "badge": "受保护的时效链接"
+   },
+   {
+    "eyebrow": "聊天",
+    "title": "端到端加密的私密聊天",
+    "text": "Pro、Top 和 Enterprise 套餐内包含加密聊天，便于进行即时对话。",
+    "points": [
+     "消息在你的设备上进行加密",
+     "阅后即焚计时器：从 1 小时到 1 年可选",
+     "或选择完全不设倒计时"
+    ],
+    "badge": "计时器 1 小时至 1 年"
+   },
+   {
+    "eyebrow": "设置",
+    "title": "设置界面",
+    "text": "账户、外观与安全选项汇集于同一页面。所有设置均可随时更改。",
+    "points": [
+     "主题、语言、双重验证和垃圾邮件过滤器",
+     "针对每个新发件人默认拦截远程图片",
+     "默认使用欧盟数据中心：切换需输入主密码"
+    ],
+    "badge": "个性化 · 欧盟数据中心"
+   }
+  ]
+ }
+}

@@ -1,0 +1,203 @@
+{
+ "calendar": {
+  "locale": "fr-FR",
+  "title": "Calendrier",
+  "subtitle": "Événements et rappels par e-mail",
+  "back": "Retour aux e-mails",
+  "previousMonth": "Mois précédent",
+  "nextMonth": "Mois suivant",
+  "weekdays": [
+   "Lun",
+   "Mar",
+   "Mer",
+   "Jeu",
+   "Ven",
+   "Sam",
+   "Dim"
+  ],
+  "noEvents": "Aucun événement à cette date.",
+  "allDay": "Toute la journée",
+  "deleteEvent": "Supprimer l'événement",
+  "newEvent": "Nouvel événement",
+  "eventTitle": "Titre",
+  "start": "Début",
+  "location": "Lieu",
+  "notes": "Notes",
+  "reminderBefore": "Rappel (avant l'événement)",
+  "remindersEmail": "Rappels par e-mail",
+  "reminderThreeDays": "3 jours avant",
+  "reminderOneDay": "1 jour avant",
+  "reminderThreeHours": "3 heures avant",
+  "customReminder": "Rappel personnalisé",
+  "noReminders": "aucun rappel",
+  "remindersSelected": "Rappels par e-mail : {reminders}.",
+  "addToCalendar": "Ajouter au calendrier",
+  "emailEventTitle": "Ajouter à mon calendrier MailCripty",
+  "emailEventDescription": "La date et l'heure sont lues localement à partir de l'e-mail. Vérifiez les détails avant d'enregistrer.",
+  "emailEventNoDate": "Aucune date n'a été trouvée dans l'e-mail. Vous pouvez la saisir ici manuellement.",
+  "emailEventCheckTime": "La date a été trouvée mais pas l'heure : vérifiez-la avant d'enregistrer.",
+  "emailEventCreated": "Événement ajouté au calendrier",
+  "emailEventSave": "Enregistrer dans le calendrier",
+  "reminderType": "Type de rappel",
+  "email": "E-mail",
+  "reminderUnit": "Unité du rappel",
+  "minutes": "minutes",
+  "hours": "heures",
+  "days": "jours",
+  "weeks": "semaines",
+  "removeReminder": "Supprimer le rappel",
+  "addReminder": "Ajouter une notification",
+  "create": "Créer l'événement",
+  "created": "Événement créé",
+  "reminderEmailBefore": "Rappel par e-mail {reminder} avant.",
+  "missingFields": "Indiquez un titre ainsi qu'une date et heure de début",
+  "loadError": "Impossible de charger les événements",
+  "createError": "Impossible de créer l'événement",
+  "reminderWord": "rappel",
+  "before": "avant",
+  "import": "Importer .ics",
+  "export": "Exporter .ics",
+  "transferTitle": "Importer ou exporter votre calendrier",
+  "transferDescription": "Uniquement quand vous le décidez : aucune connexion automatique à Google, Microsoft ou d'autres services.",
+  "chooseFile": "Choisir un fichier .ics",
+  "fileTooLarge": "Le fichier dépasse 5 Mo. Exportez un calendrier plus petit et réessayez.",
+  "invalidFile": "Le fichier ne contient pas de calendrier .ics valide et lisible.",
+  "tooMany": "Le calendrier contient trop d'événements. La limite est de 2 000 événements sources et 5 000 après déploiement des récurrences.",
+  "previewTitle": "Confirmer l'importation",
+  "previewDescription": "Vérifiez le récapitulatif. Rien n'a encore été ajouté à votre calendrier.",
+  "found": "Événements trouvés",
+  "duplicates": "Déjà présents, seront ignorés",
+  "unreadable": "Événements illisibles, seront ignorés",
+  "toImport": "Nouveaux événements à importer",
+  "recurrenceNote": "Les événements récurrents deviennent des rendez-vous individuels pour les 12 prochains mois.",
+  "pastReminderNote": "Les événements passés sont conservés sans rappel par e-mail.",
+  "privacyNote": "Les événements sont protégés par votre compte, mais ne sont pas chiffrés de bout en bout comme les e-mails.",
+  "cancel": "Annuler",
+  "confirmImport": "Importer {count} événements",
+  "importing": "Importation en cours…",
+  "importSuccess": "Calendrier importé",
+  "importedCount": "{count} nouveaux événements ajoutés.",
+  "importError": "Importation interrompue",
+  "partialImport": "{count} événements ont été ajoutés avant l'erreur. Réessayez : les événements existants seront ignorés.",
+  "nothingToImport": "Il n'y a aucun nouvel événement à importer.",
+  "exportEmpty": "Il n'y a aucun événement à exporter.",
+  "exportSuccess": "Fichier .ics téléchargé",
+  "untitled": "Sans titre"
+ },
+ "interop": {
+  "title": "Interopérabilité ouverte",
+  "body": "MailCripty échange des e-mails chiffrés de bout en bout avec tous les interlocuteurs également interopérables : fournisseurs, clients et organisations utilisant les standards ouverts recommandés en Europe (OpenPGP, WKD, MTA-STS). Les boîtes de réception classiques non chiffrées reçoivent toujours un lien protégé temporaire.",
+  "link": "Règles européennes : eIDAS 2.0, REM et ENISA →",
+  "popTitle": "Règles européennes sur l'interopérabilité des e-mails",
+  "eidasT": "Règlement eIDAS 2.0 (UE 2024/1183) et REM (Registered Electronic Mail)",
+  "eidasD": "L'Union européenne n'impose pas de protocole propriétaire unique pour l'e-mail ordinaire, mais elle a défini les normes applicables aux services d'envoi recommandé électronique qualifié (eIDAS REM) au travers des normes techniques ETSI EN 319 532 (en Italie, évolution de la PEC vers le REM européen). Ces normes encadrent l'interopérabilité certifiée entre prestataires européens, la vérification d'identité via l'EUDI Wallet (portefeuille européen d'identité numérique) et la valeur juridique de la transmission.",
+  "enisaT": "Normes techniques recommandées par l'ENISA (Agence de l'UE pour la cybersécurité)",
+  "enisaD": "Pour l'e-mail chiffré de bout en bout standard reposant sur l'infrastructure SMTP, l'UE (par l'intermédiaire de l'ENISA et des directives nationales comme le BSI en Allemagne ou l'ACN en Italie) ne reconnaît et ne recommande que deux standards internationaux ouverts : OpenPGP (RFC 4880 / RFC 9580) et S/MIME (RFC 8551), associés aux protocoles de transport sécurisé DANE (RFC 7672) et MTA-STS (RFC 8461)."
+ },
+ "spamAi": {
+  "label": "Contrôle IA supplémentaire",
+  "body": "Désactivé tant que vous ne l'activez pas. Lorsqu'il est activé, l'expéditeur, l'objet et le texte des e-mails externes non reconnus comme spam par le filtre interne, ainsi que le texte de ceux que vous signalez comme spam, sont envoyés aux modèles d'OpenAI et de Google par l'intermédiaire de Lovable. Nous conservons un extrait des e-mails classés comme spam pour identifier les messages similaires. Les e-mails chiffrés entre comptes MailCripty ne sont jamais envoyés. Les alias partagés nécessitent le consentement de chaque participant. Vous pouvez désactiver cette option à tout moment. Appuyez sur « Salva impostazioni » (Enregistrer les paramètres) pour confirmer.",
+  "link": "Politique de confidentialité"
+ },
+ "region": {
+  "needKeys": "Créez d'abord votre Mot de passe maître et les clés de votre boîte aux lettres.",
+  "verifyFailed": "Échec de la vérification : Mot de passe maître incorrect, clé illisible ou connexion indisponible.",
+  "euTitle": "Union européenne (Recommandé)",
+  "euDesc": "Préférence par défaut : centres de données dans l'Union européenne.",
+  "globalDesc": "Préférence hors UE, uniquement après confirmation explicite.",
+  "note": "Ce choix enregistre une préférence sur cet appareil : il ne transfère pas de données et ne modifie pas les serveurs actuels.",
+  "storageError": "Impossible d'enregistrer la préférence. Autorisez le stockage du navigateur et réessayez.",
+  "confirmTitle": "Confirmez-vous vouloir quitter l'emplacement européen ?",
+  "verifyTitle": "Vérifiez votre Mot de passe maître",
+  "verifyDesc": "Pour passer d'Europe à Global, saisissez le Mot de passe maître de votre boîte aux lettres, et non votre mot de passe de connexion. La vérification a lieu uniquement sur cet appareil et ne déverrouille pas votre boîte aux lettres.",
+  "confirmDesc": "La préférence Global inclut des centres de données hors de l'Union européenne : un transfert effectif ne garantirait plus la localisation exclusive des données dans l'UE ni des protections locales équivalentes. Le RGPD ne cesse pas automatiquement de s'appliquer : tout transfert exige les garanties prévues par la loi.",
+  "cancel": "Annuler",
+  "verifying": "Vérification en cours…",
+  "verify": "Vérifier et continuer",
+  "okNote": "OK enregistre uniquement votre préférence ; aucun transfert de données n'est initié.",
+  "consent": "Oui, changer l'emplacement des serveurs"
+ },
+ "tutorial": {
+  "heading": "Guide de démarrage rapide",
+  "intro": "Six pages illustrées pour découvrir MailCripty en deux minutes.",
+  "skip": "Passer",
+  "later": "Me le rappeler plus tard",
+  "prev": "Page précédente",
+  "next": "Page suivante",
+  "finish": "Terminé",
+  "pageOf": "{n} sur {total}",
+  "goTo": "Aller à la page {n}",
+  "openSettings": "Ouvrir les Paramètres",
+  "footer": "Tutoriel",
+  "metaTitle": "Tutoriel MailCripty — guide illustré de l'e-mail chiffré",
+  "metaDesc": "Un guide illustré en 6 pages : chiffrement de bout en bout, Mot de passe maître et Kit de récupération, adresses .com et .eu, e-mails protégés pour les destinataires externes, chat chiffré et paramètres.",
+  "pages": [
+   {
+    "eyebrow": "Chiffrement",
+    "title": "Vous seul pouvez lire vos messages",
+    "text": "Entre utilisateurs de MailCripty, un message est chiffré sur votre appareil avant d'être envoyé et ne s'ouvre que sur l'appareil du destinataire.",
+    "points": [
+     "Chiffrement de bout en bout avec AES-256-GCM et RSA-OAEP",
+     "Chaque enveloppe est liée à la clé du destinataire",
+     "Nos serveurs ne reçoivent jamais que du texte chiffré"
+    ],
+    "badge": "Bout en bout · Zero-knowledge"
+   },
+   {
+    "eyebrow": "Vos clés",
+    "title": "Mot de passe maître et Kit de récupération",
+    "text": "Le Mot de passe maître ouvre votre boîte aux lettres et est distinct de votre mot de passe de connexion. Nous ne le connaissons pas et ne pouvons pas le récupérer.",
+    "points": [
+     "Choisissez-le long : Argon2id ralentit quiconque tenterait de le deviner",
+     "Téléchargez le Kit de récupération et conservez-le hors ligne",
+     "Sans le Mot de passe maître ou le Kit, vos e-mails restent illisibles"
+    ],
+    "badge": "Vous seul détenez la clé"
+   },
+   {
+    "eyebrow": "Adresses",
+    "title": "Un compte, deux domaines et des alias",
+    "text": "La même boîte aux lettres reçoit aussi bien sur @mailcripty.com que sur @mailcripty.eu. Les alias vous permettent de donner une adresse différente à chaque service.",
+    "points": [
+     "Choisissez le domaine que voient vos contacts",
+     "Alias inclus : 4 avec Pro, 10 avec Top",
+     "Désactivez un alias sans changer de boîte aux lettres"
+    ],
+    "badge": ".com + .eu · Alias"
+   },
+   {
+    "eyebrow": "Destinataires externes",
+    "title": "E-mails protégés pour les personnes n'utilisant pas MailCripty",
+    "text": "Toute personne sur Gmail, Outlook ou ailleurs reçoit un lien vers un espace sécurisé où elle peut lire le message et répondre de manière chiffrée.",
+    "points": [
+     "Le lien expire quand vous le décidez",
+     "Vous pouvez le protéger par mot de passe",
+     "L'envoi non chiffré demande toujours une confirmation"
+    ],
+    "badge": "Lien protégé à durée limitée"
+   },
+   {
+    "eyebrow": "Chat",
+    "title": "Chat privé chiffré de bout en bout",
+    "text": "Pour les échanges rapides, un chat chiffré est inclus dans les offres Pro, Top et Enterprise.",
+    "points": [
+     "Messages chiffrés sur votre appareil",
+     "Minuteur d'autodestruction de 1 heure à 1 an",
+     "Ou aucun minuteur du tout"
+    ],
+    "badge": "Minuteur de 1 heure à 1 an"
+   },
+   {
+    "eyebrow": "Paramètres",
+    "title": "L'écran Paramètres",
+    "text": "Une seule page réunit compte, apparence et sécurité. Tout peut être modifié à tout moment.",
+    "points": [
+     "Thème, langue, vérification en deux étapes et filtre antispam",
+     "Images distantes bloquées pour chaque nouvel expéditeur",
+     "Centre de données UE par défaut : le changer nécessite le Mot de passe maître"
+    ],
+    "badge": "Personnalisation · Centre de données UE"
+   }
+  ]
+ }
+}

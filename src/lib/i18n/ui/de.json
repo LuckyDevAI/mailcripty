@@ -1,0 +1,203 @@
+{
+ "calendar": {
+  "locale": "de-DE",
+  "title": "Kalender",
+  "subtitle": "Termine und E-Mail-Erinnerungen",
+  "back": "Zurück zu Mails",
+  "previousMonth": "Vorheriger Monat",
+  "nextMonth": "Nächster Monat",
+  "weekdays": [
+   "Mo",
+   "Di",
+   "Mi",
+   "Do",
+   "Fr",
+   "Sa",
+   "So"
+  ],
+  "noEvents": "Keine Termine an diesem Tag.",
+  "allDay": "Ganztägig",
+  "deleteEvent": "Termin löschen",
+  "newEvent": "Neuer Termin",
+  "eventTitle": "Titel",
+  "start": "Beginn",
+  "location": "Ort",
+  "notes": "Notizen",
+  "reminderBefore": "Erinnerung (vor dem Termin)",
+  "remindersEmail": "E-Mail-Erinnerungen",
+  "reminderThreeDays": "3 Tage vorher",
+  "reminderOneDay": "1 Tag vorher",
+  "reminderThreeHours": "3 Stunden vorher",
+  "customReminder": "Benutzerdefinierte Erinnerung",
+  "noReminders": "Keine Erinnerungen",
+  "remindersSelected": "E-Mail-Erinnerungen: {reminders}.",
+  "addToCalendar": "Zum Kalender hinzufügen",
+  "emailEventTitle": "Zu meinem MailCripty-Kalender hinzufügen",
+  "emailEventDescription": "Datum und Uhrzeit werden lokal aus der E-Mail ausgelesen. Überprüfe die Details vor dem Speichern.",
+  "emailEventNoDate": "In der E-Mail wurde kein Datum gefunden. Du kannst es hier manuell eingeben.",
+  "emailEventCheckTime": "Das Datum wurde gefunden, aber keine Uhrzeit: Bitte vor dem Speichern prüfen.",
+  "emailEventCreated": "Termin zum Kalender hinzugefügt",
+  "emailEventSave": "Im Kalender speichern",
+  "reminderType": "Erinnerungstyp",
+  "email": "E-Mail",
+  "reminderUnit": "Einheit für Erinnerung",
+  "minutes": "Minuten",
+  "hours": "Stunden",
+  "days": "Tage",
+  "weeks": "Wochen",
+  "removeReminder": "Erinnerung entfernen",
+  "addReminder": "Benachrichtigung hinzufügen",
+  "create": "Termin erstellen",
+  "created": "Termin erstellt",
+  "reminderEmailBefore": "E-Mail-Erinnerung {reminder} vorher.",
+  "missingFields": "Gib einen Titel sowie Startdatum und -zeit ein",
+  "loadError": "Termine konnten nicht geladen werden",
+  "createError": "Termin konnte nicht erstellt werden",
+  "reminderWord": "Erinnerung",
+  "before": "vorher",
+  "import": ".ics importieren",
+  "export": ".ics exportieren",
+  "transferTitle": "Kalender importieren oder exportieren",
+  "transferDescription": "Nur wenn du es willst: Keine automatische Verbindung zu Google, Microsoft oder anderen Diensten.",
+  "chooseFile": ".ics-Datei auswählen",
+  "fileTooLarge": "Die Datei ist größer als 5 MB. Exportiere einen kleineren Kalender und versuche es erneut.",
+  "invalidFile": "Die Datei enthält keinen gültigen, lesbaren .ics-Kalender.",
+  "tooMany": "Der Kalender enthält zu viele Termine. Das Limit liegt bei 2.000 Ausgangsterminen und 5.000 nach dem Auflösen wiederkehrender Termine.",
+  "previewTitle": "Import bestätigen",
+  "previewDescription": "Überprüfe die Zusammenfassung. Es wurde noch nichts zu deinem Kalender hinzugefügt.",
+  "found": "Gefundene Termine",
+  "duplicates": "Bereits vorhanden, wird übersprungen",
+  "unreadable": "Nicht lesbare Termine, werden übersprungen",
+  "toImport": "Neu zu importierende Termine",
+  "recurrenceNote": "Wiederkehrende Termine werden zu Einzelterminen für die nächsten 12 Monate.",
+  "pastReminderNote": "Vergangene Termine werden ohne E-Mail-Erinnerungen übernommen.",
+  "privacyNote": "Termine sind durch dein Konto geschützt, aber nicht wie E-Mails Ende-zu-Ende verschlüsselt.",
+  "cancel": "Abbrechen",
+  "confirmImport": "{count} Termine importieren",
+  "importing": "Wird importiert…",
+  "importSuccess": "Kalender importiert",
+  "importedCount": "{count} neue Termine hinzugefügt.",
+  "importError": "Import abgebrochen",
+  "partialImport": "{count} Termine wurden vor dem Fehler hinzugefügt. Versuche es erneut: Vorhandene Termine werden übersprungen.",
+  "nothingToImport": "Es gibt keine neuen Termine zum Importieren.",
+  "exportEmpty": "Es gibt keine Termine zum Exportieren.",
+  "exportSuccess": ".ics-Datei heruntergeladen",
+  "untitled": "Ohne Titel"
+ },
+ "interop": {
+  "title": "Offene Interoperabilität",
+  "body": "MailCripty tauscht Ende-zu-Ende-verschlüsselte E-Mails mit allen aus, die gleichermaßen interoperabel sind: Anbieter, Clients und Organisationen, die die in Europa empfohlenen offenen Standards (OpenPGP, WKD, MTA-STS) nutzen. Herkömmliche unverschlüsselte Postfächer erhalten weiterhin einen zeitlich befristeten, geschützten Link.",
+  "link": "Europäische Vorschriften: eIDAS 2.0, REM und ENISA →",
+  "popTitle": "Europäische Vorschriften zur E-Mail-Interoperabilität",
+  "eidasT": "eIDAS 2.0-Verordnung (EU 2024/1183) und REM (Registered Electronic Mail)",
+  "eidasD": "Die Europäische Union schreibt kein einzelnes proprietäres Protokoll für gewöhnliche E-Mails vor, hat aber über die technischen Standards ETSI EN 319 532 die Standards für qualifizierte elektronische Einschreiben (eIDAS REM) definiert (in Italien die Weiterentwicklung der PEC zum europäischen REM). Diese Standards regeln die zertifizierte Interoperabilität zwischen europäischen Anbietern, die Identitätsprüfung über die EUDI Wallet (European Digital Identity Wallet) und die Rechtsgültigkeit der Übermittlung.",
+  "enisaT": "Von der ENISA (Agentur der EU für Cybersicherheit) empfohlene technische Standards",
+  "enisaD": "Für standardmäßige E2EE-E-Mails über die SMTP-Infrastruktur erkennt und empfiehlt die EU (über die ENISA und nationale Leitlinien wie das BSI in Deutschland oder die ACN in Italien) nur zwei offene internationale Standards: OpenPGP (RFC 4880 / RFC 9580) und S/MIME (RFC 8551), zusammen mit den sicheren Transportprotokollen DANE (RFC 7672) und MTA-STS (RFC 8461)."
+ },
+ "spamAi": {
+  "label": "Zusätzliche KI-Prüfung",
+  "body": "Deaktiviert, bis du es einschaltest. Wenn aktiv, werden Absender, Betreff und Text externer E-Mails, die der interne Filter noch nicht als Spam erkannt hat, sowie der Text der von dir als Spam gemeldeten E-Mails über Lovable an Modelle von OpenAI und Google gesendet. Wir behalten einen Auszug der als Spam eingestuften E-Mails, um ähnliche zu erkennen. Verschlüsselte E-Mails zwischen MailCripty-Konten werden niemals übermittelt. Geteilte Aliase erfordern die Zustimmung aller Teilnehmenden. Du kannst dies jederzeit deaktivieren. Drücke auf „Salva impostazioni“ (Einstellungen speichern) zur Bestätigung.",
+  "link": "Datenschutzrichtlinie"
+ },
+ "region": {
+  "needKeys": "Erstelle zuerst dein Master-Passwort und die Postfachschlüssel.",
+  "verifyFailed": "Verifizierung fehlgeschlagen: falsches Master-Passwort, unlesbarer Schlüssel oder keine Verbindung verfügbar.",
+  "euTitle": "Europäische Union (Empfohlen)",
+  "euDesc": "Standardeinstellung: Rechenzentren in der Europäischen Union.",
+  "globalDesc": "Nicht-EU-Einstellung, nur nach ausdrücklicher Bestätigung.",
+  "note": "Diese Auswahl speichert eine Einstellung auf diesem Gerät: Es werden keine Daten übertragen und die aktuellen Server nicht geändert.",
+  "storageError": "Die Einstellung konnte nicht gespeichert werden. Erlaube den Browserspeicher und versuche es erneut.",
+  "confirmTitle": "Möchtest du den europäischen Standort wirklich verlassen?",
+  "verifyTitle": "Master-Passwort überprüfen",
+  "verifyDesc": "Um von Europa zu Global zu wechseln, gib das Master-Passwort deines Postfachs ein, nicht dein Anmeldekennwort. Die Überprüfung findet ausschließlich auf diesem Gerät statt und entsperrt dein Postfach nicht.",
+  "confirmDesc": "Die Einstellung Global umfasst Rechenzentren außerhalb der Europäischen Union: Eine tatsächliche Übertragung würde die ausschließliche Datenhaltung in der EU oder gleichwertige lokale Schutzstandards nicht mehr garantieren. Die DSGVO verliert dadurch nicht automatisch ihre Gültigkeit: Jede Übermittlung erfordert die gesetzlich vorgeschriebenen Schutzmaßnahmen.",
+  "cancel": "Abbrechen",
+  "verifying": "Wird überprüft…",
+  "verify": "Überprüfen und fortfahren",
+  "okNote": "OK speichert nur deine Einstellung; es wird keine Datenübertragung eingeleitet.",
+  "consent": "Ja, Serverstandort ändern"
+ },
+ "tutorial": {
+  "heading": "Schnellstart-Anleitung",
+  "intro": "Sechs illustrierte Seiten, um MailCripty in zwei Minuten kennenzulernen.",
+  "skip": "Überspringen",
+  "later": "Später erinnern",
+  "prev": "Vorherige Seite",
+  "next": "Nächste Seite",
+  "finish": "Fertig",
+  "pageOf": "{n} von {total}",
+  "goTo": "Zu Seite {n} gehen",
+  "openSettings": "Einstellungen öffnen",
+  "footer": "Tutorial",
+  "metaTitle": "MailCripty-Tutorial — illustrierte Anleitung zu verschlüsselter E-Mail",
+  "metaDesc": "Eine 6-seitige illustrierte Anleitung: Ende-zu-Ende-Verschlüsselung, Master-Passwort und Wiederherstellungs-Kit, .com- und .eu-Adressen, geschützte Mails an externe Empfänger, verschlüsselter Chat und Einstellungen.",
+  "pages": [
+   {
+    "eyebrow": "Verschlüsselung",
+    "title": "Nur du kannst deine Nachrichten lesen",
+    "text": "Zwischen MailCripty-Nutzern wird eine Nachricht auf deinem Gerät verschlüsselt, bevor sie es verlässt, und öffnet sich nur auf dem Gerät des Empfängers.",
+    "points": [
+     "Ende-zu-Ende-Verschlüsselung mit AES-256-GCM und RSA-OAEP",
+     "Jeder Umschlag ist an den Schlüssel des Empfängers gebunden",
+     "Unsere Server empfangen ausschließlich Geheimtext"
+    ],
+    "badge": "Ende-zu-Ende · Zero-Knowledge"
+   },
+   {
+    "eyebrow": "Deine Schlüssel",
+    "title": "Master-Passwort und Wiederherstellungs-Kit",
+    "text": "Das Master-Passwort öffnet dein Postfach und ist unabhängig von deinem Anmeldekennwort. Wir kennen es nicht und können es nicht wiederherstellen.",
+    "points": [
+     "Wähle es lang: Argon2id bremst jeden Versuch aus, es zu erraten",
+     "Lade das Wiederherstellungs-Kit herunter und bewahre es offline auf",
+     "Ohne das Master-Passwort oder das Kit bleiben deine E-Mails unlesbar"
+    ],
+    "badge": "Nur du besitzt den Schlüssel"
+   },
+   {
+    "eyebrow": "Adressen",
+    "title": "Ein Konto, zwei Domains und Aliase",
+    "text": "Dasselbe Postfach empfängt unter @mailcripty.com und @mailcripty.eu. Mit Aliasen gibst du jedem Dienst eine eigene Adresse.",
+    "points": [
+     "Wähle, welche Domain deine Kontakte sehen",
+     "Inbegriffene Aliase: 4 mit Pro, 10 mit Top",
+     "Deaktiviere einen Alias, ohne das Postfach zu wechseln"
+    ],
+    "badge": ".com + .eu · Aliase"
+   },
+   {
+    "eyebrow": "Externe Empfänger",
+    "title": "Geschützte Mails für Personen außerhalb von MailCripty",
+    "text": "Empfänger bei Gmail, Outlook oder anderswo erhalten einen Link zu einem sicheren Postfach, in dem sie die Nachricht lesen und verschlüsselt antworten können.",
+    "points": [
+     "Der Link läuft ab, wann du es bestimmst",
+     "Du kannst ihn mit einem Passwort schützen",
+     "Unverschlüsselter Versand erfordert stets eine Bestätigung"
+    ],
+    "badge": "Geschützter, zeitlich befristeter Link"
+   },
+   {
+    "eyebrow": "Chat",
+    "title": "Privater, Ende-zu-Ende-verschlüsselter Chat",
+    "text": "Für kurze Unterhaltungen gibt es den verschlüsselten Chat, enthalten in den Tarifen Pro, Top und Enterprise.",
+    "points": [
+     "Nachrichten werden auf deinem Gerät verschlüsselt",
+     "Selbstzerstörungs-Timer von 1 Stunde bis 1 Jahr",
+     "Oder ganz ohne Timer nutzen"
+    ],
+    "badge": "Timer von 1 Stunde bis 1 Jahr"
+   },
+   {
+    "eyebrow": "Einstellungen",
+    "title": "Die Einstellungen",
+    "text": "Eine Seite für Konto, Erscheinungsbild und Sicherheit. Alles kann jederzeit geändert werden.",
+    "points": [
+     "Design, Sprache, Zwei-Faktor-Verifizierung und Spamfilter",
+     "Externe Bilder für jeden neuen Absender blockiert",
+     "Standardmäßig EU-Rechenzentrum: Änderung erfordert das Master-Passwort"
+    ],
+    "badge": "Personalisierung · EU-Rechenzentrum"
+   }
+  ]
+ }
+}
