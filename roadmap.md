@@ -218,3 +218,5 @@
 - [ ] Completare e integrare le traduzioni dei 12 articoli nelle 18 lingue mancanti: confermate dall’utente; traduzioni completate integrate. Generazione sospesa per credit_hard_block_workspace (403); riprendere solo dopo il ripristino dei crediti AI, senza rigenerare i file esistenti.
 - [x] Scrivere l'articolo bilingue «Post-quantum email protection» / «Protezione post-quantum delle email», autore Luke Algers, data provvisoria 24 gennaio 2027; 14 test del blog superati e pubblicazione/cambio lingua verificati nel browser.
 - [x] Integrate le 18 traduzioni del nuovo articolo post-quantum: 20 lingue totali, catalogo aggiornato, 15 test superati, data programmata e arabo RTL con ritorno inglese verificati nel browser. Traduzioni automatiche, non revisionate da madrelingua.
+
+- [x] Ridurre app e assistenza alle 20 lingue principali e conservare le altre 50 in `archive/lingue-70`.

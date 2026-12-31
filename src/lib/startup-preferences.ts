@@ -22,7 +22,8 @@ export function firstRunVisibility({ pathname, signedIn, accountReady, authentic
 }
 
 export function preferredLanguage(saved: string | null, languages: readonly string[]): PreferredLanguage {
-  const stored = LANGUAGE_CODES.find((code) => code === saved);
+  // Una variante ritirata passa alla lingua base; una lingua ritirata a quella del browser.
+  const stored = saved ? matchLanguage(saved) : null;
   if (stored) return stored;
   for (const language of languages) {
     const match = matchLanguage(language);

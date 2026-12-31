@@ -5,25 +5,7 @@ import { LANGUAGE_CATALOG, LANGUAGE_GROUPS } from "@/lib/languages";
 
 function Flag({ code, className = "h-3 w-5" }: { code: string; className?: string }) {
   const country = LANGUAGE_CATALOG.find((l) => l.code === code)?.country;
-  if (code === "eo") {
-    // Bandiera dell'Esperanto: campo verde, riquadro bianco con stella verde.
-    return (
-      <svg viewBox="0 0 30 20" aria-hidden className={`${className} rounded-[2px]`}>
-        <rect width="30" height="20" fill="#009900" />
-        <rect width="10" height="10" fill="#ffffff" />
-        <path d="M5 1.6l1 3h3.1L6.6 6.5l1 3L5 7.6 2.4 9.5l1-3L.9 4.6H4z" fill="#009900" />
-      </svg>
-    );
-  }
-  if (!country) {
-    // Klingon: nessuna bandiera nazionale, emblema stilizzato a tre punte.
-    return (
-      <svg viewBox="0 0 30 20" aria-hidden className={`${className} rounded-[2px]`}>
-        <rect width="30" height="20" fill="#7a0f0f" />
-        <path d="M15 2l2.2 8.5L26 16l-9.2-2.2L15 18l-1.8-4.2L4 16l8.8-5.5z" fill="#f2c230" />
-      </svg>
-    );
-  }
+  if (!country) return null;
   return (
     <img
       src={`/flags/${country}.svg`}

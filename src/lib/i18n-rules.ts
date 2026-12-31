@@ -127,21 +127,7 @@ const hi: D = {
   aArchive: "संग्रहित करें", aTrash: "ट्रैश में भेजें", aFolder: "फ़ोल्डर में भेजें", aNone: "इनबॉक्स में रखें",
   dFrom: "प्रेषक", dTo: "प्राप्तकर्ता", dSubject: "विषय", dBody: "पाठ", dAttach: "अटैचमेंट सहित", dFolder: "फ़ोल्डर",
 };
-const bn: D = {
-  title: "ফিল্টার ও নিয়ম",
-  intro: "সব শর্ত মেলে এমন আগত ইমেল সঙ্গে সঙ্গে স্বয়ংক্রিয়ভাবে সরানো হয়। কমা দিয়ে আলাদা করা একাধিক শব্দের অর্থ “যেকোনো একটি”।",
-  new: "নতুন ফিল্টার", name: "নাম (ঐচ্ছিক)", from: "প্রেরকে আছে", to: "প্রাপকে আছে",
-  subject: "বিষয়ে আছে", body: "লেখায় আছে", attach: "সংযুক্তি আছে", action: "কাজ", folder: "ফোল্ডার",
-  choose: "বেছে নিন…", noFolders: "আগে মেইলে একটি ফোল্ডার তৈরি করুন।", markRead: "পড়া হিসেবে চিহ্নিত করুন", star: "তারা যোগ করুন",
-  neverSpam: "কখনো স্প্যামে পাঠাবেন না", applyExisting: "আগে পাওয়া ইমেলেও প্রয়োগ করুন", save: "ফিল্টার সংরক্ষণ", cancel: "বাতিল",
-  empty: "এখনও কোনো ফিল্টার নেই।", needCond: "অন্তত একটি শর্ত দিন।", needFolder: "গন্তব্য ফোল্ডার বেছে নিন।",
-  saved: "ফিল্টার সংরক্ষিত।", appliedN: "{n}টি বিদ্যমান ইমেলে প্রয়োগ হয়েছে।", confirmDel: "এই ফিল্টার মুছবেন?",
-  toggle: "ফিল্টার চালু করুন", edit: "সম্পাদনা", del: "মুছুন",
-  aArchive: "আর্কাইভ", aTrash: "ট্র্যাশে সরান", aFolder: "ফোল্ডারে সরান", aNone: "ইনবক্সে রাখুন",
-  dFrom: "প্রেরক", dTo: "প্রাপক", dSubject: "বিষয়", dBody: "লেখা", dAttach: "সংযুক্তিসহ", dFolder: "ফোল্ডার",
-};
-
-const DICTS: Record<string, D> = { it, en, "en-US": en, es, fr, de, pt, ru, zh, hi, bn };
+const DICTS: Record<string, D> = { it, en, es, fr, de, pt, ru, zh, hi };
 
 /** Testi inglesi: base per le lingue caricate su richiesta. */
 export const RULES_BASE = en;

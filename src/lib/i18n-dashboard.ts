@@ -262,35 +262,8 @@ const hi: Dict = {
 
 };
 
-const bn: Dict = {
-  "dash.trash": "ট্র্যাশ",
-  "dash.alias": "এলিয়াস @mailcripty.com",
-  "dash.master": "মাস্টার পাসওয়ার্ড পরিবর্তন",
-  "dash.invoices": "ইনভয়েস",
-  "dash.export": "ইমেল এক্সপোর্ট",
-  "dash.spam": "স্প্যাম ফিল্টার",
-  "dash.antispam": "স্প্যাম ফিল্টার",
-  "dash.rules": "ফিল্টার ও নিয়ম",
-  "dash.dsign": "ডিজিটাল স্বাক্ষর",
-  "dash.signature": "ব্যক্তিগত স্বাক্ষর",
-  "dash.address": "প্রধান ঠিকানা",
-  "dash.import": "ইমেল ইমপোর্ট",
-  "dash.plan": "প্ল্যান ও জায়গা",
-  "dash.readingPane": "পড়া প্যানেল",
-  "dash.autoReply": "স্বয়ংক্রিয় উত্তর",
-  "dash.twoFa": "দুই ধাপের যাচাই (2FA)",
-  "dash.aliasCount": "{used}/{max} এলিয়াস · মোট {total}/{totalMax} ঠিকানা",
-  "dash.font": "ফন্ট",
-  "dash.language": "ভাষা",
-  "dash.mouseTips": "মাউস টিপস",
-  "dash.dataRegion": "Datacenter location",
-  "dash.themes": "থিম",
-
-};
-
 export const DASH_DICTS: Record<string, Dict> = {
   en,
-  "en-US": en,
   it,
   es,
   fr,
@@ -299,5 +272,4 @@ export const DASH_DICTS: Record<string, Dict> = {
   ru,
   zh,
   hi,
-  bn,
 };

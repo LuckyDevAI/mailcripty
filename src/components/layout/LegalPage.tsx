@@ -22,7 +22,7 @@ export function LegalPage({
   children: ReactNode;
 }) {
   const { lang } = useI18n();
-  const code = lang === "en-US" ? "en" : lang;
+  const code: string = lang;
   const translated = pageKey && code !== "it" ? LEGAL_TRANSLATIONS[pageKey]?.[code] : undefined;
   return (
     <div className="flex min-h-screen flex-col">
