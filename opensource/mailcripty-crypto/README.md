@@ -33,7 +33,7 @@ nessun contenuto di questi messaggi lascia il dispositivo.
   vengono ricifrati.
 - Le chiavi pubbliche sono distribuite dal server: per escludere una sostituzione, confrontate
   l'impronta, che copre anche ML-KEM.
-- La chiave RSA di sessione non è esportabile dal browser; quella ML-KEM vive nella memoria della
+- La chiave privata RSA non è esportabile dal browser; quella ML-KEM vive nella memoria della
   pagina perché Web Crypto non la offre ancora ovunque.
 - ML-KEM è fornito da [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum).
   Questo modulo non ha ancora ricevuto un audit indipendente.

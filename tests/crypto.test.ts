@@ -105,7 +105,7 @@ describe("Master Password con Argon2id", () => {
     await expect(m.rewrapPrivateKey(blob, "sbagliata", next)).rejects.toThrow();
   });
 
-  it("crea una nuova cassetta con chiave di sessione non esportabile", async () => {
+  it("crea una nuova cassetta con chiave privata non esportabile", async () => {
     const vault = await m.createVault(pw, false);
     expect(vault.privateKey.extractable).toBe(false);
     expect(vault.blob.kdf).toBe("ARGON2ID");

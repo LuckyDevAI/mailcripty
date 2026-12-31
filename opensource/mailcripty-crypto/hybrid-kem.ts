@@ -58,7 +58,7 @@ export const generateMlKemSeed = (): string =>
 
 export const mlKemPublicKey = (seed: unknown): string => toBase64(keysOf(seed).publicKey);
 
-/** Rende disponibile la parte ML-KEM insieme alla chiave RSA di sessione. */
+/** Rende disponibile la parte ML-KEM insieme alla chiave privata. */
 export function attachMlKem(privateKey: CryptoKey, seed: unknown): void {
   secrets.set(privateKey, keysOf(seed));
 }

@@ -211,7 +211,7 @@ export async function importPublicKey(jwkStr: string): Promise<CryptoKey> {
   return subtle().importKey("jwk", jwk, { name: "RSA-OAEP", hash: "SHA-256" }, true, ["encrypt"]);
 }
 
-/** Chiave privata di sessione NON esportabile: uno script nella pagina non può copiarla. */
+/** Chiave privata non esportabile: uno script nella pagina non può copiarla. */
 export async function importPrivateKey(jwkStr: string): Promise<CryptoKey> {
   const { key_ops: _ops, ext: _ext, mlkem768Seed, ...jwk } = JSON.parse(jwkStr) as PrivateJwk;
   const key = await subtle().importKey("jwk", jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, [
