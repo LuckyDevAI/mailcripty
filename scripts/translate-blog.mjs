@@ -17,7 +17,10 @@ import { BLOG_LANGUAGES } from "../src/lib/blog-languages.ts";
 
 const MODEL = "google/gemini-3.8-flash";
 const ROOT = join(import.meta.dir, "..");
-const OUT_DIR = join(ROOT, "src", "lib", "blog", "translations");
+const FINAL_DIR = join(ROOT, "src", "lib", "blog", "translations");
+/** BLOG_OUT_DIR lets a long run write elsewhere; finished files are copied in afterwards. */
+const OUT_DIR = process.env.BLOG_OUT_DIR ?? FINAL_DIR;
+const failures = [];
 const PARALLEL_LANGUAGES = 3;
 const MAX_ATTEMPTS = 3;
 
@@ -65,6 +68,10 @@ function stripFences(text) {
 }
 
 function validate(source, translated) {
+  const output = JSON.stringify(translated);
+  for (const url of new Set(JSON.stringify(source).match(/https?:\/\/[^\s"\\)]+/g) ?? [])) {
+    if (!output.includes(url.replace(/[.,;:]+$/, ""))) throw new Error(`URL mancante: ${url}`);
+  }
   if (typeof translated !== "object" || translated === null) throw new Error("risposta non object");
   for (const key of ["title", "description", "dateLabel"]) {
     if (typeof translated[key] !== "string" || translated[key].trim() === "") throw new Error(`campo vuoto: ${key}`);
@@ -135,7 +142,8 @@ async function runLanguage(language) {
   for (const source of sources) {
     const slug = `${source.slug}--${language.code}`;
     const file = join(OUT_DIR, `${slug}.json`);
-    if (!force && (await access(file).then(() => true).catch(() => false))) {
+    const exists = (path) => access(path).then(() => true, () => false);
+    if (!force && ((await exists(file)) || (await exists(join(FINAL_DIR, `${slug}.json`))))) {
       console.log(`  già presente: ${slug}`);
       continue;
     }
@@ -143,7 +151,13 @@ async function runLanguage(language) {
       console.log(`  già nel catalogo: ${slug}`);
       continue;
     }
-    const translated = await translateWithRetry(source, language);
+    let translated;
+    try {
+      translated = await translateWithRetry(source, language);
+    } catch (error) {
+      failures.push(`${slug}: ${error.message}`);
+      continue;
+    }
     const final = {
       ...translated,
       slug,
@@ -171,4 +185,8 @@ const workers = Array.from({ length: Math.min(PARALLEL_LANGUAGES, queue.length) 
   }
 });
 await Promise.all(workers);
+if (failures.length > 0) {
+  console.error(`\nTraduzioni non riuscite: ${failures.length}\n${failures.join("\n")}`);
+  process.exit(1);
+}
 console.log("\nTraduzioni completate.");
