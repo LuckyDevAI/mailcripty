@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Image, ImageOff, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { decryptMessage, messageEnvelope, type EncryptedMessage } from '@/lib/crypto';
@@ -202,18 +202,17 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
   return (
     <div className="mt-3 min-w-0">
       <div className="mb-3 min-w-0 @container">
-        {(showImageControls || translation) && <div data-testid="mail-display-controls" className="grid min-w-0 grid-cols-1 items-center gap-3 rounded-lg border border-border/60 bg-muted/10 px-3 py-2 @min-[560px]:grid-cols-[auto_auto] @min-[560px]:justify-between">
-          {showImageControls && <label data-testid="mail-image-controls" title={tr.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-            {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
-            <span className={`min-w-0 ${allowImages ? 'font-medium text-foreground' : ''}`}>{tr.download}</span>
+        {(showImageControls || translation) && <div data-testid="mail-display-controls" className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1 rounded-md border border-border/40 bg-muted/5 px-3 py-1.5">
+          {showImageControls && <label data-testid="mail-image-controls" title={tr.privacy} className="flex min-w-0 flex-1 basis-[240px] cursor-pointer items-center gap-2 font-narrow text-xs text-muted-foreground">
+            <span className={`min-w-0 whitespace-nowrap ${allowImages ? 'font-medium text-foreground' : ''}`}>{tr.download}</span>
             <span dir="ltr" className="ml-auto inline-flex shrink-0 items-center gap-1.5">
               <span className="text-[10px]">OFF</span>
               <Switch dir="ltr" className="shrink-0" checked={allowImages} disabled={busy} onCheckedChange={(value) => void changeImages(value)} aria-label={tr.download} />
               <span className="text-[10px]">ON</span>
             </span>
           </label>}
-          {translation && <label data-testid="mail-ocr-toggle" title={ocrCopy.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-            <span className="min-w-0">{ocrCopy.label} <span className="text-[10px]">({ocrCopy.more})</span></span>
+          {translation && <label data-testid="mail-ocr-toggle" title={ocrCopy.privacy} className="flex min-w-0 flex-1 basis-[240px] cursor-pointer items-center gap-2 font-narrow text-xs text-muted-foreground">
+            <span className="min-w-0 whitespace-nowrap">{ocrCopy.label} <span className="text-[10px]">({ocrCopy.more})</span></span>
             <span dir="ltr" className="ml-auto inline-flex shrink-0 items-center gap-1.5">
               <span className="text-[10px]">OFF</span>
               <Switch dir="ltr" className="shrink-0" checked={translation.imageEnabled} onCheckedChange={translation.setImageEnabled} aria-label={ocrCopy.label} />

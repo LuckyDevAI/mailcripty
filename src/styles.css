@@ -786,3 +786,9 @@ html:not(.dark) .text-success {
 .lucide-arrow-left,
 .lucide-arrow-right { color: var(--arrow-open); }
 
+
+/* Carattere stretto per i controlli compatti del lettore email (Barlow Condensed, gia servito dal sito) */
+@utility font-narrow {
+  font-family: "Barlow Condensed", "Oswald Variable", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
