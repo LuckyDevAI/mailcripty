@@ -477,6 +477,13 @@
       "when": 1798636601442,
       "tag": "0067_hybrid_vault_keys_and_second_desktop_signature",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1798793169862,
+      "tag": "0068_post_quantum_desktop_signatures",
+      "breakpoints": true
     }
   ]
 }

@@ -16,6 +16,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "desktop:ml-dsa": "node scripts/build-electron-ml-dsa.mjs",
     "desktop:win": "electron-builder --win --config electron-builder.yml",
     "release:win": "node scripts/release-windows.mjs",
     "sign:win": "node scripts/sign-windows.mjs",

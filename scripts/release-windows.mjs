@@ -12,14 +12,15 @@
  *   3. copia degli script Installa/Disinstalla nello zip distribuibile;
  *   4. calcolo dello SHA-256 dello zip;
  *   5. firma Ed25519 del manifest `${version}|win32|${sha256}` se è presente
- *      il secret DESKTOP_UPDATE_PRIVATE_KEY (PKCS#8 base64).
+ *      il secret DESKTOP_UPDATE_PRIVATE_KEY (PKCS#8 base64), e firma
+ *      post-quantistica ML-DSA-87 se è presente DESKTOP_UPDATE_PQ_PRIVATE_KEY.
  *
  * Nessun certificato o chiave privata viene mai scritto nel repository.
  * Output finale: percorso dello zip + sha256 + firma da incollare in
  * /admin/versioni (oppure da caricare direttamente da quel pannello).
  */
 import { execFileSync } from "node:child_process";
-import { createHash, createPrivateKey, sign as edSign } from "node:crypto";
+import { createHash, createPrivateKey, sign } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -91,33 +92,44 @@ try {
 const bytes = readFileSync(zipPath);
 const sha256 = createHash("sha256").update(bytes).digest("hex");
 
-// 5. Firma Ed25519 del manifest ----------------------------------------------
-let signature = "";
-const privB64 = process.env.DESKTOP_UPDATE_PRIVATE_KEY;
-if (privB64) {
+// 5. Firme del manifest -------------------------------------------------------
+const payload = `${version}|win32|${sha256}`;
+
+function signPayload(secretName, keyType, options = {}) {
+  const privB64 = process.env[secretName];
+  if (!privB64) {
+    console.warn(`[release-win] ${secretName} assente: firma ${keyType} non calcolata.`);
+    return "";
+  }
   try {
     const key = createPrivateKey({
       key: Buffer.from(privB64.trim(), "base64"),
       format: "der",
       type: "pkcs8",
     });
-    signature = edSign(null, Buffer.from(`${version}|win32|${sha256}`), key).toString("base64");
+    if (key.asymmetricKeyType !== keyType) throw new Error(`la chiave non è ${keyType}`);
+    return sign(null, Buffer.from(payload), { key, ...options }).toString("base64");
   } catch (error) {
-    console.error("[release-win] Firma Ed25519 non riuscita:", error.message);
+    console.error(`[release-win] Firma ${keyType} non riuscita:`, error.message);
+    if (keyType !== "ed25519") console.error("  ML-DSA richiede Node.js 24 o successivo.");
     process.exitCode = 1;
+    return "";
   }
-} else {
-  console.warn(
-    "[release-win] DESKTOP_UPDATE_PRIVATE_KEY assente: firma di aggiornamento non calcolata.",
-  );
 }
+
+const signature = signPayload("DESKTOP_UPDATE_PRIVATE_KEY", "ed25519");
+// Il contesto deve coincidere con PQ_CONTEXT in electron/update-signatures.cjs.
+const pqSignature = signPayload("DESKTOP_UPDATE_PQ_PRIVATE_KEY", "ml-dsa-87", {
+  context: Buffer.from("mailcripty-desktop-update"),
+});
 
 console.log("\n[release-win] Pacchetto pronto");
 console.log(`  file      : ${zipPath}`);
 console.log(`  dimensione: ${(bytes.length / (1024 * 1024)).toFixed(1)} MB`);
 console.log(`  sha256    : ${sha256}`);
 console.log(`  firma     : ${signature || "(non calcolata)"}`);
-console.log(`  da approvare (seconda firma, chiave offline): ${version}|win32|${sha256}`);
+console.log(`  firma PQ  : ${pqSignature || "(non calcolata)"}`);
+console.log(`  da approvare (chiavi offline): ${payload}`);
 console.log(
-  "\nCarica lo zip in /admin/versioni (piattaforma Windows) e incolla la firma, poi premi «Pubblica ora».",
+  "\nCarica lo zip in /admin/versioni (piattaforma Windows) e incolla le firme, poi premi «Pubblica ora».",
 );

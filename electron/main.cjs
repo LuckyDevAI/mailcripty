@@ -165,7 +165,7 @@ async function checkForUpdates({ silent = true } = {}) {
     message: `È disponibile MailCripty ${latest}.`,
     detail:
       (info.notes ? `${info.notes}\n\n` : "") +
-      `Versione installata: ${current}. Il pacchetto viene scaricato e verificato (checksum SHA-256 + firme Ed25519) prima dell'installazione.`,
+      `Versione installata: ${current}. Il pacchetto viene scaricato e verificato (checksum SHA-256 + firme digitali) prima dell'installazione.`,
     buttons: ["Scarica e verifica", "Più tardi"],
     defaultId: 0,
     cancelId: 1,
@@ -235,7 +235,7 @@ async function checkForUpdates({ silent = true } = {}) {
     title: "Pacchetto verificato",
     message: `MailCripty ${latest} verificato con successo.`,
     detail:
-      `Checksum SHA-256 e firme Ed25519 corrispondono alla release ufficiale.\n\n` +
+      `Checksum SHA-256 e firme digitali corrispondono alla release ufficiale.\n\n` +
       `SHA-256: ${file.sha256}\n\nFile: ${file.path}\n\n` +
       `Chiudi MailCripty e sostituisci l'applicazione con il pacchetto scaricato: dati e sessione restano invariati.`,
     buttons: ["Apri cartella", "OK"],

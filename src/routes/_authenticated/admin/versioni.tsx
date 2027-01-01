@@ -6,7 +6,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { doubleSignatureActive, invalidSignatures, updatePayload } from "@/lib/desktop-signing";
+import {
+  doubleSignatureActive,
+  invalidSignatures,
+  postQuantumActive,
+  requiredRoles,
+  updatePayload,
+  type SignatureRole,
+} from "@/lib/desktop-signing";
 import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
@@ -39,15 +46,27 @@ const PLATFORMS = [
 
 type Platform = (typeof PLATFORMS)[number]["id"];
 
+const SIGNATURES = {
+  release: { column: "signature", label: "Firma di rilascio" },
+  approval: { column: "second_signature", label: "Firma di approvazione" },
+  releasePq: { column: "release_pq_signature", label: "Firma post-quantistica di rilascio" },
+  approvalPq: { column: "approval_pq_signature", label: "Firma post-quantistica di approvazione" },
+} as const satisfies Record<SignatureRole, { column: string; label: string }>;
+
+const NO_SIGNATURES = {
+  signature: "",
+  second_signature: "",
+  release_pq_signature: "",
+  approval_pq_signature: "",
+};
+
 type Pkg = {
   id: string;
   platform: Platform;
   object_path: string;
   size_bytes: number;
   sha256: string;
-  signature: string;
-  second_signature: string;
-};
+} & typeof NO_SIGNATURES;
 
 type Release = {
   id: string;
@@ -156,8 +175,7 @@ function VersionsPage() {
           size_bytes: file.size,
           sha256: hash,
           // Le firme valgono per un solo file: un nuovo pacchetto va firmato di nuovo.
-          signature: "",
-          second_signature: "",
+          ...NO_SIGNATURES,
         },
         { onConflict: "release_id,platform" },
       );
@@ -171,7 +189,8 @@ function VersionsPage() {
     }
   }
 
-  async function saveSignature(pkg: Pkg, patch: { signature: string } | { second_signature: string }) {
+  async function saveSignature(pkg: Pkg, role: SignatureRole, value: string) {
+    const patch: Partial<typeof NO_SIGNATURES> = { [SIGNATURES[role].column]: value };
     const { error } = await supabase
       .from("desktop_packages")
       .update(patch)
@@ -195,11 +214,15 @@ function VersionsPage() {
     for (const p of release.packages) {
       const invalid = await invalidSignatures(
         updatePayload(release.version, p.platform, p.sha256),
-        p.signature,
-        p.second_signature,
+        {
+          release: p.signature,
+          approval: p.second_signature,
+          releasePq: p.release_pq_signature,
+          approvalPq: p.approval_pq_signature,
+        },
       );
       const label = PLATFORMS.find((x) => x.id === p.platform)?.label ?? p.platform;
-      for (const role of invalid) problems.push(`${label}: ${role === "release" ? "firma di rilascio" : "firma di approvazione"}`);
+      for (const role of invalid) problems.push(`${label}: ${SIGNATURES[role].label.toLowerCase()}`);
     }
     if (problems.length) {
       toast.error("Firme mancanti o non valide", { description: problems.join(" · ") });
@@ -254,13 +277,18 @@ function VersionsPage() {
         <div>
           <h1 className="font-mono text-2xl font-bold tracking-tight">Versioni app desktop</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Carica i pacchetti Windows, macOS e Linux, incolla le firme Ed25519 e pubblica
+            Carica i pacchetti Windows, macOS e Linux, incolla le firme digitali e pubblica
             l'aggiornamento: le app desktop lo ricevono senza attendere una nuova build.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             {doubleSignatureActive
               ? "Doppia firma attiva: ogni pacchetto richiede la firma di rilascio e quella di approvazione, fatte con due chiavi diverse."
               : "Doppia firma non ancora attiva: manca la chiave pubblica di approvazione. Per ora vale la sola firma di rilascio."}
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {postQuantumActive
+              ? "Firme post-quantistiche attive: ogni pacchetto richiede anche le due firme ML-DSA-87."
+              : "Firme post-quantistiche non ancora attive: mancano le chiavi pubbliche ML-DSA-87 di rilascio e di approvazione."}
           </p>
         </div>
 
@@ -331,30 +359,22 @@ function VersionsPage() {
                             <p className="text-[11px] text-muted-foreground">
                               {formatBytes(pkg.size_bytes)} · sha256 {pkg.sha256.slice(0, 12)}…
                             </p>
-                            <Input
-                              key={`release-${pkg.sha256}`}
-                              className="mt-2 h-8 text-[11px]"
-                              aria-label={`Firma di rilascio ${p.label}`}
-                              placeholder="Firma di rilascio (base64)"
-                              defaultValue={pkg.signature}
-                              onBlur={(e) => {
-                                if (e.target.value.trim() !== pkg.signature)
-                                  void saveSignature(pkg, { signature: e.target.value.trim() });
-                              }}
-                            />
-                            {doubleSignatureActive && (
-                              <Input
-                                key={`approval-${pkg.sha256}`}
-                                className="mt-2 h-8 text-[11px]"
-                                aria-label={`Firma di approvazione ${p.label}`}
-                                placeholder="Firma di approvazione (base64)"
-                                defaultValue={pkg.second_signature}
-                                onBlur={(e) => {
-                                  if (e.target.value.trim() !== pkg.second_signature)
-                                    void saveSignature(pkg, { second_signature: e.target.value.trim() });
-                                }}
-                              />
-                            )}
+                            {requiredRoles().map((role) => {
+                              const { column, label } = SIGNATURES[role];
+                              return (
+                                <Input
+                                  key={`${role}-${pkg.sha256}`}
+                                  className="mt-2 h-8 text-[11px]"
+                                  aria-label={`${label} ${p.label}`}
+                                  placeholder={`${label} (base64)`}
+                                  defaultValue={pkg[column]}
+                                  onBlur={(e) => {
+                                    const value = e.target.value.trim();
+                                    if (value !== pkg[column]) void saveSignature(pkg, role, value);
+                                  }}
+                                />
+                              );
+                            })}
                             <p className="mt-2 text-[11px] text-muted-foreground">Testo da firmare:</p>
                             <code className="block select-all break-all text-[11px]">
                               {updatePayload(r.version, p.id, pkg.sha256)}

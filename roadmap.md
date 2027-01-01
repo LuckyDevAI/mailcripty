@@ -2,6 +2,8 @@
 - [x] Modulo open source allineato all'app (quattro file, README, impronte) con test che ne impedisce il disallineamento.
 - [x] Doppia firma degli aggiornamenti desktop: verifica nell'app, pannello e istruzioni pronti.
 - [x] Attivare la doppia firma: chiave pubblica di approvazione configurata in `electron/update-keys.json`, doppio controllo attivo in app, feed e pannello; 6 prove automatiche verdi.
+- [x] Predisporre le firme post-quantistiche ML-DSA-87 degli aggiornamenti desktop: formato, verifica in app, pannello, script e guida.
+- [ ] Attivare le firme post-quantistiche: attende le due chiavi pubbliche ML-DSA-87 generate dal titolare (vedi docs/release-windows.md), poi una nuova versione desktop.
 - [ ] Distribuire una nuova versione desktop compilata con le due chiavi: solo le app installate da quella versione in avanti pretendono due firme.
 - [ ] Pubblicare la cartella del modulo nel repository GitHub pubblico: attende l'utente.
 

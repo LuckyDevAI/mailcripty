@@ -589,11 +589,13 @@ export type Database = {
       }
       desktop_packages: {
         Row: {
+          approval_pq_signature: string
           created_at: string
           id: string
           object_path: string
           platform: string
           release_id: string
+          release_pq_signature: string
           second_signature: string
           sha256: string
           signature: string
@@ -601,22 +603,26 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          approval_pq_signature?: string
           created_at?: string
           id?: string
           object_path: string
           platform: string
           release_id: string
+          release_pq_signature?: string
           second_signature?: string
           sha256: string
           signature?: string
           size_bytes?: number
         }
         Update: {
+          approval_pq_signature?: string
           created_at?: string
           id?: string
           object_path?: string
           platform?: string
           release_id?: string
+          release_pq_signature?: string
           second_signature?: string
           sha256?: string
           signature?: string

@@ -17,7 +17,7 @@ Senza `--version` viene usata la `version` di `package.json`.
 3. **Inclusione** di `Installa-MailCripty.bat` / `Disinstalla-MailCripty.bat`.
 4. **Zip** in `electron-dist/MailCripty-Windows-Installer-<versione>.zip`.
 5. **SHA-256** dello zip.
-6. **Firma Ed25519** del manifest `versione|win32|sha256`.
+6. **Firma Ed25519** e, se configurata, **ML-DSA-87** del manifest `versione|win32|sha256`.
 
 ## Secret richiesti (Workspace Settings → Build Secrets)
 
@@ -27,6 +27,7 @@ Senza `--version` viene usata la `version` di `package.json`.
 | `WINDOWS_CERT_PASSWORD` | password del certificato |
 | `WINDOWS_CERT_TIMESTAMP_URL` *(opz.)* | default `http://timestamp.digicert.com` |
 | `DESKTOP_UPDATE_PRIVATE_KEY` | chiave Ed25519 PKCS#8 base64 per firmare il manifest |
+| `DESKTOP_UPDATE_PQ_PRIVATE_KEY` | chiave ML-DSA-87 PKCS#8 base64, per la firma post-quantistica (Node.js 24+) |
 
 Nessuno di questi valori sta nel repository: vengono letti dall'ambiente,
 scritti solo in una directory temporanea e cancellati a fine build.
@@ -87,6 +88,48 @@ Get-Content .\firma.txt
 ```
 
 Prima di firmare, chi approva ricalcola da sé lo SHA-256 del pacchetto.
+
+## Firme post-quantistiche (ML-DSA-87)
+
+Si aggiungono alle due Ed25519, non le sostituiscono: a regime ogni pacchetto ha quattro
+firme dello stesso testo. ML-DSA-87 è il livello richiesto da CNSA 2.0; rispetto a LMS/XMSS
+non obbliga a tenere il conto delle firme già fatte. Il contesto FIPS 204 è
+`mailcripty-desktop-update`.
+
+**Stato: predisposte, non attive.** In `electron/update-keys.json` gli elenchi `releasePq` e
+`approvalPq` sono vuoti. Vanno riempiti insieme, e serve OpenSSL 3.5 o successivo:
+
+```bash
+# rilascio: la privata va nel secret DESKTOP_UPDATE_PQ_PRIVATE_KEY
+openssl genpkey -algorithm ML-DSA-87 -out rilascio-pq-private.pem
+openssl pkey -in rilascio-pq-private.pem -outform DER | openssl base64 -A            # secret
+openssl pkey -in rilascio-pq-private.pem -pubout -outform DER | openssl base64 -A    # "releasePq"
+
+# approvazione: su un computer offline, con copia di sicurezza, mai in un secret
+openssl genpkey -algorithm ML-DSA-87 -out approvazione-pq-private.pem
+openssl pkey -in approvazione-pq-private.pem -pubout -outform DER | openssl base64 -A  # "approvalPq"
+```
+
+Passaggio:
+
+1. Inserire le due chiavi pubbliche e compilare una nuova versione desktop.
+2. Pubblicarla con tutte e quattro le firme. Le app già installate controllano solo le due
+   Ed25519 e ignorano le altre: è così che ricevono in anticipo le chiavi nuove.
+3. Da quella versione in avanti l'app rifiuta un aggiornamento senza le quattro firme. Perdere
+   una chiave privata obbliga quindi a far scaricare l'app a mano dal sito.
+
+Firma di approvazione post-quantistica, per ogni piattaforma:
+
+```bash
+openssl pkeyutl -sign -rawin -inkey approvazione-pq-private.pem -in testo.txt \
+  -pkeyopt context-string:mailcripty-desktop-update | openssl base64 -A
+```
+
+Lo script Windows calcola da solo la firma post-quantistica di rilascio; per macOS e Linux si
+usa lo stesso comando con `rilascio-pq-private.pem`.
+
+Il verificatore dentro l'app è `electron/vendor/ml-dsa.cjs`, rigenerato con
+`bun run desktop:ml-dsa` quando si aggiorna `@noble/post-quantum`.
 
 ## Certificato gratuito: opzioni reali (aggiornato 2026)
 

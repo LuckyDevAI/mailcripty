@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import winAsset from "@/assets/desktop-win.zip.asset.json";
 import macAsset from "@/assets/desktop-mac.zip.asset.json";
 import linuxAsset from "@/assets/desktop-linux.tar.gz.asset.json";
-import { UPDATE_KEYS } from "@/lib/desktop-signing";
+import { UPDATE_KEYS, postQuantumActive } from "@/lib/desktop-signing";
 import { DESKTOP_CHECKSUMS, DESKTOP_VERSION } from "@/lib/desktop-checksums";
 
 // Versione corrente del guscio desktop MailCripty.
@@ -48,8 +48,8 @@ type Pkg = {
   /** Firma con la chiave corrente (compatibilità con i client precedenti). */
   signature: string;
   /**
-   * Tutte le firme dello stesso payload: rilascio e approvazione. Le app che conoscono
-   * entrambe le chiavi le pretendono tutte e due; quelle precedenti usano solo la prima.
+   * Tutte le firme dello stesso payload: rilascio e approvazione, anche post-quantistiche.
+   * Ogni app pretende quelle delle chiavi che conosce e ignora le altre.
    */
   signatures: string[];
 };
@@ -64,7 +64,7 @@ async function manualRelease(): Promise<{
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin
       .from("desktop_releases")
-      .select("version, notes, desktop_packages(platform, object_path, size_bytes, sha256, signature, second_signature)")
+      .select("version, notes, desktop_packages(platform, object_path, size_bytes, sha256, signature, second_signature, release_pq_signature, approval_pq_signature)")
       .eq("is_published", true)
       .order("published_at", { ascending: false })
       .limit(1)
@@ -77,6 +77,8 @@ async function manualRelease(): Promise<{
       sha256: string;
       signature: string;
       second_signature: string;
+      release_pq_signature: string;
+      approval_pq_signature: string;
     }[];
     const packages: Record<string, Pkg> = {};
     for (const row of rows) {
@@ -88,7 +90,12 @@ async function manualRelease(): Promise<{
         size: Number(row.size_bytes ?? 0),
         sha256: row.sha256,
         signature: row.signature,
-        signatures: [row.signature, row.second_signature].filter(Boolean),
+        signatures: [
+          row.signature,
+          row.second_signature,
+          row.release_pq_signature,
+          row.approval_pq_signature,
+        ].filter(Boolean),
       };
     }
     if (!Object.keys(packages).length) return null;
@@ -116,6 +123,10 @@ export const Route = createFileRoute("/api/public/desktop-version")({
             signatureAlgorithm: "ed25519",
             publicKey: UPDATE_KEYS.release[0],
             publicKeys: [...UPDATE_KEYS.release, ...UPDATE_KEYS.approval],
+            ...(postQuantumActive && {
+              postQuantumAlgorithm: "ml-dsa-87",
+              postQuantumPublicKeys: [...UPDATE_KEYS.releasePq, ...UPDATE_KEYS.approvalPq],
+            }),
             packages,
             downloads: Object.fromEntries(
               Object.entries(packages).map(([k, v]) => [k, v.url]),

@@ -79,3 +79,4 @@
 
 ## Desktop updates
 - Update keys live only in `electron/update-keys.json` with separate `release` and `approval` roles, read by app, feed and admin panel; one valid signature per configured role is required, so one stolen key cannot publish.
+- Post-quantum update signatures (`releasePq`, `approvalPq`) are ML-DSA-87 added to Ed25519, never replacing it, chosen over LMS/XMSS because it needs no signing-state tracking; the desktop shell verifies through the generated `electron/vendor/ml-dsa.cjs`, because its package has no node_modules.
