@@ -9,6 +9,7 @@ const schedule = [
   ["mailcripty-security-hybrid-encryption-open-source-dual-signatures", "2027-01-25T00:10:00Z"],
   ["email-encryption-chain-encrypted-subject-argon2id-aes-gcm", "2027-01-16T00:10:00Z"],
   ["post-quantum-email-protection-rsa-ml-kem-768", "2027-01-10T00:10:00Z"],
+  ["realistic-security-testing-vs-certifications-continuous-validation", "2027-01-13T00:10:00Z"],
 ] as const;
 
 describe("Calendario di gennaio alle 00:10 UTC", () => {

@@ -3018,5 +3018,27 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "date": "2027-01-07T00:10:00Z",
     "dateLabel": "2027 年 1 月 7 日",
     "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--it",
+    "lang": "it",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Stress test realistici vs. certificazioni «un po' vecchiotte»: chi protegge davvero i tuoi dati?",
+    "description": "Certificazioni, pentest, red team e validazione continua rispondono a domande diverse. Come combinarli, valutare la frequenza dei controlli e distinguere evidenze reali da promesse assolute.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 gennaio 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation",
+    "lang": "en",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation--it",
+    "author": "Luke Algers",
+    "title": "Realistic stress tests vs. slightly outdated certifications: who truly protects your data?",
+    "description": "Certifications, pentests, red teaming, and continuous validation answer different questions. How to combine them, evaluate check frequency, and distinguish real evidence from absolute promises.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "January 13, 2027",
+    "readMinutes": 7
   }
 ];

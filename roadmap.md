@@ -18,6 +18,8 @@
 
 # Roadmap
 
+- [ ] Preparare l’articolo caricato su stress test e certificazioni per il 13 gennaio 2027 alle 00:10 UTC, autore Luke Algers, 20 lingue; verificare le affermazioni e la pubblicazione programmata.
+
 - [x] Anticipare anche l’articolo post-quantum dal 24 al 10 gennaio 2027 alle 00:10 UTC, in tutte le 20 lingue: 86 test superati, build OK; online attende pubblicazione.
 
 - [x] Spostare i tre pilastri al 25 gennaio 2027 e impostare tutti i cinque articoli futuri alle 00:10 UTC nelle 20 lingue: 86 test superati, incluso accesso diretto prima e all’istante esatto; build OK. Online attende pubblicazione.
