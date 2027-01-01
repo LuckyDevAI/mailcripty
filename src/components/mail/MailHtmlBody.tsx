@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Image, ImageOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { decryptMessage, messageEnvelope, type EncryptedMessage } from '@/lib/crypto';
-import { mailHtmlDocument, normalizeContentId } from '@/lib/mail-html';
+import { mailHtmlDocument, normalizeContentId, sanitizeMailHtml } from '@/lib/mail-html';
 import { decryptAttachmentDataUrl, type AttachmentRow } from '@/lib/attachments';
 import { normalizeImageSender, senderImagesAllowed, senderMailFormat } from '@/lib/mail-image-policy';
 import { useMailViewText } from '@/lib/i18n-mail-view';
 import { Switch } from '@/components/ui/switch';
 import { MailBodyText } from '@/components/mail/MailBodyText';
-import { useOptionalMailTranslate } from '@/components/mail/MailTranslate';
+import { MailImageTranslation, useOptionalMailTranslate } from '@/components/mail/MailTranslate';
+import { mailOcrCopy } from '@/lib/mail-ocr-copy';
+import { useI18n } from '@/lib/i18n';
+import { isOcrAttachment, selectOcrImages, type OcrImage } from '@/lib/mail-ocr-policy';
 
 type ImagePreferences = {
   allowedSenders: string[];
@@ -43,6 +46,8 @@ function readEnvelope(value: unknown): EncryptedMessage | null {
 
 export function MailHtmlBody({ messageId, userId, sender, text, privateKey, preferences, originalHtml, canLoadHtml = true, className, inlineAttachments }: MailHtmlBodyProps) {
   const tr = useMailViewText();
+  const { lang } = useI18n();
+  const ocrCopy = mailOcrCopy(lang);
   // Formato scelto in questa lettura; altrimenti vale la scelta salvata per il mittente (HTML di default).
   const [modeChoice, setModeChoice] = useState<'html' | 'text' | null>(null);
   const mode = modeChoice ?? senderMailFormat(sender, preferences.textSenders);
@@ -79,6 +84,35 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
   }, [setSourceHtml, html, mode]);
   const alwaysAllowed = senderImagesAllowed(sender, preferences.allowedSenders);
   const allowImages = !locallyBlocked && !preferences.loading && (alwaysAllowed || showOnce);
+  const getOcrImages = useCallback(async (): Promise<OcrImage[]> => {
+    const images: OcrImage[] = [];
+    const local: Record<string, string> = {};
+    if (userId && privateKey) {
+      const files = (inlineAttachments ?? []).filter((a) => isOcrAttachment(a.mime_type, a.size_bytes)).slice(0, 10);
+      // One at a time: do not decrypt an entire mailbox or hold many large images.
+      for (const file of files) {
+        try {
+          const src = await decryptAttachmentDataUrl(file, userId, privateKey);
+          images.push({ name: file.filename, src });
+          if (file.content_id) local[normalizeContentId(file.content_id)] = src;
+        } catch { /* The existing attachment reader reports unreadable attachments. */ }
+      }
+    }
+    if (html) {
+      const template = document.createElement('template');
+      template.innerHTML = sanitizeMailHtml(html, allowImages, local).html;
+      for (const [index, image] of [...template.content.querySelectorAll('img')].entries()) {
+        const src = image.getAttribute('src');
+        if (src) images.push({ name: image.alt || `${ocrCopy.label} ${index + 1}`, src });
+      }
+    }
+    return selectOcrImages(images);
+  }, [userId, privateKey, inlineAttachments, html, allowImages, ocrCopy.label]);
+  const setImageSource = translation?.setImageSource;
+  useEffect(() => {
+    setImageSource?.(getOcrImages);
+    return () => setImageSource?.(null);
+  }, [setImageSource, getOcrImages]);
   // Immagini incorporate (cid:) decifrate in locale dagli allegati del messaggio.
   useEffect(() => {
     if (!html || !userId || !privateKey || !inlineAttachments?.length || !/src\s*=\s*["']?\s*cid:/i.test(html)) return;
@@ -180,8 +214,9 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
 
   return (
     <div className="mt-3 min-w-0">
-      {/* Una sola riga: switch immagini a sinistra, switch HTML / Solo testo a destra. */}
-      <div className="mb-3 flex min-w-0 items-center justify-between gap-3">
+      {/* Three ordered controls; stack inside narrow reading panes, not by window width. */}
+      <div className="mb-3 @container min-w-0">
+      <div className="grid min-w-0 gap-3 @min-[560px]:grid-cols-[auto_auto_auto] @min-[560px]:items-center @min-[560px]:justify-between">
         {showImageControls && (
           <label data-testid="mail-image-controls" title={tr.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
             {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
@@ -189,6 +224,11 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
             <Switch className="shrink-0" checked={allowImages} disabled={busy} onCheckedChange={(value) => void changeImages(value)} aria-label={tr.download} />
           </label>
         )}
+        {translation && <label data-testid="mail-ocr-toggle" title={ocrCopy.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+          <span className="min-w-0">{ocrCopy.label}</span>
+          <Switch dir="ltr" className="shrink-0" checked={translation.imageEnabled} onCheckedChange={translation.setImageEnabled} aria-label={ocrCopy.label} />
+          <span className={translation.imageEnabled ? 'font-medium text-foreground' : ''}>{ocrCopy.more}</span>
+        </label>}
         <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
           {htmlQuery.isFetching && !html && <span role="status" className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> {tr.loading}</span>}
           {!html && !htmlQuery.isFetching && <span className="text-xs text-muted-foreground">{tr.unavailable}</span>}
@@ -198,6 +238,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
             <span className={htmlOn ? 'font-medium text-foreground' : ''}>{tr.html}</span>
           </label>
         </div>
+      </div>
       </div>
       {html && mode === 'html' && rendered ? (
         <>
@@ -213,6 +254,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
           />
         </>
       ) : <MailBodyText text={shownText} {...(className ? { className } : {})} />}
+      <MailImageTranslation />
     </div>
   );
 }

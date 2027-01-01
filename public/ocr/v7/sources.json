@@ -1,0 +1,46 @@
+{
+  "engine": "tesseract.js@7.0.0",
+  "core": "tesseract.js-core@7.0.0",
+  "languages": {
+    "eng": {
+      "url": "https://registry.npmjs.org/@tesseract.js-data/eng/-/eng-1.0.0.tgz",
+      "member": "package/4.0.0_best_int/eng.traineddata.gz",
+      "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+    },
+    "ita": {
+      "url": "https://registry.npmjs.org/@tesseract.js-data/ita/-/ita-1.0.0.tgz",
+      "member": "package/4.0.0_best_int/ita.traineddata.gz",
+      "sha256": "f702fcfad297ce028ede3626d1467b67939f23ff23595f9badd54681cf25a4d3"
+    },
+    "deu": {
+      "url": "https://registry.npmjs.org/@tesseract.js-data/deu/-/deu-1.0.0.tgz",
+      "member": "package/4.0.0_best_int/deu.traineddata.gz",
+      "sha256": "306c4280d0cbed46fbff727486bd43b92730181bae80f56941a091f363bdf28b"
+    },
+    "fra": {
+      "url": "https://registry.npmjs.org/@tesseract.js-data/fra/-/fra-1.0.0.tgz",
+      "member": "package/4.0.0_best_int/fra.traineddata.gz",
+      "sha256": "d611139672b3752c7097e671e4a1d9209dfd37f2aeb081ef6487fba3351e9255"
+    },
+    "spa": {
+      "url": "https://registry.npmjs.org/@tesseract.js-data/spa/-/spa-1.0.0.tgz",
+      "member": "package/4.0.0_best_int/spa.traineddata.gz",
+      "sha256": "40be52f97b5d4eb7460073dc1f94cd546b27150333c0bf854ed7e7132db6bceb"
+    },
+    "por": {
+      "url": "https://registry.npmjs.org/@tesseract.js-data/por/-/por-1.0.0.tgz",
+      "member": "package/4.0.0_best_int/por.traineddata.gz",
+      "sha256": "dacebc1386ddaaf8389f81094236cca0d690897cde693d48cbdaa881c86e2b4c"
+    },
+    "rus": {
+      "url": "https://registry.npmjs.org/@tesseract.js-data/rus/-/rus-1.0.0.tgz",
+      "member": "package/4.0.0_best_int/rus.traineddata.gz",
+      "sha256": "f51f5edc992249ff9b70a227b22f242dfa47b2b1bbc7ae0ea74908640c101f6a"
+    },
+    "chi_sim": {
+      "url": "https://registry.npmjs.org/@tesseract.js-data/chi_sim/-/chi_sim-1.0.0.tgz",
+      "member": "package/4.0.0_best_int/chi_sim.traineddata.gz",
+      "sha256": "b8a23f10c7de500891eb458a8adc9cc58ab7f242f08b7d149f5e9aea4ad5db7c"
+    }
+  }
+}
