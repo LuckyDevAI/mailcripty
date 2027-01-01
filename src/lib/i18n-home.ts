@@ -2,6 +2,11 @@
 type Dict = Record<string, string>;
 
 const it: Dict = {
+  "home.securityCta.title": "Vuoi una casella Email progettata per non dover “chiedere fiducia” al provider?",
+  "home.securityCta.description": "Con MailCripty, i messaggi vengono cifrati direttamente sul tuo dispositivo con architettura Zero-Knowledge e infrastruttura europea progettata nel rispetto del GDPR. Il recupero avviene tramite un Recovery Kit personale che solo tu possiedi: noi non possiamo leggere i tuoi messaggi cifrati, nemmeno volendo.",
+  "home.securityCta.try": "Prova MailCripty gratuitamente",
+  "home.securityCta.learn": "Scopri come funziona la nostra sicurezza",
+  "home.securityCta.note": "La protezione riguarda i contenuti cifrati: una normale Email esterna via SMTP non è automaticamente cifrata end-to-end. La prova gratuita dura 30 giorni, poi il piano scelto si rinnova a pagamento salvo disdetta.",
   "home.hero.madeInUE": "Made in UE",
   "home.problem.gdprT": "Avviso GDPR · Art. 9, 10, 25 e 32",
   "home.problem.gdprT2": "Professionista o società, sei conforme?",
@@ -151,6 +156,11 @@ const it: Dict = {
 };
 
 const en: Dict = {
+  "home.securityCta.title": "Want an Email inbox designed so you don’t have to “trust” your provider?",
+  "home.securityCta.description": "With MailCripty, messages are encrypted directly on your device using a Zero-Knowledge architecture and European infrastructure designed with GDPR requirements in mind. Recovery uses a personal Recovery Kit that only you hold: we cannot read your encrypted messages, even if we wanted to.",
+  "home.securityCta.try": "Try MailCripty for free",
+  "home.securityCta.learn": "Discover how our security works",
+  "home.securityCta.note": "This protection applies to encrypted content: a standard external SMTP Email is not automatically end-to-end encrypted. The free trial lasts 30 days, then your chosen plan renews at a charge unless canceled.",
   "home.hero.madeInUE": "Made in EU",
   "home.problem.gdprT": "GDPR notice · Art. 9, 10, 25 & 32",
   "home.problem.gdprT2": "Professional or company, are you compliant?",

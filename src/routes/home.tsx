@@ -384,6 +384,29 @@ function HomeLanding() {
           </div>
         </section>
 
+        {/* Invito alla prova, prima dei tre passaggi */}
+        <section className="mx-auto w-full max-w-5xl px-6 pb-16" aria-labelledby="home-security-cta-title">
+          <div className="rounded-xl border border-primary/30 bg-surface/60 p-6 text-center sm:p-10">
+            <h2 id="home-security-cta-title" className="text-balance font-mono text-2xl font-bold leading-snug sm:text-3xl">
+              {t("home.securityCta.title")}
+            </h2>
+            <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground">
+              {t("home.securityCta.description")}
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Button asChild variant="gold" size="lg" className="h-auto min-h-11 whitespace-normal text-center">
+                <Link to="/">{t("home.securityCta.try")}</Link>
+              </Button>
+              <Button asChild variant="secondary" size="lg" className="h-auto min-h-11 whitespace-normal text-center">
+                <Link to="/sicurezza">{t("home.securityCta.learn")}</Link>
+              </Button>
+            </div>
+            <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              {t("home.securityCta.note")}
+            </p>
+          </div>
+        </section>
+
         {/* Step */}
         <section className="border-t border-border bg-surface/40">
           <div className="mx-auto w-full max-w-6xl px-6 py-16">
