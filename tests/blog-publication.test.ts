@@ -113,21 +113,21 @@ describe("Pubblicazione dei tre pilastri di sicurezza", () => {
 
 describe("Articolo sulla protezione post-quantum", () => {
   it("rende disponibili tutte le 20 lingue solo dalla data programmata", () => {
-    expect(getArticleVersions(POST_QUANTUM_EN, new Date("2027-01-23T23:59:59Z"))).toHaveLength(0);
-    const versions = getArticleVersions(POST_QUANTUM_EN, new Date("2027-01-24T00:10:00Z"));
+    expect(getArticleVersions(POST_QUANTUM_EN, new Date("2027-01-10T00:09:59Z"))).toHaveLength(0);
+    const versions = getArticleVersions(POST_QUANTUM_EN, new Date("2027-01-10T00:10:00Z"));
     expect(versions.map((post) => post.lang)).toEqual(BLOG_LANG_CODES);
     for (const post of versions) {
       expect(post.author).toBe("Luke Algers");
-      expect(post.date).toBe("2027-01-24T00:10:00Z");
+      expect(post.date).toBe("2027-01-10T00:10:00Z");
     }
   });
 
-  it("resta nascosto prima del 24 gennaio 2027 e poi mostra prima l'inglese", () => {
-    const before = new Date("2027-01-23T23:59:59Z");
+  it("resta nascosto prima del 10 gennaio 2027 e poi mostra prima l'inglese", () => {
+    const before = new Date("2027-01-10T00:09:59Z");
     expect(isBlogPostPublished(findPostMeta(POST_QUANTUM_EN)!, before)).toBe(false);
     expect(isBlogPostPublished(findPostMeta(POST_QUANTUM_IT)!, before)).toBe(false);
 
-    const day = new Date("2027-01-24T00:10:00Z");
+    const day = new Date("2027-01-10T00:10:00Z");
     const versions = getArticleVersions(POST_QUANTUM_EN, day);
     expect(versions[0]?.lang).toBe("en");
     expect(versions[0]?.slug).toBe(POST_QUANTUM_EN);

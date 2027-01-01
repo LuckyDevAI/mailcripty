@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Bảo vệ email hậu lượng tử: cách MailCripty kết hợp RSA và ML-KEM-768",
   "description": "Mật mã học hậu lượng tử có ý nghĩa gì đối với email, vì sao các cuộc tấn công thu thập trước giải mã sau lại đáng lo ngại, và cách thiết kế lai RSA-OAEP cùng ML-KEM-768 của MailCripty bảo vệ thư mới, tệp đính kèm và cuộc trò chuyện.",
-  "date": "2027-01-24T00:10:00Z",
-  "dateLabel": "24 tháng 1 năm 2027",
+  "date": "2027-01-10T00:10:00Z",
+  "dateLabel": "10 tháng 1 năm 2027",
   "readMinutes": 8,
   "takeaways": [
     "Mật mã học hậu lượng tử giải quyết rủi ro rằng các máy tính lượng tử trong tương lai có thể bẻ gãy các thuật toán khóa công khai được sử dụng rộng rãi như RSA.",

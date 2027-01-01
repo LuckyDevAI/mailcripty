@@ -11,8 +11,8 @@ export const POST_QUANTUM_EN: BlogPost = {
   title: "Post-quantum email protection: how MailCripty combines RSA and ML-KEM-768",
   description:
     "What post-quantum cryptography means for email, why harvest-now-decrypt-later attacks matter, and how MailCripty's hybrid RSA-OAEP and ML-KEM-768 design protects new messages, attachments and chats.",
-  date: "2027-01-24T00:10:00Z",
-  dateLabel: "24 January 2027",
+  date: "2027-01-10T00:10:00Z",
+  dateLabel: "10 January 2027",
   readMinutes: 8,
   takeaways: [
     "Post-quantum cryptography addresses the risk that future quantum computers could break widely used public-key algorithms such as RSA.",
@@ -206,8 +206,8 @@ export const POST_QUANTUM_IT: BlogPost = {
   title: "Protezione post-quantum delle email: come MailCripty combina RSA e ML-KEM-768",
   description:
     "Che cosa significa la crittografia post-quantum per le email, perché contano gli attacchi harvest now, decrypt later e come la protezione ibrida RSA-OAEP e ML-KEM-768 di MailCripty protegge nuovi messaggi, allegati e chat.",
-  date: "2027-01-24T00:10:00Z",
-  dateLabel: "24 gennaio 2027",
+  date: "2027-01-10T00:10:00Z",
+  dateLabel: "10 gennaio 2027",
   readMinutes: 8,
   takeaways: [
     "La crittografia post-quantum risponde al rischio che futuri computer quantistici possano violare algoritmi a chiave pubblica molto diffusi, come RSA.",

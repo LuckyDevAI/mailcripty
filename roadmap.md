@@ -18,6 +18,8 @@
 
 # Roadmap
 
+- [x] Anticipare anche l’articolo post-quantum dal 24 al 10 gennaio 2027 alle 00:10 UTC, in tutte le 20 lingue: 86 test superati, build OK; online attende pubblicazione.
+
 - [x] Spostare i tre pilastri al 10 gennaio 2027 e impostare tutti i cinque articoli futuri alle 00:10 UTC nelle 20 lingue: 86 test superati, incluso accesso diretto prima e all’istante esatto; build OK. Online attende pubblicazione.
 
 - [x] Preparare l’articolo «MailCripty: nuove protezioni, sulla base di una sicurezza già solida» per il 2 gennaio 2027 alle 00:10 UTC, senza date visibili, autore Luke Algers, nelle 20 lingue. 81 test superati, compreso accesso diretto nascosto prima dell’orario e disponibilità di tutte le lingue all’istante richiesto; catalogo e 404 verificati nel browser. Traduzioni automatiche, non revisionate da madrelingua.

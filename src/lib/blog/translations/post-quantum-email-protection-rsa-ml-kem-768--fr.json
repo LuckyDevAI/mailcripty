@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Protection post-quantique des e-mails : comment MailCripty associe RSA et ML-KEM-768",
   "description": "Ce que la cryptographie post-quantique implique pour les e-mails, pourquoi les attaques de type « intercepter maintenant, déchiffrer plus tard » comptent, et comment la conception hybride RSA-OAEP et ML-KEM-768 de MailCripty protège les nouveaux messages, pièces jointes et discussions.",
-  "date": "2027-01-24T00:10:00Z",
-  "dateLabel": "24 janvier 2027",
+  "date": "2027-01-10T00:10:00Z",
+  "dateLabel": "10 janvier 2027",
   "readMinutes": 8,
   "takeaways": [
     "La cryptographie post-quantique répond au risque que de futurs ordinateurs quantiques puissent casser les algorithmes à clé publique largement répandus comme RSA.",

@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "양자 내성 이메일 보호: MailCripty가 RSA와 ML-KEM-768을 결합하는 방법",
   "description": "양자 내성 암호화가 이메일에 의미하는 바, 선 수집 후 복호화(harvest-now-decrypt-later) 공격이 중요한 이유, 그리고 MailCripty의 RSA-OAEP 및 ML-KEM-768 하이브리드 설계가 새로운 메시지, 첨부 파일 및 채팅을 보호하는 방식을 설명합니다.",
-  "date": "2027-01-24T00:10:00Z",
-  "dateLabel": "2027년 1월 24일",
+  "date": "2027-01-10T00:10:00Z",
+  "dateLabel": "2027년 1월 10일",
   "readMinutes": 8,
   "takeaways": [
     "양자 내성 암호학은 미래의 양자 컴퓨터가 RSA와 같이 널리 사용되는 공개 키 알고리즘을 무력화할 수 있는 위험에 대응합니다.",

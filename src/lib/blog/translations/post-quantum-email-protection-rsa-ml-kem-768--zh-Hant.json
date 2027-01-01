@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "後量子電子郵件防護：MailCripty 如何結合 RSA 與 ML-KEM-768",
   "description": "後量子密碼學對電子郵件的意義、為何「先攔截後解密」攻擊不容忽視，以及 MailCripty 結合 RSA-OAEP 與 ML-KEM-768 的混合設計如何保護新郵件、附件與即時通訊。",
-  "date": "2027-01-24T00:10:00Z",
-  "dateLabel": "2027年1月24日",
+  "date": "2027-01-10T00:10:00Z",
+  "dateLabel": "2027年1月10日",
   "readMinutes": 8,
   "takeaways": [
     "後量子密碼學旨在應對未來量子電腦可能破解 RSA 等廣泛使用的公鑰演算法之風險。",

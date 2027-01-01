@@ -8,7 +8,7 @@ const schedule = [
   ["privacy-encryption-germany-switzerland-jurisdiction-comparison", "2027-01-07T00:10:00Z"],
   ["mailcripty-security-hybrid-encryption-open-source-dual-signatures", "2027-01-10T00:10:00Z"],
   ["email-encryption-chain-encrypted-subject-argon2id-aes-gcm", "2027-01-16T00:10:00Z"],
-  ["post-quantum-email-protection-rsa-ml-kem-768", "2027-01-24T00:10:00Z"],
+  ["post-quantum-email-protection-rsa-ml-kem-768", "2027-01-10T00:10:00Z"],
 ] as const;
 
 describe("Calendario di gennaio alle 00:10 UTC", () => {

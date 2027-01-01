@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Postkwantowa ochrona poczty elektronicznej: jak MailCripty łączy RSA i ML-KEM-768",
   "description": "Co kryptografia postkwantowa oznacza dla poczty elektronicznej, dlaczego ataki typu „zbierz teraz, odszyfruj później” mają znaczenie oraz jak hybrydowy model MailCripty oparty na RSA-OAEP i ML-KEM-768 chroni nowe wiadomości, załączniki i czaty.",
-  "date": "2027-01-24T00:10:00Z",
-  "dateLabel": "24 stycznia 2027",
+  "date": "2027-01-10T00:10:00Z",
+  "dateLabel": "10 stycznia 2027",
   "readMinutes": 8,
   "takeaways": [
     "Kryptografia postkwantowa odpowiada na ryzyko, że przyszłe komputery kwantowe mogą złamać powszechnie stosowane algorytmy klucza publicznego, takie jak RSA.",
