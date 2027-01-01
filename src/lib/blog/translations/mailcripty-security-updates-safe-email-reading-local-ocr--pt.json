@@ -1,0 +1,180 @@
+{
+  "slug": "mailcripty-security-updates-safe-email-reading-local-ocr--pt",
+  "lang": "pt",
+  "alternate": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "author": "Luke Algers",
+  "title": "MailCripty: novas proteções construídas sobre uma base de segurança já sólida",
+  "description": "No MailCripty, reforçámos a leitura de e-mails e adicionámos a tradução de imagens no dispositivo. Além disso, já dispúnhamos de proteções criptográficas e ferramentas de verificação: estas melhorias somam-se ao que já existia, sem o substituir.",
+  "date": "2027-01-02T00:10:00Z",
+  "dateLabel": "",
+  "readMinutes": 6,
+  "takeaways": [
+    "Os e-mails em HTML são filtrados e apresentados num ambiente isolado.",
+    "As imagens remotas de novos remetentes requerem consentimento.",
+    "O OCR e a tradução de imagens são executados no dispositivo, apenas a pedido.",
+    "A encriptação híbrida depende de chaves compatíveis do destinatário.",
+    "A verificabilidade e as assinaturas não são uma garantia absoluta de segurança."
+  ],
+  "sections": [
+    {
+      "id": "lettura",
+      "title": "Como protegemos a leitura de e-mails?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A segurança não depende de uma única tecnologia. O que importa é como as mensagens são protegidas, como o conteúdo recebido é aberto e que informações podem sair do dispositivo."
+        },
+        {
+          "type": "p",
+          "text": "Um e-mail pode conter muito mais do que palavras: imagens remotas, ligações, formatação e conteúdos que não devem interferir com a aplicação."
+        },
+        {
+          "type": "p",
+          "text": "O MailCripty filtra o conteúdo HTML antes de o apresentar e abre-o num ambiente isolado. Scripts, formulários, conteúdos incorporados ativos e folhas de estilo externas não são permitidos. O objetivo é preservar uma estrutura útil, separando a mensagem das funções e dados da aplicação."
+        },
+        {
+          "type": "p",
+          "text": "Esta é uma proteção importante, mas não uma garantia de que o remetente é de confiança: mesmo um e-mail apresentado em segurança pode conter uma fraude."
+        }
+      ]
+    },
+    {
+      "id": "immagini",
+      "title": "As imagens remotas são descarregadas automaticamente?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Não. Para novos remetentes, as imagens remotas permanecem desativadas até que o utilizador autorize o seu carregamento."
+        },
+        {
+          "type": "p",
+          "text": "Isto reduz os pedidos automáticos a servidores externos, que poderiam ser utilizados para detetar a abertura de uma mensagem. A preferência é mantida na conta para o endereço exato do remetente, e não para todo o domínio, podendo ser revogada."
+        },
+        {
+          "type": "p",
+          "text": "Quando a opção Descarregar imagens está ativada, o carregamento pode ainda comunicar informações técnicas ao servidor que aloja a imagem. O consentimento torna esta escolha explícita; não torna o pedido anónimo."
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "Como funciona a tradução de texto em imagens?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A funcionalidade Traduzir imagens reconhece o texto através de OCR e prepara a sua tradução no dispositivo, sem enviar a imagem para um serviço externo de reconhecimento ou tradução."
+        },
+        {
+          "type": "p",
+          "text": "A opção está inicialmente desativada e apresenta um aviso de Mais tempo, pois este processamento requer mais recursos do que a simples tradução de texto. Os componentes necessários são descarregados na primeira utilização."
+        },
+        {
+          "type": "p",
+          "text": "A tradução aparece separada do conteúdo original: não reescreve a imagem nem transforma o texto reconhecido em código HTML. Aplicam-se também limites ao número, tamanho e formatos das imagens processadas."
+        },
+        {
+          "type": "p",
+          "text": "Nem todas as imagens são legíveis: fotografias desfocadas, gráficos complexos e restrições impostas pelo sítio web de origem podem impedir o reconhecimento. A funcionalidade não contorna o consentimento para o carregamento de imagens remotas."
+        }
+      ]
+    },
+    {
+      "id": "cifratura",
+      "title": "Além disso, já dispúnhamos de encriptação de conteúdo",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O MailCripty utiliza AES-256-GCM para o conteúdo encriptado. Quando o destinatário possui uma chave compatível, a proteção da chave da mensagem combina RSA-OAEP e ML-KEM-768, reunindo criptografia tradicional e pós-quântica."
+        },
+        {
+          "type": "p",
+          "text": "A compatibilidade continua a ser essencial: os destinatários que ainda não possuem uma chave híbrida utilizam o caminho RSA-OAEP fornecido pela aplicação. Seria, portanto, incorreto afirmar que todas as mensagens, incluindo as mais antigas, beneficiam automaticamente de proteção híbrida."
+        },
+        {
+          "type": "p",
+          "text": "A distinção entre correio interno e externo também continua a ser fundamental. Um e-mail normal enviado através de SMTP não se torna automaticamente encriptado de ponta a ponta: o envio encriptado e o envio em texto simples são escolhas distintas, e o envio em texto simples requer confirmação."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Além disso, já dispúnhamos de proteção por Master Password",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A proteção da chave privada utiliza Argon2id com 64 MiB de memória e três passagens. Estes parâmetros tornam mais dispendiosas as tentativas repetidas de adivinhar a Master Password."
+        },
+        {
+          "type": "p",
+          "text": "Continua a ser importante escolher uma palavra-passe longa, pessoal e que não seja reutilizada: a derivação criptográfica reforça uma boa palavra-passe, mas não torna segura uma que seja facilmente previsível."
+        }
+      ]
+    },
+    {
+      "id": "trasparenza",
+      "title": "Além disso, já dispúnhamos de ferramentas de verificação e transparência",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "O MailCripty disponibiliza o código dos seus módulos criptográficos para inspeção, permitindo que o seu funcionamento seja examinado em vez de descrito apenas por promessas."
+        },
+        {
+          "type": "p",
+          "text": "O Warrant Canary adiciona uma declaração pública assinada digitalmente. A sua assinatura permite verificar a autenticidade e detetar alterações no texto; por si só, não constitui uma certificação geral da segurança do serviço."
+        }
+      ]
+    },
+    {
+      "id": "aggiornamenti",
+      "title": "Como são verificadas as atualizações para desktop?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "As atualizações para desktop incluem verificações de integridade e assinaturas separadas de lançamento e aprovação. A exigência de ambas as assinaturas depende da versão de desktop instalada e não deve ser atribuída automaticamente a versões mais antigas."
+        },
+        {
+          "type": "p",
+          "text": "O suporte para assinaturas pós-quânticas ML-DSA-87 está preparado, mas deve ser distinguido das assinaturas já configuradas: uma tecnologia disponível no código não equivale automaticamente a proteção ativa nos pacotes distribuídos."
+        }
+      ]
+    },
+    {
+      "id": "livelli",
+      "title": "Segurança construída a partir de múltiplas camadas",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Encriptação, isolamento de e-mails, consentimento para imagens remotas, processamento local e verificabilidade abordam riscos diferentes."
+        },
+        {
+          "type": "p",
+          "text": "As novas proteções de leitura e tradução somam-se, portanto, ao que já tínhamos. O princípio permanece o mesmo: reduzir a exposição desnecessária, proporcionar aos utilizadores escolhas informadas e explicar claramente tanto as proteções como os seus limites."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "A opção Traduzir imagens envia as minhas imagens para um serviço externo de OCR?",
+      "a": "Não. O reconhecimento e a tradução são executados no dispositivo. Os componentes necessários são descarregados na primeira utilização; as imagens remotas continuam a necessitar de consentimento para carregar."
+    },
+    {
+      "q": "Todos os e-mails são encriptados de ponta a ponta?",
+      "a": "Não. Um e-mail SMTP externo normal não se torna automaticamente E2EE. O envio encriptado e o envio em texto simples são escolhas distintas."
+    },
+    {
+      "q": "O Warrant Canary certifica a segurança de todo o serviço?",
+      "a": "Não. A assinatura verifica a autenticidade e a integridade da declaração; não é uma certificação geral do serviço."
+    }
+  ],
+  "checklist": {
+    "title": "Escolhas informadas para ler e enviar e-mails",
+    "items": [
+      "Autorize imagens remotas apenas quando necessário.",
+      "Ative a opção Traduzir imagens apenas quando necessário, tendo em conta o tempo adicional.",
+      "Verifique as ligações e a fiabilidade do remetente.",
+      "Distinga o envio encriptado do envio em texto simples.",
+      "Utilize uma Master Password longa que não seja reutilizada."
+    ]
+  }
+}

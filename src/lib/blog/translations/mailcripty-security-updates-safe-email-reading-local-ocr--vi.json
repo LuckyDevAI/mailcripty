@@ -1,0 +1,180 @@
+{
+  "slug": "mailcripty-security-updates-safe-email-reading-local-ocr--vi",
+  "lang": "vi",
+  "alternate": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "author": "Luke Algers",
+  "title": "MailCripty: các biện pháp bảo vệ mới được xây dựng trên nền tảng bảo mật vốn đã vững chắc",
+  "description": "Tại MailCripty, chúng tôi đã tăng cường khả năng đọc email và bổ sung tính năng dịch hình ảnh ngay trên thiết bị. Hơn nữa, chúng tôi vốn đã có các biện pháp bảo vệ mật mã và công cụ xác minh: những cải tiến này bổ sung vào những gì đã có mà không thay thế chúng.",
+  "date": "2027-01-02T00:10:00Z",
+  "dateLabel": "",
+  "readMinutes": 6,
+  "takeaways": [
+    "Email HTML được lọc và hiển thị trong một môi trường cách ly.",
+    "Hình ảnh từ xa từ người gửi mới cần có sự đồng ý.",
+    "Tính năng OCR và dịch hình ảnh chạy trên thiết bị, chỉ khi có yêu cầu.",
+    "Mã hóa kết hợp phụ thuộc vào khóa tương thích của người nhận.",
+    "Khả năng xác minh và chữ ký không phải là sự đảm bảo an ninh tuyệt đối."
+  ],
+  "sections": [
+    {
+      "id": "lettura",
+      "title": "Chúng tôi bảo vệ việc đọc email như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bảo mật không phụ thuộc vào một công nghệ đơn lẻ. Điều quan trọng là cách thư được bảo vệ, cách mở nội dung nhận được và những thông tin nào có thể rời khỏi thiết bị."
+        },
+        {
+          "type": "p",
+          "text": "Một email có thể chứa nhiều hơn văn bản: hình ảnh từ xa, liên kết, bố cục và nội dung không được phép can thiệp vào ứng dụng."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty lọc nội dung HTML trước khi hiển thị và mở nó trong một môi trường cách ly. Tập lệnh, biểu mẫu, nội dung nhúng hoạt động và bảng định kiểu bên ngoài không được phép hoạt động. Mục đích là duy trì bố cục hữu ích đồng thời tách biệt thư khỏi các chức năng và dữ liệu của ứng dụng."
+        },
+        {
+          "type": "p",
+          "text": "Đây là một biện pháp bảo vệ quan trọng, nhưng không đảm bảo rằng người gửi đáng tin cậy: ngay cả một email được hiển thị an toàn vẫn có thể chứa nội dung lừa đảo."
+        }
+      ]
+    },
+    {
+      "id": "immagini",
+      "title": "Hình ảnh từ xa có được tải xuống tự động không?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Không. Đối với người gửi mới, hình ảnh từ xa vẫn bị vô hiệu hóa cho đến khi người dùng cho phép tải chúng."
+        },
+        {
+          "type": "p",
+          "text": "Điều này làm giảm các yêu cầu tự động đến máy chủ bên ngoài, vốn có thể được dùng để phát hiện thời điểm mở thư. Tùy chọn này được lưu trong tài khoản cho chính xác địa chỉ của người gửi, không phải toàn bộ miền, và có thể thu hồi."
+        },
+        {
+          "type": "p",
+          "text": "Khi tùy chọn Tải hình ảnh được bật, việc tải vẫn có thể truyền thông tin kỹ thuật đến máy chủ lưu trữ hình ảnh. Sự đồng ý giúp lựa chọn này trở nên rõ ràng; nó không làm cho yêu cầu trở nên ẩn danh."
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "Tính năng dịch văn bản trong hình ảnh hoạt động như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tính năng Dịch hình ảnh nhận dạng văn bản thông qua OCR và chuẩn bị bản dịch ngay trên thiết bị mà không gửi hình ảnh đến dịch vụ nhận dạng hoặc dịch thuật bên ngoài."
+        },
+        {
+          "type": "p",
+          "text": "Nút chuyển ban đầu ở trạng thái tắt và hiển thị thông báo Cần thêm thời gian vì quá trình xử lý này đòi hỏi nhiều tài nguyên hơn so với việc chỉ dịch văn bản. Các thành phần cần thiết sẽ được tải xuống trong lần sử dụng đầu tiên."
+        },
+        {
+          "type": "p",
+          "text": "Bản dịch xuất hiện tách biệt với nội dung gốc: nó không ghi đè lên hình ảnh hoặc chuyển đổi văn bản được nhận dạng thành mã HTML. Các giới hạn cũng được áp dụng cho số lượng, kích thước và định dạng của hình ảnh được xử lý."
+        },
+        {
+          "type": "p",
+          "text": "Không phải hình ảnh nào cũng có thể đọc được: ảnh bị mờ, đồ họa phức tạp và các hạn chế do trang web nguồn áp đặt có thể cản trở việc nhận dạng. Tính năng này không bỏ qua sự đồng ý đối với việc tải hình ảnh từ xa."
+        }
+      ]
+    },
+    {
+      "id": "cifratura",
+      "title": "Hơn nữa, chúng tôi vốn đã có tính năng mã hóa nội dung",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty sử dụng AES-256-GCM cho nội dung được mã hóa. Khi người nhận có khóa tương thích, việc bảo vệ khóa thư kết hợp RSA-OAEP và ML-KEM-768, dung hòa giữa mật mã truyền thống và hậu lượng tử."
+        },
+        {
+          "type": "p",
+          "text": "Khả năng tương thích vẫn là yếu tố thiết yếu: những người nhận chưa có khóa kết hợp sẽ sử dụng lộ trình RSA-OAEP do ứng dụng cung cấp. Do đó, việc cho rằng mọi thư, bao gồm cả những thư cũ hơn, đều tự động được hưởng lợi từ sự bảo vệ kết hợp là không chính xác."
+        },
+        {
+          "type": "p",
+          "text": "Sự phân biệt giữa thư nội bộ và thư bên ngoài cũng vẫn là điều căn bản. Một email thông thường được gửi qua SMTP không tự động trở thành email được mã hóa đầu cuối: gửi mã hóa và gửi văn bản thuần túy là hai lựa chọn riêng biệt, và việc gửi văn bản thuần túy cần có xác nhận."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Hơn nữa, chúng tôi vốn đã có tính năng bảo vệ Master Password",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Việc bảo vệ khóa riêng tư sử dụng Argon2id với 64 MiB bộ nhớ và ba lượt thực thi. Các thông số này làm cho các nỗ lực đoán Master Password lặp đi lặp lại trở nên tốn kém hơn."
+        },
+        {
+          "type": "p",
+          "text": "Việc chọn một mật khẩu dài, mang tính cá nhân và không dùng lại vẫn rất quan trọng: việc dẫn xuất mật mã giúp tăng cường độ mạnh cho một mật khẩu tốt nhưng không thể làm cho một mật khẩu dễ đoán trở nên an toàn."
+        }
+      ]
+    },
+    {
+      "id": "trasparenza",
+      "title": "Hơn nữa, chúng tôi vốn đã có các công cụ xác minh và minh bạch",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty cung cấp mã nguồn của các mô-đun mật mã để kiểm tra, giúp hoạt động của chúng có thể được thẩm tra thay vì chỉ được mô tả qua những lời hứa hẹn."
+        },
+        {
+          "type": "p",
+          "text": "Warrant Canary bổ sung một tuyên bố công khai được ký kỹ thuật số. Chữ ký của nó cho phép kiểm tra tính xác thực và phát hiện các thay đổi đối với văn bản; tự thân nó không phải là chứng nhận chung về tính bảo mật của dịch vụ."
+        }
+      ]
+    },
+    {
+      "id": "aggiornamenti",
+      "title": "Các bản cập nhật trên máy tính để bàn được xác minh như thế nào?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Các bản cập nhật trên máy tính để bàn bao gồm kiểm tra tính toàn vẹn cùng các chữ ký phát hành và phê duyệt riêng biệt. Yêu cầu cả hai chữ ký phụ thuộc vào phiên bản máy tính để bàn được cài đặt và không được tự động quy cho các phiên bản cũ hơn."
+        },
+        {
+          "type": "p",
+          "text": "Hỗ trợ cho chữ ký hậu lượng tử ML-DSA-87 đã được chuẩn bị, nhưng cần phân biệt với các chữ ký đã được định cấu hình: một công nghệ có sẵn trong mã nguồn không tự động đồng nghĩa với biện pháp bảo vệ đang hoạt động trong các gói phân phối."
+        }
+      ]
+    },
+    {
+      "id": "livelli",
+      "title": "Bảo mật được xây dựng từ nhiều lớp",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Mã hóa, cách ly email, sự đồng ý đối với hình ảnh từ xa, xử lý cục bộ và khả năng xác minh giải quyết các rủi ro khác nhau."
+        },
+        {
+          "type": "p",
+          "text": "Do đó, các biện pháp bảo vệ đọc và dịch mới bổ sung vào những gì chúng tôi vốn đã có. Nguyên tắc vẫn không đổi: giảm thiểu sự phơi nhiễm không cần thiết, mang đến cho người dùng những lựa chọn sáng suốt và giải thích rõ ràng cả các biện pháp bảo vệ lẫn giới hạn của chúng."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tính năng Dịch hình ảnh có gửi hình ảnh của tôi đến dịch vụ OCR bên ngoài không?",
+      "a": "Không. Việc nhận dạng và dịch thuật diễn ra ngay trên thiết bị. Các thành phần cần thiết được tải xuống trong lần sử dụng đầu tiên; hình ảnh từ xa vẫn cần có sự đồng ý để tải."
+    },
+    {
+      "q": "Có phải tất cả email đều được mã hóa đầu cuối không?",
+      "a": "Không. Một email SMTP thông thường gửi ra bên ngoài không tự động trở thành E2EE. Gửi mã hóa và gửi văn bản thuần túy là các lựa chọn riêng biệt."
+    },
+    {
+      "q": "Warrant Canary có chứng nhận tính bảo mật của toàn bộ dịch vụ không?",
+      "a": "Không. Chữ ký xác minh tính xác thực và tính toàn vẹn của tuyên bố; đây không phải là chứng nhận chung về dịch vụ."
+    }
+  ],
+  "checklist": {
+    "title": "Những lựa chọn sáng suốt khi đọc và gửi email",
+    "items": [
+      "Chỉ cho phép hình ảnh từ xa khi cần thiết.",
+      "Chỉ bật tính năng Dịch hình ảnh khi cần thiết, và dành thêm thời gian xử lý.",
+      "Kiểm tra các liên kết và độ tin cậy của người gửi.",
+      "Phân biệt giữa việc gửi mã hóa và gửi văn bản thuần túy.",
+      "Sử dụng một Master Password dài và không dùng lại ở nơi khác."
+    ]
+  }
+}

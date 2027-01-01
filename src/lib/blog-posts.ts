@@ -177,7 +177,9 @@ export const BLOG_POSTS: BlogPost[] = [
 ];
 
 export function isBlogPostPublished(post: { date: string }, now = new Date()) {
-  return post.date <= now.toISOString().slice(0, 10);
+  // Date-only entries retain midnight UTC; timestamp entries support exact scheduling.
+  const publication = Date.parse(post.date.length === 10 ? `${post.date}T00:00:00Z` : post.date);
+  return Number.isFinite(publication) && publication <= now.getTime();
 }
 
 /** Every language of one article shares the English slug as its group. */

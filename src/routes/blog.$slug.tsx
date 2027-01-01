@@ -180,7 +180,7 @@ function BlogPostPage() {
       <article>
         <h1 className="mt-3 text-3xl font-semibold leading-tight">{post.title}</h1>
         <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-          <time dateTime={post.date}>{post.dateLabel}</time> · {post.readMinutes} {t.read}{post.author ? ` · ${post.author}` : ""}
+          {post.dateLabel && <><time dateTime={post.date}>{post.dateLabel}</time> · </>}{post.readMinutes} {t.read}{post.author ? ` · ${post.author}` : ""}
         </p>
         {versions.length > 1 && <LanguagePicker versions={versions} current={post.slug} />}
         <p className="mt-4 text-base leading-relaxed text-muted-foreground">{post.description}</p>

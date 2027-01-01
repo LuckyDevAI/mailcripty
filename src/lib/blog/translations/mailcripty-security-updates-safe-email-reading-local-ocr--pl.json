@@ -1,0 +1,180 @@
+{
+  "slug": "mailcripty-security-updates-safe-email-reading-local-ocr--pl",
+  "lang": "pl",
+  "alternate": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "author": "Luke Algers",
+  "title": "MailCripty: nowe zabezpieczenia oparte na już solidnych fundamentach bezpieczeństwa",
+  "description": "W MailCripty wzmocniliśmy odczyt wiadomości e-mail i dodaliśmy tłumaczenie obrazów bezpośrednio na urządzeniu. Co więcej, dysponowaliśmy już zabezpieczeniami kryptograficznymi oraz narzędziami weryfikacji: te ulepszenia uzupełniają dotychczasowe rozwiązania, nie zastępując ich.",
+  "date": "2027-01-02T00:10:00Z",
+  "dateLabel": "",
+  "readMinutes": 6,
+  "takeaways": [
+    "Wiadomości e-mail w formacie HTML są filtrowane i wyświetlane w izolowanym środowisku.",
+    "Zdalne obrazy od nowych nadawców wymagają zgody.",
+    "Rozpoznawanie tekstu (OCR) i tłumaczenie obrazów działają na urządzeniu, wyłącznie na żądanie.",
+    "Szyfrowanie hybrydowe zależy od kompatybilnych kluczy odbiorcy.",
+    "Weryfikowalność i podpisy nie stanowią absolutnej gwarancji bezpieczeństwa."
+  ],
+  "sections": [
+    {
+      "id": "lettura",
+      "title": "Jak chronimy odczyt wiadomości e-mail?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bezpieczeństwo nie zależy od pojedynczej technologii. Liczy się to, jak chronione są wiadomości, w jaki sposób otwierana jest odebrana zawartość oraz jakie informacje mogą opuścić urządzenie."
+        },
+        {
+          "type": "p",
+          "text": "Wiadomość e-mail może zawierać znacznie więcej niż słowa: zdalne obrazy, linki, układ i treść, które nie mogą zakłócać działania aplikacji."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty filtruje treść HTML przed jej wyświetleniem i otwiera ją w izolowanym środowisku. Skrypty, formularze, aktywna zawartość osadzona oraz zewnętrzne arkusze stylów są niedozwolone. Celem jest zachowanie czytelnego układu przy jednoczesnym odseparowaniu wiadomości od funkcji i danych aplikacji."
+        },
+        {
+          "type": "p",
+          "text": "Jest to istotna ochrona, lecz nie stanowi gwarancji wiarygodności nadawcy: nawet bezpiecznie wyświetlona wiadomość może zawierać próbę oszustwa."
+        }
+      ]
+    },
+    {
+      "id": "immagini",
+      "title": "Czy zdalne obrazy są pobierane automatycznie?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nie. W przypadku nowych nadawców zdalne obrazy pozostają wyłączone, dopóki użytkownik nie zezwoli na ich załadowanie."
+        },
+        {
+          "type": "p",
+          "text": "Ogranicza to automatyczne zapytania do zewnętrznych serwerów, które mogłyby posłużyć do wykrycia otwarcia wiadomości. To ustawienie jest zapisywane na koncie dla dokładnego adresu nadawcy, a nie całej domeny, i może zostać cofnięte."
+        },
+        {
+          "type": "p",
+          "text": "Gdy opcja Pobieraj obrazy jest włączona, ich ładowanie nadal może przekazywać informacje techniczne do serwera hostującego obraz. Zgoda sprawia, że jest to świadomy wybór; nie czyni jednak zapytania anonimowym."
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "Jak działa tłumaczenie tekstu na obrazach?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Funkcja Tłumacz obrazy rozpoznaje tekst za pomocą OCR i przygotowuje jego tłumaczenie na urządzeniu, bez wysyłania obrazu do zewnętrznej usługi rozpoznawania lub tłumaczenia."
+        },
+        {
+          "type": "p",
+          "text": "Przełącznik jest początkowo wyłączony i wyświetla powiadomienie Więcej czasu, ponieważ to przetwarzanie wymaga większych zasobów niż samo tłumaczenie tekstu. Wymagane komponenty są pobierane przy pierwszym użyciu."
+        },
+        {
+          "type": "p",
+          "text": "Tłumaczenie pojawia się oddzielnie od pierwotnej zawartości: nie modyfikuje obrazu ani nie przekształca rozpoznanego tekstu w kod HTML. Obowiązują również limity dotyczące liczby, rozmiaru i formatów przetwarzanych obrazów."
+        },
+        {
+          "type": "p",
+          "text": "Nie każdy obraz jest czytelny: rozmyte zdjęcia, złożona grafika oraz ograniczenia nałożone przez witrynę źródłową mogą uniemożliwić rozpoznanie. Funkcja ta nie omija zgody na ładowanie zdalnych obrazów."
+        }
+      ]
+    },
+    {
+      "id": "cifratura",
+      "title": "Co więcej, dysponowaliśmy już szyfrowaniem treści",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty używa AES-256-GCM do szyfrowania treści. Gdy odbiorca posiada kompatybilny klucz, ochrona klucza wiadomości łączy RSA-OAEP i ML-KEM-768, zestawiając tradycyjną kryptografię z postkwantową."
+        },
+        {
+          "type": "p",
+          "text": "Kompatybilność pozostaje kluczowa: odbiorcy, którzy nie posiadają jeszcze klucza hybrydowego, korzystają ze ścieżki RSA-OAEP udostępnianej przez aplikację. Błędem byłoby zatem stwierdzenie, że każda wiadomość, w tym starsze, automatycznie korzysta z ochrony hybrydowej."
+        },
+        {
+          "type": "p",
+          "text": "Fundamentalne znaczenie ma również rozróżnienie między pocztą wewnętrzną a zewnętrzną. Zwykła wiadomość e-mail wysłana przez SMTP nie staje się automatycznie szyfrowana end-to-end: wysyłanie zaszyfrowane i w postaci otwartego tekstu to oddzielne wybory, a wysyłanie otwartym tekstem wymaga potwierdzenia."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Co więcej, dysponowaliśmy już ochroną za pomocą Master Password",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ochrona klucza prywatnego wykorzystuje Argon2id z 64 MiB pamięci i trzema przebiegami. Parametry te sprawiają, że wielokrotne próby odgadnięcia Master Password są bardziej kosztowne."
+        },
+        {
+          "type": "p",
+          "text": "Nadal istotny jest wybór długiego, unikalnego hasła, które nie jest używane nigdzie indziej: wyprowadzanie kryptograficzne wzmacnia dobre hasło, ale nie czyni bezpiecznym takiego, które łatwo odgadnąć."
+        }
+      ]
+    },
+    {
+      "id": "trasparenza",
+      "title": "Co więcej, dysponowaliśmy już narzędziami weryfikacji i przejrzystości",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty udostępnia kod swoich modułów kryptograficznych do wglądu, dzięki czemu ich działanie można zbadać w praktyce, zamiast polegać jedynie na obietnicach."
+        },
+        {
+          "type": "p",
+          "text": "Warrant Canary stanowi publiczne oświadczenie podpisane cyfrowo. Jego podpis umożliwia weryfikację autentyczności oraz wykrycie zmian w tekście; sam w sobie nie jest jednak ogólnym certyfikatem bezpieczeństwa usługi."
+        }
+      ]
+    },
+    {
+      "id": "aggiornamenti",
+      "title": "Jak weryfikowane są aktualizacje aplikacji desktopowej?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Aktualizacje aplikacji desktopowej obejmują kontrole integralności oraz oddzielne podpisy wydania i zatwierdzenia. Wymóg obecności obu podpisów zależy od zainstalowanej wersji aplikacji desktopowej i nie należy go automatycznie przypisywać starszym wersjom."
+        },
+        {
+          "type": "p",
+          "text": "Obsługa postkwantowych podpisów ML-DSA-87 jest przygotowana, należy ją jednak odróżnić od podpisów już skonfigurowanych: technologia dostępna w kodzie nie oznacza automatycznie aktywnej ochrony w dystrybuowanych pakietach."
+        }
+      ]
+    },
+    {
+      "id": "livelli",
+      "title": "Bezpieczeństwo zbudowane z wielu warstw",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Szyfrowanie, izolacja wiadomości e-mail, zgoda na zdalne obrazy, lokalne przetwarzanie oraz weryfikowalność odpowiadają na różne zagrożenia."
+        },
+        {
+          "type": "p",
+          "text": "Nowe zabezpieczenia odczytu i tłumaczenia dołączają zatem do rozwiązań, którymi już dysponowaliśmy. Zasada pozostaje niezmienna: ograniczać zbędną ekspozycję, zapewniać użytkownikom możliwość dokonywania świadomych wyborów oraz jasno wyjaśniać zarówno zabezpieczenia, jak i ich ograniczenia."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy funkcja Tłumacz obrazy wysyła moje obrazy do zewnętrznej usługi OCR?",
+      "a": "Nie. Rozpoznawanie i tłumaczenie odbywają się na urządzeniu. Niezbędne komponenty są pobierane przy pierwszym użyciu; zdalne obrazy nadal wymagają zgody na załadowanie."
+    },
+    {
+      "q": "Czy wszystkie wiadomości e-mail są szyfrowane end-to-end?",
+      "a": "Nie. Zwykła zewnętrzna wiadomość e-mail SMTP nie staje się automatycznie szyfrowana metodą E2EE. Wysyłanie zaszyfrowane oraz w postaci otwartego tekstu to oddzielne wybory."
+    },
+    {
+      "q": "Czy Warrant Canary certyfikuje bezpieczeństwo całej usługi?",
+      "a": "Nie. Podpis weryfikuje autentyczność i integralność oświadczenia; nie stanowi on ogólnej certyfikacji usługi."
+    }
+  ],
+  "checklist": {
+    "title": "Świadome wybory podczas czytania i wysyłania wiadomości e-mail",
+    "items": [
+      "Zezwalaj na zdalne obrazy tylko wtedy, gdy jest to potrzebne.",
+      "Włączaj funkcję Tłumacz obrazy tylko wtedy, gdy jest to konieczne, uwzględniając dodatkowy czas.",
+      "Sprawdzaj linki i wiarygodność nadawcy.",
+      "Rozróżniaj wysyłanie zaszyfrowane od wysyłania otwartym tekstem.",
+      "Używaj długiego Master Password, który nie jest wykorzystywany w innych miejscach."
+    ]
+  }
+}

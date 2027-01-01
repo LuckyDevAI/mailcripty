@@ -1,0 +1,180 @@
+{
+  "slug": "mailcripty-security-updates-safe-email-reading-local-ocr--nl",
+  "lang": "nl",
+  "alternate": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "author": "Luke Algers",
+  "title": "MailCripty: nieuwe beveiligingsmaatregelen gebouwd op een al solide beveiligingsfundament",
+  "description": "Bij MailCripty hebben we het lezen van e-mails versterkt en vertaling van afbeeldingen op het apparaat toegevoegd. Daarnaast beschikten we al over cryptografische bescherming en verificatietools: deze verbeteringen vullen het bestaande aan zonder het te vervangen.",
+  "date": "2027-01-02T00:10:00Z",
+  "dateLabel": "",
+  "readMinutes": 6,
+  "takeaways": [
+    "HTML-e-mails worden gefilterd en weergegeven in een geïsoleerde omgeving.",
+    "Externe afbeeldingen van nieuwe afzenders vereisen toestemming.",
+    "OCR en vertaling van afbeeldingen worden uitgevoerd op het apparaat, uitsluitend op verzoek.",
+    "Hybride versleuteling is afhankelijk van compatibele sleutels van de ontvanger.",
+    "Verifieerbaarheid en handtekeningen vormen geen absolute beveiligingsgarantie."
+  ],
+  "sections": [
+    {
+      "id": "lettura",
+      "title": "Hoe beveiligen we het lezen van e-mails?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Beveiliging hangt niet af van een enkele technologie. Waar het om gaat, is hoe berichten worden beschermd, hoe ontvangen inhoud wordt geopend en welke informatie het apparaat eventueel kan verlaten."
+        },
+        {
+          "type": "p",
+          "text": "Een e-mail kan veel meer bevatten dan woorden: externe afbeeldingen, links, opmaak en inhoud die de werking van de app niet mag verstoren."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty filtert HTML-inhoud voorafgaand aan de weergave en opent deze in een geïsoleerde omgeving. Scripts, formulieren, actieve ingesloten inhoud en externe stylesheets zijn niet toegestaan. Het doel is een bruikbare opmaak te behouden en tegelijkertijd het bericht te scheiden van de functies en gegevens van de applicatie."
+        },
+        {
+          "type": "p",
+          "text": "Dit is een belangrijke bescherming, maar geen garantie dat de afzender betrouwbaar is: zelfs een veilig weergegeven e-mail kan oplichting bevatten."
+        }
+      ]
+    },
+    {
+      "id": "immagini",
+      "title": "Worden externe afbeeldingen automatisch gedownload?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nee. Voor nieuwe afzenders blijven externe afbeeldingen uitgeschakeld totdat de gebruiker toestemming geeft om ze te laden."
+        },
+        {
+          "type": "p",
+          "text": "Dit vermindert automatische verzoeken naar externe servers, die gebruikt zouden kunnen worden om te detecteren dat een bericht wordt geopend. De voorkeur wordt in het account bewaard voor het exacte adres van de afzender, niet voor het hele domein, en kan worden ingetrokken."
+        },
+        {
+          "type": "p",
+          "text": "Wanneer Afbeeldingen downloaden is ingeschakeld, kan het laden nog steeds technische informatie doorgeven aan de server die de afbeelding host. Toestemming maakt deze keuze expliciet; het maakt het verzoek niet anoniem."
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "Hoe werkt het vertalen van tekst in afbeeldingen?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Afbeeldingen vertalen herkent tekst via OCR en bereidt de vertaling voor op het apparaat, zonder de afbeelding naar een externe herkennings- of vertaaldienst te sturen."
+        },
+        {
+          "type": "p",
+          "text": "De schakelaar staat standaard uit en toont een melding Meer tijd omdat deze verwerking meer systeembronnen vereist dan het vertalen van alleen tekst. De benodigde onderdelen worden bij het eerste gebruik gedownload."
+        },
+        {
+          "type": "p",
+          "text": "De vertaling verschijnt apart van de originele inhoud: de afbeelding wordt niet herschreven en de herkende tekst wordt niet omgezet in HTML-code. Er gelden ook limieten voor het aantal, de grootte en de bestandsindelingen van de verwerkte afbeeldingen."
+        },
+        {
+          "type": "p",
+          "text": "Niet elke afbeelding is leesbaar: onscherpe foto's, complexe grafische elementen en beperkingen die door de bronwebsite worden opgelegd, kunnen herkenning verhinderen. De functie omzeilt de toestemming voor het laden van externe afbeeldingen niet."
+        }
+      ]
+    },
+    {
+      "id": "cifratura",
+      "title": "Bovendien beschikten we al over inhoudsversleuteling",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty gebruikt AES-256-GCM voor versleutelde inhoud. Wanneer de ontvanger over een compatibele sleutel beschikt, combineert de beveiliging van de berichtsleutel RSA-OAEP en ML-KEM-768, waarmee traditionele en post-kwantumcryptografie samenkomen."
+        },
+        {
+          "type": "p",
+          "text": "Compatibiliteit blijft essentieel: ontvangers die nog geen hybride sleutel hebben, gebruiken het door de app geboden RSA-OAEP-pad. Het zou daarom onjuist zijn om te stellen dat elk bericht, inclusief oudere berichten, automatisch profiteert van hybride bescherming."
+        },
+        {
+          "type": "p",
+          "text": "Het onderscheid tussen interne en externe e-mail blijft eveneens fundamenteel. Een gewone e-mail die via SMTP wordt verzonden, wordt niet automatisch end-to-end versleuteld: versleutelde en niet-versleutelde verzending zijn afzonderlijke keuzes, en niet-versleutelde verzending vereist een bevestiging."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Bovendien beschikten we al over Master Password-bescherming",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "De bescherming van de privésleutel gebruikt Argon2id met 64 MiB aan geheugen en drie passes. Deze parameters maken herhaalde pogingen om het Master Password te raden aanzienlijk kostbaarder."
+        },
+        {
+          "type": "p",
+          "text": "Het blijft belangrijk om een lang, persoonlijk wachtwoord te kiezen dat nergens anders wordt gebruikt: cryptografische afleiding versterkt een goed wachtwoord, maar maakt een eenvoudig te voorspellen wachtwoord niet veilig."
+        }
+      ]
+    },
+    {
+      "id": "trasparenza",
+      "title": "Bovendien beschikten we al over verificatie- en transparantietools",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty stelt de broncode van zijn cryptografische modules beschikbaar voor inspectie, zodat de werking ervan kan worden onderzocht in plaats van dat er uitsluitend op beloftes moet worden vertrouwd."
+        },
+        {
+          "type": "p",
+          "text": "De Warrant Canary voegt een digitaal ondertekende openbare verklaring toe. De handtekening maakt authenticiteitscontroles en de detectie van wijzigingen in de tekst mogelijk; op zichzelf is het geen algemene certificering van de beveiliging van de dienst."
+        }
+      ]
+    },
+    {
+      "id": "aggiornamenti",
+      "title": "Hoe worden desktop-updates geverifieerd?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Desktop-updates bevatten integriteitscontroles en afzonderlijke handtekeningen voor vrijgave en goedkeuring. De vereiste van beide handtekeningen hangt af van de geïnstalleerde desktopversie en mag niet automatisch worden toegeschreven aan oudere versies."
+        },
+        {
+          "type": "p",
+          "text": "Ondersteuning voor post-kwantum ML-DSA-87-handtekeningen is voorbereid, maar moet worden onderscheiden van reeds geconfigureerde handtekeningen: een technologie die in de code aanwezig is, staat niet automatisch gelijk aan actieve beveiliging in verspreide pakketten."
+        }
+      ]
+    },
+    {
+      "id": "livelli",
+      "title": "Beveiliging opgebouwd uit meerdere lagen",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Versleuteling, isolatie van e-mails, toestemming voor externe afbeeldingen, lokale verwerking en verifieerbaarheid pakken verschillende risico's aan."
+        },
+        {
+          "type": "p",
+          "text": "De nieuwe beveiligingen voor het lezen en vertalen zijn dan ook een aanvulling op wat we al hadden. Het uitgangspunt blijft hetzelfde: onnodige blootstelling beperken, gebruikers geïnformeerde keuzes bieden en zowel de beschermingsmaatregelen als de beperkingen ervan duidelijk uitleggen."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Stuurt Afbeeldingen vertalen mijn afbeeldingen naar een externe OCR-dienst?",
+      "a": "Nee. Herkenning en vertaling vinden plaats op het apparaat. De benodigde onderdelen worden gedownload bij het eerste gebruik; voor het laden van externe afbeeldingen is nog steeds toestemming vereist."
+    },
+    {
+      "q": "Zijn alle e-mails end-to-end versleuteld?",
+      "a": "Nee. Een reguliere externe SMTP-e-mail wordt niet automatisch end-to-end versleuteld. Versleutelde en niet-versleutelde verzending zijn afzonderlijke keuzes."
+    },
+    {
+      "q": "Certificeert de Warrant Canary de veiligheid van de gehele dienst?",
+      "a": "Nee. De handtekening verifieert de authenticiteit en integriteit van de verklaring; het is geen algemene certificering van de dienst."
+    }
+  ],
+  "checklist": {
+    "title": "Geïnformeerde keuzes voor het lezen en verzenden van e-mail",
+    "items": [
+      "Geef alleen toestemming voor externe afbeeldingen wanneer dat nodig is.",
+      "Schakel Afbeeldingen vertalen alleen in wanneer noodzakelijk, rekening houdend met extra verwerkingstijd.",
+      "Controleer links en de betrouwbaarheid van de afzender.",
+      "Maak onderscheid tussen versleutelde en niet-versleutelde verzending.",
+      "Gebruik een lang Master Password dat nergens anders wordt hergebruikt."
+    ]
+  }
+}

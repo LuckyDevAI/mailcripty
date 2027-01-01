@@ -1,0 +1,180 @@
+{
+  "slug": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "lang": "en",
+  "alternate": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "author": "Luke Algers",
+  "title": "MailCripty: new protections built on an already solid security foundation",
+  "description": "At MailCripty, we have strengthened email reading and added on-device image translation. Moreover, we already had cryptographic protections and verification tools: these improvements add to what existed without replacing it.",
+  "date": "2027-01-02T00:10:00Z",
+  "dateLabel": "",
+  "readMinutes": 6,
+  "takeaways": [
+    "HTML emails are filtered and displayed in an isolated environment.",
+    "Remote images from new senders require consent.",
+    "Image OCR and translation run on the device, only on request.",
+    "Hybrid encryption depends on compatible recipient keys.",
+    "Verifiability and signatures are not an absolute security guarantee."
+  ],
+  "sections": [
+    {
+      "id": "lettura",
+      "title": "How do we protect email reading?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Security does not depend on a single technology. What matters is how messages are protected, how received content is opened and what information may leave the device."
+        },
+        {
+          "type": "p",
+          "text": "An email can contain much more than words: remote images, links, layout and content that must not interfere with the app."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty filters HTML content before displaying it and opens it in an isolated environment. Scripts, forms, active embedded content and external stylesheets are not allowed. The aim is to preserve a useful layout while separating the message from the application’s functions and data."
+        },
+        {
+          "type": "p",
+          "text": "This is an important protection, but not a guarantee that the sender is trustworthy: even an email displayed safely may contain a scam."
+        }
+      ]
+    },
+    {
+      "id": "immagini",
+      "title": "Are remote images downloaded automatically?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "No. For new senders, remote images remain disabled until the user authorises loading them."
+        },
+        {
+          "type": "p",
+          "text": "This reduces automatic requests to external servers, which could be used to detect a message being opened. The preference is kept in the account for the sender’s exact address, not the entire domain, and can be revoked."
+        },
+        {
+          "type": "p",
+          "text": "When Download images is enabled, loading can still communicate technical information to the server hosting the image. Consent makes this choice explicit; it does not make the request anonymous."
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "How does translating text in images work?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Translate images recognises text through OCR and prepares its translation on the device, without sending the image to an external recognition or translation service."
+        },
+        {
+          "type": "p",
+          "text": "The switch is initially off and displays a More time notice because this processing requires more resources than translating text alone. The required components are downloaded on first use."
+        },
+        {
+          "type": "p",
+          "text": "The translation appears separately from the original content: it does not rewrite the image or turn recognised text into HTML code. Limits also apply to the number, size and formats of images processed."
+        },
+        {
+          "type": "p",
+          "text": "Not every image is readable: blurred photographs, complex graphics and restrictions imposed by the source website can prevent recognition. The feature does not bypass consent for loading remote images."
+        }
+      ]
+    },
+    {
+      "id": "cifratura",
+      "title": "Moreover, we already had content encryption",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty uses AES-256-GCM for encrypted content. When the recipient has a compatible key, protection of the message key combines RSA-OAEP and ML-KEM-768, bringing together traditional and post-quantum cryptography."
+        },
+        {
+          "type": "p",
+          "text": "Compatibility remains essential: recipients who do not yet have a hybrid key use the RSA-OAEP path provided by the app. It would therefore be incorrect to say that every message, including older ones, automatically benefits from hybrid protection."
+        },
+        {
+          "type": "p",
+          "text": "The distinction between internal and external mail also remains fundamental. A regular email sent through SMTP does not automatically become end-to-end encrypted: encrypted and plaintext sending are separate choices, and plaintext sending requires confirmation."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Moreover, we already had Master Password protection",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Private key protection uses Argon2id with 64 MiB of memory and three passes. These parameters make repeated attempts to guess the Master Password more costly."
+        },
+        {
+          "type": "p",
+          "text": "It remains important to choose a long, personal password that is not reused: cryptographic derivation strengthens a good password but does not make an easily predictable one safe."
+        }
+      ]
+    },
+    {
+      "id": "trasparenza",
+      "title": "Moreover, we already had verification and transparency tools",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty makes the code of its cryptographic modules available for inspection, so their operation can be examined rather than described only through promises."
+        },
+        {
+          "type": "p",
+          "text": "The Warrant Canary adds a digitally signed public statement. Its signature allows authenticity checks and detection of changes to the text; by itself, it is not a general certification of the service’s security."
+        }
+      ]
+    },
+    {
+      "id": "aggiornamenti",
+      "title": "How are desktop updates verified?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Desktop updates include integrity checks and separate release and approval signatures. Requiring both signatures depends on the installed desktop version and must not automatically be attributed to older versions."
+        },
+        {
+          "type": "p",
+          "text": "Support for post-quantum ML-DSA-87 signatures is prepared, but must be distinguished from signatures already configured: a technology available in the code does not automatically equal active protection in distributed packages."
+        }
+      ]
+    },
+    {
+      "id": "livelli",
+      "title": "Security built from multiple layers",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Encryption, email isolation, consent for remote images, local processing and verifiability address different risks."
+        },
+        {
+          "type": "p",
+          "text": "The new reading and translation protections therefore add to what we already had. The principle remains the same: reduce unnecessary exposure, give users informed choices and clearly explain both the protections and their limits."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does Translate images send my images to an external OCR service?",
+      "a": "No. Recognition and translation run on the device. The necessary components are downloaded on first use; remote images still require consent to load."
+    },
+    {
+      "q": "Are all emails end-to-end encrypted?",
+      "a": "No. A regular external SMTP email does not automatically become E2EE. Encrypted and plaintext sending are separate choices."
+    },
+    {
+      "q": "Does the Warrant Canary certify the security of the entire service?",
+      "a": "No. The signature verifies the statement’s authenticity and integrity; it is not a general certification of the service."
+    }
+  ],
+  "checklist": {
+    "title": "Informed choices for reading and sending email",
+    "items": [
+      "Authorise remote images only when needed.",
+      "Enable Translate images only when necessary, allowing for extra time.",
+      "Check links and the sender’s trustworthiness.",
+      "Distinguish encrypted from plaintext sending.",
+      "Use a long Master Password that is not reused."
+    ]
+  }
+}

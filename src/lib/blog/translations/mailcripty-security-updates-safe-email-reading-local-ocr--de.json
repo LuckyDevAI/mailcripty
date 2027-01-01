@@ -1,0 +1,180 @@
+{
+  "slug": "mailcripty-security-updates-safe-email-reading-local-ocr--de",
+  "lang": "de",
+  "alternate": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "author": "Luke Algers",
+  "title": "MailCripty: Neue Schutzmaßnahmen auf einem bereits soliden Sicherheitsfundament",
+  "description": "Bei MailCripty haben wir das Lesen von E-Mails gestärkt und eine Bildübersetzung direkt auf dem Gerät hinzugefügt. Darüber hinaus verfügten wir bereits über kryptografische Schutzmaßnahmen und Verifizierungswerkzeuge: Diese Verbesserungen ergänzen das Bestehende, ohne es zu ersetzen.",
+  "date": "2027-01-02T00:10:00Z",
+  "dateLabel": "",
+  "readMinutes": 6,
+  "takeaways": [
+    "HTML-E-Mails werden gefiltert und in einer isolierten Umgebung angezeigt.",
+    "Externe Bilder von neuen Absendern erfordern eine Einwilligung.",
+    "Bild-OCR und Übersetzung laufen auf dem Gerät, nur auf Anfrage.",
+    "Die hybride Verschlüsselung hängt von kompatiblen Schlüsseln der Empfänger ab.",
+    "Überprüfbarkeit und Signaturen sind keine absolute Sicherheitsgarantie."
+  ],
+  "sections": [
+    {
+      "id": "lettura",
+      "title": "Wie schützen wir das Lesen von E-Mails?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sicherheit hängt nicht von einer einzelnen Technologie ab. Entscheidend ist, wie Nachrichten geschützt werden, wie empfangene Inhalte geöffnet werden und welche Informationen das Gerät verlassen können."
+        },
+        {
+          "type": "p",
+          "text": "Eine E-Mail kann viel mehr als Worte enthalten: externe Bilder, Links, Layouts und Inhalte, die die App nicht beeinträchtigen dürfen."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty filtert HTML-Inhalte vor der Anzeige und öffnet sie in einer isolierten Umgebung. Skripte, Formulare, aktive eingebettete Inhalte und externe Stylesheets sind nicht zulässig. Ziel ist es, ein nützliches Layout beizubehalten und gleichzeitig die Nachricht von den Funktionen und Daten der Anwendung zu trennen."
+        },
+        {
+          "type": "p",
+          "text": "Dies ist ein wichtiger Schutz, aber keine Garantie dafür, dass der Absender vertrauenswürdig ist: Selbst eine sicher angezeigte E-Mail kann einen Betrug enthalten."
+        }
+      ]
+    },
+    {
+      "id": "immagini",
+      "title": "Werden externe Bilder automatisch heruntergeladen?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nein. Bei neuen Absendern bleiben externe Bilder deaktiviert, bis der Benutzer das Laden autorisiert."
+        },
+        {
+          "type": "p",
+          "text": "Dies reduziert automatische Anfragen an externe Server, mit denen das Öffnen einer Nachricht erkannt werden könnte. Die Einstellung wird im Konto für die genaue Adresse des Absenders und nicht für die gesamte Domain gespeichert und kann widerrufen werden."
+        },
+        {
+          "type": "p",
+          "text": "Wenn Bilder herunterladen aktiviert ist, kann das Laden dennoch technische Informationen an den Server übermitteln, der das Bild hostet. Die Einwilligung macht diese Wahl explizit; sie macht die Anfrage nicht anonym."
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "Wie funktioniert das Übersetzen von Text in Bildern?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bilder übersetzen erkennt Text mittels OCR und bereitet die Übersetzung auf dem Gerät vor, ohne das Bild an einen externen Erkennungs- oder Übersetzungsdienst zu senden."
+        },
+        {
+          "type": "p",
+          "text": "Der Schalter ist anfänglich deaktiviert und zeigt den Hinweis Mehr Zeit an, da diese Verarbeitung mehr Ressourcen erfordert als die reine Textübersetzung. Die erforderlichen Komponenten werden bei der ersten Verwendung heruntergeladen."
+        },
+        {
+          "type": "p",
+          "text": "Die Übersetzung erscheint getrennt vom Originalinhalt: Sie überschreibt das Bild nicht und wandelt erkannten Text nicht in HTML-Code um. Es gelten außerdem Begrenzungen für Anzahl, Größe und Formate der verarbeiteten Bilder."
+        },
+        {
+          "type": "p",
+          "text": "Nicht jedes Bild ist lesbar: Verschwommene Fotos, komplexe Grafiken und Einschränkungen der Quell-Website können eine Erkennung verhindern. Die Funktion umgeht nicht die Einwilligung zum Laden externer Bilder."
+        }
+      ]
+    },
+    {
+      "id": "cifratura",
+      "title": "Darüber hinaus verfügten wir bereits über die Verschlüsselung von Inhalten",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty verwendet AES-256-GCM für verschlüsselte Inhalte. Wenn der Empfänger über einen kompatiblen Schlüssel verfügt, kombiniert der Schutz des Nachrichtenschlüssels RSA-OAEP und ML-KEM-768 und vereint so traditionelle und Post-Quanten-Kryptografie."
+        },
+        {
+          "type": "p",
+          "text": "Kompatibilität bleibt essenziell: Empfänger, die noch keinen hybriden Schlüssel haben, nutzen den von der App bereitgestellten RSA-OAEP-Pfad. Es wäre daher unzutreffend zu behaupten, dass jede Nachricht, einschließlich älterer, automatisch von hybridem Schutz profitiert."
+        },
+        {
+          "type": "p",
+          "text": "Auch die Unterscheidung zwischen interner und externer Mail bleibt grundlegend. Eine reguläre, über SMTP gesendete E-Mail wird nicht automatisch Ende-zu-Ende-verschlüsselt: Verschlüsselter und unverschlüsselter Versand sind getrennte Optionen, und der unverschlüsselte Versand erfordert eine Bestätigung."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Darüber hinaus verfügten wir bereits über den Schutz durch das Master Password",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Der Schutz privater Schlüssel nutzt Argon2id mit 64 MiB Arbeitsspeicher und drei Durchläufen. Diese Parameter machen wiederholte Versuche, das Master Password zu erraten, aufwendiger."
+        },
+        {
+          "type": "p",
+          "text": "Es bleibt wichtig, ein langes, persönliches Passwort zu wählen, das nicht wiederverwendet wird: Die kryptografische Ableitung stärkt ein gutes Passwort, macht ein leicht vorhersagbares jedoch nicht sicher."
+        }
+      ]
+    },
+    {
+      "id": "trasparenza",
+      "title": "Darüber hinaus verfügten wir bereits über Verifizierungs- und Transparenzwerkzeuge",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty stellt den Code seiner kryptografischen Module zur Überprüfung bereit, sodass deren Funktionsweise untersucht werden kann, anstatt sich nur auf Versprechungen zu verlassen."
+        },
+        {
+          "type": "p",
+          "text": "Der Warrant Canary ergänzt eine digital signierte öffentliche Erklärung. Seine Signatur ermöglicht Authentizitätsprüfungen und das Erkennen von Textänderungen; für sich allein genommen stellt er keine allgemeine Zertifizierung der Sicherheit des Dienstes dar."
+        }
+      ]
+    },
+    {
+      "id": "aggiornamenti",
+      "title": "Wie werden Desktop-Updates überprüft?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Desktop-Updates umfassen Integritätsprüfungen sowie getrennte Freigabe- und Genehmigungssignaturen. Das Erfordernis beider Signaturen hängt von der installierten Desktop-Version ab und darf älteren Versionen nicht automatisch zugeschrieben werden."
+        },
+        {
+          "type": "p",
+          "text": "Die Unterstützung für Post-Quanten-Signaturen mit ML-DSA-87 ist vorbereitet, muss jedoch von bereits konfigurierten Signaturen unterschieden werden: Eine im Code verfügbare Technologie entspricht nicht automatisch einem aktiven Schutz in verteilten Paketen."
+        }
+      ]
+    },
+    {
+      "id": "livelli",
+      "title": "Sicherheit aus mehreren Schichten",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Verschlüsselung, E-Mail-Isolierung, Einwilligung für externe Bilder, lokale Verarbeitung und Überprüfbarkeit adressieren unterschiedliche Risiken."
+        },
+        {
+          "type": "p",
+          "text": "Die neuen Lese- und Übersetzungsschutzmaßnahmen ergänzen daher das, was wir bereits hatten. Das Prinzip bleibt dasselbe: unnötige Exposition verringern, Nutzern informierte Entscheidungen ermöglichen und sowohl Schutzmaßnahmen als auch deren Grenzen klar erläutern."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Sendet Bilder übersetzen meine Bilder an einen externen OCR-Dienst?",
+      "a": "Nein. Erkennung und Übersetzung laufen auf dem Gerät. Die erforderlichen Komponenten werden bei der ersten Verwendung heruntergeladen; externe Bilder erfordern weiterhin eine Einwilligung zum Laden."
+    },
+    {
+      "q": "Sind alle E-Mails Ende-zu-Ende-verschlüsselt?",
+      "a": "Nein. Eine reguläre externe SMTP-E-Mail wird nicht automatisch zu E2EE. Verschlüsselter und unverschlüsselter Versand sind getrennte Optionen."
+    },
+    {
+      "q": "Zertifiziert der Warrant Canary die Sicherheit des gesamten Dienstes?",
+      "a": "Nein. Die Signatur verifiziert die Authentizität und Integrität der Erklärung; sie ist keine allgemeine Zertifizierung des Dienstes."
+    }
+  ],
+  "checklist": {
+    "title": "Informierte Entscheidungen beim Lesen und Senden von E-Mails",
+    "items": [
+      "Externe Bilder nur bei Bedarf autorisieren.",
+      "Bilder übersetzen nur bei Bedarf aktivieren und zusätzliche Zeit einplanen.",
+      "Links und die Vertrauenswürdigkeit des Absenders überprüfen.",
+      "Zwischen verschlüsseltem und unverschlüsseltem Versand unterscheiden.",
+      "Ein langes Master Password verwenden, das nicht wiederverwendet wird."
+    ]
+  }
+}

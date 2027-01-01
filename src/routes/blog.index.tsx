@@ -71,7 +71,7 @@ function BlogIndex() {
               className="panel block p-6 transition-colors hover:border-primary"
             >
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                {a.dateLabel} · {a.readMinutes} {t.read} · {languages} {t.languages}
+                {a.dateLabel && <>{a.dateLabel} · </>}{a.readMinutes} {t.read} · {languages} {t.languages}
               </p>
               <h2 className="mt-2 text-xl font-semibold">{a.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a.description}</p>

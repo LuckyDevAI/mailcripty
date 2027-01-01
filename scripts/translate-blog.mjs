@@ -79,6 +79,7 @@ function validate(source, translated) {
   }
   if (typeof translated !== "object" || translated === null) throw new Error("risposta non object");
   for (const key of ["title", "description", "dateLabel"]) {
+    if (key === "dateLabel" && source.dateLabel === "" && translated.dateLabel === "") continue;
     if (typeof translated[key] !== "string" || translated[key].trim() === "") throw new Error(`campo vuoto: ${key}`);
   }
   if (translated.takeaways?.length !== source.takeaways.length) throw new Error("lunghezza takeaways");

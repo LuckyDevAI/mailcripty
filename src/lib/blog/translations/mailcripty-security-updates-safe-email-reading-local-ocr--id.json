@@ -1,0 +1,180 @@
+{
+  "slug": "mailcripty-security-updates-safe-email-reading-local-ocr--id",
+  "lang": "id",
+  "alternate": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "author": "Luke Algers",
+  "title": "MailCripty: perlindungan baru yang dibangun di atas fondasi keamanan yang sudah kokoh",
+  "description": "Di MailCripty, kami telah memperkuat pembacaan email dan menambahkan terjemahan gambar di perangkat. Selain itu, kami telah memiliki perlindungan kriptografi dan alat verifikasi: peningkatan ini melengkapi apa yang sudah ada tanpa menggantikannya.",
+  "date": "2027-01-02T00:10:00Z",
+  "dateLabel": "",
+  "readMinutes": 6,
+  "takeaways": [
+    "Email HTML difilter dan ditampilkan dalam lingkungan yang terisolasi.",
+    "Gambar jarak jauh dari pengirim baru memerlukan persetujuan.",
+    "OCR gambar dan terjemahan berjalan di perangkat, hanya berdasarkan permintaan.",
+    "Enkripsi hibrida bergantung pada kunci penerima yang kompatibel.",
+    "Keterverifikasian dan tanda tangan bukanlah jaminan keamanan mutlak."
+  ],
+  "sections": [
+    {
+      "id": "lettura",
+      "title": "Bagaimana kami melindungi pembacaan email?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Keamanan tidak bergantung pada satu teknologi saja. Yang terpenting adalah bagaimana pesan dilindungi, bagaimana konten yang diterima dibuka, dan informasi apa yang mungkin keluar dari perangkat."
+        },
+        {
+          "type": "p",
+          "text": "Sebuah email dapat memuat lebih dari sekadar kata-kata: gambar jarak jauh, tautan, tata letak, dan konten yang tidak boleh mengganggu aplikasi."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty memfilter konten HTML sebelum menampilkannya dan membukanya dalam lingkungan yang terisolasi. Skrip, formulir, konten tersemat aktif, dan stylesheet eksternal tidak diizinkan. Tujuannya adalah untuk mempertahankan tata letak yang berguna sambil memisahkan pesan dari fungsi dan data aplikasi."
+        },
+        {
+          "type": "p",
+          "text": "Ini adalah perlindungan penting, namun bukan jaminan bahwa pengirimnya dapat dipercaya: bahkan email yang ditampilkan dengan aman pun mungkin mengandung penipuan."
+        }
+      ]
+    },
+    {
+      "id": "immagini",
+      "title": "Apakah gambar jarak jauh diunduh secara otomatis?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tidak. Untuk pengirim baru, gambar jarak jauh tetap dinonaktifkan hingga pengguna mengizinkan pemuatannya."
+        },
+        {
+          "type": "p",
+          "text": "Ini mengurangi permintaan otomatis ke server eksternal, yang dapat digunakan untuk mendeteksi pesan yang dibuka. Preferensi disimpan di akun untuk alamat persis pengirim, bukan seluruh domain, dan dapat dicabut."
+        },
+        {
+          "type": "p",
+          "text": "Saat Unduh gambar diaktifkan, pemuatan masih dapat menyampaikan informasi teknis ke server yang menghosting gambar. Persetujuan membuat pilihan ini eksplisit; hal ini tidak membuat permintaan menjadi anonim."
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "Bagaimana cara kerja penerjemahan teks dalam gambar?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Terjemahkan gambar mengenali teks melalui OCR dan menyiapkan terjemahannya di perangkat, tanpa mengirim gambar ke layanan pengenalan atau penerjemahan eksternal."
+        },
+        {
+          "type": "p",
+          "text": "Sakelar awalnya dimatikan dan menampilkan pemberitahuan Lebih banyak waktu karena pemrosesan ini membutuhkan lebih banyak sumber daya daripada sekadar menerjemahkan teks. Komponen yang diperlukan diunduh saat pertama kali digunakan."
+        },
+        {
+          "type": "p",
+          "text": "Terjemahan muncul terpisah dari konten asli: terjemahan tidak menulis ulang gambar atau mengubah teks yang dikenali menjadi kode HTML. Batasan juga berlaku untuk jumlah, ukuran, dan format gambar yang diproses."
+        },
+        {
+          "type": "p",
+          "text": "Tidak semua gambar dapat dibaca: foto buram, grafik kompleks, dan batasan yang diberlakukan oleh situs web sumber dapat menghalangi pengenalan. Fitur ini tidak mengabaikan persetujuan untuk memuat gambar jarak jauh."
+        }
+      ]
+    },
+    {
+      "id": "cifratura",
+      "title": "Selain itu, kami telah memiliki enkripsi konten",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty menggunakan AES-256-GCM untuk konten terenkripsi. Ketika penerima memiliki kunci yang kompatibel, perlindungan kunci pesan menggabungkan RSA-OAEP dan ML-KEM-768, menyatukan kriptografi tradisional dan pascakuantum."
+        },
+        {
+          "type": "p",
+          "text": "Kompatibilitas tetap penting: penerima yang belum memiliki kunci hibrida menggunakan jalur RSA-OAEP yang disediakan oleh aplikasi. Oleh karena itu, tidak tepat jika dikatakan bahwa setiap pesan, termasuk pesan lama, secara otomatis mendapatkan manfaat dari perlindungan hibrida."
+        },
+        {
+          "type": "p",
+          "text": "Pembedaan antara email internal dan eksternal juga tetap mendasar. Email biasa yang dikirim melalui SMTP tidak secara otomatis dienkripsi secara end-to-end: pengiriman terenkripsi dan teks biasa adalah pilihan terpisah, dan pengiriman teks biasa memerlukan konfirmasi."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Selain itu, kami telah memiliki perlindungan Master Password",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Perlindungan kunci privat menggunakan Argon2id dengan memori 64 MiB dan tiga putaran. Parameter ini membuat upaya berulang untuk menebak Master Password menjadi lebih mahal."
+        },
+        {
+          "type": "p",
+          "text": "Tetap penting untuk memilih kata sandi yang panjang, bersifat pribadi, dan tidak digunakan ulang: derivasi kriptografi memperkuat kata sandi yang baik tetapi tidak membuat kata sandi yang mudah ditebak menjadi aman."
+        }
+      ]
+    },
+    {
+      "id": "trasparenza",
+      "title": "Selain itu, kami telah memiliki alat verifikasi dan transparansi",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty menyediakan kode modul kriptografinya untuk diperiksa, sehingga cara kerjanya dapat ditinjau alih-alih hanya dijelaskan melalui janji."
+        },
+        {
+          "type": "p",
+          "text": "Warrant Canary menambahkan pernyataan publik yang ditandatangani secara digital. Tanda tangannya memungkinkan pemeriksaan keaslian dan pendeteksian perubahan pada teks; secara mandiri, hal ini bukanlah sertifikasi umum atas keamanan layanan."
+        }
+      ]
+    },
+    {
+      "id": "aggiornamenti",
+      "title": "Bagaimana pembaruan desktop diverifikasi?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pembaruan desktop mencakup pemeriksaan integritas serta tanda tangan rilis dan persetujuan yang terpisah. Kewajiban kedua tanda tangan ini bergantung pada versi desktop yang terpasang dan tidak boleh secara otomatis dikaitkan dengan versi yang lebih lama."
+        },
+        {
+          "type": "p",
+          "text": "Dukungan untuk tanda tangan pascakuantum ML-DSA-87 telah disiapkan, namun harus dibedakan dari tanda tangan yang sudah dikonfigurasi: teknologi yang tersedia dalam kode tidak secara otomatis berarti perlindungan aktif dalam paket yang didistribusikan."
+        }
+      ]
+    },
+    {
+      "id": "livelli",
+      "title": "Keamanan yang dibangun dari berbagai lapisan",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Enkripsi, isolasi email, persetujuan untuk gambar jarak jauh, pemrosesan lokal, dan keterverifikasian menangani risiko yang berbeda."
+        },
+        {
+          "type": "p",
+          "text": "Oleh karena itu, perlindungan pembacaan dan penerjemahan yang baru melengkapi apa yang telah kami miliki. Prinsipnya tetap sama: mengurangi paparan yang tidak perlu, memberikan pilihan yang terinformasi kepada pengguna, dan menjelaskan secara jelas baik perlindungan maupun batasannya."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah Terjemahkan gambar mengirimkan gambar saya ke layanan OCR eksternal?",
+      "a": "Tidak. Pengenalan dan penerjemahan berjalan di perangkat. Komponen yang diperlukan diunduh saat pertama kali digunakan; gambar jarak jauh tetap memerlukan persetujuan untuk dimuat."
+    },
+    {
+      "q": "Apakah semua email dienkripsi secara end-to-end?",
+      "a": "Tidak. Email SMTP eksternal biasa tidak secara otomatis menjadi E2EE. Pengiriman terenkripsi dan teks biasa adalah pilihan yang terpisah."
+    },
+    {
+      "q": "Apakah Warrant Canary mengesahkan keamanan seluruh layanan?",
+      "a": "Tidak. Tanda tangan tersebut memverifikasi keaslian dan integritas pernyataan; ini bukanlah sertifikasi umum atas layanan tersebut."
+    }
+  ],
+  "checklist": {
+    "title": "Pilihan yang terinformasi untuk membaca dan mengirim email",
+    "items": [
+      "Otorisasikan gambar jarak jauh hanya saat dibutuhkan.",
+      "Aktifkan Terjemahkan gambar hanya jika diperlukan, dengan memperhitungkan waktu tambahan.",
+      "Periksa tautan dan kredibilitas pengirim.",
+      "Bedakan pengiriman terenkripsi dari teks biasa.",
+      "Gunakan Master Password yang panjang dan tidak digunakan ulang."
+    ]
+  }
+}

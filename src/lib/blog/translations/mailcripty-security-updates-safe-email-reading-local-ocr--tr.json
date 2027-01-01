@@ -1,0 +1,180 @@
+{
+  "slug": "mailcripty-security-updates-safe-email-reading-local-ocr--tr",
+  "lang": "tr",
+  "alternate": "mailcripty-security-updates-safe-email-reading-local-ocr",
+  "author": "Luke Algers",
+  "title": "MailCripty: halihazırda sağlam bir güvenlik temeli üzerine inşa edilen yeni korumalar",
+  "description": "MailCripty'de e-posta okumayı güçlendirdik ve cihaz üzerinde görsel çevirisi ekledik. Dahası, zaten kriptografik korumalara ve doğrulama araçlarına sahiptik: bu iyileştirmeler var olanların yerini almadan onların üzerine eklenmektedir.",
+  "date": "2027-01-02T00:10:00Z",
+  "dateLabel": "",
+  "readMinutes": 6,
+  "takeaways": [
+    "HTML e-postalar filtrelenir ve yalıtılmış bir ortamda görüntülenir.",
+    "Yeni göndericilerden gelen uzak görseller onay gerektirir.",
+    "Görsel OCR ve çeviri işlemi yalnızca istek üzerine cihazda çalışır.",
+    "Hibrit şifreleme, uyumlu alıcı anahtarlarına bağlıdır.",
+    "Doğrulanabilirlik ve imzalar mutlak bir güvenlik garantisi değildir."
+  ],
+  "sections": [
+    {
+      "id": "lettura",
+      "title": "E-posta okumayı nasıl koruyoruz?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Güvenlik tek bir teknolojiye bağlı değildir. Önemli olan iletilerin nasıl korunduğu, alınan içeriğin nasıl açıldığı ve cihazdan hangi bilgilerin ayrılabileceğidir."
+        },
+        {
+          "type": "p",
+          "text": "Bir e-posta kelimelerden çok daha fazlasını içerebilir: uzak görseller, bağlantılar, düzen ve uygulamaya müdahale etmemesi gereken içerikler."
+        },
+        {
+          "type": "p",
+          "text": "MailCripty, HTML içeriğini görüntülemeden önce filtreler ve yalıtılmış bir ortamda açar. Betiklere, formlara, aktif gömülü içeriklere ve harici stil sayfalarına izin verilmez. Amaç, iletiyi uygulamanın işlevlerinden ve verilerinden ayırırken kullanışlı bir düzeni korumaktır."
+        },
+        {
+          "type": "p",
+          "text": "Bu önemli bir korumadır, ancak göndericinin güvenilir olduğunun garantisi değildir: güvenli şekilde görüntülenen bir e-posta bile dolandırıcılık içerebilir."
+        }
+      ]
+    },
+    {
+      "id": "immagini",
+      "title": "Uzak görseller otomatik olarak indirilir mi?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Hayır. Yeni göndericiler için uzak görseller, kullanıcı yüklenmelerine izin verene kadar devre dışı kalır."
+        },
+        {
+          "type": "p",
+          "text": "Bu, bir iletinin açıldığını tespit etmek için kullanılabilecek harici sunuculara yönelik otomatik istekleri azaltır. Bu tercih, alan adının tamamı için değil, göndericinin tam adresi için hesapta tutulur ve geri alınabilir."
+        },
+        {
+          "type": "p",
+          "text": "Görselleri indir etkinleştirildiğinde, yükleme işlemi yine de görseli barındıran sunucuya teknik bilgiler iletebilir. Onay, bu seçimi açık hale getirir; isteği anonim kılmaz."
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "Görsellerdeki metinleri çevirme nasıl çalışır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Görselleri çevir özelliği, metni OCR aracılığıyla tanır ve görseli harici bir tanıma veya çeviri hizmetine göndermeden çevirisini cihaz üzerinde hazırlar."
+        },
+        {
+          "type": "p",
+          "text": "Anahtar başlangıçta kapalıdır ve bu işlem yalnızca metin çevirmeye kıyasla daha fazla kaynak gerektirdiğinden Daha fazla zaman uyarısı görüntüler. Gerekli bileşenler ilk kullanımda indirilir."
+        },
+        {
+          "type": "p",
+          "text": "Çeviri orijinal içerikten ayrı olarak görünür: görseli yeniden yazmaz veya tanınan metni HTML koduna dönüştürmez. İşlenen görsellerin sayısı, boyutu ve biçimleri için de sınırlar geçerlidir."
+        },
+        {
+          "type": "p",
+          "text": "Her görsel okunabilir değildir: bulanık fotoğraflar, karmaşık grafikler ve kaynak web sitesi tarafından getirilen kısıtlamalar tanımayı engelleyebilir. Bu özellik, uzak görsellerin yüklenmesi için verilen onayı devre dışı bırakmaz."
+        }
+      ]
+    },
+    {
+      "id": "cifratura",
+      "title": "Dahası, içerik şifrelemesine zaten sahiptik",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty şifrelenmiş içerik için AES-256-GCM kullanır. Alıcı uyumlu bir anahtara sahip olduğunda, ileti anahtarının korunması RSA-OAEP ve ML-KEM-768'i birleştirerek geleneksel ve kuantum sonrası kriptografiyi bir araya getirir."
+        },
+        {
+          "type": "p",
+          "text": "Uyumluluk esastır: henüz hibrit bir anahtara sahip olmayan alıcılar, uygulamanın sunduğu RSA-OAEP yolunu kullanır. Bu nedenle, eski iletiler de dahil olmak üzere her iletinin hibrit korumadan otomatik olarak yararlandığını söylemek doğru olmaz."
+        },
+        {
+          "type": "p",
+          "text": "Dahili ve harici posta arasındaki ayrım da temel önemini korumaktadır. SMTP aracılığıyla gönderilen normal bir e-posta otomatik olarak uçtan uca şifrelenmez: şifreli ve düz metin gönderim ayrı tercihlerdir ve düz metin gönderim onay gerektirir."
+        }
+      ]
+    },
+    {
+      "id": "master-password",
+      "title": "Dahası, Master Password korumasına zaten sahiptik",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Özel anahtar koruması, 64 MiB bellek ve üç geçiş ile Argon2id kullanır. Bu parametreler, Master Password'ü tahmin etmeye yönelik tekrarlanan denemeleri daha maliyetli hale getirir."
+        },
+        {
+          "type": "p",
+          "text": "Yeniden kullanılmayan, uzun ve kişisel bir parola seçmek önemini korumaktadır: kriptografik türetme iyi bir parolayı güçlendirir, ancak kolayca tahmin edilebilen bir parolayı güvenli kılmaz."
+        }
+      ]
+    },
+    {
+      "id": "trasparenza",
+      "title": "Dahası, doğrulama ve şeffaflık araçlarına zaten sahiptik",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MailCripty, kriptografik modüllerinin kodunu denetime açık hale getirir; böylece işleyişleri yalnızca vaatlerle açıklanmak yerine incelenebilir."
+        },
+        {
+          "type": "p",
+          "text": "Warrant Canary, dijital olarak imzalanmış herkese açık bir bildirim ekler. İmzası, özgünlük kontrollerine ve metindeki değişikliklerin tespit edilmesine olanak tanır; tek başına hizmetin güvenliğine dair genel bir sertifika niteliğinde değildir."
+        }
+      ]
+    },
+    {
+      "id": "aggiornamenti",
+      "title": "Masaüstü güncellemeleri nasıl doğrulanır?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Masaüstü güncellemeleri bütünlük kontrolleri ile ayrı sürüm ve onay imzaları içerir. Her iki imzanın da zorunlu kılınması, kurulu masaüstü sürümüne bağlıdır ve eski sürümlere otomatik olarak atfedilmemelidir."
+        },
+        {
+          "type": "p",
+          "text": "Kuantum sonrası ML-DSA-87 imzaları için destek hazırlanmıştır, ancak halihazırda yapılandırılmış imzalardan ayırt edilmelidir: kodda bulunan bir teknoloji, dağıtılan paketlerde otomatik olarak aktif koruma anlamına gelmez."
+        }
+      ]
+    },
+    {
+      "id": "livelli",
+      "title": "Çoklu katmanlardan inşa edilen güvenlik",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Şifreleme, e-posta yalıtımı, uzak görseller için onay, yerel işleme ve doğrulanabilirlik farklı riskleri ele alır."
+        },
+        {
+          "type": "p",
+          "text": "Bu nedenle yeni okuma ve çeviri korumaları, zaten sahip olduklarımızın üzerine eklenmektedir. İlke aynı kalmaktadır: gereksiz maruziyeti azaltmak, kullanıcılara bilinçli seçimler sunmak ve hem korumaları hem de sınırlarını net bir şekilde açıklamak."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Görselleri çevir özelliği görsellerimi harici bir OCR hizmetine gönderir mi?",
+      "a": "Hayır. Tanıma ve çeviri cihazda çalışır. Gerekli bileşenler ilk kullanımda indirilir; uzak görsellerin yüklenmesi yine de onay gerektirir."
+    },
+    {
+      "q": "Tüm e-postalar uçtan uca şifreli midir?",
+      "a": "Hayır. Standart bir harici SMTP e-postası otomatik olarak E2EE haline gelmez. Şifreli ve düz metin gönderim ayrı tercihlerdir."
+    },
+    {
+      "q": "Warrant Canary tüm hizmetin güvenliğini onaylar mı?",
+      "a": "Hayır. İmza, bildirimin özgünlüğünü ve bütünlüğünü doğrular; hizmetin genel bir sertifikasyonu değildir."
+    }
+  ],
+  "checklist": {
+    "title": "E-posta okumak ve göndermek için bilinçli seçimler",
+    "items": [
+      "Uzak görsellere yalnızca gerektiğinde izin verin.",
+      "Görselleri çevir özelliğini fazladan süre tanıyarak yalnızca gerektiğinde etkinleştirin.",
+      "Bağlantıları ve göndericinin güvenilirliğini kontrol edin.",
+      "Şifreli gönderimi düz metin gönderimden ayırt edin.",
+      "Yeniden kullanılmayan, uzun bir Master Password kullanın."
+    ]
+  }
+}
