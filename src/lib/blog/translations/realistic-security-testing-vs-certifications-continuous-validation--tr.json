@@ -166,6 +166,10 @@
           "text": "Bu karşılaştırma genel bir kılavuzdur; MailCripty hakkında bir denetim raporu veya bağımsız sızma testi raporu değildir. MailCripty için bir ISO 27001 sertifikası, bir SOC 2 raporu veya saatlik bir BAS/CTEM programı iddiasında bulunmaz."
         },
         {
+          "type": "p",
+          "text": "Güvenlik ve gizlilikle ilgili açık nedenlerden dolayı saatlik testler ve anlık sonuçlar kamuya açık olarak sunulmaz. İhlaller veya yeni gelişmiş araçlarla yapılan girişimler durumunda kamu siber güvenlik kurumlarını bilgilendiririz."
+        },
+        {
           "type": "ul",
           "items": [
             "ISO/IEC 27001:2022 — https://www.iso.org/standard/27001",
@@ -187,7 +191,7 @@
     },
     {
       "q": "Bu makale MailCripty'nin bir sertifikasını veya bağımsız bir sızma testini mi belgeliyor?",
-      "a": "Hayır. Genel bir metodolojik karşılaştırmadır; MailCripty üzerinde aktif BAS veya CTEM hizmetleri iddiası ya da bir denetim raporu değildir."
+      "a": "Hayır. Genel bir metodolojik karşılaştırmadır; MailCripty üzerinde aktif BAS veya CTEM hizmetleri iddiası ya da bir denetim raporu değildir. Güvenlik ve gizlilikle ilgili açık nedenlerden dolayı saatlik testler ve anlık sonuçlar kamuya açık olarak sunulmaz. İhlaller veya yeni gelişmiş araçlarla yapılan girişimler durumunda kamu siber güvenlik kurumlarını bilgilendiririz."
     }
   ],
   "checklist": {

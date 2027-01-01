@@ -166,6 +166,10 @@
           "text": "Deze vergelijking is een algemene leidraad, geen auditrapport of onafhankelijk pentestrapport over MailCripty. Het claimt geen ISO 27001-certificering, een SOC 2-rapport of een BAS/CTEM-programma per uur voor MailCripty."
         },
         {
+          "type": "p",
+          "text": "Om voor de hand liggende redenen van veiligheid en vertrouwelijkheid worden tests op uurbasis en onmiddellijke resultaten niet openbaar beschikbaar gesteld. Bij inbreuken of pogingen met nieuwe geavanceerde hulpmiddelen informeren wij de publieke instanties voor cyberbeveiliging."
+        },
+        {
           "type": "ul",
           "items": [
             "ISO/IEC 27001:2022 — https://www.iso.org/standard/27001",
@@ -187,7 +191,7 @@
     },
     {
       "q": "Documenteert dit artikel een certificering of een onafhankelijke pentest van MailCripty?",
-      "a": "Nee. Het is een algemene methodologische vergelijking, geen auditrapport of een claim van actieve BAS- of CTEM-diensten op MailCripty."
+      "a": "Nee. Het is een algemene methodologische vergelijking, geen auditrapport of een claim van actieve BAS- of CTEM-diensten op MailCripty. Om voor de hand liggende redenen van veiligheid en vertrouwelijkheid worden tests op uurbasis en onmiddellijke resultaten niet openbaar beschikbaar gesteld. Bij inbreuken of pogingen met nieuwe geavanceerde hulpmiddelen informeren wij de publieke instanties voor cyberbeveiliging."
     }
   ],
   "checklist": {

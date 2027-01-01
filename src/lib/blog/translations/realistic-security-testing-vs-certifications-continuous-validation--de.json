@@ -166,6 +166,10 @@
           "text": "Dieser Vergleich ist ein allgemeiner Leitfaden, kein Auditbericht oder unabhängiger Pentest-Bericht über MailCripty. Er erhebt keinen Anspruch auf eine ISO 27001-Zertifizierung, einen SOC 2-Bericht oder ein stündliches BAS/CTEM-Programm für MailCripty."
         },
         {
+          "type": "p",
+          "text": "Aus offensichtlichen Sicherheits- und Vertraulichkeitsgründen werden stündliche Tests und unmittelbare Ergebnisse nicht öffentlich zugänglich gemacht. Bei Sicherheitsverletzungen oder Versuchen mit neuen fortschrittlichen Werkzeugen informieren wir die öffentlichen Cybersicherheitsbehörden."
+        },
+        {
           "type": "ul",
           "items": [
             "ISO/IEC 27001:2022 — https://www.iso.org/standard/27001",
@@ -187,7 +191,7 @@
     },
     {
       "q": "Dokumentiert dieser Artikel eine Zertifizierung oder einen unabhängigen Pentest von MailCripty?",
-      "a": "Nein. Es handelt sich um einen allgemeinen methodischen Vergleich, nicht um einen Auditbericht oder die Behauptung aktiver BAS- oder CTEM-Dienste bei MailCripty."
+      "a": "Nein. Es handelt sich um einen allgemeinen methodischen Vergleich, nicht um einen Auditbericht oder die Behauptung aktiver BAS- oder CTEM-Dienste bei MailCripty. Aus offensichtlichen Sicherheits- und Vertraulichkeitsgründen werden stündliche Tests und unmittelbare Ergebnisse nicht öffentlich zugänglich gemacht. Bei Sicherheitsverletzungen oder Versuchen mit neuen fortschrittlichen Werkzeugen informieren wir die öffentlichen Cybersicherheitsbehörden."
     }
   ],
   "checklist": {

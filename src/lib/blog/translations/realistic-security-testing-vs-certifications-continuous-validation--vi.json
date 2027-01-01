@@ -166,6 +166,10 @@
           "text": "Sự so sánh này là một hướng dẫn chung, không phải là báo cáo kiểm toán hay báo cáo kiểm thử thâm nhập độc lập về MailCripty. Bài viết không tuyên bố chứng chỉ ISO 27001, báo cáo SOC 2, hay chương trình BAS/CTEM hàng giờ dành cho MailCripty."
         },
         {
+          "type": "p",
+          "text": "Vì những lý do rõ ràng về an ninh và bảo mật, các bài kiểm tra hằng giờ và kết quả tức thời không được công khai. Trong trường hợp xảy ra vi phạm hoặc nỗ lực sử dụng các công cụ tiên tiến mới, chúng tôi thông báo cho các cơ quan an ninh mạng nhà nước."
+        },
+        {
           "type": "ul",
           "items": [
             "ISO/IEC 27001:2022 — https://www.iso.org/standard/27001",
@@ -187,7 +191,7 @@
     },
     {
       "q": "Bài viết này có dẫn chứng chứng chỉ hoặc thử nghiệm thâm nhập độc lập của MailCripty không?",
-      "a": "Không. Đây là sự so sánh phương pháp luận chung, không phải là báo cáo kiểm toán hay tuyên bố về các dịch vụ BAS hoặc CTEM đang hoạt động trên MailCripty."
+      "a": "Không. Đây là sự so sánh phương pháp luận chung, không phải là báo cáo kiểm toán hay tuyên bố về các dịch vụ BAS hoặc CTEM đang hoạt động trên MailCripty. Vì những lý do rõ ràng về an ninh và bảo mật, các bài kiểm tra hằng giờ và kết quả tức thời không được công khai. Trong trường hợp xảy ra vi phạm hoặc nỗ lực sử dụng các công cụ tiên tiến mới, chúng tôi thông báo cho các cơ quan an ninh mạng nhà nước."
     }
   ],
   "checklist": {
