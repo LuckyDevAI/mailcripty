@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Tiga pilar keamanan MailCripty: enkripsi hibrida, kode terbuka, dan tanda tangan ganda",
   "description": "Mengapa enkripsi RSA-OAEP + ML-KEM-768, modul kriptografi terbuka yang selaras dengan aplikasi, serta tanda tangan ganda untuk pembaruan desktop melindungi berbagai bagian dari platform yang sama.",
-  "date": "2027-01-31",
-  "dateLabel": "31 Januari 2027",
+  "date": "2027-01-10T00:10:00Z",
+  "dateLabel": "10 Januari 2027",
   "readMinutes": 7,
   "takeaways": [
     "Enkripsi hibrida menggabungkan RSA-OAEP dan ML-KEM-768 untuk melindungi kunci konten saat penerima memiliki kunci hibrida.",

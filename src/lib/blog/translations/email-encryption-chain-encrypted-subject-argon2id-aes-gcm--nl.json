@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "MailCripty's versleutelingsketen: waarom en hoe we ook het e-mailonderwerp versleutelen",
   "description": "Van Master Password tot privésleutel, van AES-256-GCM tot RSA-OAEP: hoe MailCripty onderwerp en inhoud beschermt, en waar end-to-end-versleuteling eindigt.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "16 januari 2027",
   "readMinutes": 8,
   "takeaways": [

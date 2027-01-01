@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "Protección de correo electrónico poscuántica: cómo MailCripty combina RSA y ML-KEM-768",
   "description": "Qué significa la criptografía poscuántica para el correo electrónico, por qué son importantes los ataques de recopilar ahora y descifrar después, y cómo el diseño híbrido de RSA-OAEP y ML-KEM-768 de MailCripty protege nuevos mensajes, archivos adjuntos y chats.",
-  "date": "2027-01-24",
+  "date": "2027-01-24T00:10:00Z",
   "dateLabel": "24 de enero de 2027",
   "readMinutes": 8,
   "takeaways": [

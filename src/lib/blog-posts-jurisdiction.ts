@@ -10,7 +10,7 @@ export const JURISDICTION_POST_IT: BlogPost = {
   author: "Luke Algers",
   title: "Privacy e crittografia: Germania e Svizzera a confronto per la protezione delle email",
   description: "GDPR tedesco o legge federale svizzera? Rogatorie, metadati, obblighi legali e perché la cifratura zero-knowledge protegge oltre i confini geografici del server.",
-  date: "2027-01-07",
+  date: "2027-01-07T00:10:00Z",
   dateLabel: "7 gennaio 2027",
   readMinutes: 7,
   takeaways: [
@@ -136,7 +136,7 @@ export const JURISDICTION_POST_EN: BlogPost = {
   author: "Luke Algers",
   title: "Privacy and encryption: Germany and Switzerland compared for email protection",
   description: "German GDPR or Swiss federal data protection law? Legal assistance, metadata, encryption duties and why zero-knowledge encryption protects beyond server geography.",
-  date: "2027-01-07",
+  date: "2027-01-07T00:10:00Z",
   dateLabel: "January 7, 2027",
   readMinutes: 7,
   takeaways: [

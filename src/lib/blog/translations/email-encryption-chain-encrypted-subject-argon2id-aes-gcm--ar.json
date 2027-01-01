@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "سلسلة التشفير في MailCripty: لماذا وكيف نشفر موضوع البريد الإلكتروني أيضاً",
   "description": "من Master Password إلى المفتاح الخاص، ومن AES-256-GCM إلى RSA-OAEP: كيف تحمي MailCripty الموضوع والمحتوى، وأين ينتهي التشفير التام بين الطرفين.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "16 يناير 2027",
   "readMinutes": 8,
   "takeaways": [

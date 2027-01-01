@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "MailCriptyの暗号化チェーン：メールの件名も暗号化する理由とその仕組み",
   "description": "Master Passwordから秘密鍵へ、AES-256-GCMからRSA-OAEPへ：MailCriptyが件名と本文を保護する方法、そしてエンドツーエンド暗号化の境界線。",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "2027年1月16日",
   "readMinutes": 8,
   "takeaways": [

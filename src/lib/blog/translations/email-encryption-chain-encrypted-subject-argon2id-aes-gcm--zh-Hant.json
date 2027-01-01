@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "MailCripty 的加密鏈：我們為什麼以及如何連電子郵件主旨也一併加密",
   "description": "從 Master Password 到私鑰，從 AES-256-GCM 到 RSA-OAEP：MailCripty 如何保護主旨與內容，以及端對端加密在何處止步。",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "2027 年 1 月 16 日",
   "readMinutes": 8,
   "takeaways": [

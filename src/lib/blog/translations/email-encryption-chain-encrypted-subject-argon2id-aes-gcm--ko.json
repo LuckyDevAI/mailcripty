@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "MailCripty의 암호화 체인: 이메일 제목까지 암호화하는 이유와 방법",
   "description": "Master Password에서 개인 키까지, AES-256-GCM에서 RSA-OAEP까지: MailCripty가 제목과 콘텐츠를 보호하는 방식과 종단간 암호화의 한계.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "2027년 1월 16일",
   "readMinutes": 8,
   "takeaways": [

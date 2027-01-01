@@ -10,7 +10,7 @@ export const ENCRYPTION_CHAIN_POST_IT: BlogPost = {
   author: "Luke Algers",
   title: "La catena crittografica di MailCripty: perché e come cifriamo anche l'oggetto dell'email",
   description: "Dalla Master Password alla chiave privata, da AES-256-GCM a RSA-OAEP: come MailCripty protegge oggetto e contenuto, e dove finisce la cifratura end-to-end.",
-  date: "2027-01-16",
+  date: "2027-01-16T00:10:00Z",
   dateLabel: "16 gennaio 2027",
   readMinutes: 8,
   takeaways: [
@@ -151,7 +151,7 @@ export const ENCRYPTION_CHAIN_POST_EN: BlogPost = {
   author: "Luke Algers",
   title: "MailCripty's encryption chain: why and how we encrypt the Email subject too",
   description: "From Master Password to private key, from AES-256-GCM to RSA-OAEP: how MailCripty protects subject and content, and where end-to-end encryption ends.",
-  date: "2027-01-16",
+  date: "2027-01-16T00:10:00Z",
   dateLabel: "January 16, 2027",
   readMinutes: 8,
   takeaways: [

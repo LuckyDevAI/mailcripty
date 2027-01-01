@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "La chaîne de chiffrement de MailCripty : pourquoi et comment nous chiffrons aussi l'objet de l'e-mail",
   "description": "Du Master Password à la clé privée, d'AES-256-GCM à RSA-OAEP : comment MailCripty protège l'objet et le contenu, et où s'arrête le chiffrement de bout en bout.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "16 janvier 2027",
   "readMinutes": 8,
   "takeaways": [

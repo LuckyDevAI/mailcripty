@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "MailCripty'nin şifreleme zinciri: E-posta konusunu da neden ve nasıl şifreliyoruz",
   "description": "Master Password'den özel anahtara, AES-256-GCM'den RSA-OAEP'ye: MailCripty konuyu ve içeriği nasıl korur ve uçtan uca şifreleme nerede sona erer.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "16 Ocak 2027",
   "readMinutes": 8,
   "takeaways": [

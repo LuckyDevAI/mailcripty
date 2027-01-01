@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "Chuỗi mã hóa của MailCripty: tại sao và cách chúng tôi mã hóa cả tiêu đề Email",
   "description": "Từ Master Password đến khóa riêng tư, từ AES-256-GCM đến RSA-OAEP: cách MailCripty bảo vệ tiêu đề và nội dung, và ranh giới kết thúc của mã hóa đầu cuối.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "Ngày 16 tháng 1 năm 2027",
   "readMinutes": 8,
   "takeaways": [

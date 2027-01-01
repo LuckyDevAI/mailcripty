@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "Ланцюжок шифрування MailCripty: чому і як ми шифруємо також тему листа",
   "description": "Від Master Password до приватного ключа, від AES-256-GCM до RSA-OAEP: як MailCripty захищає тему та вміст, і де закінчується наскрізне шифрування.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "16 січня 2027 року",
   "readMinutes": 8,
   "takeaways": [

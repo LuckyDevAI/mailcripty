@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Les trois piliers de la sécurité de MailCripty : chiffrement hybride, code ouvert et double signature",
   "description": "Pourquoi le chiffrement RSA-OAEP + ML-KEM-768, un module cryptographique ouvert aligné avec l'application et la double signature pour les mises à jour de bureau protègent différentes parties d'une même plateforme.",
-  "date": "2027-01-31",
-  "dateLabel": "31 janvier 2027",
+  "date": "2027-01-10T00:10:00Z",
+  "dateLabel": "10 janvier 2027",
   "readMinutes": 7,
   "takeaways": [
     "Le chiffrement hybride associe RSA-OAEP et ML-KEM-768 pour protéger les clés de contenu lorsque le destinataire dispose d'une clé hybride.",

@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "Łańcuch szyfrowania MailCripty: dlaczego i jak szyfrujemy również temat wiadomości Email",
   "description": "Od Master Password po klucz prywatny, od AES-256-GCM po RSA-OAEP: jak MailCripty chroni temat oraz treść i gdzie kończy się szyfrowanie end-to-end.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "16 stycznia 2027",
   "readMinutes": 8,
   "takeaways": [

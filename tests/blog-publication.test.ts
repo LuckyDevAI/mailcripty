@@ -68,7 +68,7 @@ describe("Pubblicazione programmata degli articoli del blog", () => {
   });
 
   it("pubblica automaticamente entrambe le lingue il 7 gennaio 2027", () => {
-    const publicationDay = new Date("2027-01-07T00:00:00.000Z");
+    const publicationDay = new Date("2027-01-07T00:10:00.000Z");
     expect(findPostMeta(SLUG_EN)?.title).toBe(
       "Privacy and encryption: Germany and Switzerland compared for email protection",
     );
@@ -84,7 +84,7 @@ describe("Pubblicazione programmata degli articoli del blog", () => {
   });
 
   it("pubblica automaticamente la catena di cifratura il 16 gennaio 2027", () => {
-    const publicationDay = new Date("2027-01-16T00:00:00.000Z");
+    const publicationDay = new Date("2027-01-16T00:10:00.000Z");
     expect(findPostMeta(CHAIN_IT)?.alternate).toBe(CHAIN_EN);
     expect(getPublishedPosts(publicationDay).filter((post) => post.slug === CHAIN_IT || post.slug === CHAIN_EN)).toHaveLength(2);
   });
@@ -95,16 +95,16 @@ describe("Pubblicazione programmata degli articoli del blog", () => {
   });
 });
 
-describe("Data provvisoria dei tre pilastri di sicurezza", () => {
-  it("tiene entrambe le lingue fuori dal blog prima del 31 gennaio", () => {
-    const before = new Date("2027-01-30T23:59:59Z");
+describe("Pubblicazione dei tre pilastri di sicurezza", () => {
+  it("tiene entrambe le lingue fuori dal blog prima del 10 gennaio", () => {
+    const before = new Date("2027-01-10T00:09:59Z");
     expect(isBlogPostPublished(findPostMeta(PILLARS_IT)!, before)).toBe(false);
     expect(isBlogPostPublished(findPostMeta(PILLARS_EN)!, before)).toBe(false);
     expect(getPublishedPosts(before).filter((p) => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(0);
   });
 
-  it("rende disponibili le due versioni il 31 gennaio", () => {
-    const day = new Date("2027-01-31T00:00:00Z");
+  it("rende disponibili le due versioni il 10 gennaio", () => {
+    const day = new Date("2027-01-10T00:10:00Z");
     expect(findPostMeta(PILLARS_IT)?.alternate).toBe(PILLARS_EN);
     expect(findPostMeta(PILLARS_EN)?.alternate).toBe(PILLARS_IT);
     expect(getPublishedPosts(day).filter((p) => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(2);
@@ -114,11 +114,11 @@ describe("Data provvisoria dei tre pilastri di sicurezza", () => {
 describe("Articolo sulla protezione post-quantum", () => {
   it("rende disponibili tutte le 20 lingue solo dalla data programmata", () => {
     expect(getArticleVersions(POST_QUANTUM_EN, new Date("2027-01-23T23:59:59Z"))).toHaveLength(0);
-    const versions = getArticleVersions(POST_QUANTUM_EN, new Date("2027-01-24T00:00:00Z"));
+    const versions = getArticleVersions(POST_QUANTUM_EN, new Date("2027-01-24T00:10:00Z"));
     expect(versions.map((post) => post.lang)).toEqual(BLOG_LANG_CODES);
     for (const post of versions) {
       expect(post.author).toBe("Luke Algers");
-      expect(post.date).toBe("2027-01-24");
+      expect(post.date).toBe("2027-01-24T00:10:00Z");
     }
   });
 
@@ -127,7 +127,7 @@ describe("Articolo sulla protezione post-quantum", () => {
     expect(isBlogPostPublished(findPostMeta(POST_QUANTUM_EN)!, before)).toBe(false);
     expect(isBlogPostPublished(findPostMeta(POST_QUANTUM_IT)!, before)).toBe(false);
 
-    const day = new Date("2027-01-24T00:00:00Z");
+    const day = new Date("2027-01-24T00:10:00Z");
     const versions = getArticleVersions(POST_QUANTUM_EN, day);
     expect(versions[0]?.lang).toBe("en");
     expect(versions[0]?.slug).toBe(POST_QUANTUM_EN);
@@ -146,7 +146,7 @@ describe("Autore e ordine delle lingue", () => {
   });
 
   it("mette l'inglese prima dell'italiano dentro ogni articolo", () => {
-    const day = new Date("2027-01-31T00:00:00Z");
+    const day = new Date("2027-01-31T00:10:00Z");
     const posts = getPublishedPosts(day);
     const groups = new Map<string, string[]>();
     for (const post of posts) {
@@ -184,7 +184,7 @@ describe("Le 20 lingue principali del blog", () => {
   });
 
   it("raggruppa le lingue di uno stesso articolo sull'inglese", () => {
-    const day = new Date("2027-01-31T00:00:00Z");
+    const day = new Date("2027-01-31T00:10:00Z");
     const versions = getArticleVersions(PILLARS_EN, day);
     expect(versions[0]?.lang).toBe("en");
     expect(versions[0]?.slug).toBe(PILLARS_EN);

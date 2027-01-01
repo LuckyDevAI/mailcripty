@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "Post-Quanten-E-Mail-Schutz: Wie MailCripty RSA und ML-KEM-768 kombiniert",
   "description": "Was Post-Quanten-Kryptographie für E-Mails bedeutet, warum „Harvest Now, Decrypt Later“-Angriffe relevant sind und wie das hybride Design von MailCripty aus RSA-OAEP und ML-KEM-768 neue Nachrichten, Anhänge und Chats schützt.",
-  "date": "2027-01-24",
+  "date": "2027-01-24T00:10:00Z",
   "dateLabel": "24. Januar 2027",
   "readMinutes": 8,
   "takeaways": [

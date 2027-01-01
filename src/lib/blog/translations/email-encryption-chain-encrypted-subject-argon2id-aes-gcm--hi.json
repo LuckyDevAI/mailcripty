@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "MailCripty की एन्क्रिप्शन चेन: हम ईमेल विषय को भी क्यों और कैसे एन्क्रिप्ट करते हैं",
   "description": "Master Password से प्राइवेट की तक, AES-256-GCM से RSA-OAEP तक: MailCripty विषय और सामग्री की सुरक्षा कैसे करता है, और एंड-टू-एंड एन्क्रिप्शन कहाँ समाप्त होता है।",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "16 जनवरी, 2027",
   "readMinutes": 8,
   "takeaways": [

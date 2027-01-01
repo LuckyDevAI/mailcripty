@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "Цепочка шифрования MailCripty: почему и как мы шифруем тему писем",
   "description": "От Master Password до приватного ключа, от AES-256-GCM до RSA-OAEP: как MailCripty защищает тему и содержимое, и где заканчивается сквозное шифрование.",
-  "date": "2027-01-16",
+  "date": "2027-01-16T00:10:00Z",
   "dateLabel": "16 января 2027 г.",
   "readMinutes": 8,
   "takeaways": [

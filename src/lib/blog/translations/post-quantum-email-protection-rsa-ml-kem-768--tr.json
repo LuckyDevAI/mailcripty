@@ -5,7 +5,7 @@
   "author": "Luke Algers",
   "title": "Post-quantum e-posta koruması: MailCripty RSA ve ML-KEM-768'i nasıl birleştirir",
   "description": "E-posta için kuantum sonrası kriptografinin ne anlama geldiği, şimdi topla sonra çöz saldırılarının neden önemli olduğu ve MailCripty'nin hibrit RSA-OAEP ve ML-KEM-768 tasarımının yeni iletileri, ekleri ve sohbetleri nasıl koruduğu.",
-  "date": "2027-01-24",
+  "date": "2027-01-24T00:10:00Z",
   "dateLabel": "24 Ocak 2027",
   "readMinutes": 8,
   "takeaways": [
