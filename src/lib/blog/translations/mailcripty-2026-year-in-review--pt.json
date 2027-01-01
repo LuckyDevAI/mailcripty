@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--pt",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026: um ano, decifrado",
+  "description": "Sete momentos ilustrados do primeiro ano do MailCripty: email encriptado, código criptográfico aberto, Argon2id, proteção híbrida e nove guias em vinte idiomas.",
+  "dateLabel": "1 de janeiro de 2027",
+  "takeaways": [
+    "A história do projeto MailCripty começou a 30 de agosto de 2026.",
+    "O Argon2id utiliza 64 MiB de memória e três passagens para proteger a chave derivada da Master Password.",
+    "A proteção híbrida combina RSA-OAEP e ML-KEM-768 para novos conteúdos encriptados compatíveis.",
+    "Até ao final de 2026, o blogue disponibilizava nove guias publicados em vinte idiomas."
+  ],
+  "faq": [
+    {
+      "q": "Estas são as Stories originais de 2026?",
+      "a": "Sim. As sete ilustrações originais em italiano estão incluídas na sua ordem original. O texto circundante do artigo está traduzido; as palavras integradas nas imagens permanecem em italiano."
+    },
+    {
+      "q": "A retrospectiva afirma que todos os emails são encriptados de ponta a ponta?",
+      "a": "Não. Distingue o conteúdo encriptado compatível do email SMTP externo comum, que não é automaticamente encriptado de ponta a ponta."
+    }
+  ],
+  "checklist": {
+    "title": "Explorar e verificar",
+    "items": [
+      "Leia a implementação criptográfica na página Código.",
+      "Consulte os nove guias publicados até ao final de 2026.",
+      "Verifique a assinatura, as datas e o estado atual do Warrant Canary público."
+    ]
+  },
+  "lang": "pt",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "O ano do MailCripty, decifrado",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "O ano do MailCripty, decifrado",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026 foi o primeiro ano do MailCripty. Esta retrospetiva ilustrada reúne os momentos que moldaram o projeto: proteger o email no dispositivo do utilizador, tornar as escolhas criptográficas inspecionáveis e explicá-las numa linguagem acessível. Estas são as sete Stories originais, preservadas com as suas ilustrações em italiano."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "30 de agosto: o início do MailCripty",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "30 de agosto: o início do MailCripty",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "A história do projeto começa a 30 de agosto de 2026. Desde o início, o objetivo foi colocar a encriptação de ponta a ponta no centro do email interno, em vez de a tratar como um extra opcional. O email SMTP externo comum não é automaticamente encriptado de ponta a ponta: a proteção de transporte e a encriptação na receção são garantias diferentes."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "Código criptográfico aberto e inspecionável",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "Código criptográfico aberto e inspecionável",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "A segurança deve ser explicável e aberta à inspeção. A implementação criptográfica do MailCripty está disponível para análise, incluindo as escolhas subjacentes à geração de chaves, à encriptação e à derivação de chaves. O código público é um convite à revisão, não uma certificação ou prova da inexistência de vulnerabilidades."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, três passagens",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, três passagens",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "A Master Password protege a chave privada encriptada através do Argon2id, configurado com 64 MiB de memória e três passagens. Isto aumenta deliberadamente o custo de adivinhar uma palavra-passe. Uma palavra-passe forte e um dispositivo seguro continuam a ser essenciais; estes parâmetros não tornam invulneráveis as palavras-passe fracas. Nenhuma data de introdução é aqui reivindicada."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "Duas camadas: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "Duas camadas: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "O MailCripty combina RSA-OAEP e ML-KEM-768 na sua proteção híbrida. O AES-256-GCM continua a encriptar o conteúdo, enquanto a camada híbrida protege a chave necessária para o ler. Isto aplica-se a novos conteúdos encriptados com chaves de destinatário compatíveis, não retroativamente a todas as mensagens mais antigas ou ao email SMTP externo comum. Nenhuma data de introdução é aqui reivindicada."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "Nove guias, vinte idiomas",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "Nove guias, vinte idiomas",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "No fecho de 2026, tinham sido publicados nove guias em vinte idiomas. Explicam a privacidade no email, a arquitetura de segurança e as escolhas por detrás do MailCripty. O inglês é o idioma de origem, com dezanove traduções, incluindo o italiano. Esta retrospetiva é um novo artigo publicado a 1 de janeiro de 2027 e não é contabilizada entre os nove guias de 2026."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "Obrigado por fazer parte deste ano",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "Obrigado por fazer parte deste ano",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Obrigado a todos os que experimentaram o MailCripty, fizeram perguntas e ajudaram a melhorar o projeto. O próximo capítulo incluirá uma atualização dedicada às aplicações nativas, sem prometer uma data de lançamento nas lojas nem limitar a discussão aos dispositivos móveis. As linhas decorativas com aspeto encriptado nas ilustrações são elementos gráficos artísticos, não mensagens reais de utilizadores."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "Após o final do ano: o Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A 1 de janeiro de 2027, o proprietário renovou e assinou a versão 2 do Warrant Canary com Ed25519, válida até 31 de janeiro de 2027. Esta é uma atualização separada de janeiro, não um marco de 2026. A declaração tem um prazo de validade limitado e deve ser consultada na página pública do Warrant Canary; não constitui uma garantia de segurança absoluta."
+        }
+      ]
+    }
+  ]
+}

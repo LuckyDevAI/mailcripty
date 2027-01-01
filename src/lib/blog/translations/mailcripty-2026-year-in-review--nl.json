@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--nl",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026: een jaar ontcijferd",
+  "description": "Zeven geïllustreerde momenten uit het eerste jaar van MailCripty: versleutelde e-mail, open cryptografische code, Argon2id, hybride bescherming en negen gidsen in twintig talen.",
+  "dateLabel": "1 januari 2027",
+  "takeaways": [
+    "De geschiedenis van het MailCripty-project begon op 30 augustus 2026.",
+    "Argon2id gebruikt 64 MiB aan geheugen en drie passes om de van het Master Password afgeleide sleutel te beschermen.",
+    "Hybride bescherming combineert RSA-OAEP en ML-KEM-768 voor nieuwe compatibele versleutelde inhoud.",
+    "Tegen het einde van 2026 bood de blog negen gepubliceerde gidsen in twintig talen."
+  ],
+  "faq": [
+    {
+      "q": "Zijn dit de originele Stories uit 2026?",
+      "a": "Ja. De zeven originele Italiaanse illustraties zijn opgenomen in hun oorspronkelijke volgorde. De omringende artikeltekst is vertaald; de woorden in de afbeeldingen blijven in het Italiaans."
+    },
+    {
+      "q": "Beweert het overzicht dat alle e-mail end-to-end versleuteld is?",
+      "a": "Nee. Het maakt onderscheid tussen compatibele versleutelde inhoud en gewone externe SMTP-e-mail, die niet automatisch end-to-end versleuteld is."
+    }
+  ],
+  "checklist": {
+    "title": "Ontdek en verifieer",
+    "items": [
+      "Lees de cryptografische implementatie op de pagina Code.",
+      "Bekijk de negen gidsen die tegen het einde van 2026 zijn gepubliceerd.",
+      "Controleer de handtekening, data en huidige status van de openbare Warrant Canary."
+    ]
+  },
+  "lang": "nl",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "Het jaar van MailCripty, ontcijferd",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "Het jaar van MailCripty, ontcijferd",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026 was het eerste jaar van MailCripty. Dit geïllustreerde overzicht brengt de momenten samen die het project hebben gevormd: e-mail beveiligen op het apparaat van de gebruiker, cryptografische keuzes inspecteerbaar maken en deze in begrijpelijke taal uitleggen. Dit zijn de zeven originele Stories, bewaard in hun Italiaanse artwork."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "30 augustus: het begin van MailCripty",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "30 augustus: het begin van MailCripty",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "De projectgeschiedenis begint op 30 augustus 2026. Vanaf het begin was het doel om end-to-end versleuteling centraal te stellen bij interne e-mail in plaats van het als een optionele toevoeging te behandelen. Gewone externe SMTP-e-mail is niet automatisch end-to-end versleuteld: transportbeveiliging en versleuteling bij ontvangst zijn verschillende garanties."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "Open, inspecteerbare cryptografische code",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "Open, inspecteerbare cryptografische code",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Beveiliging moet uitlegbaar zijn en openstaan voor inspectie. De cryptografische implementatie van MailCripty is beschikbaar voor onderzoek, inclusief de keuzes achter sleutelgeneratie, versleuteling en sleutelafleiding. Openbare code is een uitnodiging tot beoordeling, geen certificering of bewijs dat er geen kwetsbaarheden bestaan."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, drie passes",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, drie passes",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Het Master Password beschermt de versleutelde privésleutel via Argon2id, geconfigureerd met 64 MiB aan geheugen en drie passes. Dit verhoogt bewust de kosten voor het raden van een wachtwoord. Een sterk wachtwoord en een veilig apparaat blijven essentieel; deze parameters maken zwakke wachtwoorden niet onkwetsbaar. Er wordt hier geen introductiedatum geclaimd."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "Twee lagen: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "Twee lagen: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty combineert RSA-OAEP en ML-KEM-768 in zijn hybride bescherming. AES-256-GCM blijft de inhoud versleutelen, terwijl de hybride laag de sleutel beschermt die nodig is om deze te lezen. Dit geldt voor nieuwe versleutelde inhoud met compatibele sleutels van de ontvanger, niet met terugwerkende kracht voor elk ouder bericht of voor gewone externe SMTP-e-mail. Er wordt hier geen introductiedatum geclaimd."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "Negen gidsen, twintig talen",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "Negen gidsen, twintig talen",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Aan het einde van 2026 waren er negen gidsen gepubliceerd in twintig talen. Ze leggen e-mailprivacy, beveiligingsarchitectuur en de keuzes achter MailCripty uit. Engels is de brontaal, met negentien vertalingen, waaronder het Italiaans. Dit overzicht is een nieuw artikel gepubliceerd op 1 januari 2027 en wordt niet meegeteld bij de negen gidsen van 2026."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "Bedankt dat u deel uitmaakte van dit jaar",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "Bedankt dat u deel uitmaakte van dit jaar",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Dank aan iedereen die MailCripty heeft geprobeerd, vragen heeft gesteld en heeft geholpen het project te verbeteren. Het volgende hoofdstuk zal een update bevatten die gewijd is aan native apps, zonder een releasedatum in de store te beloven of de discussie te beperken tot mobiel. De decoratieve, versleuteld lijkende regels in de illustraties zijn visueel artwork, geen daadwerkelijke gebruikersberichten."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "Na de jaarwisseling: de Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Op 1 januari 2027 heeft de eigenaar versie 2 van de Warrant Canary vernieuwd en ondertekend met Ed25519, geldig tot 31 januari 2027. Dit is een afzonderlijke update van januari, geen mijlpaal van 2026. De verklaring is tijdgebonden en moet worden gecontroleerd op de openbare Warrant Canary-pagina; het is geen garantie voor absolute veiligheid."
+        }
+      ]
+    }
+  ]
+}

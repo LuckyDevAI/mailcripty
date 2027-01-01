@@ -18,6 +18,9 @@
 
 # Roadmap
 
+- [x] Aggiungere la storia illustrata del 2026 con le sette immagini originali, autore Luke Algers e nota separata sul Canary del 1° gennaio; firma pubblica verificata.
+- [x] Completare le 20 lingue della storia: 78 test superati, tutte le versioni aperte nel browser, sette immagini integre e centrate, cambio lingua e visualizzazione a 390/1280 px verificati; build OK. Il sito online attende pubblicazione.
+
 - [x] Uniformare Apple e Google: stessa larghezza, altezza di 44 px, sfondo bianco, testo scuro e forma, con loghi ufficiali e diciture tradotte; verificati homepage e /login nel browser a 415/1280 px. Build OK; accesso completo ai provider non esercitato.
 
 - [x] Pubblicato il 23 dicembre l’articolo IT/EN sul gateway di prova e gli allegati cifrati a Norimberga, distinguendo MX principali ancora Cloudflare e invio gestito. Build OK; catalogo, cambio lingua, link, FAQ, metadati e sitemap verificati in anteprima e sul sito pubblicato; entrambe le pagine aperte con HTTP 200 nel browser su mailcripty.com.

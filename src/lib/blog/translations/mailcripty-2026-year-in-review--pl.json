@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--pl",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026: rok, odszyfrowany",
+  "description": "Siedem zilustrowanych momentów z pierwszego roku MailCripty: szyfrowana poczta e-mail, otwarty kod kryptograficzny, Argon2id, ochrona hybrydowa i dziewięć przewodników w dwudziestu językach.",
+  "dateLabel": "1 stycznia 2027",
+  "takeaways": [
+    "Historia projektu MailCripty rozpoczęła się 30 sierpnia 2026 roku.",
+    "Argon2id wykorzystuje 64 MiB pamięci oraz trzy przebiegi, aby chronić klucz wyprowadzony z Master Password.",
+    "Ochrona hybrydowa łączy RSA-OAEP i ML-KEM-768 dla nowych, kompatybilnych zaszyfrowanych treści.",
+    "Do końca 2026 roku na blogu opublikowano dziewięć przewodników w dwudziestu językach."
+  ],
+  "faq": [
+    {
+      "q": "Czy to są oryginalne Stories z 2026 roku?",
+      "a": "Tak. Siedem oryginalnych włoskich ilustracji zostało zamieszczonych w ich pierwotnej kolejności. Towarzyszący tekst artykułu został przetłumaczony; słowa wkomponowane w obrazy pozostają w języku włoskim."
+    },
+    {
+      "q": "Czy ta retrospektywa twierdzi, że każda wiadomość e-mail jest szyfrowana end-to-end?",
+      "a": "Nie. Rozróżnia ona kompatybilne zaszyfrowane treści od zwykłych zewnętrznych wiadomości e-mail SMTP, które nie są automatycznie szyfrowane end-to-end."
+    }
+  ],
+  "checklist": {
+    "title": "Odkrywaj i weryfikuj",
+    "items": [
+      "Zapoznaj się z implementacją kryptograficzną na stronie Kod.",
+      "Przejrzyj dziewięć przewodników opublikowanych do końca 2026 roku.",
+      "Sprawdź podpis, daty oraz aktualny status publicznego Warrant Canary."
+    ]
+  },
+  "lang": "pl",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "Rok MailCripty, odszyfrowany",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "Rok MailCripty, odszyfrowany",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Rok 2026 był pierwszym rokiem MailCripty. Ta ilustrowana retrospektywa gromadzi momenty, które ukształtowały projekt: ochronę poczty e-mail na urządzeniu użytkownika, udostępnienie wyborów kryptograficznych do wglądu oraz wyjaśnianie ich przystępnym językiem. Oto siedem oryginalnych Stories, zachowanych w ich włoskiej szacie graficznej."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "30 sierpnia: początek MailCripty",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "30 sierpnia: początek MailCripty",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Historia projektu rozpoczyna się 30 sierpnia 2026 roku. Od samego początku celem było umieszczenie szyfrowania end-to-end w centrum poczty wewnętrznej, zamiast traktowania go jako opcjonalnego dodatku. Zwykła zewnętrzna poczta e-mail SMTP nie jest automatycznie szyfrowana end-to-end: ochrona transportu i szyfrowanie przy odbiorze to odmienne gwarancje."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "Otwarty, możliwy do weryfikacji kod kryptograficzny",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "Otwarty, możliwy do weryfikacji kod kryptograficzny",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Bezpieczeństwo powinno być wytłumaczalne i otwarte na weryfikację. Implementacja kryptograficzna MailCripty jest dostępna do analizy, w tym decyzje dotyczące generowania kluczy, szyfrowania i wyprowadzania kluczy. Publiczny kod jest zaproszeniem do audytu, a nie certyfikatem ani dowodem braku jakichkolwiek podatności."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, trzy przebiegi",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, trzy przebiegi",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Master Password chroni zaszyfrowany klucz prywatny za pośrednictwem Argon2id, skonfigurowanego z 64 MiB pamięci i trzema przebiegami. Celowo podnosi to koszt próby odgadnięcia hasła. Silne hasło i bezpieczne urządzenie pozostają kluczowe; te parametry nie czynią słabych haseł niemożliwymi do złamania. Nie podano tutaj żadnej daty wprowadzenia."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "Dwie warstwy: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "Dwie warstwy: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty łączy RSA-OAEP i ML-KEM-768 w swojej ochronie hybrydowej. AES-256-GCM nadal szyfruje treść, podczas gdy warstwa hybrydowa chroni klucz niezbędny do jej odczytania. Dotyczy to nowych zaszyfrowanych treści ze zgodnymi kluczami odbiorców, a nie wstecznie każdej starszej wiadomości czy zwykłej zewnętrznej poczty SMTP. Nie podano tutaj żadnej daty wprowadzenia."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "Dziewięć przewodników, dwadzieścia języków",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "Dziewięć przewodników, dwadzieścia języków",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Pod koniec 2026 roku opublikowano dziewięć przewodników w dwudziestu językach. Wyjaśniają one prywatność poczty e-mail, architekturę bezpieczeństwa oraz decyzje stojące za MailCripty. Angielski jest językiem źródłowym, z dziewiętnastoma tłumaczeniami, w tym włoskim. Ta retrospektywa to nowy artykuł opublikowany 1 stycznia 2027 roku i nie jest zaliczana do dziewięciu przewodników z 2026 roku."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "Dziękujemy, że byliście częścią tego roku",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "Dziękujemy, że byliście częścią tego roku",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Dziękujemy każdemu, kto wypróbował MailCripty, zadawał pytania i pomagał ulepszać projekt. Kolejny rozdział przyniesie aktualizację poświęconą aplikacjom natywnym, bez obiecywania daty premiery w sklepach i bez ograniczania dyskusji wyłącznie do urządzeń mobilnych. Ozdobne, przypominające szyfr linie na ilustracjach to elementy graficzne, a nie rzeczywiste wiadomości użytkowników."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "Po zakończeniu roku: Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "1 stycznia 2027 roku właściciel odnowił i podpisał wersję 2 Warrant Canary za pomocą Ed25519, ważną do 31 stycznia 2027 roku. Jest to oddzielna aktualizacja ze stycznia, a nie osiągnięcie z 2026 roku. Deklaracja jest ograniczona czasowo i należy ją sprawdzać na publicznej stronie Warrant Canary; nie stanowi ona gwarancji absolutnego bezpieczeństwa."
+        }
+      ]
+    }
+  ]
+}

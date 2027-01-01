@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--ko",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026: 한 해의 기록, 해독되다",
+  "description": "MailCripty의 첫 해를 담은 일곱 가지 일러스트 순간들: 암호화된 이메일, 공개된 암호화 코드, Argon2id, 하이브리드 보호 및 20개 언어로 제공되는 9개의 가이드.",
+  "dateLabel": "2027년 1월 1일",
+  "takeaways": [
+    "MailCripty의 프로젝트 역사는 2026년 8월 30일에 시작되었습니다.",
+    "Argon2id는 64 MiB의 메모리와 3회의 패스를 사용하여 Master Password에서 파생된 키를 보호합니다.",
+    "하이브리드 보호는 호환되는 새로운 암호화 콘텐츠를 위해 RSA-OAEP와 ML-KEM-768을 결합합니다.",
+    "2026년 말까지 블로그에는 20개 언어로 된 9개의 가이드가 게시되었습니다."
+  ],
+  "faq": [
+    {
+      "q": "이것이 오리지널 2026 Stories인가요?",
+      "a": "네. 이탈리아어 원본 일러스트 7장이 원래 순서대로 포함되어 있습니다. 본문 텍스트는 번역되었으나, 이미지에 포함된 단어는 이탈리아어로 유지됩니다."
+    },
+    {
+      "q": "이 회고록은 모든 이메일이 종단간 암호화된다고 주장하나요?",
+      "a": "아닙니다. 자동으로 종단간 암호화되지 않는 일반적인 외부 SMTP 이메일과 호환되는 암호화 콘텐츠를 명확히 구분합니다."
+    }
+  ],
+  "checklist": {
+    "title": "탐색 및 검증",
+    "items": [
+      "Code 페이지에서 암호화 구현 방식을 확인해 보세요.",
+      "2026년 말까지 게시된 9개의 가이드를 둘러보세요.",
+      "공개된 Warrant Canary의 서명, 날짜 및 현재 상태를 확인해 보세요."
+    ]
+  },
+  "lang": "ko",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "MailCripty의 한 해, 해독되다",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "MailCripty의 한 해, 해독되다",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026년은 MailCripty의 첫 해였습니다. 이 일러스트 회고록은 사용자의 기기에서 이메일을 보호하고, 암호화 선택 사항을 검토할 수 있도록 공개하며, 이를 이해하기 쉬운 언어로 설명하는 등 프로젝트를 만들어간 순간들을 한자리에 모았습니다. 이탈리아어 원화 그대로 보존된 오리지널 Stories 7편입니다."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "8월 30일: MailCripty의 시작",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "8월 30일: MailCripty의 시작",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "프로젝트의 역사는 2026년 8월 30일에 시작됩니다. 처음부터 목표는 종단간 암호화를 부가적인 기능으로 취급하지 않고 내부 이메일의 핵심에 두는 것이었습니다. 일반적인 외부 SMTP 이메일은 자동으로 종단간 암호화되지 않습니다. 전송 보호와 수신 시 암호화는 서로 다른 보증입니다."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "공개적이고 검토 가능한 암호화 코드",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "공개적이고 검토 가능한 암호화 코드",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "보안은 설명 가능해야 하며 누구나 검토할 수 있어야 합니다. MailCripty의 암호화 구현은 키 생성, 암호화 및 키 파생의 배경에 있는 선택 사항을 포함하여 누구나 검토할 수 있도록 공개되어 있습니다. 공개된 코드는 검토를 위한 초대일 뿐, 취약점이 전혀 없음을 인증하거나 증명하는 것은 아닙니다."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, 3회 패스",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, 3회 패스",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Master Password는 64 MiB의 메모리와 3회의 패스로 구성된 Argon2id를 통해 암호화된 개인 키를 보호합니다. 이는 의도적으로 비밀번호를 추측하는 데 드는 비용을 높입니다. 강력한 비밀번호와 안전한 기기는 여전히 필수적이며, 이러한 매개변수가 취약한 비밀번호를 무적으로 만들어 주지는 않습니다. 여기에는 도입 날짜가 명시되어 있지 않습니다."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "두 개의 계층: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "두 개의 계층: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty는 하이브리드 보호에 RSA-OAEP와 ML-KEM-768을 결합합니다. AES-256-GCM이 콘텐츠를 계속해서 암호화하는 동안, 하이브리드 계층은 이를 읽는 데 필요한 키를 보호합니다. 이는 호환되는 수신자 키가 있는 새로운 암호화 콘텐츠에 적용되며, 이전의 모든 메시지나 일반 외부 SMTP 이메일에 소급 적용되지는 않습니다. 여기에는 도입 날짜가 명시되어 있지 않습니다."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "9개의 가이드, 20개의 언어",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "9개의 가이드, 20개의 언어",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026년 말 기준으로 20개 언어로 9개의 가이드가 게시되었습니다. 이 가이드들은 이메일 프라이버시, 보안 아키텍처 및 MailCripty의 기술적 선택 배경을 설명합니다. 영어 원문을 바탕으로 이탈리아어를 포함한 19개 언어로 번역되었습니다. 이 회고록은 2027년 1월 1일에 발행된 새로운 글이며 2026년의 9개 가이드에는 포함되지 않습니다."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "올 한 해를 함께해 주셔서 감사합니다",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "올 한 해를 함께해 주셔서 감사합니다",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty를 사용해 보시고, 질문을 던져 주시고, 프로젝트를 개선하는 데 도움을 주신 모든 분께 감사드립니다. 다음 장에서는 스토어 출시일을 확정하거나 모바일로만 범위를 한정하지 않으면서, 네이티브 앱에 중점을 둔 업데이트를 다룰 예정입니다. 일러스트의 장식용 암호문 형태의 선들은 시각적인 디자인 요소이며 실제 사용자 메시지가 아닙니다."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "연말 이후: Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "2027년 1월 1일, 소유자는 Ed25519로 서명된 버전 2의 Warrant Canary를 갱신했으며, 이는 2027년 1월 31일까지 유효합니다. 이것은 1월의 별도 업데이트이며, 2026년의 마일스톤이 아닙니다. 이 선언은 유효 기간이 정해져 있으므로 공개된 Warrant Canary 페이지에서 확인해야 하며, 절대적인 보안을 보장하는 것은 아닙니다."
+        }
+      ]
+    }
+  ]
+}

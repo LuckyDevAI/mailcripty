@@ -23,8 +23,8 @@ describe("Selezione della lingua del blog", () => {
   const day = new Date("2027-01-01T10:00:00Z");
   it.each(BLOG_LANG_CODES)("mostra ogni articolo pubblicato nella lingua %s", (lang) => {
     const articles = getPublishedArticles(day, lang);
-    expect(articles).toHaveLength(9);
-    expect(new Set(articles.map(articleGroup)).size).toBe(9);
+    expect(articles).toHaveLength(10);
+    expect(new Set(articles.map(articleGroup)).size).toBe(10);
     expect(articles.every((article) => article.lang === lang)).toBe(true);
     expect(articles.every((article) => isBlogPostPublished(article, day))).toBe(true);
   });
@@ -33,6 +33,29 @@ describe("Selezione della lingua del blog", () => {
   });
   it.each(BLOG_LANG_CODES)("conserva la lingua %s nel passaggio tra app e articoli", (lang) => {
     expect(toBlogLang(toSiteLang(lang))).toBe(lang);
+  });
+});
+
+describe("Storia illustrata del 2026", () => {
+  const group = "mailcripty-2026-year-in-review";
+  const day = new Date("2027-01-01T10:00:00Z");
+  it("pubblica il riepilogo il 1° gennaio senza alterare il catalogo del 2026", () => {
+    const before = new Date("2026-12-31T23:59:59Z");
+    expect(getPublishedArticles(before)).toHaveLength(9);
+    expect(getArticleVersions(group, before)).toHaveLength(0);
+    expect(getArticleVersions(group, day).map((post) => post.lang)).toEqual(BLOG_LANG_CODES);
+  });
+  it.each(BLOG_LANG_CODES)("carica soltanto la storia richiesta nella lingua %s", async (lang) => {
+    const { loadPost } = await import("../src/lib/blog/post-body");
+    const version = getArticleVersions(group, day).find((post) => post.lang === lang);
+    expect(version).toBeDefined();
+    const post = await loadPost(version!.slug, day);
+    expect(post?.lang).toBe(lang);
+    expect(post?.author).toBe("Luke Algers");
+    const images = post?.sections.flatMap((section) => section.blocks.filter((block) => block.type === "image"));
+    expect(images).toHaveLength(7);
+    const source = await loadPost(group, day);
+    expect(images?.map((image) => image.src)).toEqual(source?.sections.flatMap((section) => section.blocks.filter((block) => block.type === "image").map((image) => image.src)));
   });
 });
 

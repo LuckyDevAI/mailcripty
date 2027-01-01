@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review",
+  "alternate": "mailcripty-2026-un-anno-decifrato",
+  "title": "MailCripty 2026: a year, deciphered",
+  "description": "Seven illustrated moments from MailCripty’s first year: encrypted email, open cryptographic code, Argon2id, hybrid protection and nine guides in twenty languages.",
+  "dateLabel": "1 January 2027",
+  "takeaways": [
+    "MailCripty’s project history began on 30 August 2026.",
+    "Argon2id uses 64 MiB of memory and three passes to protect the Master Password-derived key.",
+    "Hybrid protection combines RSA-OAEP and ML-KEM-768 for new compatible encrypted content.",
+    "By the end of 2026, the blog offered nine published guides in twenty languages."
+  ],
+  "faq": [
+    {
+      "q": "Are these the original 2026 Stories?",
+      "a": "Yes. The seven original Italian illustrations are included in their original order. The surrounding article text is translated; the words embedded in the images remain Italian."
+    },
+    {
+      "q": "Does the retrospective claim all email is end-to-end encrypted?",
+      "a": "No. It distinguishes compatible encrypted content from ordinary external SMTP email, which is not automatically end-to-end encrypted."
+    }
+  ],
+  "checklist": {
+    "title": "Explore and verify",
+    "items": [
+      "Read the cryptographic implementation on the Code page.",
+      "Browse the nine guides published by the end of 2026.",
+      "Check the signature, dates and current status of the public Warrant Canary."
+    ]
+  },
+  "lang": "en",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "The year of MailCripty, deciphered",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "The year of MailCripty, deciphered",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026 was MailCripty’s first year. This illustrated retrospective brings together the moments that shaped the project: protecting email on the user’s device, making cryptographic choices inspectable and explaining them in accessible language. These are the seven original Stories, preserved in their Italian artwork."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "30 August: the beginning of MailCripty",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "30 August: the beginning of MailCripty",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "The project history starts on 30 August 2026. From the beginning, the goal was to put end-to-end encryption at the centre of internal email rather than treat it as an optional extra. Ordinary external SMTP email is not automatically end-to-end encrypted: transport protection and encryption on receipt are different guarantees."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "Open, inspectable cryptographic code",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "Open, inspectable cryptographic code",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Security should be explainable and open to inspection. MailCripty’s cryptographic implementation is available for examination, including the choices behind key generation, encryption and key derivation. Public code is an invitation to review, not a certification or proof that no vulnerabilities exist."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, three passes",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, three passes",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "The Master Password protects the encrypted private key through Argon2id, configured with 64 MiB of memory and three passes. This deliberately raises the cost of guessing a password. A strong password and a safe device remain essential; these parameters do not make weak passwords invulnerable. No introduction date is claimed here."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "Two layers: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "Two layers: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty combines RSA-OAEP and ML-KEM-768 in its hybrid protection. AES-256-GCM continues to encrypt the content, while the hybrid layer protects the key needed to read it. This applies to new encrypted content with compatible recipient keys, not retrospectively to every older message or to ordinary external SMTP email. No introduction date is claimed here."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "Nine guides, twenty languages",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "Nine guides, twenty languages",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "At the close of 2026, nine guides had been published in twenty languages. They explain email privacy, security architecture and the choices behind MailCripty. English is the source language, with nineteen translations, including Italian. This retrospective is a new article published on 1 January 2027 and is not counted among the nine 2026 guides."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "Thank you for being part of this year",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "Thank you for being part of this year",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Thank you to everyone who tried MailCripty, asked questions and helped improve the project. The next chapter will include an update dedicated to native apps, without promising a store release date or limiting the discussion to mobile. The decorative encrypted-looking lines in the illustrations are visual artwork, not actual user messages."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "After the year-end: the Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "On 1 January 2027, the owner renewed and signed version 2 of the Warrant Canary with Ed25519, valid until 31 January 2027. This is a separate January update, not a 2026 milestone. The declaration is time-bound and should be checked on the public Warrant Canary page; it is not a guarantee of absolute security."
+        }
+      ]
+    }
+  ]
+}

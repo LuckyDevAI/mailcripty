@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--zh-Hans",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026：破译这一年",
+  "description": "MailCripty 第一年的七个图解瞬间：端到端加密电子邮件、开源密码学代码、Argon2id、混合保护以及二十种语言的九篇指南。",
+  "dateLabel": "2027年1月1日",
+  "takeaways": [
+    "MailCripty 的项目历程始于2026年8月30日。",
+    "Argon2id 使用 64 MiB 内存和三轮迭代来保护由 Master Password 派生的密钥。",
+    "混合保护结合了 RSA-OAEP 与 ML-KEM-768，用于新的兼容加密内容。",
+    "截至2026年底，博客以二十种语言发布了九篇指南。"
+  ],
+  "faq": [
+    {
+      "q": "这些是2026年的原始故事吗？",
+      "a": "是的。其中收录了最初的七幅意大利语插图，并保持原有顺序。文章正文已被翻译；插图中内嵌的文字仍保留为意大利语。"
+    },
+    {
+      "q": "这篇回顾是否声称所有电子邮件都经过端到端加密？",
+      "a": "否。它区分了兼容的加密内容与普通的外部 SMTP 电子邮件，后者不会自动进行端到端加密。"
+    }
+  ],
+  "checklist": {
+    "title": "探索与验证",
+    "items": [
+      "在代码页面查阅密码学实现。",
+      "浏览截至2026年底发布的九篇指南。",
+      "查看公开 Warrant Canary 的签名、日期和当前状态。"
+    ]
+  },
+  "lang": "zh-Hans",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "MailCripty 之年，已破译",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "MailCripty 之年，已破译",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026年是 MailCripty 的第一年。这份图解回顾汇集了塑造该项目的关键时刻：在用户设备上保护电子邮件、让密码学选择可供审查，并以易于理解的语言进行阐释。这是七个原始故事，保留了其意大利语艺术插图。"
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "8月30日：MailCripty 的起点",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "8月30日：MailCripty 的起点",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "该项目始于2026年8月30日。从一开始，目标就是将端到端加密置于内部电子邮件的核心，而不是将其视作可有可无的附加功能。普通的外部 SMTP 电子邮件不会自动进行端到端加密：传输保护与接收时加密是不同的保障。"
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "开放且可审查的密码学代码",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "开放且可审查的密码学代码",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "安全性应当是可解释且接受检验的。MailCripty 的密码学实现可供公开审查，包括密钥生成、加密和密钥派生背后的各项技术选择。公开代码是一种接受审查的邀请，而不是不存在任何漏洞的认证或证明。"
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id：64 MiB，三轮迭代",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id：64 MiB，三轮迭代",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Master Password 通过 Argon2id 保护加密的私钥，参数配置为 64 MiB 内存和三轮迭代。这有意提高了猜测密码的成本。强密码和安全的设备仍然必不可少；这些参数并不能让弱密码变得坚不可摧。此处未声明具体的引入日期。"
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "双重保护：RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "双重保护：RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty 在其混合保护中结合了 RSA-OAEP 和 ML-KEM-768。AES-256-GCM 继续用于加密内容，而混合层则保护阅读该内容所需的密钥。这适用于具有兼容收件人密钥的新加密内容，不溯及既往地适用于所有旧邮件或普通的外部 SMTP 电子邮件。此处未声明具体的引入日期。"
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "九篇指南，二十种语言",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "九篇指南，二十种语言",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "截至2026年底，已用二十种语言发布了九篇指南。它们解释了电子邮件隐私、安全架构以及 MailCripty 背后的选择。英语为源语言，附带包括意大利语在内的十九种翻译。本篇回顾是于2027年1月1日发布的新文章，不计入2026年的九篇指南之内。"
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "感谢您参与这充实的一年",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "感谢您参与这充实的一年",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "感谢所有试用 MailCripty、提出疑问并帮助改进该项目的人。下一阶段将包含专门针对原生应用的更新，但不会承诺应用商店的发布日期，也不会将讨论局限于移动端。插图中具有加密外观的装饰性线条仅为视觉艺术设计，并非真实的用户消息。"
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "年终之后：Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "2027年1月1日，拥有者使用 Ed25519 续签并签署了第2版 Warrant Canary，有效期至2027年1月31日。这是1月份的单独更新，而非2026年的里程碑。该声明具有时效性，应在公开的 Warrant Canary 页面进行核对；它并非绝对安全的保证。"
+        }
+      ]
+    }
+  ]
+}

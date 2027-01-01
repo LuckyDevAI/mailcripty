@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--es",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026: un año, descifrado",
+  "description": "Siete momentos ilustrados del primer año de MailCripty: correo cifrado, código criptográfico abierto, Argon2id, protección híbrida y nueve guías en veinte idiomas.",
+  "dateLabel": "1 de enero de 2027",
+  "takeaways": [
+    "La historia del proyecto MailCripty comenzó el 30 de agosto de 2026.",
+    "Argon2id utiliza 64 MiB de memoria y tres pasadas para proteger la clave derivada de la Master Password.",
+    "La protección híbrida combina RSA-OAEP y ML-KEM-768 para el nuevo contenido cifrado compatible.",
+    "A finales de 2026, el blog ofrecía nueve guías publicadas en veinte idiomas."
+  ],
+  "faq": [
+    {
+      "q": "¿Son estas las Stories originales de 2026?",
+      "a": "Sí. Las siete ilustraciones originales en italiano se incluyen en su orden original. El texto del artículo circundante está traducido; las palabras integradas en las imágenes permanecen en italiano."
+    },
+    {
+      "q": "¿Afirma la retrospectiva que todo el correo electrónico está cifrado de extremo a extremo?",
+      "a": "No. Distingue el contenido cifrado compatible del correo electrónico SMTP externo ordinario, que no está automáticamente cifrado de extremo a extremo."
+    }
+  ],
+  "checklist": {
+    "title": "Explorar y verificar",
+    "items": [
+      "Lea la implementación criptográfica en la página Código.",
+      "Consulte las nueve guías publicadas antes de finales de 2026.",
+      "Compruebe la firma, las fechas y el estado actual del Warrant Canary público."
+    ]
+  },
+  "lang": "es",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "El año de MailCripty, descifrado",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "El año de MailCripty, descifrado",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026 fue el primer año de MailCripty. Esta retrospectiva ilustrada reúne los momentos que dieron forma al proyecto: proteger el correo electrónico en el dispositivo del usuario, hacer que las decisiones criptográficas sean inspeccionables y explicarlas en un lenguaje accesible. Estas son las siete Stories originales, conservadas con sus ilustraciones en italiano."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "30 de agosto: el comienzo de MailCripty",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "30 de agosto: el comienzo de MailCripty",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "La historia del proyecto comienza el 30 de agosto de 2026. Desde el principio, el objetivo fue situar el cifrado de extremo a extremo en el centro del correo electrónico interno en lugar de tratarlo como un añadido opcional. El correo electrónico SMTP externo ordinario no está automáticamente cifrado de extremo a extremo: la protección del transporte y el cifrado en la recepción son garantías diferentes."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "Código criptográfico abierto e inspeccionable",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "Código criptográfico abierto e inspeccionable",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "La seguridad debe ser explicable y estar abierta a inspección. La implementación criptográfica de MailCripty está disponible para su examen, incluidas las decisiones relativas a la generación de claves, el cifrado y la derivación de claves. El código público es una invitación a la revisión, no una certificación o prueba de que no existan vulnerabilidades."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, tres pasadas",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, tres pasadas",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "La Master Password protege la clave privada cifrada mediante Argon2id, configurado con 64 MiB de memoria y tres pasadas. Esto incrementa deliberadamente el coste de adivinar una contraseña. Una contraseña robusta y un dispositivo seguro siguen siendo esenciales; estos parámetros no hacen invulnerables a las contraseñas débiles. No se afirma aquí ninguna fecha de introducción."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "Dos capas: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "Dos capas: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty combina RSA-OAEP y ML-KEM-768 en su protección híbrida. AES-256-GCM continúa cifrando el contenido, mientras que la capa híbrida protege la clave necesaria para leerlo. Esto se aplica al nuevo contenido cifrado con claves de destinatario compatibles, no de forma retrospectiva a todos los mensajes anteriores ni al correo electrónico SMTP externo ordinario. No se afirma aquí ninguna fecha de introducción."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "Nueve guías, veinte idiomas",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "Nueve guías, veinte idiomas",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Al cierre de 2026, se habían publicado nueve guías en veinte idiomas. En ellas se explican la privacidad del correo electrónico, la arquitectura de seguridad y las decisiones detrás de MailCripty. El inglés es el idioma de origen, con diecinueve traducciones, incluido el italiano. Esta retrospectiva es un artículo nuevo publicado el 1 de enero de 2027 y no se contabiliza entre las nueve guías de 2026."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "Gracias por formar parte de este año",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "Gracias por formar parte de este año",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Gracias a todos los que probaron MailCripty, hicieron preguntas y ayudaron a mejorar el proyecto. El próximo capítulo incluirá una actualización dedicada a las aplicaciones nativas, sin prometer una fecha de lanzamiento en tiendas ni limitar la discusión a los dispositivos móviles. Las líneas decorativas con aspecto cifrado de las ilustraciones son elementos gráficos visuales, no mensajes reales de usuarios."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "Tras el cierre del año: el Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El 1 de enero de 2027, el propietario renovó y firmó la versión 2 del Warrant Canary con Ed25519, válida hasta el 31 de enero de 2027. Esta es una actualización independiente de enero, no un hito de 2026. La declaración está sujeta a un periodo de validez y debe comprobarse en la página pública del Warrant Canary; no constituye una garantía de seguridad absoluta."
+        }
+      ]
+    }
+  ]
+}

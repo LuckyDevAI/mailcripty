@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--id",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026: sebuah tahun, terurai",
+  "description": "Tujuh momen berilustrasi dari tahun pertama MailCripty: email terenkripsi, kode kriptografi terbuka, Argon2id, perlindungan hibrida, dan sembilan panduan dalam dua puluh bahasa.",
+  "dateLabel": "1 Januari 2027",
+  "takeaways": [
+    "Sejarah proyek MailCripty dimulai pada 30 Agustus 2026.",
+    "Argon2id menggunakan memori 64 MiB dan tiga lintasan untuk melindungi kunci yang diturunkan dari Master Password.",
+    "Perlindungan hibrida menggabungkan RSA-OAEP dan ML-KEM-768 untuk konten terenkripsi baru yang kompatibel.",
+    "Menjelang akhir tahun 2026, blog ini menyediakan sembilan panduan yang diterbitkan dalam dua puluh bahasa."
+  ],
+  "faq": [
+    {
+      "q": "Apakah ini Stories asli tahun 2026?",
+      "a": "Ya. Tujuh ilustrasi asli berbahasa Italia disertakan dalam urutan aslinya. Teks artikel di sekitarnya diterjemahkan; kata-kata yang tersemat di dalam gambar tetap dalam bahasa Italia."
+    },
+    {
+      "q": "Apakah retrospeksi ini mengklaim bahwa semua email dienkripsi secara end-to-end?",
+      "a": "Tidak. Retrospeksi ini membedakan konten terenkripsi yang kompatibel dari email SMTP eksternal biasa, yang tidak dienkripsi secara end-to-end secara otomatis."
+    }
+  ],
+  "checklist": {
+    "title": "Jelajahi dan verifikasi",
+    "items": [
+      "Baca implementasi kriptografi pada halaman Code.",
+      "Jelajahi sembilan panduan yang diterbitkan hingga akhir tahun 2026.",
+      "Periksa tanda tangan, tanggal, dan status terkini dari Warrant Canary publik."
+    ]
+  },
+  "lang": "id",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "Tahun MailCripty, terurai",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "Tahun MailCripty, terurai",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026 adalah tahun pertama MailCripty. Retrospeksi berilustrasi ini merangkum momen-momen yang membentuk proyek ini: melindungi email di perangkat pengguna, membuka pilihan kriptografi untuk diinspeksi, dan menjelaskannya dalam bahasa yang mudah dipahami. Ini adalah tujuh Stories asli, yang dipertahankan dalam karya seni berbahasa Italia."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "30 Agustus: awal mula MailCripty",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "30 Agustus: awal mula MailCripty",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Sejarah proyek dimulai pada 30 Agustus 2026. Sejak awal, tujuannya adalah menempatkan enkripsi end-to-end di pusat email internal, alih-alih memperlakukannya sebagai fitur tambahan opsional. Email SMTP eksternal biasa tidak dienkripsi secara end-to-end secara otomatis: perlindungan transportasi dan enkripsi saat penerimaan adalah jaminan yang berbeda."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "Kode kriptografi yang terbuka dan dapat diinspeksi",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "Kode kriptografi yang terbuka dan dapat diinspeksi",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Keamanan harus dapat dijelaskan dan terbuka untuk diinspeksi. Implementasi kriptografi MailCripty tersedia untuk diperiksa, termasuk pilihan di balik pembuatan kunci, enkripsi, dan penurunan kunci. Kode publik adalah undangan untuk meninjau, bukan sertifikasi atau bukti bahwa tidak ada kerentanan."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, tiga lintasan",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, tiga lintasan",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Master Password melindungi kunci privat terenkripsi melalui Argon2id, yang dikonfigurasi dengan memori 64 MiB dan tiga lintasan. Hal ini sengaja meningkatkan biaya untuk menebak kata sandi. Kata sandi yang kuat dan perangkat yang aman tetap penting; parameter ini tidak membuat kata sandi yang lemah menjadi kebal. Tidak ada tanggal pengenalan yang diklaim di sini."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "Dua lapisan: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "Dua lapisan: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty menggabungkan RSA-OAEP dan ML-KEM-768 dalam perlindungan hibridanya. AES-256-GCM terus mengenkripsi konten, sementara lapisan hibrida melindungi kunci yang diperlukan untuk membacanya. Ini berlaku untuk konten terenkripsi baru dengan kunci penerima yang kompatibel, bukan secara retrospektif untuk setiap pesan lama atau untuk email SMTP eksternal biasa. Tidak ada tanggal pengenalan yang diklaim di sini."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "Sembilan panduan, dua puluh bahasa",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "Sembilan panduan, dua puluh bahasa",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Pada akhir tahun 2026, sembilan panduan telah diterbitkan dalam dua puluh bahasa. Panduan-panduan tersebut menjelaskan privasi email, arsitektur keamanan, dan pilihan di balik MailCripty. Bahasa Inggris adalah bahasa sumber, dengan sembilan belas terjemahan, termasuk bahasa Italia. Retrospeksi ini adalah artikel baru yang diterbitkan pada 1 Januari 2027 dan tidak dihitung di antara sembilan panduan tahun 2026."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "Terima kasih telah menjadi bagian dari tahun ini",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "Terima kasih telah menjadi bagian dari tahun ini",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Terima kasih kepada semua orang yang telah mencoba MailCripty, mengajukan pertanyaan, dan membantu meningkatkan proyek ini. Bab berikutnya akan mencakup pembaruan yang didedikasikan untuk aplikasi bawaan (native), tanpa menjanjikan tanggal rilis toko aplikasi atau membatasi diskusi hanya pada seluler. Garis dekoratif yang tampak terenkripsi dalam ilustrasi adalah karya seni visual, bukan pesan pengguna yang sebenarnya."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "Setelah akhir tahun: Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pada 1 Januari 2027, pemilik memperbarui dan menandatangani versi 2 dari Warrant Canary dengan Ed25519, yang berlaku hingga 31 Januari 2027. Ini adalah pembaruan terpisah di bulan Januari, bukan pencapaian tahun 2026. Deklarasi ini terikat waktu dan harus diperiksa pada halaman Warrant Canary publik; ini bukan jaminan keamanan mutlak."
+        }
+      ]
+    }
+  ]
+}

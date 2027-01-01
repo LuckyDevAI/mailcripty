@@ -9,7 +9,7 @@
  *   bun scripts/translate-blog.mjs --article mailcripty-security-hybrid-encryption-open-source-dual-signatures
  *   bun scripts/translate-blog.mjs --force
  */
-import { access, mkdir, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { streamChatCompletion } from "@lovable.dev/ai-gateway";
 import { BLOG_POSTS } from "../src/lib/blog-posts.ts";
@@ -35,6 +35,12 @@ const force = args.includes("--force");
 
 /** The English version is the source; a language already in the catalog is skipped. */
 const sources = BLOG_POSTS.filter((p) => p.lang === "en" && (!onlyArticle || p.slug === onlyArticle));
+// New illustrated articles keep their English source lazy-loaded alongside translations.
+if (onlyArticle && sources.length === 0) {
+  const source = JSON.parse(await readFile(join(FINAL_DIR, `${onlyArticle}.json`), "utf8"));
+  if (source.lang !== "en" || source.slug !== onlyArticle) throw new Error("Sorgente inglese non valida");
+  sources.push(source);
+}
 if (sources.length === 0) {
   console.error("Nessun articolo in inglese da tradurre.");
   process.exit(1);

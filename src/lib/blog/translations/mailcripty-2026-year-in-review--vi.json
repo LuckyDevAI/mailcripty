@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--vi",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026: một năm được giải mã",
+  "description": "Bảy khoảnh khắc minh họa từ năm đầu tiên của MailCripty: email mã hóa, mã nguồn mật mã mở, Argon2id, bảo vệ kết hợp và chín bài hướng dẫn bằng hai mươi ngôn ngữ.",
+  "dateLabel": "1 tháng 1 năm 2027",
+  "takeaways": [
+    "Lịch sử dự án MailCripty bắt đầu vào ngày 30 tháng 8 năm 2026.",
+    "Argon2id sử dụng 64 MiB bộ nhớ và ba lượt lặp để bảo vệ khóa được tạo từ Master Password.",
+    "Bảo vệ kết hợp phối hợp RSA-OAEP và ML-KEM-768 cho nội dung mã hóa tương thích mới.",
+    "Tính đến cuối năm 2026, blog đã cung cấp chín bài hướng dẫn được xuất bản bằng hai mươi ngôn ngữ."
+  ],
+  "faq": [
+    {
+      "q": "Đây có phải là những Câu chuyện gốc năm 2026 không?",
+      "a": "Đúng. Bảy hình minh họa tiếng Ý gốc được đưa vào theo thứ tự ban đầu. Văn bản bài viết xung quanh được dịch; các từ nằm trong hình ảnh vẫn giữ nguyên tiếng Ý."
+    },
+    {
+      "q": "Bài viết nhìn lại này có tuyên bố rằng tất cả email đều được mã hóa đầu cuối không?",
+      "a": "Không. Bài viết phân biệt rõ giữa nội dung mã hóa tương thích và email SMTP thông thường từ bên ngoài, vốn không được mã hóa đầu cuối một cách tự động."
+    }
+  ],
+  "checklist": {
+    "title": "Khám phá và xác minh",
+    "items": [
+      "Đọc phần triển khai mật mã trên trang Code.",
+      "Duyệt qua chín bài hướng dẫn được xuất bản vào cuối năm 2026.",
+      "Kiểm tra chữ ký, ngày tháng và trạng thái hiện tại của Warrant Canary công khai."
+    ]
+  },
+  "lang": "vi",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "Năm của MailCripty, được giải mã",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "Năm của MailCripty, được giải mã",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Năm 2026 là năm đầu tiên của MailCripty. Bài viết nhìn lại có minh họa này tập hợp những khoảnh khắc đã định hình dự án: bảo vệ email ngay trên thiết bị của người dùng, minh bạch các lựa chọn mật mã để có thể kiểm tra và giải thích chúng bằng ngôn ngữ dễ tiếp cận. Đây là bảy Câu chuyện gốc, được giữ nguyên với tác phẩm nghệ thuật tiếng Ý ban đầu."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "30 tháng 8: khởi đầu của MailCripty",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "30 tháng 8: khởi đầu của MailCripty",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Lịch sử dự án bắt đầu vào ngày 30 tháng 8 năm 2026. Ngay từ đầu, mục tiêu là đặt mã hóa đầu cuối làm trọng tâm của email nội bộ thay vì xem nó như một tính năng bổ sung tùy chọn. Email SMTP thông thường từ bên ngoài không được mã hóa đầu cuối một cách tự động: bảo vệ đường truyền và mã hóa khi nhận là những bảo đảm khác nhau."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "Mã nguồn mật mã mở, có thể kiểm tra",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "Mã nguồn mật mã mở, có thể kiểm tra",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Bảo mật phải có thể giải thích được và sẵn sàng cho việc kiểm tra. Việc triển khai mật mã của MailCripty được công khai để xem xét, bao gồm các lựa chọn đằng sau việc tạo khóa, mã hóa và dẫn xuất khóa. Mã nguồn công khai là lời mời gọi đánh giá, không phải là chứng nhận hay bằng chứng cho thấy không tồn tại lỗ hổng."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, ba lượt lặp",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, ba lượt lặp",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Master Password bảo vệ khóa riêng tư được mã hóa thông qua Argon2id, được cấu hình với 64 MiB bộ nhớ và ba lượt lặp. Điều này chủ ý làm tăng chi phí cho việc đoán mật khẩu. Mật khẩu mạnh và thiết bị an toàn vẫn là điều thiết yếu; các tham số này không làm cho mật khẩu yếu trở nên bất khả xâm phạm. Không có ngày giới thiệu cụ thể nào được tuyên bố ở đây."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "Hai lớp: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "Hai lớp: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty kết hợp RSA-OAEP và ML-KEM-768 trong lớp bảo vệ kết hợp. AES-256-GCM tiếp tục mã hóa nội dung, trong khi lớp kết hợp bảo vệ khóa cần thiết để đọc nội dung đó. Điều này áp dụng cho nội dung mã hóa mới với các khóa người nhận tương thích, không áp dụng hồi tố cho mọi thư cũ hơn hoặc cho email SMTP thông thường từ bên ngoài. Không có ngày giới thiệu cụ thể nào được tuyên bố ở đây."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "Chín bài hướng dẫn, hai mươi ngôn ngữ",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "Chín bài hướng dẫn, hai mươi ngôn ngữ",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Vào cuối năm 2026, chín bài hướng dẫn đã được xuất bản bằng hai mươi ngôn ngữ. Chúng giải thích về quyền riêng tư email, kiến trúc bảo mật và các lựa chọn đằng sau MailCripty. Tiếng Anh là ngôn ngữ gốc, cùng mười chín bản dịch, bao gồm cả tiếng Ý. Bài viết nhìn lại này là một bài viết mới được xuất bản vào ngày 1 tháng 1 năm 2027 và không được tính vào chín bài hướng dẫn của năm 2026."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "Cảm ơn bạn đã là một phần của năm nay",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "Cảm ơn bạn đã là một phần của năm nay",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Cảm ơn tất cả những ai đã dùng thử MailCripty, đặt câu hỏi và giúp cải thiện dự án. Chương tiếp theo sẽ bao gồm một bản cập nhật dành riêng cho các ứng dụng gốc, mà không hứa hẹn ngày phát hành trên cửa hàng ứng dụng hoặc giới hạn cuộc thảo luận ở thiết bị di động. Những dòng trông như văn bản mã hóa mang tính trang trí trong các hình minh họa là tác phẩm nghệ thuật trực quan, không phải là tin nhắn thực tế của người dùng."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "Sau thời điểm cuối năm: Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Vào ngày 1 tháng 1 năm 2027, chủ sở hữu đã gia hạn và ký phiên bản 2 của Warrant Canary bằng Ed25519, có hiệu lực đến ngày 31 tháng 1 năm 2027. Đây là một bản cập nhật riêng trong tháng 1, không phải là cột mốc của năm 2026. Tuyên bố này có giới hạn thời gian và cần được kiểm tra trên trang Warrant Canary công khai; nó không phải là sự đảm bảo về tính bảo mật tuyệt đối."
+        }
+      ]
+    }
+  ]
+}

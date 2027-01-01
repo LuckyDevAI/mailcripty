@@ -96,7 +96,7 @@ export const Route = createFileRoute("/blog/$slug")({
   component: BlogPostPage,
 });
 
-function Block({ b }: { b: BlogBlock }) {
+function Block({ b, priority = false }: { b: BlogBlock; priority?: boolean }) {
   if (b.type === "p") return <p>{b.text}</p>;
   if (b.type === "articles")
     return (
@@ -110,8 +110,8 @@ function Block({ b }: { b: BlogBlock }) {
     );
   if (b.type === "image")
     return (
-      <figure>
-        <img src={b.src} alt={b.alt} loading="lazy" decoding="async" width={1536} height={1024} className="h-auto w-full rounded-lg" />
+      <figure className={b.portrait ? "mx-auto max-w-[360px]" : undefined}>
+        <img src={b.src} alt={b.alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" width={b.width ?? 1536} height={b.height ?? 1024} className="h-auto w-full rounded-lg" />
       </figure>
     );
   if (b.type === "ul")
@@ -204,7 +204,7 @@ function BlogPostPage() {
           <section key={s.id} id={s.id} className="mt-10 scroll-mt-6">
             <h2 className="text-2xl font-semibold">{s.title}</h2>
             <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-muted-foreground">
-              {s.blocks.map((b, i) => <Block key={i} b={b} />)}
+              {s.blocks.map((b, i) => <Block key={i} b={b} priority={s.id === "story-1" && b.type === "image"} />)}
             </div>
           </section>
         ))}

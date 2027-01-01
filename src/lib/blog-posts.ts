@@ -17,7 +17,7 @@ import { TRANSLATION_META } from "./blog/translation-index";
 export type BlogBlock =
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
-  | { type: "image"; src: string; alt: string }
+  | { type: "image"; src: string; alt: string; width?: number; height?: number; portrait?: boolean }
   | { type: "articles"; items: { slug: string; text: string }[] }
   | { type: "table"; head: string[]; rows: string[][] };
 

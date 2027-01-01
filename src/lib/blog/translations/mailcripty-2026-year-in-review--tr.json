@@ -1,0 +1,173 @@
+{
+  "slug": "mailcripty-2026-year-in-review--tr",
+  "alternate": "mailcripty-2026-year-in-review",
+  "title": "MailCripty 2026: bir yılın şifresi çözüldü",
+  "description": "MailCripty’nin ilk yılından resimli yedi an: şifreli e-posta, açık kriptografik kod, Argon2id, hibrit koruma ve yirmi dilde dokuz rehber.",
+  "dateLabel": "1 Ocak 2027",
+  "takeaways": [
+    "MailCripty’nin proje geçmişi 30 Ağustos 2026’da başladı.",
+    "Argon2id, Master Password ile türetilen anahtarı korumak için 64 MiB bellek ve üç geçiş kullanır.",
+    "Hibrit koruma, yeni uyumlu şifrelenmiş içerikler için RSA-OAEP ile ML-KEM-768’i bir araya getirir.",
+    "2026 yılının sonuna gelindiğinde blog, yirmi dilde yayımlanmış dokuz rehber sunuyordu."
+  ],
+  "faq": [
+    {
+      "q": "Bunlar orijinal 2026 Hikâyeleri mi?",
+      "a": "Evet. Orijinal yedi İtalyanca illüstrasyon kendi orijinal sıralarında yer almaktadır. Makale metni çevrilmiştir; görsellerin içindeki ifadeler İtalyanca olarak kalmıştır."
+    },
+    {
+      "q": "Bu retrospektif tüm e-postaların uçtan uca şifrelendiğini mi iddia ediyor?",
+      "a": "Hayır. Uyumlu şifreli içeriği, otomatik olarak uçtan uca şifrelenmeyen sıradan harici SMTP e-postalarından ayırmaktadır."
+    }
+  ],
+  "checklist": {
+    "title": "Keşfedin ve doğrulayın",
+    "items": [
+      "Kod sayfasındaki kriptografik uygulamayı inceleyin.",
+      "2026 sonuna kadar yayımlanan dokuz rehbere göz atın.",
+      "Herkese açık Warrant Canary belgesinin imzasını, tarihlerini ve güncel durumunu kontrol edin."
+    ]
+  },
+  "lang": "tr",
+  "author": "Luke Algers",
+  "date": "2027-01-01",
+  "readMinutes": 3,
+  "sections": [
+    {
+      "id": "story-1",
+      "title": "MailCripty’nin yılı, şifresi çözüldü",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/2c7381fb-1262-4bb6-aace-c7aab9e27d18/mailcripty-2026-01-copertina.png",
+          "alt": "MailCripty’nin yılı, şifresi çözüldü",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026, MailCripty’nin ilk yılıydı. Bu resimli retrospektif, projeyi şekillendiren anları bir araya getiriyor: e-postayı kullanıcının cihazında korumak, kriptografik tercihleri denetlenebilir kılmak ve bunları anlaşılır bir dille açıklamak. Bunlar, İtalyanca çizimleriyle korunmuş yedi orijinal Hikâyedir."
+        }
+      ]
+    },
+    {
+      "id": "story-2",
+      "title": "30 Ağustos: MailCripty’nin başlangıcı",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4e1e3ac4-46cf-4cd0-a8a0-8225e1d6941e/mailcripty-2026-02-nasce-mailcripty.png",
+          "alt": "30 Ağustos: MailCripty’nin başlangıcı",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Proje geçmişi 30 Ağustos 2026’da başlıyor. Başından beri hedef, uçtan uca şifrelemeyi isteğe bağlı bir eklenti olarak görmek yerine dahili e-postanın merkezine koymaktı. Sıradan harici SMTP e-postaları otomatik olarak uçtan uca şifrelenmez: aktarım koruması ile teslim alma anındaki şifreleme farklı güvencelerdir."
+        }
+      ]
+    },
+    {
+      "id": "story-3",
+      "title": "Açık, denetlenebilir kriptografik kod",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/21ebffb6-2b5b-4af6-835b-32644d764f59/mailcripty-2026-03-codice-aperto.png",
+          "alt": "Açık, denetlenebilir kriptografik kod",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Güvenlik açıklanabilir ve denetime açık olmalıdır. MailCripty’nin kriptografik uygulaması; anahtar üretimi, şifreleme ve anahtar türetiminin arkasındaki tercihler de dahil olmak üzere incelemeye açıktır. Açık kod bir inceleme davetidir; bir sertifika ya da hiçbir güvenlik açığı bulunmadığının kanıtı değildir."
+        }
+      ]
+    },
+    {
+      "id": "story-4",
+      "title": "Argon2id: 64 MiB, üç geçiş",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/4751e33b-6a3b-412d-9691-06a50a237afe/mailcripty-2026-04-argon2id.png",
+          "alt": "Argon2id: 64 MiB, üç geçiş",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "Master Password, 64 MiB bellek ve üç geçiş ile yapılandırılmış Argon2id aracılığıyla şifrelenmiş özel anahtarı korur. Bu, bir parolayı tahmin etme maliyetini kasıtlı olarak yükseltir. Güçlü bir parola ve güvenli bir cihaz vazgeçilmez olmaya devam eder; bu parametreler zayıf parolaları dokunulmaz kılmaz. Burada herhangi bir kullanıma sunulma tarihi iddia edilmemektedir."
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "İki katman: RSA-OAEP + ML-KEM-768",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/7f60ba14-c7d3-4ffc-8826-3415b9a5c46e/mailcripty-2026-05-doppia-protezione.png",
+          "alt": "İki katman: RSA-OAEP + ML-KEM-768",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty, hibrit korumasında RSA-OAEP ve ML-KEM-768’i bir araya getirir. AES-256-GCM içeriği şifrelemeye devam ederken, hibrit katman içeriği okumak için gereken anahtarı korur. Bu, geçmişe dönük olarak her eski iletiye veya sıradan harici SMTP e-postalarına değil, uyumlu alıcı anahtarlarına sahip yeni şifrelenmiş içeriklere uygulanır. Burada herhangi bir kullanıma sunulma tarihi iddia edilmemektedir."
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "Dokuz rehber, yirmi dil",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/925b9e7a-3f5a-4a97-99af-e7bc5c93d0e2/mailcripty-2026-06-guide.png",
+          "alt": "Dokuz rehber, yirmi dil",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "2026’nın sonunda, yirmi dilde dokuz rehber yayımlanmıştı. Bu rehberler e-posta gizliliğini, güvenlik mimarisini ve MailCripty’nin arkasındaki tercihleri açıklamaktadır. İngilizce kaynak dildir ve İtalyanca da dahil olmak üzere on dokuz çevirisi bulunmaktadır. Bu retrospektif, 1 Ocak 2027’de yayımlanan yeni bir makaledir ve 2026’ya ait dokuz rehber arasında sayılmaz."
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "Bu yılın bir parçası olduğunuz için teşekkür ederiz",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/__l5e/assets-v1/30439327-db55-4aa8-afe3-99d1ae85fd50/mailcripty-2026-07-grazie.png",
+          "alt": "Bu yılın bir parçası olduğunuz için teşekkür ederiz",
+          "width": 1080,
+          "height": 1920,
+          "portrait": true
+        },
+        {
+          "type": "p",
+          "text": "MailCripty’yi deneyen, sorular soran ve projenin gelişmesine yardımcı olan herkese teşekkür ederiz. Bir sonraki bölüm, bir mağaza çıkış tarihi vaat etmeden veya tartışmayı yalnızca mobil ile sınırlandırmadan yerel uygulamalara ayrılmış bir güncelleme içerecektir. İllüstrasyonlardaki dekoratif şifreli görünümlü satırlar görsel birer çizimdir, gerçek kullanıcı iletileri değildir."
+        }
+      ]
+    },
+    {
+      "id": "canary-january",
+      "title": "Yıl sonundan sonra: Warrant Canary",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "1 Ocak 2027’de proje sahibi, Warrant Canary’nin 2. sürümünü Ed25519 ile yeniledi ve imzaladı; bu sürüm 31 Ocak 2027’ye kadar geçerlidir. Bu, 2026’ya ait bir kilometre taşı değil, bağımsız bir Ocak güncellemesidir. Beyan belirli bir süreyle sınırlıdır ve herkese açık Warrant Canary sayfasından kontrol edilmelidir; mutlak bir güvenlik garantisi değildir."
+        }
+      ]
+    }
+  ]
+}
