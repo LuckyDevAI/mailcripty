@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Loader2, Download, Gavel } from "lucide-react";
+import { Loader2, Download, Gavel, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   listAccountModeration,
   listAccountAliases,
@@ -184,21 +185,36 @@ export function MailManagerSection({ accounts }: { accounts: Account[] }) {
                 <tr key={a.id} className="border-b border-border/60">
                   <td className="py-2.5 pr-4 font-mono text-xs align-top">
                     <div>{a.email}</div>
-                    {(aliases[a.id] ?? []).length > 0 && (
-                      <ul className="mt-1 space-y-0.5">
-                        {(aliases[a.id] ?? []).map((alias) => (
-                          <li key={alias} className="text-gold text-[11px]">
-                            ↳ {alias}
-                          </li>
-                        ))}
-                      </ul>
+                    {((aliases[a.id] ?? []).length > 0 || (orgs[a.id] ?? []).length > 0) && (
+                      <Collapsible className="mt-1">
+                        <CollapsibleTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-auto gap-1 px-1 py-1 text-xs"
+                            aria-label={`Alias e indirizzi aziendali di ${a.email}`}
+                          >
+                            Alias e indirizzi ({(aliases[a.id] ?? []).length + (orgs[a.id] ?? []).length})
+                            <ChevronDown className="size-3.5" />
+                          </Button>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <ul className="mt-1 max-h-48 space-y-0.5 overflow-y-auto">
+                            {(aliases[a.id] ?? []).map((alias) => (
+                              <li key={alias} className="break-all text-gold text-[11px]">
+                                ↳ {alias}
+                              </li>
+                            ))}
+                            {(orgs[a.id] ?? []).map((m) => (
+                              <li key={m.address} className="break-all text-[11px] text-primary">
+                                ⬢ {m.address} · {m.org_name}
+                                {m.status !== "active" ? ` (${m.status})` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </CollapsibleContent>
+                      </Collapsible>
                     )}
-                    {(orgs[a.id] ?? []).map((m) => (
-                      <p key={m.address} className="mt-0.5 text-[11px] text-primary">
-                        ⬢ {m.address} · {m.org_name}
-                        {m.status !== "active" ? ` (${m.status})` : ""}
-                      </p>
-                    ))}
                   </td>
                   {rows.map((r) => (
                     <td key={r.field} className="py-2.5 pr-4">
