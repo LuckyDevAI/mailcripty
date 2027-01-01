@@ -214,9 +214,9 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
 
   return (
     <div className="mt-3 min-w-0">
-      {/* Three ordered controls; stack inside narrow reading panes, not by window width. */}
-      <div className="mb-3 @container min-w-0">
-      <div className="grid min-w-0 gap-3 @min-[560px]:grid-cols-[auto_auto_auto] @min-[560px]:items-center @min-[560px]:justify-between">
+      {/* One row on desktop; two ordered rows on mobile. */}
+      <div className="mb-3 min-w-0">
+      <div className="grid min-w-0 grid-cols-2 items-center gap-x-2 gap-y-3 sm:flex sm:justify-between sm:gap-2">
         {showImageControls && (
           <label data-testid="mail-image-controls" title={tr.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
             {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
@@ -224,12 +224,12 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
             <Switch className="shrink-0" checked={allowImages} disabled={busy} onCheckedChange={(value) => void changeImages(value)} aria-label={tr.download} />
           </label>
         )}
-        {translation && <label data-testid="mail-ocr-toggle" title={ocrCopy.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+        {translation && <label data-testid="mail-ocr-toggle" title={ocrCopy.privacy} className="flex min-w-0 cursor-pointer items-center gap-1.5 text-xs text-muted-foreground sm:gap-2">
           <span className="min-w-0">{ocrCopy.label}</span>
           <Switch dir="ltr" className="shrink-0" checked={translation.imageEnabled} onCheckedChange={translation.setImageEnabled} aria-label={ocrCopy.label} />
           <span className={translation.imageEnabled ? 'font-medium text-foreground' : ''}>{ocrCopy.more}</span>
         </label>}
-        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
+        <div className="col-span-2 ml-auto flex min-w-0 shrink-0 items-center gap-2">
           {htmlQuery.isFetching && !html && <span role="status" className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> {tr.loading}</span>}
           {!html && !htmlQuery.isFetching && <span className="text-xs text-muted-foreground">{tr.unavailable}</span>}
           <label data-testid="mail-format-toggle" className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
