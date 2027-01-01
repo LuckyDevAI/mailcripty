@@ -18,6 +18,10 @@
 
 # Roadmap
 
+- [x] Allineare il chatbot a controlli immagini, OCR locale, azioni Email, cifratura ibrida, Canary e politica sulla riservatezza dei test: 13 test superati, prova reale IA riuscita su OCR/formato/calendario/riservatezza, compilazione OK e revisione senza rilievi. Accesso, ticket e modello invariati; online attende pubblicazione del sito.
+- [x] Rilanciare su GitHub i desktop Windows/macOS/Linux 27.10.30: richiesta accettata e avvio confermato nell’esecuzione 53148389907, dalla main f986570; gusci desktop che caricano il sito pubblicato. Hash e firme dei pacchetti precedenti invariati.
+- [ ] Confermare l’esito e la pubblicazione GitHub dei pacchetti 27.10.30: esecuzione 53148389907 ancora in corso all’ultimo controllo. L’attivazione nel pannello dell’app e le firme offline del titolare restano separate dalla release GitHub.
+
 - [x] Aggiornare la nota e l’ultima FAQ dell’articolo del 13 gennaio nelle 20 lingue: test e risultati non pubblicamente disponibili per sicurezza e riservatezza; segnalazione alle agenzie pubbliche dichiarata dal titolare. Data, titolo e limiti sulle certificazioni invariati; 85 test superati e nuova nota verificata nel browser con data simulata.
 
 - [x] Preparare l’articolo caricato su stress test e certificazioni per il 13 gennaio 2027 alle 00:10 UTC, autore Luke Algers, 20 lingue: precisazioni con fonti ISO/AICPA/NIST, 88 test superati, accesso nascosto prima dell’orario e lettura IT/EN con data simulata verificati a 1280/390 px, build OK. Traduzioni automatiche non revisionate da madrelingua; online attende pubblicazione.
