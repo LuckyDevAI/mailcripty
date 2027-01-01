@@ -19,7 +19,7 @@
 # Roadmap
 
 - [x] Preparare l’articolo «MailCripty: nuove protezioni, sulla base di una sicurezza già solida» per il 2 gennaio 2027 alle 00:10 UTC, senza date visibili, autore Luke Algers, nelle 20 lingue. 81 test superati, compreso accesso diretto nascosto prima dell’orario e disponibilità di tutte le lingue all’istante richiesto; catalogo e 404 verificati nel browser. Traduzioni automatiche, non revisionate da madrelingua.
-- [ ] Pubblicare il sito con l’articolo programmato ancora nascosto, affinché diventi visibile automaticamente il 2 gennaio alle 00:10 UTC.
+- [x] Richiedere la pubblicazione del sito con l’articolo programmato ancora nascosto per il 2 gennaio alle 00:10 UTC. Richiesta inviata; completamento della distribuzione non ancora confermato.
 
 - [x] Semplificare la barra immagini su una riga ampia e due mobile, aggiungere OFF/ON e spostare Solo testo / HTML in Impostazioni → Riquadro lettura mantenendo le scelte per mittente. Verificate cinque larghezze nel browser e aggiunta/rimozione formato con preferenze fittizie; 17 test superati, build OK. Salvataggio su account reale non esercitato.
 
