@@ -1,0 +1,204 @@
+{
+  "slug": "realistic-security-testing-vs-certifications-continuous-validation--tr",
+  "lang": "tr",
+  "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+  "author": "Luke Algers",
+  "title": "Gerçekçi stres testleri ve kısmen güncelliğini yitirmiş sertifikalar: verilerinizi gerçekten kim koruyor?",
+  "description": "Sertifikalar, sızma testleri, red teaming ve sürekli doğrulama farklı sorulara yanıt verir. Bunların nasıl birleştirileceği, kontrol sıklığının nasıl değerlendirileceği ve gerçek kanıtların mutlak vaatlerden nasıl ayırt edileceği.",
+  "date": "2027-01-13T00:10:00Z",
+  "dateLabel": "13 Ocak 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Sertifikasyon ve teknik testler birbirinin alternatifi değil, tamamlayıcısıdır.",
+    "ISO 27001 risk yönetimiyle ilgilidir; SOC 2 bir tasdik raporudur.",
+    "Otomatik kontroller sık yapılabilir ancak yalnızca kapsanan senaryoları doğrular.",
+    "Canlı ortam testleri yalnızca yetkilendirme ve güvenlik kuralları dahilinde yapılır.",
+    "Döngünün tamamı önemlidir: keşif, önceliklendirme, giderme ve yeniden test etme."
+  ],
+  "sections": [
+    {
+      "id": "section-1",
+      "title": "1. Temel ayrım: \"bir politika mevcut mu?\" ile \"darbeye dayanabilir mi?\" karşılaştırması",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Siber güvenlik dünyasında maliyetli bir yanılgı vardır: kağıt üzerindeki uyumluluğu, saldırı altındaki gerçek dirençle karıştırmak."
+        },
+        {
+          "type": "p",
+          "text": "Süreçleri, politikaları veya statik sınırları değerlendirmek için tasarlanmış birçok sertifika ve çerçeve, ihalelerde veya veri odalarında faydalı olmaya devam etmektedir; ancak tek başlarına bir sistemin modern bir saldırgana dayanabileceğini kanıtlamazlar. Diğer yandan, gerçekçi stres testleri—hedeflenmiş sızma testleri, red teaming, İhlal ve Saldırı Simülasyonu (BAS) ve Sürekli Tehdit Maruziyeti Yönetimi (CTEM) gibi sürekli iş akışları—birisi kontrolleri aşmaya çalıştığında bunların gerçekten çalışıp çalışmadığını modern kod geliştirme hızında ölçer."
+        },
+        {
+          "type": "p",
+          "text": "Geleneksel sertifikalar öncelikle yönetişime ve periyodik anlık görüntülere odaklanır:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "ISO/IEC 27001 (2022 sürümü), risk yönetimi ve sürekli iyileştirmeye dayalı bir bilgi güvenliği yönetim sistemi (BGYS) gereksinimlerini tanımlar. Sertifikasyon, olası her saldırı için değil, beyan edilen kapsam için geçerlidir.",
+            "SOC 2 (Tip 1 veya Tip 2), bir ISO sertifikası değil, bir tasdik raporudur: Tip 1, kontrollerin belirli bir tarih itibarıyla tasarımını değerlendirir; Tip 2 ise Güven Hizmeti Kriterleri uyarınca incelenen dönem boyunca kontrollerin operasyonel etkinliğini kapsar."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Yapısal sınırlama gecikme süresidir: bir denetim örnekleri, prosedürleri ve günlükleri doğrular. Bu esnada kod her gün değişir, bağımlılıklar güncellenir ve istismar teknikleri çeyrekler değil, saatler içinde gelişir."
+        },
+        {
+          "type": "p",
+          "text": "Buna karşılık gerçekçi stres testleri soruyu tersine çevirir:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Uygulama ve kriptografik sızma testi: API'ler, kimlik doğrulama, oturum yönetimi ve istemci tarafı uygulamaları genelinde gerçek istismar zincirlerini arar.",
+            "Red teaming / hasım öykünmesi: yanal hareket, veri sızdırma veya savunmayı atlatma arayışında olan kalıcı bir saldırganı simüle eder.",
+            "BAS ve CTEM: BAS simülasyonları seçilen teknikleri yeniden üretebilir, kontrolleri ve uyarıları doğrulayabilir. CTEM; kapsam belirleme, keşif, önceliklendirme, doğrulama ve harekete geçirmeyi içeren bir maruziyet yönetimi programıdır: ne tek bir testtir ne de tam kapsam garantisidir."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-2",
+      "title": "2. Belirleyici faktör: güncelleme ve yürütme hızı (saatlik, canlı ve sürekli)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Günümüzde kritik bir güvenlik açığı, açıklandıktan sadece birkaç saat sonra istismar edilebilir ve bir yazılım sürümü dakikalar içinde bir kusur ortaya çıkarabilir. Karşılaştırmanın acımasızlaştığı nokta tam da burasıdır:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Yavaş döngülü sertifikalar: belge hazırlığı, resmi denetim ve gözetim arasında resmi rapor kararlaştırılan takvimlere göre gelir. Ancak bir BGYS aynı zamanda sürekli risk yönetimi gerektirir: periyodik denetim, dahili kontrollerin yalnızca yılda bir kez yapıldığı anlamına gelmez. Denetimden bir gün sonra yanlışlıkla bir güvenlik duvarı kuralı veya bir API uç noktası açılırsa, onay kağıt üzerinde aylarca geçerli kalır.",
+            "Sürekli ve canlı stres testleri: modern otomatik doğrulama platformları (BAS, sürekli maruziyet tarayıcıları ve CI/CD süreçlerine entegre testler), kapasiteye, kapsama ve yetkilendirmeye bağlı olarak her kod değişikliğinde, saatlik veya olay odaklı çalışacak şekilde yapılandırılabilir. Her sızma testi veya red team faaliyeti otomatik ya da sürekli değildir.",
+            "Sapmalara anında yanıt: bir sunucu yapılandırması değiştiğinde, bir bağımlılık güncellendiğinde veya yeni bir saldırı tekniği ortaya çıktığında, bu senaryo için yapılandırılmış bir kontrol değişikliği algılayabilir ve bir doğrulama tetikleyebilir. Süreler ve sonuçlar kapsama bağlıdır: her yeni teknik hemen tekrarlanamaz. Canlı ortam testleri yetkilendirme, sınırlar, izleme ve bir iptal planı gerektirir."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Pratikte: bir denetim belirli bir kapsamı ve dönemi inceler; sık doğrulama ise daha güncel teknik kanıtlar ekler. Hiçbiri bilinmeyen güvenlik açıklarının bulunmadığını kanıtlamaz."
+        }
+      ]
+    },
+    {
+      "id": "section-3",
+      "title": "3. Doğrudan karşılaştırma: klasik sertifikalar ve modern stres testleri",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Not: maliyetler ve sıklıklar şirket büyüklüğüne, teknik kapsama ve benimsenen otomasyon düzeyine göre değişir."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Boyut",
+            "Klasik sertifikalar / denetimler (ISO 27001, SOC 2)",
+            "Modern stres testleri (Sızma Testi, Red Team, BAS / CTEM)"
+          ],
+          "rows": [
+            [
+              "Ana hedef",
+              "Uyumluluğu, süreçleri ve yönetim sürekliliğini kanıtlamak.",
+              "Baskı altında gerçek maruziyeti ve savunma etkinliğini kanıtlamak."
+            ],
+            [
+              "Yürütme hızı",
+              "Yavaş: haftalarca/aylarca süren kanıt toplama ve manuel kontroller.",
+              "Günler/haftalar süren manuel faaliyetlerden saatlik veya olay odaklı otomatik kontrollere kadar."
+            ],
+            [
+              "Güncelleme sıklığı",
+              "Periyodik (yıllık veya gözetimli çok yıllık).",
+              "Yapılandırılabilir: sürüm başına, olay odaklı veya periyodik; yalnızca kapsanan senaryolar için."
+            ],
+            [
+              "Tipik kör nokta",
+              "Zayıf yapılandırmalar veya canlı ortamdaki sapmalarla birlikte \"kağıt üzerinde kusursuz\" olma durumu.",
+              "Hukuki tedarik zincirleri, sözleşmeler ve resmi yönetişimin yetersiz kapsamı."
+            ],
+            [
+              "Ticari değer",
+              "Satın alma süreçlerinde ve regüle edilen bağlamlarda faydalıdır; tek başına NIS2 veya DORA uyumluluğunu kanıtlamaz.",
+              "Gerçek teknik riski azaltmak ve en katı güvenlik incelemelerinden geçmek için yüksektir."
+            ],
+            [
+              "Gösterge maliyet (büyüklük sırası)",
+              "Değişken: kapsama, hazırlığa, denetime ve gözetime bağlıdır.",
+              "Değişken: derinliğe, uzmanlara, araçlara ve yeniden test etmeye bağlıdır."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-4",
+      "title": "4. Sertifikaların gerçekten \"eskidiği\" (ve eskimediği) noktalar",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Bunlar işe yaramaz veya sadece kağıttan ibaret değildir: bir sertifika; anahtarların, protokollerin, hız sınırlamasının (rate limiting), CORS'un veya açık yüzeylerin gerçek zamanlı doğrulamasının yerini almaz.",
+            "Kutucuk işaretleme riski: bir ekip denetime yalnızca sınavı geçmek amacıyla hazırlandığında, dayanıklılık yerine belgesel kanıtları optimize eder.",
+            "Gerçekten gerekli oldukları durumlar: büyük kuruluşlara satış yapıyorsanız, düzenlemeye tabi tedarik zincirlerine giriyorsanız veya Avrupa yasal gereksinimlerine uyum sağlamanız gerekiyorsa, sertifikasyon bir kartvizit olmaya devam eder—ancak geçen yıl arşivlenmiş bir PDF ile değil, taze ve sürekli teknik kanıtlarla beslenmelidir."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-5",
+      "title": "5. Her iki dünyayı birleştiren pragmatik bir sıralama",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Kritik yüzeylerde sürekli ve saatlik doğrulamayı etkinleştirin: sürümler arasında kapsanan kapsam dahilindeki sapmaları, açık portları veya gerilemeleri hızlıca yakalamak için otomatik testler kullanın.",
+            "Kanıtları dondurmadan önce manuel stres testleriyle eşleştirin: denetim pencerelerinden önce hedeflenmiş sızma testleri ve red teaming gerçekleştirerek bulguları gidermek ve rahatça yeniden test etmek için zaman kazanın.",
+            "Uyumluluğu bir kalkan olarak değil, bir çerçeve olarak kullanın: müşterilere yalnızca hangi standardı karşıladığınızı değil, sistemi ne sıklıkla stres testine tabi tuttuğunuzu, neleri test ettiğinizi ve güvenlik açıklarını ne kadar hızlı giderdiğinizi anlatın."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "Bu karşılaştırmanın kaynakları ve sınırlılıkları",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Bu karşılaştırma genel bir kılavuzdur; MailCripty hakkında bir denetim raporu veya bağımsız sızma testi raporu değildir. MailCripty için bir ISO 27001 sertifikası, bir SOC 2 raporu veya saatlik bir BAS/CTEM programı iddiasında bulunmaz."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "ISO/IEC 27001:2022 — https://www.iso.org/standard/27001",
+            "AICPA & CIMA, SOC 2 examination guide — https://www.aicpa-cima.com/cpe-learning/publication/soc-2-reporting-on-an-examination-of-controls-at-a-service-organization-relevant-to-security-availability-processing-integrity-confidentiality-or-privacy",
+            "NIST SP 800-115 — https://csrc.nist.gov/pubs/sp/800/115/final"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bir sertifika sistemin savunmasız olmadığını garanti eder mi?",
+      "a": "Hayır. İncelenen gereksinimler ve kapsam hakkında kanıt sunar, her saldırıya karşı bir garanti değildir."
+    },
+    {
+      "q": "Tüm stres testleri sürekli veya saatlik midir?",
+      "a": "Hayır. Bazı otomatik kontroller sık sık yürütülebilir; manuel sızma testleri ve red teaming ise mutabık kalınan süre ve kapsama sahip faaliyetler olarak kalır."
+    },
+    {
+      "q": "Bu makale MailCripty'nin bir sertifikasını veya bağımsız bir sızma testini mi belgeliyor?",
+      "a": "Hayır. Genel bir metodolojik karşılaştırmadır; MailCripty üzerinde aktif BAS veya CTEM hizmetleri iddiası ya da bir denetim raporu değildir."
+    }
+  ],
+  "checklist": {
+    "title": "Kontrol listesi: bir sağlayıcıdan hangi kanıtları istemelisiniz?",
+    "items": [
+      "Denetimin veya testin kapsamı ve dönemi.",
+      "Değerlendirmeyi yürüten tarafın bağımsızlığı ve uzmanlığı.",
+      "Kapsanan senaryolar, istisnalar ve sınırlamalar.",
+      "Kontrollerin gerçek sıklığı ve sorun giderme süreleri.",
+      "Giderilen güvenlik açıklarının yeniden test edilmesi.",
+      "Canlı ortam testleri için yetkilendirmeler ve güvenlik önlemleri."
+    ]
+  }
+}

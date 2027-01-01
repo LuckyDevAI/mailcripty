@@ -3020,6 +3020,72 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "readMinutes": 7
   },
   {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--ar",
+    "lang": "ar",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "اختبارات الإجهاد الواقعية مقابل الشهادات القديمة نسبيًا: من يحمي بياناتك حقًا؟",
+    "description": "تجيب الشهادات واختبارات الاختراق وعمليات الفريق الأحمر والتحقق المستمر عن أسئلة مختلفة. كيفية الجمع بينها، وتقييم وتيرة الفحوصات، والتمييز بين الأدلة الحقيقية والوعود المطلقة.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 يناير 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--de",
+    "lang": "de",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Realistische Stresstests vs. leicht veraltete Zertifizierungen: Wer schützt Ihre Daten wirklich?",
+    "description": "Zertifizierungen, Pentests, Red Teaming und kontinuierliche Validierung beantworten unterschiedliche Fragen. Wie man sie kombiniert, Prüffrequenzen bewertet und echte Nachweise von absoluten Versprechen unterscheidet.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13. Januar 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--es",
+    "lang": "es",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Pruebas de estrés realistas frente a certificaciones algo obsoletas: ¿quién protege realmente sus datos?",
+    "description": "Las certificaciones, los pentests, el red teaming y la validación continua responden a preguntas diferentes. Cómo combinarlos, evaluar la frecuencia de verificación y distinguir la evidencia real de las promesas absolutas.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 de enero de 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--fr",
+    "lang": "fr",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Tests de résistance réalistes vs certifications légèrement dépassées : qui protège réellement vos données ?",
+    "description": "Certifications, tests d'intrusion, red teaming et validation continue répondent à des questions différentes. Comment les combiner, évaluer la fréquence des contrôles et distinguer les preuves réelles des promesses absolues.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 janvier 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--hi",
+    "lang": "hi",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "वास्तविक तनाव परीक्षण बनाम थोड़े पुराने प्रमाणन: वास्तव में आपके डेटा की सुरक्षा कौन करता है?",
+    "description": "प्रमाणन, पेनटेस्ट, रेड टीमिंग और निरंतर सत्यापन अलग-अलग प्रश्नों के उत्तर देते हैं। उन्हें कैसे संयोजित करें, जांच की आवृत्ति का मूल्यांकन कैसे करें और वास्तविक साक्ष्यों को निरपेक्ष वादों से कैसे अलग करें।",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 जनवरी, 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--id",
+    "lang": "id",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Uji stres realistis vs. sertifikasi yang agak usang: siapa yang benar-benar melindungi data Anda?",
+    "description": "Sertifikasi, pentest, red teaming, dan validasi berkelanjutan menjawab pertanyaan yang berbeda. Cara menggabungkannya, mengevaluasi frekuensi pemeriksaan, dan membedakan bukti nyata dari janji mutlak.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 Januari 2027",
+    "readMinutes": 7
+  },
+  {
     "slug": "realistic-security-testing-vs-certifications-continuous-validation--it",
     "lang": "it",
     "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
@@ -3028,6 +3094,138 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "description": "Certificazioni, pentest, red team e validazione continua rispondono a domande diverse. Come combinarli, valutare la frequenza dei controlli e distinguere evidenze reali da promesse assolute.",
     "date": "2027-01-13T00:10:00Z",
     "dateLabel": "13 gennaio 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--ja",
+    "lang": "ja",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "実践的なストレステスト vs. やや時代遅れの認証: 誰が真にデータを保護しているのか？",
+    "description": "認証、ペンテスト、レッドチーム演習、継続的な検証は異なる問いに答えます。これらをどのように組み合わせ、検証頻度を評価し、絶対的な約束と実際のエビデンスを見分けるべきかを解説します。",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "2027年1月13日",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--ko",
+    "lang": "ko",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "현실적인 스트레스 테스트 vs. 다소 뒤처진 인증: 귀하의 데이터를 진정으로 보호하는 것은 무엇일까요?",
+    "description": "인증, 모의 침투 테스트, 레드팀, 지속적 검증은 서로 다른 질문에 답합니다. 이들을 결합하고 검사 주기를 평가하며 실질적인 증거와 절대적인 약속을 구분하는 방법을 알아보세요.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "2027년 1월 13일",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--nl",
+    "lang": "nl",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Realistische stresstests vs. licht verouderde certificeringen: wie beschermt uw gegevens werkelijk?",
+    "description": "Certificeringen, pentests, red teaming en continue validatie beantwoorden verschillende vragen. Hoe u ze combineert, de controlefrequentie evalueert en echt bewijs onderscheidt van absolute beloften.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 januari 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--pl",
+    "lang": "pl",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Realistyczne testy obciążeniowe a nieco przestarzałe certyfikaty: kto naprawdę chroni Twoje dane?",
+    "description": "Certyfikaty, testy penetracyjne, red teaming i ciągła walidacja odpowiadają na różne pytania. Jak je łączyć, oceniać częstotliwość kontroli i odróżniać rzeczywiste dowody od bezwzględnych obietnic.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 stycznia 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--pt",
+    "lang": "pt",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Testes de stress realistas vs. certificações ligeiramente desatualizadas: quem protege verdadeiramente os seus dados?",
+    "description": "Certificações, pentests, red teaming e validação contínua respondem a perguntas diferentes. Como combiná-los, avaliar a frequência das verificações e distinguir evidências reais de promessas absolutas.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 de janeiro de 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--ru",
+    "lang": "ru",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Реалистичные стресс-тесты против слегка устаревших сертификаций: кто действительно защищает ваши данные?",
+    "description": "Сертификации, пентесты, red teaming и непрерывная валидация отвечают на разные вопросы. Как их сочетать, оценивать частоту проверок и отличать реальные подтверждения от абсолютных обещаний.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 января 2027 г.",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--th",
+    "lang": "th",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "การทดสอบความเค้นตามความเป็นจริงเทียบกับใบรับรองที่อาจล้าสมัย: ใครปกป้องข้อมูลของคุณได้อย่างแท้จริง?",
+    "description": "ใบรับรอง, pentests, red teaming และการตรวจสอบความถูกต้องอย่างต่อเนื่องตอบคำถามที่แตกต่างกัน วิธีการผสานรวมสิ่งเหล่านี้ ประเมินความถี่ในการตรวจสอบ และแยกแยะหลักฐานจริงออกจากคำมั่นสัญญาที่เลื่อนลอย",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 มกราคม 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--tr",
+    "lang": "tr",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Gerçekçi stres testleri ve kısmen güncelliğini yitirmiş sertifikalar: verilerinizi gerçekten kim koruyor?",
+    "description": "Sertifikalar, sızma testleri, red teaming ve sürekli doğrulama farklı sorulara yanıt verir. Bunların nasıl birleştirileceği, kontrol sıklığının nasıl değerlendirileceği ve gerçek kanıtların mutlak vaatlerden nasıl ayırt edileceği.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 Ocak 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--uk",
+    "lang": "uk",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Реалістичні стрес-тести проти дещо застарілих сертифікацій: хто насправді захищає ваші дані?",
+    "description": "Сертифікації, пентести, red teaming і безперервна валідація відповідають на різні запитання. Як їх поєднувати, оцінювати частоту перевірок і відрізняти реальні докази від абсолютних обіцянок.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "13 січня 2027 року",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--vi",
+    "lang": "vi",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "Kiểm thử chịu tải thực tế so với các chứng chỉ hơi lỗi thời: bên nào thực sự bảo vệ dữ liệu của bạn?",
+    "description": "Chứng chỉ, kiểm thử thâm nhập, diễn tập đội đỏ và xác thực liên tục giải quyết các câu hỏi khác nhau. Cách kết hợp chúng, đánh giá tần suất kiểm tra và phân biệt bằng chứng thực tế với những lời hứa hẹn tuyệt đối.",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "Ngày 13 tháng 1 năm 2027",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--zh-Hans",
+    "lang": "zh-Hans",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "逼真的压力测试与稍显过时的认证：究竟谁在真正保护您的数据？",
+    "description": "认证、渗透测试、红队演练以及持续验证解答了不同的问题。如何将它们结合起来、评估检查频率，并区分真实证据与绝对承诺。",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "2027年1月13日",
+    "readMinutes": 7
+  },
+  {
+    "slug": "realistic-security-testing-vs-certifications-continuous-validation--zh-Hant",
+    "lang": "zh-Hant",
+    "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+    "author": "Luke Algers",
+    "title": "擬真壓力測試對比略顯過時的認證：誰能真正保護您的資料？",
+    "description": "認證、滲透測試、紅隊演練與持續驗證解答了不同的問題。本文說明如何將它們結合、評估檢查頻率，並區分真實證據與絕對承諾。",
+    "date": "2027-01-13T00:10:00Z",
+    "dateLabel": "2027年1月13日",
     "readMinutes": 7
   },
   {

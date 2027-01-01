@@ -1,0 +1,204 @@
+{
+  "slug": "realistic-security-testing-vs-certifications-continuous-validation--nl",
+  "lang": "nl",
+  "alternate": "realistic-security-testing-vs-certifications-continuous-validation",
+  "author": "Luke Algers",
+  "title": "Realistische stresstests vs. licht verouderde certificeringen: wie beschermt uw gegevens werkelijk?",
+  "description": "Certificeringen, pentests, red teaming en continue validatie beantwoorden verschillende vragen. Hoe u ze combineert, de controlefrequentie evalueert en echt bewijs onderscheidt van absolute beloften.",
+  "date": "2027-01-13T00:10:00Z",
+  "dateLabel": "13 januari 2027",
+  "readMinutes": 7,
+  "takeaways": [
+    "Certificering en technische tests zijn complementair, geen alternatieven.",
+    "ISO 27001 betreft risicobeheer; SOC 2 is een attestatierapport.",
+    "Geautomatiseerde controles kunnen frequent zijn, maar verifiëren alleen gedekte scenario's.",
+    "Productietests alleen met autorisatie en veiligheidsregels.",
+    "De volledige cyclus is van belang: ontdekking, prioritering, herstel en hertesten."
+  ],
+  "sections": [
+    {
+      "id": "section-1",
+      "title": "1. De fundamentele kloof: \"bestaat er een beleid?\" vs. \"is het bestand tegen de impact?\"",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "In de wereld van cyberbeveiliging bestaat een dure misvatting: compliance op papier verwarren met daadwerkelijke weerstand bij een aanval."
+        },
+        {
+          "type": "p",
+          "text": "Veel certificeringen en kaders die zijn ontworpen om processen, beleid of statische perimeters te beoordelen, blijven nuttig bij aanbestedingen of data rooms, maar bewijzen op zichzelf niet dat een systeem bestand is tegen een moderne tegenstander. Aan de andere kant meten realistische stresstests — gerichte penetratietests, red teaming, Breach and Attack Simulation (BAS) en continue workflows zoals Continuous Threat Exposure Management (CTEM) — of beheersmaatregelen daadwerkelijk werken wanneer iemand probeert in te breken, en dat doen ze met de snelheid van moderne code."
+        },
+        {
+          "type": "p",
+          "text": "Traditionele certificeringen richten zich voornamelijk op governance en periodieke momentopnamen:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "ISO/IEC 27001 (editie 2022) definieert de vereisten voor een informatiebeveiligingsmanagementsysteem (ISMS), gebaseerd op risicobeheer en continue verbetering. De certificering is van toepassing op het verklaarde toepassingsgebied, niet op elke mogelijke aanval.",
+            "SOC 2 (Type 1 of Type 2) is een attestatierapport, geen ISO-certificering: Type 1 evalueert het ontwerp van beheersmaatregelen op een specifieke datum; Type 2 omvat hun operationele effectiviteit over de onderzochte periode, volgens de Trust Services Criteria."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "De structurele beperking is latentie: een audit verifieert steekproeven, procedures en logs. Ondertussen verandert code dagelijks, worden afhankelijkheden bijgewerkt en ontwikkelen exploitatietechnieken zich in uren, niet in kwartalen."
+        },
+        {
+          "type": "p",
+          "text": "Realistische stresstests draaien daarentegen de vraag om:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Applicatie- en cryptografische penetratietests: zoekt naar echte exploit-ketens in API's, authenticatie, sessiebeheer en implementatie aan de clientzijde.",
+            "Red teaming / adversary emulation: simuleert een volhardende aanvaller die streeft naar laterale verplaatsing, exfiltratie of ontwijking van verdedigingsmechanismen.",
+            "BAS en CTEM: BAS-simulaties kunnen geselecteerde technieken reproduceren en controles en waarschuwingen verifiëren. CTEM is een programma voor blootstellingsbeheer dat afbakening, ontdekking, prioritering, validatie en mobilisatie omvat: het is noch een afzonderlijke test, noch een garantie voor totale dekking."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-2",
+      "title": "2. De doorslaggevende factor: snelheid van updates en uitvoering (per uur, live en continu)",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tegenwoordig kan een kritieke kwetsbaarheid al enkele uren na openbaarmaking worden misbruikt, en kan een softwarerelease binnen enkele minuten een fout introduceren. Hier wordt de vergelijking onverbiddelijk:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Certificeringen met een trage cyclus: tussen documentvoorbereiding, formele audit en toezicht arriveert het formele rapport volgens afgesproken tijdvensters. Een ISMS vereist echter ook continu risicobeheer: periodieke audits betekenen niet dat interne controles slechts jaarlijks plaatsvinden. Als een firewallregel of een API-eindpunt de dag na de audit per ongeluk wordt opengezet, blijft het keurmerk op papier maandenlang geldig.",
+            "Continue en live stresstests: moderne geautomatiseerde validatieplatforms (BAS, continue blootstellingsscanners en tests geïntegreerd in CI/CD-pipelines) kunnen worden geconfigureerd bij elke codewijziging, per uur of gebeurtenisgestuurd, afhankelijk van capaciteit, scope en autorisatie. Niet elke pentest of red team is geautomatiseerd of continu.",
+            "Onmiddellijke reactie op drift: zodra een serverconfiguratie verandert, een afhankelijkheid wordt bijgewerkt of een nieuwe aanvalstechniek opduikt, kan een voor dat scenario geconfigureerde controle de verandering detecteren en een verificatie activeren. Tijdlijnen en resultaten zijn afhankelijk van de dekking: niet elke nieuwe techniek wordt onmiddellijk gerepliceerd. Testen in productie vereist autorisatie, kaders, monitoring en een noodstopplan."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In de praktijk: een audit onderzoekt een specifieke scope en periode; frequente validatie voegt recenter technisch bewijs toe. Geen van beide bewijst de afwezigheid van onbekende kwetsbaarheden."
+        }
+      ]
+    },
+    {
+      "id": "section-3",
+      "title": "3. Directe vergelijking: klassieke certificeringen vs. moderne stresstests",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Opmerking: kosten en frequenties variëren afhankelijk van de bedrijfsgrootte, de technische scope en het gehanteerde automatiseringsniveau."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Dimensie",
+            "Klassieke certificeringen / audits (ISO 27001, SOC 2)",
+            "Moderne stresstests (pentest, red team, BAS / CTEM)"
+          ],
+          "rows": [
+            [
+              "Hoofddoel",
+              "Aantonen van compliance, processen en managementcontinuïteit.",
+              "Bewijzen van daadwerkelijke blootstelling en defensieve effectiviteit onder druk."
+            ],
+            [
+              "Uitvoeringssnelheid",
+              "Traag: weken/maanden van bewijsverzameling en handmatige controles.",
+              "Van handmatige activiteiten in dagen/weken tot geautomatiseerde controles per uur of gebeurtenisgestuurd."
+            ],
+            [
+              "Updatefrequentie",
+              "Periodiek (jaarlijks of meerjarig met toezicht).",
+              "Configureerbaar: per release, gebeurtenisgestuurd of periodiek; alleen voor gedekte scenario's."
+            ],
+            [
+              "Typische blinde vlek",
+              "\"Perfect op papier\" met zwakke configuraties of drift in productie.",
+              "Weinig dekking van juridische toeleveringsketens, contracten en formele governance."
+            ],
+            [
+              "Commerciële waarde",
+              "Nuttig bij inkoop en gereguleerde contexten; bewijst op zichzelf geen naleving van NIS2 of DORA.",
+              "Hoog voor het verminderen van reëel technisch risico en het doorstaan van de strengste beveiligingsbeoordelingen."
+            ],
+            [
+              "Indicatieve kosten (orde van grootte)",
+              "Variabel: afhankelijk van scope, voorbereiding, audit en toezicht.",
+              "Variabel: afhankelijk van diepgang, specialisten, tools en hertesten."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-4",
+      "title": "4. Waar certificeringen werkelijk \"verouderen\" (en waar niet)",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Ze zijn niet nutteloos en het is niet alleen papier: een certificaat vervangt geen realtime verificatie van sleutels, protocollen, rate limiting, CORS of blootgestelde oppervlakken.",
+            "Het afvinkrisico: wanneer een team zich uitsluitend op een audit voorbereidt om het examen te halen, optimaliseert het documentair bewijs in plaats van weerbaarheid.",
+            "Wanneer ze echt nodig zijn: als u verkoopt aan grote organisaties, toetreedt tot gereguleerde toeleveringsketens of moet voldoen aan Europese regelgeving, blijft certificering een visitekaartje — maar het moet worden gevoed door vers, continu technisch bewijs, niet door een pdf die vorig jaar is gearchiveerd."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-5",
+      "title": "5. Een pragmatische volgorde die beide werelden overbrugt",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "Schakel continue en uurlijkse validatie in op kritieke oppervlakken: gebruik geautomatiseerde tests om drift, open poorten of regressies binnen de gedekte scope snel op te sporen tussen releases.",
+            "Combineer met handmatige stresstests voordat bewijs wordt bevroren: voer gerichte pentests en red teaming uit voorafgaand aan auditperioden, zodat u bevindingen tijdig kunt verhelpen en opnieuw kunt testen.",
+            "Gebruik compliance als kader, niet als schild: vertel klanten niet alleen aan welke norm u voldoet, maar ook hoe vaak u het systeem aan stresstests onderwerpt, wat u hebt getest en hoe snel u kwetsbaarheden verhelpt."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "Bronnen en beperkingen van deze vergelijking",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Deze vergelijking is een algemene leidraad, geen auditrapport of onafhankelijk pentestrapport over MailCripty. Het claimt geen ISO 27001-certificering, een SOC 2-rapport of een BAS/CTEM-programma per uur voor MailCripty."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "ISO/IEC 27001:2022 — https://www.iso.org/standard/27001",
+            "AICPA & CIMA, SOC 2 examination guide — https://www.aicpa-cima.com/cpe-learning/publication/soc-2-reporting-on-an-examination-of-controls-at-a-service-organization-relevant-to-security-availability-processing-integrity-confidentiality-or-privacy",
+            "NIST SP 800-115 — https://csrc.nist.gov/pubs/sp/800/115/final"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Garandeert een certificering dat het systeem niet kwetsbaar is?",
+      "a": "Nee. Het levert bewijs over de onderzochte vereisten en reikwijdte, geen garantie tegen elke aanval."
+    },
+    {
+      "q": "Zijn alle stresstests continu of per uur?",
+      "a": "Nee. Sommige geautomatiseerde controles kunnen frequent worden uitgevoerd; handmatige pentests en red teaming blijven activiteiten met een afgesproken duur en scope."
+    },
+    {
+      "q": "Documenteert dit artikel een certificering of een onafhankelijke pentest van MailCripty?",
+      "a": "Nee. Het is een algemene methodologische vergelijking, geen auditrapport of een claim van actieve BAS- of CTEM-diensten op MailCripty."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: welk bewijs moet u van een leverancier vragen?",
+    "items": [
+      "Scope en periode van de audit of test.",
+      "Onafhankelijkheid en expertise van de partij die de beoordeling uitvoert.",
+      "Gedekte scenario's, uitsluitingen en beperkingen.",
+      "Werkelijke controlefrequentie en hersteltermijnen.",
+      "Hertesten van verholpen kwetsbaarheden.",
+      "Autorisaties en waarborgen voor testen in productie."
+    ]
+  }
+}
