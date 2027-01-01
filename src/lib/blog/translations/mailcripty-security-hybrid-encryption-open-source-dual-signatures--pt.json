@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Três pilares da segurança do MailCripty: criptografia híbrida, código aberto e assinaturas duplas",
   "description": "Por que a criptografia RSA-OAEP + ML-KEM-768, um módulo criptográfico aberto alinhado com o aplicativo e assinaturas duplas para atualizações de desktop protegem diferentes partes da mesma plataforma.",
-  "date": "2027-01-10T00:10:00Z",
-  "dateLabel": "10 de janeiro de 2027",
+  "date": "2027-01-25T00:10:00Z",
+  "dateLabel": "25 de janeiro de 2027",
   "readMinutes": 7,
   "takeaways": [
     "A criptografia híbrida combina RSA-OAEP e ML-KEM-768 para proteger chaves de conteúdo quando o destinatário possui uma chave híbrida.",

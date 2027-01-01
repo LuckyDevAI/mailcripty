@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "MailCripty 보안의 세 가지 기둥: 하이브리드 암호화, 공개 코드 및 이중 서명",
   "description": "RSA-OAEP + ML-KEM-768 암호화, 앱과 일치하는 오픈 암호화 모듈, 그리고 데스크톱 업데이트를 위한 이중 서명이 동일한 플랫폼의 서로 다른 부분을 보호하는 이유.",
-  "date": "2027-01-10T00:10:00Z",
-  "dateLabel": "2027년 1월 10일",
+  "date": "2027-01-25T00:10:00Z",
+  "dateLabel": "2027년 1월 25일",
   "readMinutes": 7,
   "takeaways": [
     "하이브리드 암호화는 수신자가 하이브리드 키를 보유하고 있을 때 RSA-OAEP와 ML-KEM-768을 결합하여 콘텐츠 키를 보호합니다.",

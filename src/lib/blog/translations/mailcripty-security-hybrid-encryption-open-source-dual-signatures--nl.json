@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Drie pijlers van MailCripty-beveiliging: hybride encryptie, open code en dubbele handtekeningen",
   "description": "Waarom RSA-OAEP + ML-KEM-768-encryptie, een open cryptografische module afgestemd op de app en dubbele handtekeningen voor desktop-updates verschillende onderdelen van hetzelfde platform beschermen.",
-  "date": "2027-01-10T00:10:00Z",
-  "dateLabel": "10 januari 2027",
+  "date": "2027-01-25T00:10:00Z",
+  "dateLabel": "25 januari 2027",
   "readMinutes": 7,
   "takeaways": [
     "Hybride encryptie combineert RSA-OAEP en ML-KEM-768 om inhoudssleutels te beveiligen wanneer de ontvanger over een hybride sleutel beschikt.",

@@ -2212,8 +2212,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "الركائز الثلاث لأمان MailCripty: التشفير الهجين، والتعليمات البرمجية المفتوحة، والتوقيعات المزدوجة",
     "description": "لماذا يحمي التشفير عبر RSA-OAEP + ML-KEM-768، ووحدة التشفير المفتوحة المتوافقة مع التطبيق، والتوقيعات المزدوجة لتحديثات سطح المكتب أجزاءً مختلفة من المنصة نفسها.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 يناير 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 يناير 2027",
     "readMinutes": 7
   },
   {
@@ -2223,8 +2223,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Drei Säulen der MailCripty-Sicherheit: hybride Verschlüsselung, offener Code und doppelte Signaturen",
     "description": "Warum RSA-OAEP + ML-KEM-768-Verschlüsselung, ein mit der App abgeglichenes offenes kryptografisches Modul und doppelte Signaturen für Desktop-Updates unterschiedliche Bereiche derselben Plattform schützen.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10. Januar 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25. Januar 2027",
     "readMinutes": 7
   },
   {
@@ -2234,8 +2234,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Tres pilares de la seguridad de MailCripty: cifrado híbrido, código abierto y doble firma",
     "description": "Por qué el cifrado RSA-OAEP + ML-KEM-768, un módulo criptográfico abierto alineado con la aplicación y la doble firma para actualizaciones de escritorio protegen diferentes partes de una misma plataforma.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 de enero de 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 de enero de 2027",
     "readMinutes": 7
   },
   {
@@ -2245,8 +2245,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Les trois piliers de la sécurité de MailCripty : chiffrement hybride, code ouvert et double signature",
     "description": "Pourquoi le chiffrement RSA-OAEP + ML-KEM-768, un module cryptographique ouvert aligné avec l'application et la double signature pour les mises à jour de bureau protègent différentes parties d'une même plateforme.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 janvier 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 janvier 2027",
     "readMinutes": 7
   },
   {
@@ -2256,8 +2256,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "MailCripty सुरक्षा के तीन स्तंभ: हाइब्रिड एन्क्रिप्शन, ओपन कोड और दोहरे हस्ताक्षर",
     "description": "जानें कि क्यों RSA-OAEP + ML-KEM-768 एन्क्रिप्शन, ऐप के साथ संरेखित एक ओपन क्रिप्टोग्राफिक मॉड्यूल और डेस्कटॉप अपडेट के लिए दोहरे हस्ताक्षर एक ही प्लेटफ़ॉर्म के विभिन्न हिस्सों की सुरक्षा करते हैं।",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 जनवरी 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 जनवरी 2027",
     "readMinutes": 7
   },
   {
@@ -2267,8 +2267,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Tiga pilar keamanan MailCripty: enkripsi hibrida, kode terbuka, dan tanda tangan ganda",
     "description": "Mengapa enkripsi RSA-OAEP + ML-KEM-768, modul kriptografi terbuka yang selaras dengan aplikasi, serta tanda tangan ganda untuk pembaruan desktop melindungi berbagai bagian dari platform yang sama.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 Januari 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 Januari 2027",
     "readMinutes": 7
   },
   {
@@ -2278,8 +2278,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "MailCriptyセキュリティの3つの柱：ハイブリッド暗号化、オープンコード、二重署名",
     "description": "RSA-OAEP + ML-KEM-768暗号化、アプリと整合したオープン暗号モジュール、デスクトップ更新向けの二重署名が、同じプラットフォームの異なる部分を保護する理由。",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "2027年1月10日",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "2027年1月25日",
     "readMinutes": 7
   },
   {
@@ -2289,8 +2289,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "MailCripty 보안의 세 가지 기둥: 하이브리드 암호화, 공개 코드 및 이중 서명",
     "description": "RSA-OAEP + ML-KEM-768 암호화, 앱과 일치하는 오픈 암호화 모듈, 그리고 데스크톱 업데이트를 위한 이중 서명이 동일한 플랫폼의 서로 다른 부분을 보호하는 이유.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "2027년 1월 10일",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "2027년 1월 25일",
     "readMinutes": 7
   },
   {
@@ -2300,8 +2300,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Drie pijlers van MailCripty-beveiliging: hybride encryptie, open code en dubbele handtekeningen",
     "description": "Waarom RSA-OAEP + ML-KEM-768-encryptie, een open cryptografische module afgestemd op de app en dubbele handtekeningen voor desktop-updates verschillende onderdelen van hetzelfde platform beschermen.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 januari 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 januari 2027",
     "readMinutes": 7
   },
   {
@@ -2311,8 +2311,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Trzy filary bezpieczeństwa MailCripty: szyfrowanie hybrydowe, otwarty kod i podwójne podpisy",
     "description": "Dlaczego szyfrowanie RSA-OAEP + ML-KEM-768, otwarty moduł kryptograficzny zsynchronizowany z aplikacją oraz podwójne podpisy aktualizacji desktopowych chronią różne elementy tej samej platformy.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 stycznia 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 stycznia 2027",
     "readMinutes": 7
   },
   {
@@ -2322,8 +2322,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Três pilares da segurança do MailCripty: criptografia híbrida, código aberto e assinaturas duplas",
     "description": "Por que a criptografia RSA-OAEP + ML-KEM-768, um módulo criptográfico aberto alinhado com o aplicativo e assinaturas duplas para atualizações de desktop protegem diferentes partes da mesma plataforma.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 de janeiro de 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 de janeiro de 2027",
     "readMinutes": 7
   },
   {
@@ -2333,8 +2333,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Три столпа безопасности MailCripty: гибридное шифрование, открытый код и двойные подписи",
     "description": "Почему шифрование RSA-OAEP + ML-KEM-768, открытый криптографический модуль, синхронизированный с приложением, и двойные подписи для обновлений десктопной версии защищают разные части одной платформы.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 января 2027 г.",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 января 2027 г.",
     "readMinutes": 7
   },
   {
@@ -2344,8 +2344,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "สามเสาหลักแห่งความปลอดภัยของ MailCripty: การเข้ารหัสแบบไฮบริด โค้ดแบบเปิด และลายเซ็นคู่",
     "description": "เหตุใดการเข้ารหัส RSA-OAEP + ML-KEM-768 โมดูลการเข้ารหัสแบบเปิดที่สอดคล้องกับแอปพลิเคชัน และลายเซ็นคู่สำหรับการอัปเดตบนเดสก์ท็อป จึงปกป้องส่วนต่างๆ ของแพลตฟอร์มเดียวกัน",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 มกราคม 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 มกราคม 2027",
     "readMinutes": 7
   },
   {
@@ -2355,8 +2355,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "MailCripty güvenliğinin üç temel sütunu: hibrit şifreleme, açık kaynak kod ve çift imza",
     "description": "RSA-OAEP + ML-KEM-768 şifrelemesinin, uygulamayla uyumlu açık bir kriptografik modülün ve masaüstü güncellemeleri için çift imzanın aynı platformun farklı bölümlerini neden koruduğu.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 Ocak 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 Ocak 2027",
     "readMinutes": 7
   },
   {
@@ -2366,8 +2366,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Три стовпи безпеки MailCripty: гібридне шифрування, відкритий код і подвійні підписи",
     "description": "Чому шифрування RSA-OAEP + ML-KEM-768, відкритий криптографічний модуль, узгоджений із додатком, і подвійні підписи для оновлень десктопної версії захищають різні компоненти єдиної платформи.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 січня 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 січня 2027",
     "readMinutes": 7
   },
   {
@@ -2377,8 +2377,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "Ba trụ cột bảo mật của MailCripty: mã hóa lai, mã nguồn mở và chữ ký kép",
     "description": "Tại sao mã hóa RSA-OAEP + ML-KEM-768, mô-đun mật mã mở đồng bộ với ứng dụng và chữ ký kép cho các bản cập nhật máy tính để bàn lại bảo vệ những phần khác nhau của cùng một nền tảng.",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "10 tháng 1 năm 2027",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "25 tháng 1 năm 2027",
     "readMinutes": 7
   },
   {
@@ -2388,8 +2388,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "MailCripty 安全的三大基石：混合加密、开源代码与双重签名",
     "description": "探讨为什么 RSA-OAEP + ML-KEM-768 加密、与应用程序完全一致的开源密码学模块以及桌面端更新的双重签名，能够为同一平台的各个环节提供全面防护。",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "2027年1月10日",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "2027年1月25日",
     "readMinutes": 7
   },
   {
@@ -2399,8 +2399,8 @@ export const TRANSLATION_META: BlogPostMeta[] = [
     "author": "Luke Algers",
     "title": "MailCripty 安全的三大支柱：混合加密、開放原始碼與雙重簽名",
     "description": "為何 RSA-OAEP + ML-KEM-768 加密、與應用程式同步的開放密碼學模組，以及桌面更新的雙重簽名，分別保護同一個平台的不同部分。",
-    "date": "2027-01-10T00:10:00Z",
-    "dateLabel": "2027年1月10日",
+    "date": "2027-01-25T00:10:00Z",
+    "dateLabel": "2027年1月25日",
     "readMinutes": 7
   },
   {

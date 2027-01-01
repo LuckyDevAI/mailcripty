@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Trzy filary bezpieczeństwa MailCripty: szyfrowanie hybrydowe, otwarty kod i podwójne podpisy",
   "description": "Dlaczego szyfrowanie RSA-OAEP + ML-KEM-768, otwarty moduł kryptograficzny zsynchronizowany z aplikacją oraz podwójne podpisy aktualizacji desktopowych chronią różne elementy tej samej platformy.",
-  "date": "2027-01-10T00:10:00Z",
-  "dateLabel": "10 stycznia 2027",
+  "date": "2027-01-25T00:10:00Z",
+  "dateLabel": "25 stycznia 2027",
   "readMinutes": 7,
   "takeaways": [
     "Szyfrowanie hybrydowe łączy RSA-OAEP i ML-KEM-768 w celu ochrony kluczy zawartości, gdy odbiorca posiada klucz hybrydowy.",

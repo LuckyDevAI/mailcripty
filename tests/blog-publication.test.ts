@@ -96,15 +96,15 @@ describe("Pubblicazione programmata degli articoli del blog", () => {
 });
 
 describe("Pubblicazione dei tre pilastri di sicurezza", () => {
-  it("tiene entrambe le lingue fuori dal blog prima del 10 gennaio", () => {
-    const before = new Date("2027-01-10T00:09:59Z");
+  it("tiene entrambe le lingue fuori dal blog prima del 25 gennaio", () => {
+    const before = new Date("2027-01-25T00:09:59Z");
     expect(isBlogPostPublished(findPostMeta(PILLARS_IT)!, before)).toBe(false);
     expect(isBlogPostPublished(findPostMeta(PILLARS_EN)!, before)).toBe(false);
     expect(getPublishedPosts(before).filter((p) => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(0);
   });
 
-  it("rende disponibili le due versioni il 10 gennaio", () => {
-    const day = new Date("2027-01-10T00:10:00Z");
+  it("rende disponibili le due versioni il 25 gennaio", () => {
+    const day = new Date("2027-01-25T00:10:00Z");
     expect(findPostMeta(PILLARS_IT)?.alternate).toBe(PILLARS_EN);
     expect(findPostMeta(PILLARS_EN)?.alternate).toBe(PILLARS_IT);
     expect(getPublishedPosts(day).filter((p) => [PILLARS_IT, PILLARS_EN].includes(p.slug))).toHaveLength(2);

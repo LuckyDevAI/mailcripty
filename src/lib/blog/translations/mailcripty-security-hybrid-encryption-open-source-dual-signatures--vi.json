@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "Ba trụ cột bảo mật của MailCripty: mã hóa lai, mã nguồn mở và chữ ký kép",
   "description": "Tại sao mã hóa RSA-OAEP + ML-KEM-768, mô-đun mật mã mở đồng bộ với ứng dụng và chữ ký kép cho các bản cập nhật máy tính để bàn lại bảo vệ những phần khác nhau của cùng một nền tảng.",
-  "date": "2027-01-10T00:10:00Z",
-  "dateLabel": "10 tháng 1 năm 2027",
+  "date": "2027-01-25T00:10:00Z",
+  "dateLabel": "25 tháng 1 năm 2027",
   "readMinutes": 7,
   "takeaways": [
     "Mã hóa lai kết hợp RSA-OAEP và ML-KEM-768 để bảo vệ các khóa nội dung khi người nhận có khóa lai.",

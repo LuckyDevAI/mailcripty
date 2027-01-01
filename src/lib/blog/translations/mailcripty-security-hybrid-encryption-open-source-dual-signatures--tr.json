@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "MailCripty güvenliğinin üç temel sütunu: hibrit şifreleme, açık kaynak kod ve çift imza",
   "description": "RSA-OAEP + ML-KEM-768 şifrelemesinin, uygulamayla uyumlu açık bir kriptografik modülün ve masaüstü güncellemeleri için çift imzanın aynı platformun farklı bölümlerini neden koruduğu.",
-  "date": "2027-01-10T00:10:00Z",
-  "dateLabel": "10 Ocak 2027",
+  "date": "2027-01-25T00:10:00Z",
+  "dateLabel": "25 Ocak 2027",
   "readMinutes": 7,
   "takeaways": [
     "Hibrit şifreleme, alıcının hibrit bir anahtarı olduğunda içerik anahtarlarını korumak için RSA-OAEP ve ML-KEM-768 yöntemlerini bir araya getirir.",
