@@ -33,6 +33,7 @@ import {
   SpamFilterSection,
 } from "@/components/mail/MailSettingsSection";
 import { MailRulesSection } from "@/components/mail/MailRulesSection";
+import { MailFormatSettings } from "@/components/mail/MailFormatSettings";
 import { MasterPasswordSection } from "@/components/security/MasterPasswordSection";
 import { TwoFactorSection } from "@/components/security/TwoFactorSection";
 import { useI18n } from "@/lib/i18n";
@@ -769,6 +770,7 @@ function DashboardPage() {
       body: (
         <>
             <ReadingPaneSection userId={userId} bare />
+            <MailFormatSettings userId={userId} />
         </>
       ),
     },

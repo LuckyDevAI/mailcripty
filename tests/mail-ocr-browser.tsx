@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MailHtmlBody } from '../src/components/mail/MailHtmlBody';
+import { MailFormatSettingsForm } from '../src/components/mail/MailFormatSettings';
 import { MailTranslateButton, MailTranslateProvider } from '../src/components/mail/MailTranslate';
 import { Toaster } from '../src/components/ui/sonner';
 import { buildContentSecurityPolicy } from '../src/lib/security-headers';
@@ -22,6 +23,7 @@ function Harness() {
         preferences={{ allowedSenders: allowed ? ['synthetic@example.com'] : [], textSenders: onlyText ? ['synthetic@example.com'] : [], loading: false, saving: false,
           setAllowed: async (_, value) => setAllowed(value), setTextOnly: async (_, value) => setOnlyText(value) }} />
     </MailTranslateProvider>
+    <MailFormatSettingsForm preferences={{ textSenders: onlyText ? ['synthetic@example.com'] : [], loading: false, saving: false, setTextOnly: async (_, value) => setOnlyText(value) }} />
     <Toaster />
   </main>;
 }

@@ -18,6 +18,8 @@
 
 # Roadmap
 
+- [x] Semplificare la barra immagini su una riga ampia e due mobile, aggiungere OFF/ON e spostare Solo testo / HTML in Impostazioni → Riquadro lettura mantenendo le scelte per mittente. Verificate cinque larghezze nel browser e aggiunta/rimozione formato con preferenze fittizie; 17 test superati, build OK. Salvataggio su account reale non esercitato.
+
 - [x] Aggiungere lo switch «Traduci immagini / Più tempo» spento inizialmente, OCR locale e traduzione sotto l'email: riconoscimento e traduzione inglese/italiano reali verificati con immagini fittizie, consenso esterno, annullamento, cambio messaggio e 1280/637/390 px; 40 test verdi. La cassetta autenticata e gli allegati cifrati reali non sono stati esercitati. Immagini esterne solo se consentite e leggibili dal browser; massimo 10 immagini, 8 MP ciascuna, allegati fino a 3 MB. Lingue del traduttore locale invariate. Online attende pubblicazione.
 
 - [x] Riordinare le azioni email in due gruppi di righe e aggiungere Precedente/Prossima nella lista visibile: 8 test superati, controlli reali provati con messaggi fittizi a 1280/637/390 px, navigazione ai bordi, stato lettura, apertura Calendario e Posticipa verificati. Alle larghezze minime i gruppi vanno a capo senza fuoriuscite; cassetta autenticata sbloccata e salvataggio di eventi reali non esercitati.

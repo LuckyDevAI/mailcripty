@@ -49,8 +49,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
   const { lang } = useI18n();
   const ocrCopy = mailOcrCopy(lang);
   // Formato scelto in questa lettura; altrimenti vale la scelta salvata per il mittente (HTML di default).
-  const [modeChoice, setModeChoice] = useState<'html' | 'text' | null>(null);
-  const mode = modeChoice ?? senderMailFormat(sender, preferences.textSenders);
+  const mode = senderMailFormat(sender, preferences.textSenders);
   const [showOnce, setShowOnce] = useState(false);
   const [locallyBlocked, setLocallyBlocked] = useState(false);
   const [rendered, setRendered] = useState<{ document: string; imageCount: number; body: string; css: string } | null>(null);
@@ -197,48 +196,33 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
     }
   };
 
-  const changeFormat = async (useHtml: boolean) => {
-    setModeChoice(useHtml ? 'html' : 'text');
-    if (!validSender) return;
-    try {
-      await preferences.setTextOnly(sender, !useHtml);
-      toast.success(tr.saved);
-    } catch {
-      toast.error(tr.error);
-    }
-  };
-
   const showImageControls = !!html && mode === 'html' && !!rendered && (rendered.imageCount > 0 || alwaysAllowed);
-  const htmlOn = mode === 'html' && !!html;
   const busy = preferences.loading || preferences.saving;
 
   return (
     <div className="mt-3 min-w-0">
-      {/* Use the reading pane width: a desktop window can still have a narrow pane. */}
       <div className="mb-3 min-w-0 @container">
-      <div data-testid="mail-display-controls" className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 rounded-lg border border-border/60 bg-muted/10 p-2 @min-[620px]:flex @min-[620px]:justify-between @min-[620px]:gap-3 @min-[620px]:px-3">
-        {showImageControls && (
-          <label data-testid="mail-image-controls" title={tr.privacy} className="col-start-1 row-start-1 flex min-w-0 cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
-            {allowImages ? <Image className="hidden size-4 shrink-0 text-primary @min-[380px]:block" /> : <ImageOff className="hidden size-4 shrink-0 @min-[380px]:block" />}
-            <span className={`min-w-0 truncate ${allowImages ? 'font-medium text-foreground' : ''}`}>{tr.download}</span>
-            <Switch className="shrink-0" checked={allowImages} disabled={busy} onCheckedChange={(value) => void changeImages(value)} aria-label={tr.download} />
-          </label>
-        )}
-        {translation && <label data-testid="mail-ocr-toggle" title={ocrCopy.privacy} className="col-span-2 row-start-2 flex min-w-0 cursor-pointer items-center gap-2 border-t border-border/40 pt-2 text-xs text-muted-foreground @min-[620px]:border-0 @min-[620px]:pt-0">
-          <span className="min-w-0 whitespace-nowrap">{ocrCopy.label}</span>
-          <Switch dir="ltr" className="shrink-0" checked={translation.imageEnabled} onCheckedChange={translation.setImageEnabled} aria-label={ocrCopy.label} />
-          <span className={`whitespace-nowrap ${translation.imageEnabled ? 'font-medium text-foreground' : ''}`}>{ocrCopy.more}</span>
-        </label>}
-        <div className="col-start-2 row-start-1 ml-auto flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-1.5">
-          {htmlQuery.isFetching && !html && <span role="status" className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> {tr.loading}</span>}
-          {!html && !htmlQuery.isFetching && <span className="text-xs text-muted-foreground">{tr.unavailable}</span>}
-          <label data-testid="mail-format-toggle" className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
-            <span className={htmlOn ? '' : 'font-medium text-foreground'}>{tr.text}</span>
-            <Switch className="shrink-0" checked={htmlOn} disabled={!html || busy} onCheckedChange={(value) => void changeFormat(value)} aria-label={tr.html} />
-            <span className={htmlOn ? 'font-medium text-foreground' : ''}>{tr.html}</span>
-          </label>
-        </div>
-      </div>
+        {(showImageControls || translation) && <div data-testid="mail-display-controls" className="grid min-w-0 grid-cols-1 items-center gap-3 rounded-lg border border-border/60 bg-muted/10 px-3 py-2 @min-[560px]:grid-cols-[auto_auto] @min-[560px]:justify-between">
+          {showImageControls && <label data-testid="mail-image-controls" title={tr.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            {allowImages ? <Image className="size-4 shrink-0 text-primary" /> : <ImageOff className="size-4 shrink-0" />}
+            <span className={`min-w-0 ${allowImages ? 'font-medium text-foreground' : ''}`}>{tr.download}</span>
+            <span dir="ltr" className="ml-auto inline-flex shrink-0 items-center gap-1.5">
+              <span className="text-[10px]">OFF</span>
+              <Switch dir="ltr" className="shrink-0" checked={allowImages} disabled={busy} onCheckedChange={(value) => void changeImages(value)} aria-label={tr.download} />
+              <span className="text-[10px]">ON</span>
+            </span>
+          </label>}
+          {translation && <label data-testid="mail-ocr-toggle" title={ocrCopy.privacy} className="flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            <span className="min-w-0">{ocrCopy.label} <span className="text-[10px]">({ocrCopy.more})</span></span>
+            <span dir="ltr" className="ml-auto inline-flex shrink-0 items-center gap-1.5">
+              <span className="text-[10px]">OFF</span>
+              <Switch dir="ltr" className="shrink-0" checked={translation.imageEnabled} onCheckedChange={translation.setImageEnabled} aria-label={ocrCopy.label} />
+              <span className="text-[10px]">ON</span>
+            </span>
+          </label>}
+        </div>}
+        {htmlQuery.isFetching && !html && <span role="status" className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" /> {tr.loading}</span>}
+        {!html && !htmlQuery.isFetching && <span className="text-xs text-muted-foreground">{tr.unavailable}</span>}
       </div>
       {html && mode === 'html' && rendered ? (
         <>
