@@ -18,6 +18,8 @@
 
 # Roadmap
 
+- [x] Riordinare le azioni email in due gruppi di righe e aggiungere Precedente/Prossima nella lista visibile: 8 test superati, controlli reali provati con messaggi fittizi a 1280/637/390 px, navigazione ai bordi, stato lettura, apertura Calendario e Posticipa verificati. Alle larghezze minime i gruppi vanno a capo senza fuoriuscite; cassetta autenticata sbloccata e salvataggio di eventi reali non esercitati.
+
 - [x] Aggiungere la storia illustrata del 2026 con le sette immagini originali, autore Luke Algers e nota separata sul Canary del 1° gennaio; firma pubblica verificata.
 - [x] Completare le 20 lingue della storia: 78 test superati, tutte le versioni aperte nel browser, sette immagini integre e centrate, cambio lingua e visualizzazione a 390/1280 px verificati; build OK. Il sito online attende pubblicazione.
 

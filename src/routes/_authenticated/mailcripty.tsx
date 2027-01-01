@@ -41,7 +41,6 @@ import { useKeyFingerprint } from "@/hooks/useKeyFingerprint";
 import {
   Archive,
   CalendarDays,
-  CalendarPlus,
   MessageCircle,
   ChevronDown,
   Clock,
@@ -103,6 +102,8 @@ import {
 import { cn } from "@/lib/utils";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
+import { MailReadingActions } from "@/components/mail/MailReadingActions";
+import { mailNeighbours } from "@/lib/mail-navigation";
 import { EmailToCalendarDialog } from "@/components/mail/EmailToCalendarDialog";
 import { MailRulesSection } from "@/components/mail/MailRulesSection";
 import { MailHtmlBody } from "@/components/mail/MailHtmlBody";
@@ -127,7 +128,7 @@ import {
   readVaultSession,
   saveVaultSession,
 } from "@/lib/vaultSession";
-import { Fingerprint, AlertTriangle, Mail, MailOpen, Maximize2, Minimize2 } from "lucide-react";
+import { Fingerprint, AlertTriangle, Mail, Maximize2, Minimize2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
 import { listMySenderAddresses } from "@/lib/org.functions";
@@ -146,7 +147,6 @@ import { useSpamGuard } from "@/hooks/useSpamGuard";
 import { readableMailContent } from "@/lib/mail-content";
 import {
   MailTranslateProvider,
-  MailTranslateButton,
   MailTranslatedBody,
 } from "@/components/mail/MailTranslate";
 
@@ -2747,111 +2747,43 @@ function MailPage() {
 
                 ? decrypted[m.id]
                 : readableMailContent(m.plain_subject, m.plain_body);
-              // Azioni del messaggio: due righe compatte, sotto l'avviso di cifratura.
+              const neighbours = mailNeighbours(visible, m.id);
+              const navigateMessage = (target: MessageRow | null) => {
+                if (!target) return;
+                selectMessage(target);
+                if (readingPane === "expanded") {
+                  document.getElementById(`mail-message-${target.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+                }
+              };
               const actionsRow = (
-                    <div
-                      data-testid="message-actions-row"
-                      className="@container flex min-w-0 flex-wrap items-center gap-x-0.5 gap-y-1 [&>*]:shrink-0 [&_button]:whitespace-nowrap [&_button]:px-1.5"
-                    >
-                      {m.recipient_id === userId && !m.deleted_at && (
-                        <>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void handleSetRead(m, true)}
-                            disabled={!!m.read_at}
-                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary disabled:opacity-40 [&_svg]:size-3.5"
-                          >
-                            <MailOpen />
-                            <span className="@max-[700px]:hidden">Segna già letta</span>
-                            <span className="hidden @max-[700px]:inline" title="Segna già letta">Già letta</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void handleSetRead(m, false)}
-                            disabled={!m.read_at}
-                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary disabled:opacity-40 [&_svg]:size-3.5"
-                          >
-                            <Mail />
-                            <span className="@max-[700px]:hidden">Segna da leggere</span>
-                            <span className="hidden @max-[700px]:inline" title="Segna da leggere">Da leggere</span>
-                          </Button>
-                          <MessageActionsMenu
-                            mode="snooze"
-                            isRead={!!m.read_at}
-                            snoozedUntil={m.snoozed_until}
-                            onSetRead={(read) => void handleSetRead(m, read)}
-                            onSnooze={(iso) => void handleSnooze(m, iso)}
-                          />
-                        </>
-                      )}
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        aria-label="Aggiungi al calendario"
-                        title={open ? "Aggiungi al mio calendario MailCripty" : "Decifra prima il messaggio"}
-                        onClick={() => {
-                          if (!open) {
-                            toast.error("Decifra prima il messaggio per aggiungerlo al calendario");
-                            return;
-                          }
-                          setCalendarMessage(m);
-                        }}
-                        className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary [&_svg]:size-3.5"
-                      >
-                        <CalendarPlus />
-                        <span className="@max-[700px]:hidden">Aggiungi al calendario</span>
-                        <span className="hidden @max-[700px]:inline">Calendario</span>
-                      </Button>
-                      <MailTranslateButton />
-                      {!m.deleted_at && (
-                        <>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void handleDelete(m.id)}
-                            aria-label="Sposta nel cestino"
-                            title="Sposta nel cestino"
-                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:border-destructive hover:text-destructive [&_svg]:size-3.5"
-                          >
-                            <Trash2 />
-                            Cestina
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void handleArchive(m, !m.archived_at)}
-                            title={m.archived_at ? "Togli dall'archivio" : "Archivia e segna come letta"}
-                            className="gap-1.5 px-2 text-xs text-muted-foreground hover:text-primary [&_svg]:size-3.5"
-                          >
-                            <Archive />
-                            {m.archived_at ? "Disarchivia" : "Archivia"}
-                          </Button>
-                          {m.is_spam && m.recipient_id === userId && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => void handleReportSpam(m, false)}
-                              title="Riporta il messaggio nella posta normale"
-                              className="gap-1.5 px-2 text-xs text-primary [&_svg]:size-3.5"
-                            >
-                              <ShieldCheck />
-                              Non è spam
-                            </Button>
-                          )}
-                        </>
-                      )}
-                    </div>
+                <MailReadingActions
+                  received={m.recipient_id === userId}
+                  deleted={!!m.deleted_at}
+                  read={!!m.read_at}
+                  archived={!!m.archived_at}
+                  spam={!!m.is_spam}
+                  snoozedUntil={m.snoozed_until}
+                  canRead={!!open}
+                  hasPrevious={!!neighbours.previous}
+                  hasNext={!!neighbours.next}
+                  onRead={(read) => void handleSetRead(m, read)}
+                  onCalendar={() => {
+                    if (!open) {
+                      toast.error("Decifra prima il messaggio per aggiungerlo al calendario");
+                      return;
+                    }
+                    setCalendarMessage(m);
+                  }}
+                  onSnooze={(iso) => void handleSnooze(m, iso)}
+                  onDelete={() => void handleDelete(m.id)}
+                  onArchive={() => void handleArchive(m, !m.archived_at)}
+                  onNotSpam={() => void handleReportSpam(m, false)}
+                  onPrevious={() => navigateMessage(neighbours.previous)}
+                  onNext={() => navigateMessage(neighbours.next)}
+                />
               );
               return (
-                <article key={m.id} className="min-w-0 rounded-xl border border-border bg-surface p-3 sm:p-4">
+                <article key={m.id} id={`mail-message-${m.id}`} className="min-w-0 rounded-xl border border-border bg-surface p-3 sm:p-4">
                   <MailTranslateProvider text={open?.body ?? ""}>
                   <div className="min-w-0 space-y-2">
                     <div className="grid min-w-0 gap-1 font-mono text-xs leading-5 text-muted-foreground">
