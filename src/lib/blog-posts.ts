@@ -198,8 +198,8 @@ export function getPublishedPosts(now = new Date()): BlogPostMeta[] {
   return BLOG_INDEX.filter((post) => isBlogPostPublished(post, now)).sort(byArticleThenLanguage);
 }
 
-/** One entry per article: its English version, or the first language available. */
-export function getPublishedArticles(now = new Date()): BlogPostMeta[] {
+/** One entry per article in the requested language, falling back to English. */
+export function getPublishedArticles(now = new Date(), lang = "en"): BlogPostMeta[] {
   const groups = new Map<string, BlogPostMeta[]>();
   for (const post of getPublishedPosts(now)) {
     const group = articleGroup(post);
@@ -208,7 +208,7 @@ export function getPublishedArticles(now = new Date()): BlogPostMeta[] {
     else groups.set(group, [post]);
   }
   return [...groups.values()]
-    .map((versions) => versions.find((v) => v.lang === "en") ?? versions[0])
+    .map((versions) => versions.find((v) => v.lang === lang) ?? versions.find((v) => v.lang === "en") ?? versions[0])
     .filter((v): v is BlogPostMeta => v !== undefined)
     .sort((a, b) => b.date.localeCompare(a.date) || articleGroup(a).localeCompare(articleGroup(b)));
 }

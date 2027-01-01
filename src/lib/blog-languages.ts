@@ -3,6 +3,8 @@
  * L'inglese e la lingua di partenza e compare sempre per prima; solo l'arabo
  * si legge da destra a sinistra. Modulo senza dati: importabile ovunque.
  */
+import type { LangCode } from "./languages";
+
 export const BLOG_LANGUAGES = [
   { code: "en", label: "English", hreflang: "en", dir: "ltr" },
   { code: "it", label: "Italiano", hreflang: "it", dir: "ltr" },
@@ -27,6 +29,19 @@ export const BLOG_LANGUAGES = [
 ] as const;
 
 export type BlogLang = (typeof BLOG_LANGUAGES)[number]["code"];
+
+/** The app uses legacy Chinese locale codes; article URLs use BCP 47 scripts. */
+export function toBlogLang(code: string): BlogLang {
+  if (code === "zh") return "zh-Hans";
+  if (code === "zh-TW") return "zh-Hant";
+  return blogLanguage(code)?.code ?? "en";
+}
+
+export function toSiteLang(code: BlogLang): LangCode {
+  if (code === "zh-Hans") return "zh";
+  if (code === "zh-Hant") return "zh-TW";
+  return code;
+}
 
 export const BLOG_LANG_CODES: BlogLang[] = BLOG_LANGUAGES.map((l) => l.code);
 

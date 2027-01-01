@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BLOG_LANG_CODES, blogLangDir, blogLanguage } from "../src/lib/blog-languages";
+import { BLOG_LANG_CODES, blogLangDir, blogLanguage, toBlogLang, toSiteLang } from "../src/lib/blog-languages";
 import {
   articleGroup,
   findPostMeta,
   getArticleVersions,
   getPublishedPosts,
+  getPublishedArticles,
   isBlogPostPublished,
   BLOG_POSTS,
 } from "../src/lib/blog-posts";
@@ -17,6 +18,23 @@ const PILLARS_IT = "sicurezza-mailcripty-cifratura-ibrida-open-source-doppia-fir
 const PILLARS_EN = "mailcripty-security-hybrid-encryption-open-source-dual-signatures";
 const POST_QUANTUM_EN = "post-quantum-email-protection-rsa-ml-kem-768";
 const POST_QUANTUM_IT = "protezione-post-quantum-email-rsa-ml-kem-768";
+
+describe("Selezione della lingua del blog", () => {
+  const day = new Date("2027-01-01T10:00:00Z");
+  it.each(BLOG_LANG_CODES)("mostra ogni articolo pubblicato nella lingua %s", (lang) => {
+    const articles = getPublishedArticles(day, lang);
+    expect(articles).toHaveLength(9);
+    expect(new Set(articles.map(articleGroup)).size).toBe(9);
+    expect(articles.every((article) => article.lang === lang)).toBe(true);
+    expect(articles.every((article) => isBlogPostPublished(article, day))).toBe(true);
+  });
+  it("mantiene l’inglese come fallback per una lingua senza traduzione", () => {
+    expect(getPublishedArticles(day, "missing").every((article) => article.lang === "en")).toBe(true);
+  });
+  it.each(BLOG_LANG_CODES)("conserva la lingua %s nel passaggio tra app e articoli", (lang) => {
+    expect(toBlogLang(toSiteLang(lang))).toBe(lang);
+  });
+});
 
 describe("Pubblicazione programmata degli articoli del blog", () => {
   it("non espone l'articolo prima del 7 gennaio 2027", () => {

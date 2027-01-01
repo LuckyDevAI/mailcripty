@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Languages, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { LANGUAGE_CATALOG, LANGUAGE_GROUPS } from "@/lib/languages";
+import { LANGUAGE_CATALOG, LANGUAGE_GROUPS, type LangCode } from "@/lib/languages";
 
 function Flag({ code, className = "h-3 w-5" }: { code: string; className?: string }) {
   const country = LANGUAGE_CATALOG.find((l) => l.code === code)?.country;
@@ -20,8 +20,9 @@ function Flag({ code, className = "h-3 w-5" }: { code: string; className?: strin
 }
 
 /** Selettore lingua a tendina, per aree geografiche e con ricerca. */
-export function LanguagePicker({ className = "" }: { className?: string }) {
-  const { lang, setLang } = useI18n();
+export function LanguagePicker({ className = "", value, onChange }: { className?: string; value?: LangCode; onChange?: (lang: LangCode) => void }) {
+  const { lang: siteLang, setLang } = useI18n();
+  const lang = value ?? siteLang;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -101,6 +102,7 @@ export function LanguagePicker({ className = "" }: { className?: string }) {
                   aria-checked={active}
                   onClick={() => {
                     setLang(l.code);
+                    onChange?.(l.code);
                     setOpen(false);
                     setQuery("");
                   }}

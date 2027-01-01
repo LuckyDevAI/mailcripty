@@ -1,10 +1,12 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { BlogShell } from "@/components/blog/BlogShell";
 import { Button } from "@/components/ui/button";
 import { blogChrome } from "@/lib/blog/chrome";
 import { loadPost } from "@/lib/blog/post-body";
-import { blogLangDir, blogLanguage } from "@/lib/blog-languages";
+import { blogLangDir, blogLanguage, toBlogLang, toSiteLang } from "@/lib/blog-languages";
 import { articleGroup, getArticleVersions, type BlogBlock, type BlogPostMeta } from "@/lib/blog-posts";
+import { useI18n } from "@/lib/i18n";
 
 const SITE = "https://mailcripty.com";
 
@@ -136,12 +138,19 @@ function Block({ b }: { b: BlogBlock }) {
 
 function LanguagePicker({ versions, current }: { versions: BlogPostMeta[]; current: string }) {
   const navigate = useNavigate();
+  const { setLang } = useI18n();
+  const currentLang = versions.find((v) => v.slug === current)?.lang ?? "en";
   return (
     <label className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{blogChrome(current).language}</span>
+      <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{blogChrome(currentLang).language}</span>
       <select
         value={current}
-        onChange={(event) => navigate({ to: "/blog/$slug", params: { slug: event.target.value } })}
+        onChange={(event) => {
+          const version = versions.find((v) => v.slug === event.target.value);
+          if (!version) return;
+          setLang(toSiteLang(version.lang));
+          void navigate({ to: "/blog/$slug", params: { slug: version.slug } });
+        }}
         className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground"
       >
         {versions.map((v) => (
@@ -156,11 +165,17 @@ function LanguagePicker({ versions, current }: { versions: BlogPostMeta[]; curre
 
 function BlogPostPage() {
   const { post, versions } = Route.useLoaderData();
+  const navigate = useNavigate();
+  const { setLang } = useI18n();
+  useEffect(() => { setLang(toSiteLang(post.lang)); }, [post.lang, setLang]);
   const t = blogChrome(post.lang);
   return (
-    <BlogShell lang={post.lang} dir={blogLangDir(post.lang)}>
+    <BlogShell lang={post.lang} dir={blogLangDir(post.lang)} onLanguageChange={(lang) => {
+      const version = versions.find((v) => v.lang === toBlogLang(lang));
+      if (version) void navigate({ to: "/blog/$slug", params: { slug: version.slug } });
+    }}>
       <nav className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-        <Link to="/blog" className="hover:text-foreground">Blog</Link> / {t.guide}
+        <Link to="/blog" search={{ lang: post.lang }} className="hover:text-foreground">Blog</Link> / {t.guide}
       </nav>
       <article>
         <h1 className="mt-3 text-3xl font-semibold leading-tight">{post.title}</h1>

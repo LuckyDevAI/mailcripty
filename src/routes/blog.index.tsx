@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BlogShell } from "@/components/blog/BlogShell";
 import { blogChrome } from "@/lib/blog/chrome";
 import { articleGroup, getArticleVersions, getPublishedArticles } from "@/lib/blog-posts";
+import { blogLangDir, blogLanguage, toBlogLang } from "@/lib/blog-languages";
+import { blogIndexChrome } from "@/lib/blog/index-chrome";
+import { useI18n } from "@/lib/i18n";
 
 const TITLE = "MailCripty Blog — Encrypted email, privacy and data security";
 const DESC =
@@ -9,6 +12,9 @@ const DESC =
 const URL = "https://mailcripty.com/blog";
 
 export const Route = createFileRoute("/blog/")({
+  validateSearch: (search: Record<string, unknown>): { lang?: string } =>
+    typeof search["lang"] === "string" && blogLanguage(search["lang"])
+      ? { lang: search["lang"] } : {},
   head: () => ({
     meta: [
       { title: TITLE },
@@ -42,13 +48,18 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogIndex() {
-  const t = blogChrome("en");
-  const articles = getPublishedArticles();
+  const { lang: siteLang } = useI18n();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const lang = toBlogLang(search.lang ?? siteLang);
+  const t = blogChrome(lang);
+  const copy = blogIndexChrome(lang);
+  const articles = getPublishedArticles(new Date(), lang);
   return (
-    <BlogShell lang="en">
+    <BlogShell lang={lang} dir={blogLangDir(lang)} onLanguageChange={(next) => void navigate({ search: { lang: toBlogLang(next) } })}>
       <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">Blog</p>
-      <h1 className="mt-2 text-3xl font-semibold">Encrypted email, privacy and data security</h1>
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{DESC}</p>
+      <h1 className="mt-2 text-3xl font-semibold">{copy.title}</h1>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
       <div className="mt-10 space-y-6">
         {articles.map((a) => {
           const languages = getArticleVersions(articleGroup(a)).length;
@@ -64,7 +75,7 @@ function BlogIndex() {
               </p>
               <h2 className="mt-2 text-xl font-semibold">{a.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a.description}</p>
-              <span className="mt-3 inline-block text-sm font-medium text-primary">Read the article →</span>
+              <span className="mt-3 inline-block text-sm font-medium text-primary">{copy.readArticle} →</span>
             </Link>
           );
         })}
