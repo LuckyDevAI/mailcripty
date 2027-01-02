@@ -1,0 +1,233 @@
+{
+  "slug": "email-migration-protocols-formats-zero-knowledge-security--it",
+  "lang": "it",
+  "alternate": "email-migration-protocols-formats-zero-knowledge-security",
+  "author": "Luke Algers",
+  "title": "Come migrare le email su MailCripty da un altro provider: protocolli, formati e sicurezza Zero-Knowledge",
+  "description": "Guida tecnica alla migrazione della posta da provider tradizionali (Gmail, Outlook, IMAP aziendali) e da servizi cifrati (Proton, Tuta, Mailfence): cosa fanno IMAP, POP3, EML e MBOX, perché le email cifrate vanno ricifrate in locale, come gestire archivi fino a 100 GB tramite SSD esterno e come spostare un dominio aziendale senza perdere messaggi.",
+  "date": "2027-01-25T00:10:00Z",
+  "dateLabel": "25 gennaio 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Le email già cifrate di Proton Mail, Tuta o Mailfence non si possono copiare così come sono perché formati crittografici e chiavi sono incompatibili.",
+    "Una vera migrazione Zero-Knowledge decifra e ricifra i messaggi in locale sul dispositivo dell'utente, senza inviare mai credenziali del vecchio provider né file in chiaro al server.",
+    "Usa MBOX per cartelle grandi da diversi gigabyte ed EML per archivi piccoli/medi o divisi per anno; evita FAT32 sugli SSD esterni per il limite di 4 GB per file.",
+    "Cifra sempre l'intero SSD esterno con BitLocker, FileVault o VeraCrypt prima di esportare le email in chiaro, perché il wear leveling delle memorie flash rende inaffidabile la semplice cancellazione.",
+    "Per archivi da 50–100 GB usa l'importatore desktop in streaming con pausa e ripresa oppure la modalità ibrida (ultimi 12–24 mesi nel cloud, storico sull'SSD cifrato)."
+  ],
+  "sections": [
+    {
+      "id": "why-not-direct-copy",
+      "title": "1. Perché non è possibile copiare direttamente le email già cifrate da un altro provider",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Cambiare servizio di posta elettronica è semplice quando si parte da una casella vuota; diventa un'operazione tecnica delicata quando si devono spostare anni di corrispondenza, allegati e struttura delle cartelle — soprattutto se i messaggi di partenza sono già cifrati."
+        },
+        {
+          "type": "p",
+          "text": "Quando un utente passa da un provider crittografato concorrente (come Proton Mail, Tuta o Mailfence) a MailCripty, la prima domanda è quasi sempre la stessa: «Posso spostare i file già cifrati così come sono?». La risposta tecnica è no, per tre motivi strutturali."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Formati crittografici incompatibili: provider diversi utilizzano buste crittografiche differenti. Alcuni adottano lo standard OpenPGP (dove il corpo è cifrato ma l'oggetto resta spesso in chiaro), altri protocolli proprietari, mentre MailCripty cifra lato client oggetto, corpo e allegati con AES-256-GCM e RSA-OAEP (con incapsulamento ibrido post-quantum ML-KEM-768 quando il destinatario ha una chiave ibrida), con Master Password protetta da Argon2id e chiave privata non esportabile.",
+            "Chiavi legate all'account di origine: i blocchi cifrati del vecchio provider sono decifrabili soltanto con la chiave privata di quell'account e con la sua logica di key wrapping. MailCripty non possiede né chiede mai le chiavi private di altri servizi.",
+            "Integrità della piattaforma: integrare motori crittografici di terze parti solo per leggere vecchi archivi aumenterebbe la complessità del codice e la superficie d'attacco."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Per migrare messaggi già cifrati verso MailCripty è quindi necessario un passaggio di decifratura locale e ricifratura locale: le email vengono decifrate esclusivamente sul computer dell'utente e ricifrate con le chiavi MailCripty prima di essere caricate sullo storage europeo."
+        }
+      ]
+    },
+    {
+      "id": "protocols-and-formats",
+      "title": "2. Protocolli e formati di migrazione spiegati chiaramente",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ogni migrazione email si appoggia a due famiglie di strumenti: i protocolli di rete (che leggono la vecchia casella online) e i formati di archivio locale (file esportati sul computer). MailCripty non espone servizi IMAP, POP3 o SMTP per client esterni proprio per preservare il modello Zero-Knowledge lato client."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Protocollo / Formato",
+            "Tipo",
+            "Cosa conserva",
+            "Limiti principali",
+            "Quando conviene usarlo"
+          ],
+          "rows": [
+            [
+              "IMAP (RFC 3501 / 9051, porta 993 TLS)",
+              "Protocollo di rete",
+              "Cartelle, sottocartelle, date originali, allegati, stato letto/non letto",
+              "Dipende dai limiti di velocità (throttling) del vecchio provider",
+              "Esportazione da Gmail, Outlook, server aziendali o via Bridge locale"
+            ],
+            [
+              "POP3 (RFC 1939, porta 995 TLS)",
+              "Protocollo di rete",
+              "Principalmente la sola Posta in arrivo",
+              "Non preserva in modo affidabile cartelle personalizzate e posta inviata",
+              "Solo come ultima risorsa su vecchi server privi di IMAP"
+            ],
+            [
+              "MBOX (RFC 4155)",
+              "Archivio locale (un file per cartella)",
+              "Intera cartella concatenata con intestazioni e allegati MIME",
+              "Un file può superare i 4 GB (incompatibile con dischi FAT32)",
+              "Esportazioni massive e archivi grandi (decine di GB)"
+            ],
+            [
+              "EML (RFC 5322 + MIME)",
+              "File singolo per ogni email",
+              "Messaggio completo (header, testo, HTML, allegati codificati Base64)",
+              "Mettere 100.000+ file in una sola cartella rallenta molto il file system",
+              "Archivi piccoli/medi o esportazioni organizzate in sottocartelle per anno"
+            ],
+            [
+              "Bridge IMAP locale (127.0.0.1)",
+              "Ponte software sul PC dell'utente",
+              "Decifra in memoria locale ed espone IMAP solo sul computer stesso",
+              "Richiede l'installazione del software desktop del vecchio provider",
+              "Esportazione da provider E2EE come Proton Mail senza esporre testo in chiaro su Internet"
+            ]
+          ]
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Overhead Base64 negli allegati: sia in EML sia in MBOX, gli allegati binari sono codificati in testo Base64, che aumenta il peso su disco di circa il 33%–37% rispetto ai file originali. Un archivio che sul vecchio provider occupa 75 GB può facilmente avvicinarsi ai 100 GB una volta esportato.",
+            "Preservazione dei metadati e deduplicazione: una migrazione corretta legge le intestazioni originali Date, From, To, Subject e Message-ID. L'impronta del messaggio (come SHA-256) permette inoltre di evitare duplicati quando un'importazione viene interrotta e ripresa."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "server-vs-client-migration",
+      "title": "3. Migrazione lato server vs. migrazione Zero-Knowledge lato client",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nel mercato della posta elettronica esistono due approcci architetturali alla migrazione. Conoscere la differenza aiuta a valutare il reale livello di riservatezza durante il passaggio."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Migrazione lato server (importatori cloud via IMAP/OAuth): il nuovo provider si collega dai propri server al vecchio account, scarica le email in chiaro nella propria memoria server, le cifra con la chiave pubblica dell'utente e le salva. È comodo per chi proviene da caselle non cifrate, ma implica che per un breve intervallo i messaggi transitino decifrati sui server del nuovo provider.",
+            "Migrazione Zero-Knowledge lato client (modello locale): tutto avviene sul dispositivo dell'utente. Le email vengono lette dal file locale (.mbox / .eml) o dal bridge IMAP su 127.0.0.1, cifrate direttamente sul computer con AES-256-GCM e le chiavi MailCripty e caricate come blocchi cifrati opachi verso lo storage europeo. Il server non riceve mai né la password del vecchio provider né il contenuto in chiaro dei messaggi."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Il limite detto chiaramente: la migrazione lato client garantisce la massima riservatezza, ma richiede che il computer dell'utente resti acceso e connesso per tutta la durata della cifratura locale e del caricamento."
+        }
+      ]
+    },
+    {
+      "id": "practical-paths-by-provider",
+      "title": "4. Percorsi pratici in base al provider di partenza",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Da provider tradizionali (Gmail, Outlook/Microsoft 365, Yahoo, IMAP aziendali): Google mette a disposizione Google Takeout (esporta in formato .mbox per etichette); Outlook e molti client aziendali esportano in .pst (convertibile localmente in .mbox/.eml tramite client standard come Thunderbird) oppure offrono accesso IMAP su TLS (porta 993) con autenticazione OAuth2 o password per app. Prima di esportare, eliminare Spam, Cestino e newsletter automatiche riduce spesso il volume totale del 20%–40%."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Da Proton Mail: si può usare lo strumento ufficiale di esportazione locale (che salva i messaggi decifrati in .eml con metadati) oppure Proton Mail Bridge, che rende accessibile la casella in locale via IMAP su 127.0.0.1 senza trasmettere dati in chiaro in rete.",
+            "Da Tuta: l'esportazione locale in .eml o .mbox si esegue dal client desktop ufficiale di Tuta, cartella per cartella o per selezione.",
+            "Da Mailfence o client Thunderbird con OpenPGP: esportazione locale decifrata in formato .mbox o .eml, oppure lettura tramite client desktop configurato con le chiavi PGP locali dell'utente."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "large-archives-and-external-ssd",
+      "title": "5. Archivi di grandi dimensioni (50–100 GB) e uso sicuro di un SSD esterno",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Migrare una casella da 1–2 GB richiede pochi minuti; migrare un archivio professionale da 50–100 GB (tipicamente tra 100.000 e 300.000 email) pone tre vincoli tecnici precisi."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Perché il browser non basta per 100 GB: una scheda del browser ha limiti di memoria RAM, gestione del risparmio energetico e timeout di sessione. Su una fibra con 100 Mbps reali in upload, caricare 100 GB richiede indicativamente 3–6 ore; su una linea FTTC da 20 Mbps in upload servono tipicamente 14–20 ore. Servono lettura desktop in streaming e ripresa automatica (checkpoint cifrati).",
+            "Come preparare un SSD esterno come disco di appoggio: usare NTFS (Windows), APFS (macOS) o exFAT (multipiattaforma). Non usare mai FAT32, che blocca ogni singolo file oltre i 4 GB e impedisce l'esportazione di cartelle .mbox grandi. Per esportazioni .eml, suddividere i file in sottocartelle per anno o per cartella.",
+            "Sicurezza obbligatoria prima dell'esportazione: i file .mbox e .eml esportati vengono scritti in chiaro sull'SSD. A causa del wear leveling delle memorie flash, cancellare i file alla fine non garantisce la rimozione fisica dei dati. È indispensabile cifrare l'intero SSD esterno prima di iniziare (con BitLocker, FileVault o VeraCrypt).",
+            "Importazione da SSD e archivio ibrido in MailCripty: in Impostazioni → Importa email da SSD (disponibile nei pacchetti desktop aggiornati che includono il ponte SSD), MailCripty legge in streaming file EML/MBOX locali (fino a 100 MiB per singolo messaggio), li cifra localmente a blocchi da 5 MiB con pausa e ripresa e li salva in un archivio cifrato separato su Hetzner. Si può importare tutto entro la quota del piano oppure scegliere la modalità ibrida — ultimi 12 o 24 mesi nel cloud e storico sull'SSD cifrato — mantenendo leggera l'indicizzazione locale della ricerca."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "business-domain-dns-cutover",
+      "title": "6. Migrazione di un dominio aziendale: il cambio DNS senza perdere email",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Per aziende e professionisti con Partita IVA che migrano un dominio personalizzato su MailCripty (gestito nel pannello domini aziendali), la continuità della ricezione conta quanto lo storico delle vecchie email. La sequenza corretta prevede cinque passaggi:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Abbassare il TTL (48 ore prima): ridurre il valore Time To Live dei record DNS attuali (es. a 300 secondi) così che il cambio futuro si propaghi rapidamente.",
+            "Creare caselle e alias in anticipo: configurare su MailCripty tutti gli indirizzi aziendali e gli eventuali alias prima di modificare i record MX, evitando che i messaggi in arrivo vengano respinti.",
+            "Configurare i record di autenticazione e trasporto: pubblicare i record SPF, DKIM, DMARC e, ove previsto, la policy MTA-STS coerenti con l'infrastruttura europea di MailCripty.",
+            "Aggiornare i record MX: sostituire i record MX del vecchio provider con quelli di MailCripty. Da questo momento i nuovi messaggi arrivano sulla nuova casella.",
+            "Finestra di coesistenza (48–72 ore): mantenere attiva in sola lettura la vecchia casella per 2–3 giorni dopo il cambio MX per recuperare eventuali email instradate da server esterni con cache DNS non ancora aggiornate, ed eseguire un'ultima esportazione differenziale."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso importare su MailCripty email già cifrate provenienti da Proton Mail, Tuta o Mailfence?",
+      "a": "No in modo diretto: ogni provider usa formati e chiavi crittografiche propri (es. OpenPGP o formati proprietari) incompatibili tra loro. Per migrare su MailCripty mantenendo la privacy Zero-Knowledge, le email devono essere esportate e decifrate localmente sul proprio computer (in formato .mbox, .eml o tramite bridge IMAP locale su 127.0.0.1) e poi ricifrate localmente con le chiavi del proprio account MailCripty prima del caricamento."
+    },
+    {
+      "q": "Qual è il formato migliore per esportare le mie vecchie email: MBOX o EML?",
+      "a": "Per archivi grandi (oltre pochi gigabyte o decine di migliaia di email) è in genere preferibile MBOX diviso per cartella, perché è più veloce da leggere e copiare rispetto a centinaia di migliaia di singoli file. EML è adatto ad archivi piccoli o medi oppure quando i file vengono suddivisi in sottocartelle per anno."
+    },
+    {
+      "q": "Qual è la differenza tra migrazione IMAP e POP3?",
+      "a": "IMAP (su TLS, porta 993) conserva la struttura delle cartelle, la posta inviata, le date originali e lo stato letto/non letto ed è lo standard consigliato per esportare da un provider tradizionale. POP3 (porta 995) scarica tipicamente solo la Posta in arrivo e non mantiene in modo affidabile le cartelle personalizzate. MailCripty non espone servizi IMAP, POP3 o SMTP per client esterni."
+    },
+    {
+      "q": "MailCripty chiede la password del mio vecchio account email per fare la migrazione?",
+      "a": "No. Per rispettare il principio Zero-Knowledge, MailCripty e il team di supporto non chiedono mai le credenziali del vecchio provider né file esportati in chiaro. Qualsiasi esportazione o conversione deve avvenire sul dispositivo dell'utente."
+    },
+    {
+      "q": "Posso migrare 100 GB di email direttamente dal browser web?",
+      "a": "No, non è consigliato né affidabile: per 100 GB i tempi di upload possono variare da 3–6 ore (su fibra 100 Mbps in upload) fino a 14–20 ore (su linee da 20 Mbps), superando i limiti pratici di memoria RAM e stabilità di una scheda browser. Archivi molto grandi richiedono l'importatore desktop in streaming con pausa e ripresa (Impostazioni → Importa email da SSD nei pacchetti desktop aggiornati), oppure una migrazione ibrida (ultimi 12–24 mesi nel cloud e storico sull'SSD)."
+    },
+    {
+      "q": "Posso usare un SSD esterno per spostare 100 GB di email su MailCripty?",
+      "a": "Sì, l'SSD esterno può essere usato come disco di appoggio locale per raccogliere l'esportazione dal vecchio provider prima dell'importazione su MailCripty. È fondamentale formattare l'SSD in NTFS, APFS o exFAT (mai FAT32, che ha il limite di 4 GB per file) e cifrare l'intero SSD con BitLocker, FileVault o VeraCrypt prima di iniziare l'esportazione, perché i file esportati vengono scritti in chiaro e la semplice cancellazione su SSD non garantisce la rimozione fisica dei dati."
+    },
+    {
+      "q": "Quale piano MailCripty serve per migrare un archivio aziendale o un dominio personalizzato?",
+      "a": "MailCripty offre una prova gratuita di 30 giorni (10 GB, allegati fino a 25 MB), il piano Top (19,90 €/anno, 15 GB, 4 alias, allegati fino a 25 MB, consigliato per uso personale quotidiano) e il piano Pro (39,70 €/anno, 40 GB, 10 alias, allegati fino a 25 MB verso esterni e fino a 100 MB tra utenti MailCripty e con link protetti, consigliato per professionisti e aziende), oltre ai domini aziendali nel pannello dedicato. Lo spazio extra oltre la quota del piano non viene mai aggiunto né addebitato in automatico: si richiede su preventivo tramite /contatti?topic=migrazione, mentre lo storico può restare sull'SSD cifrato."
+    },
+    {
+      "q": "Come sposto il mio dominio aziendale su MailCripty senza perdere email durante il passaggio?",
+      "a": "Abbassa il TTL DNS 48 ore prima, crea in anticipo tutte le caselle e gli alias su MailCripty, configura i record SPF, DKIM, DMARC (e MTA-STS ove previsto), aggiorna poi i record MX e mantieni accessibile in sola lettura il vecchio provider per 48–72 ore per recuperare eventuali messaggi consegnati tramite cache DNS non ancora aggiornate."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: preparare una migrazione email Zero-Knowledge",
+    "items": [
+      "Pulisci Spam, Cestino e newsletter automatiche sul vecchio account prima di esportare (spesso riduce il volume del 20%–40%).",
+      "Verifica lo spazio disponibile sul piano (15 GB Top, 40 GB Pro) o richiedi spazio aggiuntivo su preventivo tramite /contatti?topic=migrazione.",
+      "Se usi un SSD esterno, formattalo in NTFS, APFS o exFAT (mai FAT32) e cifra l'intero disco con BitLocker, FileVault o VeraCrypt prima di esportare.",
+      "Esporta in locale in formato MBOX (cartelle grandi) o EML (cartelle piccole/medie o divise per anno), oppure via Bridge locale su 127.0.0.1 per provider cifrati.",
+      "Scegli tra importazione completa entro la quota del piano e modalità ibrida (ultimi 12 o 24 mesi nel cloud, storico conservato sull'SSD cifrato).",
+      "Per i domini aziendali, abbassa il TTL 48 ore prima, crea prima tutte le caselle e gli alias e tieni la vecchia casella in sola lettura per 48–72 ore dopo il cambio MX."
+    ]
+  }
+}

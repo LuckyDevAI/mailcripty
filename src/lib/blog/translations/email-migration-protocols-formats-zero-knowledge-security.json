@@ -1,0 +1,233 @@
+{
+  "slug": "email-migration-protocols-formats-zero-knowledge-security",
+  "lang": "en",
+  "alternate": "email-migration-protocols-formats-zero-knowledge-security--it",
+  "author": "Luke Algers",
+  "title": "How to migrate your email to MailCripty from another provider: protocols, formats, and zero-knowledge security",
+  "description": "Technical guide to migrating email from traditional providers (Gmail, Outlook, business IMAP) and encrypted services (Proton, Tuta, Mailfence): IMAP, POP3, EML, MBOX, local re-encryption, external SSD archives up to 100 GB, and custom domain DNS cutover.",
+  "date": "2027-01-25T00:10:00Z",
+  "dateLabel": "January 25, 2027",
+  "readMinutes": 8,
+  "takeaways": [
+    "Already-encrypted emails from Proton Mail, Tuta, or Mailfence cannot be copied as-is because each provider uses incompatible envelopes and keys.",
+    "A true zero-knowledge migration decrypts and re-encrypts messages locally on your device, without ever sending old provider credentials or plaintext archives to the server.",
+    "Use MBOX for large multi-gigabyte folders and EML for smaller archives or year-based subfolders; avoid FAT32 on external drives due to its 4 GB file limit.",
+    "Always encrypt an external SSD with BitLocker, FileVault, or VeraCrypt before exporting plaintext mail, because flash wear leveling makes ordinary file deletion unreliable.",
+    "For 50–100 GB archives, use a desktop streaming importer with pause/resume or a hybrid migration (last 12–24 months in the cloud, older history kept on the encrypted SSD)."
+  ],
+  "sections": [
+    {
+      "id": "why-not-direct-copy",
+      "title": "1. Why you cannot copy already-encrypted emails directly from another provider",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Switching email providers is straightforward when starting from an empty mailbox; it becomes a delicate technical operation when moving years of correspondence, attachments, and folder structure—especially if the source messages are already encrypted."
+        },
+        {
+          "type": "p",
+          "text": "When moving from another encrypted service such as Proton Mail, Tuta, or Mailfence to MailCripty, the first question is almost always: \"Can I copy the already-encrypted files directly?\" Technically, the answer is no, for three structural reasons."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Incompatible cryptographic envelopes: different services use different formats. Some rely on OpenPGP (where bodies are encrypted while subjects often remain in plaintext), others use proprietary schemes, whereas MailCripty encrypts subject, body, and attachments client-side with AES-256-GCM and RSA-OAEP (plus ML-KEM-768 hybrid key encapsulation when the recipient has a hybrid key), with a Master Password protected by Argon2id and a non-extractable private key.",
+            "Keys bound to the source account: ciphertext created by your previous provider can only be decrypted with that account's private key and key-wrapping logic. MailCripty never holds and never asks for another service's private keys.",
+            "Platform security and attack surface: embedding third-party cryptographic engines solely to read legacy archives would increase code complexity and expand the attack surface."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Moving encrypted messages to MailCripty therefore requires local decryption followed by local re-encryption: messages are decrypted exclusively on your computer and re-encrypted with your MailCripty keys before anything is uploaded to European storage."
+        }
+      ]
+    },
+    {
+      "id": "protocols-and-formats",
+      "title": "2. Migration protocols and archive formats explained clearly",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Every email migration relies on two families of tools: network protocols used to read the old mailbox online, and local archive formats exported to disk. Note that MailCripty itself does not expose external IMAP, POP3, or SMTP servers for third-party mail clients, specifically to preserve client-side zero-knowledge encryption."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Protocol / Format",
+            "Type",
+            "What it preserves",
+            "Main limits",
+            "When to use it"
+          ],
+          "rows": [
+            [
+              "IMAP (RFC 3501 / 9051, port 993 TLS)",
+              "Network protocol",
+              "Folders, subfolders, original dates, attachments, read/unread flags",
+              "Subject to the old provider's rate limits (throttling)",
+              "Reading Gmail, Outlook, business IMAP servers, or a local Bridge during export"
+            ],
+            [
+              "POP3 (RFC 1939, port 995 TLS)",
+              "Network protocol",
+              "Mainly Inbox only",
+              "Does not reliably preserve custom folders or Sent mail",
+              "Last resort only on legacy servers without IMAP"
+            ],
+            [
+              "MBOX (RFC 4155)",
+              "Local archive (one file per folder)",
+              "Entire concatenated folder with headers and MIME attachments",
+              "A single file can exceed 4 GB (incompatible with FAT32 drives)",
+              "Bulk exports and large archives (tens of GB)"
+            ],
+            [
+              "EML (RFC 5322 + MIME)",
+              "One file per email",
+              "Complete message (headers, plain text, HTML, Base64 attachments)",
+              "Putting 100,000+ files in one folder slows down the file system",
+              "Small/medium archives or exports split into subfolders by year"
+            ],
+            [
+              "Local IMAP Bridge (127.0.0.1)",
+              "Local software bridge on your computer",
+              "Decrypts in local memory and exposes IMAP only on localhost",
+              "Requires installing the previous provider's desktop software",
+              "Exporting from E2EE providers such as Proton Mail without exposing plaintext over the internet"
+            ]
+          ]
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Base64 attachment overhead: in both EML and MBOX, binary attachments are Base64-encoded, which increases on-disk size by roughly 33%–37% compared to the raw files. A 75 GB mailbox can easily approach 100 GB once exported.",
+            "Metadata preservation and deduplication: a clean import reads original Date, From, To, Subject, and Message-ID headers. Hashing each source message (such as SHA-256) prevents duplicates if a large transfer is paused and resumed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "server-vs-client-migration",
+      "title": "3. Server-side migration vs. client-side zero-knowledge migration",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Email providers follow two different architectural models for migration. Understanding the difference clarifies what actually happens to your privacy during the transfer."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Server-side migration (cloud IMAP/OAuth importers): the new provider connects from its own servers to your old account, downloads messages in plaintext into server memory, encrypts them with your public key, and stores them. Convenient for unencrypted accounts, but your correspondence briefly passes through the new provider's servers in plaintext.",
+            "Client-side zero-knowledge migration (local model): everything runs on your own device. Messages are read from local MBOX/EML files or a localhost bridge (127.0.0.1), encrypted locally with AES-256-GCM and your MailCripty keys, and uploaded as opaque encrypted chunks to European storage. MailCripty never receives your old provider's password or plaintext mail."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The honest trade-off: client-side migration gives you maximum confidentiality, but it requires your computer to stay powered on and connected while the local encryption and upload complete."
+        }
+      ]
+    },
+    {
+      "id": "practical-paths-by-provider",
+      "title": "4. Practical export paths by source provider",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "From traditional providers (Gmail, Outlook / Microsoft 365, Yahoo, business IMAP): Google provides Google Takeout, which exports labels as MBOX files. Outlook and corporate clients export PST files (convertible locally into MBOX or EML via standard desktop clients such as Thunderbird) or allow export over IMAP TLS on port 993 with OAuth2 or an app password. Deleting Spam, Trash, and automated newsletters before exporting typically trims 20%–40% of total volume."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "From Proton Mail: use the official local export tool (saving decrypted EML files with metadata) or Proton Mail Bridge, which exposes your mailbox over local IMAP on 127.0.0.1 without transmitting plaintext over the internet.",
+            "From Tuta: run a local EML or MBOX export from the official Tuta desktop client, folder by folder or by selection.",
+            "From Mailfence or Thunderbird with OpenPGP: export locally decrypted MBOX or EML files, or read them through a desktop client configured with your local PGP keys."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "large-archives-and-external-ssd",
+      "title": "5. Large archives (50–100 GB) and using an external SSD safely",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Migrating 1–2 GB takes a few minutes. Moving a 50–100 GB professional archive (often 100,000 to 300,000 messages) runs into three concrete technical constraints."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Why a browser tab is not enough for 100 GB: browser tabs face RAM caps, power-saving suspension, and session timeouts. Uploading 100 GB takes roughly 3–6 hours on a real 100 Mbps upload line, or 14–20 hours on a 20 Mbps upload line. Large transfers require a desktop streaming flow with pause and automatic resume (encrypted checkpoints).",
+            "Using an external SSD as a staging drive: format the SSD as NTFS (Windows), APFS (macOS), or exFAT (cross-platform)—never FAT32, which blocks any single file over 4 GB and breaks large MBOX exports. For EML exports, split files by year or folder instead of putting hundreds of thousands of files in one directory.",
+            "Encrypt the SSD before exporting: exported EML and MBOX files are written in plaintext. Because SSD flash memory uses wear leveling, simply deleting files afterward does not guarantee physical erasure. Encrypt the entire external SSD first with BitLocker, FileVault, or VeraCrypt.",
+            "Desktop SSD import and hybrid archive in MailCripty: in Settings > Import email from SSD (available in the updated desktop app packages that include the local SSD bridge), MailCripty streams local EML/MBOX files (up to 100 MiB per original message), encrypts them locally in 5 MiB chunks with pause/resume, and stores them in a separate encrypted Hetzner archive. You can upload everything within your plan quota or choose hybrid mode—keeping the last 12 or 24 months in the cloud and older history on the encrypted SSD—while keeping automatic local search indexing focused on recent mail."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "business-domain-dns-cutover",
+      "title": "6. Migrating a business domain without losing incoming email",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "For companies and self-employed professionals moving a custom domain to MailCripty (managed in the business domain panel), uninterrupted delivery matters as much as historical mail. Follow this five-step sequence:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Lower DNS TTL 48 hours in advance: reduce your existing DNS record TTL (for example to 300 seconds) so the upcoming cutover propagates rapidly worldwide.",
+            "Create mailboxes and aliases beforehand: set up every business address and alias on MailCripty before changing MX records so no incoming message bounces as unknown.",
+            "Configure authentication and transport records: publish SPF, DKIM, DMARC, and MTA-STS policies matching MailCripty's European mail infrastructure.",
+            "Switch the MX records: replace your old provider's MX records with MailCripty's. From that point on, new mail begins arriving in your MailCripty mailboxes.",
+            "Keep a 48–72 hour coexistence window: leave the old mailbox accessible in read-only mode for 2–3 days after the MX change to collect any mail routed by external servers with stale DNS caches, then run a final incremental export."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I import already-encrypted emails from Proton Mail, Tuta, or Mailfence directly into MailCripty?",
+      "a": "Not directly. Each encrypted provider uses incompatible cryptographic formats and account-bound keys (such as OpenPGP or proprietary envelopes). To migrate to MailCripty while preserving zero-knowledge privacy, export and decrypt your emails locally on your computer (as MBOX, EML, or through a local 127.0.0.1 IMAP bridge) and re-encrypt them locally with your MailCripty keys before uploading."
+    },
+    {
+      "q": "Which export format is better for old emails: MBOX or EML?",
+      "a": "For large archives (several gigabytes or tens of thousands of messages), MBOX split by folder is usually faster to read and copy than hundreds of thousands of individual files. EML works well for small or medium archives, or when files are organized into subfolders by year."
+    },
+    {
+      "q": "What is the difference between IMAP and POP3 during an email migration?",
+      "a": "IMAP over TLS (port 993) preserves folder structure, Sent mail, original dates, and read/unread flags, making it the recommended standard when exporting from a traditional provider. POP3 (port 995) typically downloads only the Inbox and does not reliably preserve custom folders. MailCripty itself does not offer external IMAP, POP3, or SMTP servers."
+    },
+    {
+      "q": "Does MailCripty ever ask for my old email account password to run a migration?",
+      "a": "No. To respect zero-knowledge security, MailCripty and its support team never ask for your previous provider's credentials or plaintext export files. Every export and conversion happens locally on your own device."
+    },
+    {
+      "q": "Can I migrate 100 GB of email directly through a web browser?",
+      "a": "No, it is neither recommended nor reliable. Uploading 100 GB can take 3–6 hours on a 100 Mbps upload connection and 14–20 hours on a 20 Mbps line, exceeding practical browser RAM and tab-stability limits. Large archives require a desktop streaming importer with pause and resume (Settings > Import email from SSD in updated desktop packages) or a hybrid migration keeping the last 12–24 months in the cloud."
+    },
+    {
+      "q": "Can I use an external SSD to move 100 GB of email to MailCripty?",
+      "a": "Yes. Format the SSD in NTFS, APFS, or exFAT (never FAT32, which stops single files at 4 GB) and encrypt the entire drive with BitLocker, FileVault, or VeraCrypt before exporting, because exported EML/MBOX files are written in plaintext and ordinary deletion does not guarantee erasure on flash storage."
+    },
+    {
+      "q": "Which MailCripty plan do I need for a large archive or a custom business domain?",
+      "a": "MailCripty offers a 30-day Free trial (10 GB, 25 MB attachments), Top (19.90 EUR/year, 15 GB, 4 aliases, 25 MB attachments, recommended for everyday personal use), and Pro (39.70 EUR/year, 40 GB, 10 aliases, 25 MB external and up to 100 MB internal/secure-link attachments, recommended for professionals and businesses), plus custom business domains in the business panel. Extra cloud storage beyond your plan quota is never added or billed automatically: request a quote via /contatti?topic=migrazione, or keep older history on your encrypted SSD."
+    },
+    {
+      "q": "How do I move my custom business domain to MailCripty without losing incoming email?",
+      "a": "Lower your DNS TTL 48 hours ahead, create all mailboxes and aliases in MailCripty first, publish SPF, DKIM, DMARC (and MTA-STS where applicable), switch the MX records, and keep the previous provider accessible in read-only mode for 48–72 hours to catch messages delivered through cached DNS."
+    }
+  ],
+  "checklist": {
+    "title": "Checklist: preparing a zero-knowledge email migration",
+    "items": [
+      "Clean up Spam, Trash, and bulk newsletters on the old account before exporting (often saves 20%–40% of space).",
+      "Check your destination plan quota (15 GB Top, 40 GB Pro) or request extra storage via /contatti?topic=migrazione before uploading large archives.",
+      "If using an external SSD, format it as NTFS, APFS, or exFAT (never FAT32) and encrypt the entire disk with BitLocker, FileVault, or VeraCrypt first.",
+      "Export locally in MBOX (large folders) or EML (small/medium folders or split by year), or via a localhost 127.0.0.1 bridge for encrypted providers.",
+      "Choose between full import within your quota and hybrid mode (last 12 or 24 months in the cloud, older archive kept on the encrypted SSD).",
+      "For custom business domains, lower DNS TTL 48 hours early, pre-create all mailboxes and aliases, and keep the old mailbox read-only for 48–72 hours after switching MX."
+    ]
+  }
+}

@@ -161,6 +161,21 @@ describe("Autore e ordine delle lingue", () => {
       }
     }
   });
+
+  it("elenca la versione inglese prima di quella italiana in BLOG_POSTS", () => {
+    const groups = new Map<string, string[]>();
+    for (const post of BLOG_POSTS) {
+      const group = articleGroup(post);
+      const langs = groups.get(group);
+      if (langs) langs.push(post.lang);
+      else groups.set(group, [post.lang]);
+    }
+    for (const [group, langs] of groups) {
+      if (langs.includes("en") && langs.includes("it")) {
+        expect(langs.indexOf("en"), group).toBeLessThan(langs.indexOf("it"));
+      }
+    }
+  });
 });
 
 describe("Le 20 lingue principali del blog", () => {

@@ -43,3 +43,12 @@ it('keeps unknown callers rejected even with the updated support content', async
   expect(response.status).toBe(403)
   expect(streamChatCompletion).not.toHaveBeenCalled()
 })
+
+it('includes accurate email migration and SSD archive guidance in the support prompt', () => {
+  expect(SUPPORT_PROMPT).toContain('Impostazioni > Importa email da SSD')
+  expect(SUPPORT_PROMPT).toContain('MBOX')
+  expect(SUPPORT_PROMPT).toContain('EML')
+  expect(SUPPORT_PROMPT).toContain('FAT32')
+  expect(SUPPORT_PROMPT).toContain('/contatti?topic=migrazione')
+  expect(SUPPORT_PROMPT).toContain('Non esistono servizi SMTP/IMAP/POP3 per client esterni')
+})
