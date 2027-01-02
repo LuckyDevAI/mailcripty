@@ -3,6 +3,7 @@ import type { Database } from '@/integrations/supabase/types'
 import { assertMfaSession } from '@/lib/mfa-session'
 import { attachmentObjectKey, canReadAttachment } from '@/lib/attachment-storage'
 import { s3Request } from '@/lib/hetzner-s3.server'
+import { encryptedChunkRange } from '@/lib/attachment-chunks'
 
 export async function downloadStoredAttachment(request: Request): Promise<Response> {
   const token = request.headers.get('authorization')
@@ -17,10 +18,18 @@ export async function downloadStoredAttachment(request: Request): Promise<Respon
   if (moderationError || moderation?.suspended) return new Response('Accesso negato', { status: 403 })
   const id = new URL(request.url).searchParams.get('id')
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return new Response('Allegato non valido', { status: 400 })
-  const { data: row, error: rowError } = await client.from('attachments').select('owner_id,recipient_id,storage_path').eq('id', id).single()
+  const { data: row, error: rowError } = await client.from('attachments').select('owner_id,recipient_id,storage_path,encryption_version,nonce_prefix,chunk_count,size_bytes').eq('id', id).single()
   if (rowError || !row || !canReadAttachment(row, data.claims.sub)) return new Response('Allegato non disponibile', { status: 404 })
   const object = attachmentObjectKey(row.storage_path)
   if (!object) return new Response('Allegato non disponibile', { status: 404 })
-  const response = await s3Request('GET', object)
+  const partValue = new URL(request.url).searchParams.get('part')
+  let range: string | undefined
+  if (partValue !== null) {
+    const part = Number(partValue)
+    if (!Number.isInteger(part) || part < 0 || row.encryption_version !== 2 || !row.chunk_count) return new Response('Blocco non valido', { status: 400 })
+    const bounds = encryptedChunkRange(Number(row.size_bytes), Number(row.chunk_count), part)
+    range = `bytes=${bounds.start}-${bounds.end}`
+  }
+  const response = await s3Request('GET', object, undefined, { ...(range ? { range } : {}) })
   return new Response(response.body, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } })
 }

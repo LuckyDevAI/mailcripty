@@ -1,83 +1,83 @@
-export type PlanTier = "free" | "pro" | "top";
+import {
+  PLAN_LIMITS,
+  type PlanLimitTier,
+} from "./plan-limits";
+
+export type PlanTier = PlanLimitTier;
 
 export type PlanDef = {
   tier: PlanTier;
   name: string;
+  tagline: string;
   quotaBytes: number;
   quotaLabel: string;
   priceLabel: string;
   priceEurYear: number;
-  priceId?: string;
-  tagline: string;
+  priceId: string;
+  aliases: number;
   features: string[];
   highlight?: boolean;
 };
 
-const GB = 1024 ** 3;
-
 export const PLANS: Record<PlanTier, PlanDef> = {
   free: {
     tier: "free",
-    name: "Prova gratuita 30 giorni",
-    quotaBytes: 10 * GB,
+    name: "Free",
+    tagline: "30 giorni di prova, poi Top o Pro (salvo disdetta)",
+    quotaBytes: PLAN_LIMITS.free.storageBytes,
     quotaLabel: "10 GB",
     priceLabel: "0 €",
     priceEurYear: 0,
-    // Prova di 30 giorni con carta: poi parte Pro salvo disdetta.
-    priceId: "mailcripty_pro_trial",
-    tagline: "Prova di 30 giorni, poi Pro (salvo disdetta)",
+    priceId: "mailcripty_top_trial",
+    aliases: PLAN_LIMITS.free.aliases,
     features: [
       "10 GB di spazio cifrato",
-      "Cifratura E2EE AES-256-GCM",
-      "Chiavi RSA-2048 nel browser",
-      "Posta in arrivo realtime",
-    ],
-  },
-  pro: {
-    tier: "pro",
-    name: "Pro",
-    quotaBytes: 15 * GB,
-    quotaLabel: "15 GB",
-    priceLabel: "19,99 €/anno",
-    priceEurYear: 19.99,
-    priceId: "mailcripty_pro_yearly",
-    tagline: "Per un uso quotidiano personale",
-    highlight: true,
-    features: [
-      "15 GB di spazio cifrato",
-      "Tutto quello incluso in Free",
-      "Allegati e archivi più grandi",
-      "Supporto prioritario via email",
+      "Crittografia E2EE AES-256-GCM",
+      "Allegati fino a 25 MB per messaggio",
+      "Inbox real-time",
     ],
   },
   top: {
     tier: "top",
     name: "Top",
-    quotaBytes: 40 * GB,
-    quotaLabel: "40 GB",
-    priceLabel: "39,99 €/anno",
-    priceEurYear: 39.99,
+    tagline: "Consigliato per un uso personale quotidiano",
+    quotaBytes: PLAN_LIMITS.top.storageBytes,
+    quotaLabel: "15 GB",
+    priceLabel: "19,90 €/anno",
+    priceEurYear: 19.90,
     priceId: "mailcripty_top_yearly",
-    tagline: "Per Professionisti e Aziende",
+    aliases: PLAN_LIMITS.top.aliases,
+    features: [
+      "15 GB di spazio cifrato",
+      "Tutto il piano Free",
+      "Allegati fino a 25 MB per messaggio",
+      "Supporto email prioritario",
+    ],
+    highlight: true,
+  },
+  pro: {
+    tier: "pro",
+    name: "Pro",
+    tagline: "Consigliato per professionisti e aziende",
+    quotaBytes: PLAN_LIMITS.pro.storageBytes,
+    quotaLabel: "40 GB",
+    priceLabel: "39,70 €/anno",
+    priceEurYear: 39.70,
+    priceId: "mailcripty_pro_yearly",
+    aliases: PLAN_LIMITS.pro.aliases,
     features: [
       "40 GB di spazio cifrato",
-      "Tutto quello incluso in Pro",
-      "Archiviazione a lungo termine",
+      "Tutto il piano Top",
+      "Fino a 100 MB tra utenti MailCripty e con link protetti",
       "Supporto dedicato",
     ],
   },
 };
 
-export const PLAN_LIST: PlanDef[] = [PLANS.free, PLANS.pro, PLANS.top];
+export const PLAN_LIST: PlanDef[] = [PLANS.free, PLANS.top, PLANS.pro];
 
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KB", "MB", "GB", "TB"];
-  let value = bytes / 1024;
-  let i = 0;
-  while (value >= 1024 && i < units.length - 1) {
-    value /= 1024;
-    i++;
-  }
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[i]}`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }

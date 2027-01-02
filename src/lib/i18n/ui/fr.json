@@ -160,7 +160,7 @@
     "text": "La même boîte aux lettres reçoit aussi bien sur @mailcripty.com que sur @mailcripty.eu. Les alias vous permettent de donner une adresse différente à chaque service.",
     "points": [
      "Choisissez le domaine que voient vos contacts",
-     "Alias inclus : 4 avec Pro, 10 avec Top",
+     "Alias inclus : 4 avec Top, 10 avec Pro",
      "Désactivez un alias sans changer de boîte aux lettres"
     ],
     "badge": ".com + .eu · Alias"
@@ -179,7 +179,7 @@
    {
     "eyebrow": "Chat",
     "title": "Chat privé chiffré de bout en bout",
-    "text": "Pour les échanges rapides, un chat chiffré est inclus dans les offres Pro, Top et Enterprise.",
+    "text": "Pour les échanges rapides, un chat chiffré est inclus dans les offres Top, Pro et Enterprise.",
     "points": [
      "Messages chiffrés sur votre appareil",
      "Minuteur d'autodestruction de 1 heure à 1 an",

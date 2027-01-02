@@ -543,19 +543,22 @@ export async function encryptBytes(
   return { bytes, iv: buf2b64(iv), wrappedKeys };
 }
 
+/** Riapre la chiave di un allegato con la chiave personale o con quella di un alias condiviso. */
+export async function unwrapAttachmentKey(wrappedKey: string, privateKey: CryptoKey): Promise<ArrayBuffer> {
+  for (const key of [privateKey, ...(linkedKeys.get(privateKey)?.values() ?? [])]) {
+    const rawAes = await unwrapContentKey(wrappedKey, key).catch(() => null);
+    if (rawAes) return rawAes;
+  }
+  throw new Error("Allegato cifrato per un'altra chiave");
+}
+
 export async function decryptBytes(
   bytes: ArrayBuffer,
   iv: string,
   wrappedKey: string,
   privateKey: CryptoKey,
 ): Promise<ArrayBuffer> {
-  // Gli allegati non riportano la chiave usata: prima quella personale, poi quelle degli alias.
-  let rawAes: ArrayBuffer | null = null;
-  for (const key of [privateKey, ...(linkedKeys.get(privateKey)?.values() ?? [])]) {
-    rawAes = await unwrapContentKey(wrappedKey, key).catch(() => null);
-    if (rawAes) break;
-  }
-  if (!rawAes) throw new Error("Allegato cifrato per un'altra chiave");
+  const rawAes = await unwrapAttachmentKey(wrappedKey, privateKey);
   const aesKey = await subtle().importKey("raw", rawAes, { name: "AES-GCM" }, false, ["decrypt"]);
   return subtle().decrypt({ name: "AES-GCM", iv: b642buf(iv) }, aesKey, bytes);
 }

@@ -2,7 +2,7 @@ import { SIGNUP_MAIL_DOMAIN } from "@/lib/site-edition";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Lock, ShieldCheck, Send, KeyRound } from "lucide-react";
+import { Lock, ShieldCheck, Send, KeyRound, Download, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +26,8 @@ import {
   tokenFingerprint,
 } from "@/lib/secureShare";
 import { createVault, encryptMessage } from "@/lib/crypto";
+import { deriveSecureAttachmentKey } from "@/lib/secureShare";
+import { decryptSecureAttachmentMetadata, downloadSecureAttachment, formatBytes, type SecureAttachmentRow } from "@/lib/attachments";
 import { hybridKeysEnabled } from "@/lib/hybrid-rollout";
 import {
   getSecureThreadMeta,
@@ -87,6 +89,8 @@ function SecureMailbox() {
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<PlainMessage[] | null>(null);
+  const [attachments, setAttachments] = useState<SecureAttachmentRow[]>([]);
+  const secureKeyRef = useRef<CryptoKey | null>(null);
   const [reply, setReply] = useState("");
   const hashesRef = useRef<{ tokenHash: string; otpHash: string } | null>(null);
 
@@ -173,11 +177,27 @@ function SecureMailbox() {
         return;
       }
       hashesRef.current = { tokenHash, otpHash };
+      const key = await deriveSecureAttachmentKey(code, meta.salt);
+      secureKeyRef.current = key;
       setMessages(await decryptAll(res.messages, code, meta.salt));
+      const decryptedAttachments = await Promise.all((res.attachments ?? []).map(async (row) => {
+        const metadata = await decryptSecureAttachmentMetadata(row, key);
+        return { ...row, filename: metadata.name, mime_type: metadata.mime, plain_size_bytes: metadata.size };
+      }));
+      setAttachments(decryptedAttachments);
     } catch {
       toast.error(t("secure.badCode"));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleAttachmentDownload = async (row: SecureAttachmentRow) => {
+    if (!hashesRef.current || !secureKeyRef.current) return;
+    try {
+      await downloadSecureAttachment(row, hashesRef.current.tokenHash, hashesRef.current.otpHash, secureKeyRef.current);
+    } catch {
+      toast.error("Allegato non scaricato", { description: "Riprova tra poco." });
     }
   };
 
@@ -371,6 +391,22 @@ function SecureMailbox() {
                 <h2 className="font-mono text-sm font-bold uppercase tracking-[0.16em]">
                   {t("secure.replyTitle")}
                 </h2>
+                {attachments.length > 0 && (
+                  <section className="mb-5 rounded-lg border border-border/60 bg-background/40 p-3" aria-label="Allegati">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold"><Paperclip className="size-4 text-primary" /> Allegati</h3>
+                    <ul className="mt-3 space-y-2">
+                      {attachments.map((attachment) => (
+                        <li key={attachment.id} className="flex items-center justify-between gap-3 text-sm">
+                          <span className="min-w-0 truncate">{attachment.filename}</span>
+                          <span className="shrink-0 text-xs text-muted-foreground">{formatBytes(attachment.plain_size_bytes)}</span>
+                          <Button type="button" variant="secondary" size="sm" onClick={() => void handleAttachmentDownload(attachment)}>
+                            <Download className="size-3.5" /> Scarica
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 <Textarea
                   value={reply}
                   onChange={(e) => setReply(e.target.value)}

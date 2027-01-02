@@ -28,12 +28,12 @@ export const Route = createFileRoute("/piani")({
       {
         name: "description",
         content:
-          "Prova gratuita di 30 giorni (10 GB), poi Pro 15 GB a 19,99 €/anno salvo disdetta; Pro 15 GB a 19,99 €/anno, Top 40 GB a 39,99 €/anno ed Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
+          "Prova gratuita di 30 giorni (10 GB), poi Top 15 GB a 19,90 €/anno o Pro 40 GB a 39,70 €/anno salvo disdetta; Enterprise su richiesta oltre 100 utenti, con sconti a volume.",
       },
       { property: "og:title", content: "Piani e prezzi — MAILCRIPTY" },
       {
         property: "og:description",
-        content: "Prova gratuita di 30 giorni con 10 GB, Pro 15 GB a 19,99 €/anno, Top 40 GB a 39,99 €/anno, Enterprise su richiesta.",
+        content: "Prova gratuita di 30 giorni con 10 GB, Top 15 GB a 19,90 €/anno, Pro 40 GB a 39,70 €/anno, Enterprise su richiesta.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://mailcripty.com/piani" },
@@ -52,8 +52,8 @@ export const Route = createFileRoute("/piani")({
           url: "https://mailcripty.com/piani",
           offers: [
             { name: "Prova gratuita 30 giorni — 10 GB", price: "0" },
-            { name: "Pro — 15 GB", price: "19.99" },
-            { name: "Top — 40 GB", price: "39.99" },
+            { name: "Top — 15 GB", price: "19.90" },
+            { name: "Pro — 40 GB", price: "39.70" },
           ].map((o) => ({
             "@type": "Offer",
             name: o.name,
@@ -243,7 +243,7 @@ function PricingPage() {
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 size-4 shrink-0 text-success" />
                       <span className="text-muted-foreground">
-                        {plan.tier === "top" ? "+ 6 alias" : "+ 4 alias"}
+                        {plan.tier === "top" ? "+ 4 alias" : "+ 10 alias"}
                       </span>
                     </li>
                   )}

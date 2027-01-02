@@ -86,6 +86,11 @@ async function deriveOtpKey(otp: string, salt: string): Promise<CryptoKey> {
   );
 }
 
+/** Chiave per gli allegati del link protetto: stessa derivazione OTP del testo. */
+export async function deriveSecureAttachmentKey(otp: string, salt: string): Promise<CryptoKey> {
+  return deriveOtpKey(otp, salt);
+}
+
 export type SecureBlob = { iv: string; ciphertext: string };
 
 export async function encryptWithOtp(

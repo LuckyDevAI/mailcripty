@@ -160,7 +160,7 @@
     "text": "El mismo buzón recibe tanto en @mailcripty.com como en @mailcripty.eu. Los alias te permiten dar a cada servicio una dirección distinta.",
     "points": [
      "Elige qué dominio ven tus contactos",
-     "Alias incluidos: 4 con Pro, 10 con Top",
+     "Alias incluidos: 4 con Top, 10 con Pro",
      "Desactiva un alias sin cambiar de buzón"
     ],
     "badge": ".com + .eu · Alias"
@@ -179,7 +179,7 @@
    {
     "eyebrow": "Chat",
     "title": "Chat privado cifrado de extremo a extremo",
-    "text": "Para conversaciones rápidas dispones del chat cifrado, incluido en los planes Pro, Top y Enterprise.",
+    "text": "Para conversaciones rápidas dispones del chat cifrado, incluido en los planes Top, Pro y Enterprise.",
     "points": [
      "Mensajes cifrados en tu dispositivo",
      "Temporizador de autodestrucción de 1 hora a 1 año",

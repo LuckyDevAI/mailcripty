@@ -79,7 +79,7 @@ export const template = {
     invoiceNumber: 'INV-1042',
     amount: '10,00 €',
     billedAt: '30/08/2026',
-    planName: 'MailCripty Pro · 15 GB',
+    planName: 'MailCripty Pro · 40 GB',
     pdfUrl: 'https://example.com/fattura.pdf',
   },
 } satisfies TemplateEntry

@@ -95,11 +95,13 @@ import {
   formatBytes,
   uploadEncryptedAttachment,
   decryptAttachmentFile,
-  MAX_ATTACHMENTS_BYTES,
+  decryptAttachmentMetadata,
+  uploadSecureAttachment,
   MAX_ATTACHMENT_COUNT,
   type AttachmentRow,
 } from "@/lib/attachments";
 import { cn } from "@/lib/utils";
+import { DEFAULT_SECURE_LINK_EXPIRY_DAYS, PLAN_LIMITS, SECURE_LINK_EXPIRY_DAYS, type SecureLinkExpiryDays } from "@/lib/plan-limits";
 import { AttachmentPreview } from "@/components/mail/AttachmentPreview";
 import { MessageActionsMenu } from "@/components/mail/MessageActionsMenu";
 import { MailReadingActions } from "@/components/mail/MailReadingActions";
@@ -132,7 +134,7 @@ import { Fingerprint, AlertTriangle, Mail, Maximize2, Minimize2 } from "lucide-r
 import { useServerFn } from "@tanstack/react-start";
 import { sendExternalMail } from "@/lib/external-mail.functions";
 import { listMySenderAddresses } from "@/lib/org.functions";
-import { createSecureThread } from "@/lib/secure-share.functions";
+import { createSecureThread, finalizeSecureThread, discardSecureThread } from "@/lib/secure-share.functions";
 import {
   encryptWithOtp,
   generateOtp,
@@ -281,6 +283,7 @@ function MailPage() {
   const decryptedRef = useRef(decrypted);
   decryptedRef.current = decrypted;
   const [attachments, setAttachments] = useState<Record<string, AttachmentRow[]>>({});
+  const attachmentMetadataReady = useRef(new Set<string>());
   const [query, setQuery] = useState("");
   // Ricerca effettiva: si aggiorna mentre si digita (con pausa) o subito con Invio/pulsante.
   const [submittedQuery, setSubmittedQuery] = useState("");
@@ -308,7 +311,8 @@ function MailPage() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
-  const [secureIssued, setSecureIssued] = useState<{ to: string; code: string; link: string } | null>(null);
+  const [secureIssued, setSecureIssued] = useState<{ to: string; code: string; link: string; days: number } | null>(null);
+  const [secureExpiryDays, setSecureExpiryDays] = useState<SecureLinkExpiryDays>(DEFAULT_SECURE_LINK_EXPIRY_DAYS);
   const [files, setFiles] = useState<File[]>([]);
   const [draggingFiles, setDraggingFiles] = useState(false);
   const [replyTo, setReplyTo] = useState<{ id: string; threadId: string } | null>(null);
@@ -325,6 +329,8 @@ function MailPage() {
 
   const sendExternal = useServerFn(sendExternalMail);
   const createSecure = useServerFn(createSecureThread);
+  const finalizeSecure = useServerFn(finalizeSecureThread);
+  const discardSecure = useServerFn(discardSecureThread);
   const markSpam = useServerFn(reportSpam);
   const markNotSpam = useServerFn(reportNotSpam);
   const spamLearner = useSpamFilter(userId);
@@ -467,7 +473,7 @@ function MailPage() {
     const { data } = await supabase
       .from("attachments")
       .select(
-        "id, message_id, owner_id, recipient_id, storage_path, filename, mime_type, size_bytes, iv, key_for_recipient, key_for_sender, content_id",
+        "id, message_id, owner_id, recipient_id, storage_path, filename, mime_type, size_bytes, plain_size_bytes, iv, key_for_recipient, key_for_sender, content_id, encryption_version, cipher_id, encrypted_metadata, nonce_prefix, chunk_count, expires_at",
       );
     const grouped: Record<string, AttachmentRow[]> = {};
     for (const row of (data as AttachmentRow[] | null) ?? []) {
@@ -658,6 +664,37 @@ function MailPage() {
     };
   }, [unlocked, loadMessages, loadAttachments]);
 
+
+  useEffect(() => {
+    if (!unlocked || !userId || !privateKeyRef.current) return;
+    const pending = Object.values(attachments).flat().filter((row) =>
+      row.encryption_version === 2 && row.encrypted_metadata && !attachmentMetadataReady.current.has(row.id),
+    );
+    if (pending.length === 0) return;
+    let cancelled = false;
+    void Promise.all(pending.map(async (row) => {
+      try {
+        const metadata = await decryptAttachmentMetadata(row, userId, privateKeyRef.current!);
+        return { id: row.id, metadata };
+      } catch {
+        attachmentMetadataReady.current.add(row.id);
+        return null;
+      }
+    })).then((results) => {
+      if (cancelled) return;
+      const byId = new Map(results.flatMap((result) => result ? [[result.id, result.metadata] as const] : []));
+      for (const id of byId.keys()) attachmentMetadataReady.current.add(id);
+      if (byId.size === 0) return;
+      setAttachments((current) => Object.fromEntries(Object.entries(current).map(([messageId, rows]) => [
+        messageId,
+        rows.map((row) => {
+          const metadata = byId.get(row.id);
+          return metadata ? { ...row, filename: metadata.name, mime_type: metadata.mime, plain_size_bytes: metadata.size } : row;
+        }),
+      ])));
+    });
+    return () => { cancelled = true; };
+  }, [attachments, unlocked, userId]);
 
   const hasVault = Boolean(profile?.public_key_jwk && profile?.encrypted_private_key);
 
@@ -936,8 +973,13 @@ function MailPage() {
     }
     if (mode === "plain" &&
       !window.confirm("Inviare senza cifratura? Il contenuto sarà leggibile dal servizio e dal destinatario.")) return;
-    if (attachedBytes > MAX_ATTACHMENTS_BYTES) {
-      toast.error("Allegati troppo pesanti", { description: "Il limite è 25 MB per messaggio." });
+    const attachmentLimitBytes = mode === "encrypted"
+      ? PLAN_LIMITS[planInfo.tier].encryptedAttachmentBytes
+      : PLAN_LIMITS[planInfo.tier].externalAttachmentBytes;
+    if (attachedBytes > attachmentLimitBytes) {
+      toast.error("Allegati troppo pesanti", {
+        description: `Il limite del tuo piano è ${Math.round(attachmentLimitBytes / 1024 / 1024)} MB per messaggio.`,
+      });
       return;
     }
     const rate = spamGuard.checkRate();
@@ -981,12 +1023,7 @@ function MailPage() {
           ? new Date(scheduledAt).toISOString()
           : null;
       if (!recipient && mode === "encrypted" && !scheduleIso) {
-        // Cassetta sicura: il contenuto resta cifrato, l'email porta solo il link.
-        if (files.length > 0) {
-          toast.warning("Allegati non inviati", {
-            description: "Nella cassetta sicura è supportato solo il testo del messaggio.",
-          });
-        }
+        // Cassetta sicura: testo e allegati restano cifrati; l'email porta solo il link.
         const shareToken = generateShareToken();
         const code = generateOtp();
         const salt = generateSalt();
@@ -1007,11 +1044,27 @@ function MailPage() {
             link,
             body: bodyBlob,
             subject: subjectBlob,
+            expiryDays: secureExpiryDays,
+            deferNotice: files.length > 0,
           },
         });
+        let sent = res.sent;
+        try {
+          for (const file of files) {
+            const uploaded = await uploadSecureAttachment({ file, threadId: res.id, otp: code, salt });
+            if (uploaded.error) throw new Error(uploaded.error);
+          }
+          if (files.length > 0) {
+            const finalized = await finalizeSecure({ data: { threadId: res.id, tokenHash, link } });
+            sent = finalized.sent;
+          }
+        } catch (error) {
+          await discardSecure({ data: { threadId: res.id } }).catch(() => undefined);
+          throw error;
+        }
         resetComposer();
-        if (res.sent) {
-          setSecureIssued({ to: recipientAddress, code, link });
+        if (sent) {
+          setSecureIssued({ to: recipientAddress, code, link, days: secureExpiryDays });
           toast.success("Messaggio protetto inviato", {
             description: "Comunica il codice di accesso al destinatario su un altro canale.",
           });
@@ -2180,7 +2233,7 @@ function MailPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="files" className="flex items-center gap-2">
-                <Paperclip className="size-4 text-primary" /> Allegati cifrati (max 25 MB)
+                <Paperclip className="size-4 text-primary" /> Allegati cifrati (max {Math.round(PLAN_LIMITS[planInfo.tier].encryptedAttachmentBytes / 1024 / 1024)} MB)
               </Label>
               <div
                 className={cn(
@@ -2219,7 +2272,7 @@ function MailPage() {
                       : "Scegli file: nessun file selezionato"}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    Trascina qui i file da allegare: fino a {MAX_ATTACHMENT_COUNT} in tutto, max 25 MB.
+                    Trascina qui i file da allegare: fino a {MAX_ATTACHMENT_COUNT} in tutto, max {Math.round(PLAN_LIMITS[planInfo.tier].encryptedAttachmentBytes / 1024 / 1024)} MB.
                   </span>
                 </span>
               </div>
@@ -2245,12 +2298,12 @@ function MailPage() {
                   ))}
                   <li
                     className={
-                      attachedBytes > MAX_ATTACHMENTS_BYTES
+                      attachedBytes > PLAN_LIMITS[planInfo.tier].encryptedAttachmentBytes
                         ? "font-semibold text-destructive"
                         : "text-muted-foreground"
                     }
                   >
-                    Totale {formatBytes(attachedBytes)} / 25 MB
+                    Totale {formatBytes(attachedBytes)} / {Math.round(PLAN_LIMITS[planInfo.tier].encryptedAttachmentBytes / 1024 / 1024)} MB
                   </li>
                 </ul>
               )}
@@ -2283,7 +2336,7 @@ function MailPage() {
                 <p className="mt-1 font-mono text-lg tracking-[0.3em]">{secureIssued.code}</p>
                 <p className="mt-2 text-muted-foreground">
                   Comunicalo a voce o su un altro canale: senza questo codice il messaggio non è
-                  leggibile. Non potremo mostrartelo di nuovo.
+                  leggibile. Non potremo mostrartelo di nuovo. Il link è valido {secureIssued.days} giorni.
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
@@ -2306,6 +2359,19 @@ function MailPage() {
                 </div>
               </div>
             )}
+            {isExternalRecipient && !scheduledAt && (
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/10 p-3">
+                <Label htmlFor="secure-expiry" className="text-xs">Scadenza del link protetto</Label>
+                <select
+                  id="secure-expiry"
+                  value={secureExpiryDays}
+                  onChange={(e) => setSecureExpiryDays(Number(e.target.value) as SecureLinkExpiryDays)}
+                  className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
+                >
+                  {SECURE_LINK_EXPIRY_DAYS.map((days) => <option key={days} value={days}>{days} giorni</option>)}
+                </select>
+              </div>
+            )}
             {isExternalRecipient && (
               <div className="flex items-start gap-2 rounded-lg border-2 border-destructive bg-destructive/10 p-3">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
@@ -2313,7 +2379,7 @@ function MailPage() {
                   Se scegli "Invia senza cifratura", questa email non sarà criptata.
                   <br />
                   Per proteggere il contenuto verso questo indirizzo, scegli "Cifra e invia":
-                  il destinatario riceverà un link protetto da codice, valido 30 giorni.
+                  il destinatario riceverà un link protetto da codice, valido {secureExpiryDays} giorni.
                 </p>
               </div>
             )}
@@ -2330,8 +2396,8 @@ function MailPage() {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              "Cifra e invia" protegge oggetto e testo: verso indirizzi esterni invia un link
-              protetto da codice (senza allegati né invio differito). "Invia senza cifratura"
+              "Cifra e invia" protegge oggetto, testo e allegati: verso indirizzi esterni invia un link
+              protetto da codice (senza invio differito). "Invia senza cifratura"
               lascia oggetto e testo leggibili. Con l'invio differito il messaggio resta in
               "Programmati" fino all'orario scelto.
             </p>
@@ -2990,7 +3056,7 @@ function MailPage() {
                                 ) : null}
                                 <Paperclip className="size-3 shrink-0 text-primary" />
                                 <span className="truncate">{a.filename}</span>
-                                <span className="text-muted-foreground">{formatBytes(a.size_bytes)}</span>
+                                <span className="text-muted-foreground">{formatBytes(a.plain_size_bytes ?? a.size_bytes)}</span>
                               </span>
                               <Button
                                 size="sm"

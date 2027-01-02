@@ -9,14 +9,14 @@ interface Props {
 const Email = ({ endDate = '—' }: Props) => (
   <Html lang="it" dir="ltr">
     <Head />
-    <Preview>Il tuo piano Pro partirà tra 10 giorni, salvo disdetta</Preview>
+    <Preview>Il tuo piano Top partirà tra 10 giorni, salvo disdetta</Preview>
     <Body style={main}>
       <Container style={container}>
         <Text style={brand}>MAILCRIPTY · PROVA GRATUITA</Text>
         <Heading style={heading}>Mancano 10 giorni alla fine della prova</Heading>
         <Text style={content}>
           La tua prova gratuita di 30 giorni termina il {endDate}. Da quel giorno, salvo disdetta,
-          parte il piano Pro: 19,99 € all'anno, con 15 GB di spazio cifrato.
+          parte il piano Top: 19,90 € all'anno, con 15 GB di spazio cifrato.
         </Text>
         <Text style={content}>
           Se non vuoi continuare, puoi disdire prima di quella data dalla pagina del tuo account:
@@ -25,8 +25,8 @@ const Email = ({ endDate = '—' }: Props) => (
         <Button style={button} href="https://mailcripty.com/dashboard">Gestisci l'abbonamento</Button>
         <Hr style={hr} />
         <Text style={content}>
-          Your 30-day free trial ends on {endDate}. Unless you cancel, MailCripty Pro starts then
-          (€19.99 per year, 15 GB). You can cancel anytime before that date from your account.
+          Your 30-day free trial ends on {endDate}. Unless you cancel, MailCripty Top starts then
+          (€19.90 per year, 15 GB). You can cancel anytime before that date from your account.
         </Text>
         <Text style={footer}>Promemoria automatico inviato una sola volta, 10 giorni prima della fine della prova.</Text>
       </Container>
@@ -36,7 +36,7 @@ const Email = ({ endDate = '—' }: Props) => (
 
 export const template = {
   component: Email,
-  subject: 'Il tuo piano Pro partirà tra 10 giorni (salvo disdetta)',
+  subject: 'Il tuo piano Top partirà tra 10 giorni (salvo disdetta)',
   displayName: 'Promemoria fine prova (20° giorno)',
   previewData: { endDate: '6 dicembre 2026' },
 } satisfies TemplateEntry

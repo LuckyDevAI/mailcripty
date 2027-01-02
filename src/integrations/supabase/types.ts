@@ -158,8 +158,13 @@ export type Database = {
       }
       attachments: {
         Row: {
+          chunk_count: number | null
+          cipher_id: string | null
           content_id: string | null
           created_at: string
+          encrypted_metadata: string | null
+          encryption_version: number
+          expires_at: string | null
           filename: string
           id: string
           iv: string
@@ -167,15 +172,22 @@ export type Database = {
           key_for_sender: string | null
           message_id: string | null
           mime_type: string
+          nonce_prefix: string | null
           owner_id: string
+          plain_size_bytes: number | null
           recipient_id: string | null
           size_bytes: number
           storage_path: string
         }
         ComputedFields: never
         Insert: {
+          chunk_count?: number | null
+          cipher_id?: string | null
           content_id?: string | null
           created_at?: string
+          encrypted_metadata?: string | null
+          encryption_version?: number
+          expires_at?: string | null
           filename: string
           id?: string
           iv: string
@@ -183,14 +195,21 @@ export type Database = {
           key_for_sender?: string | null
           message_id?: string | null
           mime_type?: string
+          nonce_prefix?: string | null
           owner_id: string
+          plain_size_bytes?: number | null
           recipient_id?: string | null
           size_bytes?: number
           storage_path: string
         }
         Update: {
+          chunk_count?: number | null
+          cipher_id?: string | null
           content_id?: string | null
           created_at?: string
+          encrypted_metadata?: string | null
+          encryption_version?: number
+          expires_at?: string | null
           filename?: string
           id?: string
           iv?: string
@@ -198,7 +217,9 @@ export type Database = {
           key_for_sender?: string | null
           message_id?: string | null
           mime_type?: string
+          nonce_prefix?: string | null
           owner_id?: string
+          plain_size_bytes?: number | null
           recipient_id?: string | null
           size_bytes?: number
           storage_path?: string
@@ -1332,6 +1353,67 @@ export type Database = {
           },
         ]
       }
+      secure_attachments: {
+        Row: {
+          chunk_count: number
+          created_at: string
+          encrypted_metadata: string
+          expires_at: string
+          id: string
+          iv: string
+          nonce_prefix: string
+          owner_id: string
+          plain_size_bytes: number
+          size_bytes: number
+          storage_path: string
+          thread_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chunk_count: number
+          created_at?: string
+          encrypted_metadata: string
+          expires_at: string
+          id?: string
+          iv: string
+          nonce_prefix: string
+          owner_id: string
+          plain_size_bytes: number
+          size_bytes: number
+          storage_path: string
+          thread_id: string
+        }
+        Update: {
+          chunk_count?: number
+          created_at?: string
+          encrypted_metadata?: string
+          expires_at?: string
+          id?: string
+          iv?: string
+          nonce_prefix?: string
+          owner_id?: string
+          plain_size_bytes?: number
+          size_bytes?: number
+          storage_path?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "secure_attachments_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "secure_attachments_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "secure_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       secure_messages: {
         Row: {
           ciphertext: string
@@ -1375,6 +1457,7 @@ export type Database = {
         Row: {
           created_at: string
           expires_at: string
+          expiry_days: number
           guest_user_id: string | null
           id: string
           opened_at: string | null
@@ -1389,6 +1472,7 @@ export type Database = {
         Insert: {
           created_at?: string
           expires_at?: string
+          expiry_days?: number
           guest_user_id?: string | null
           id?: string
           opened_at?: string | null
@@ -1402,6 +1486,7 @@ export type Database = {
         Update: {
           created_at?: string
           expires_at?: string
+          expiry_days?: number
           guest_user_id?: string | null
           id?: string
           opened_at?: string | null

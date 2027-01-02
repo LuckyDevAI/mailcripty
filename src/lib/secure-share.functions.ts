@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { envelopeKeyId } from '@/lib/message-envelope'
 import { requireActiveAccount } from '@/lib/active-account-middleware'
 import { EXTERNAL_SEND_PAUSED_MESSAGE } from '@/lib/external-abuse-rules'
+import { DEFAULT_SECURE_LINK_EXPIRY_DAYS, isSecureLinkExpiryDays } from '@/lib/plan-limits'
 
 const blob = z.object({
   iv: z.string().min(1).max(64),
@@ -32,6 +33,8 @@ const createSchema = z.object({
     }, 'Link non valido'),
   body: blob,
   subject: blob,
+  expiryDays: z.number().int().refine(isSecureLinkExpiryDays).optional(),
+  deferNotice: z.boolean().optional(),
 })
 
 /** Il mittente crea la cassetta sicura: il server riceve solo blob cifrati. */
@@ -55,7 +58,7 @@ export const createSecureThread = createServerFn({ method: 'POST' })
     // Come per ogni altro invio: serve la prova o un piano attivo.
     const { data: mailAccess, error: accessError } = await supabase.rpc('my_mail_access')
     if (accessError || mailAccess !== true) {
-      throw new Error('Prova gratuita non attiva: avvia la prova di 30 giorni o il piano Pro per continuare.')
+      throw new Error('Prova gratuita non attiva: avvia la prova di 30 giorni o scegli Top o Pro per continuare.')
     }
 
     const { resolveOwnedSender } = await import('@/lib/sender-addresses.server')
@@ -65,7 +68,8 @@ export const createSecureThread = createServerFn({ method: 'POST' })
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
 
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    const expiryDays = data.expiryDays ?? DEFAULT_SECURE_LINK_EXPIRY_DAYS
+    const expiresAt = new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000).toISOString()
 
     const { data: thread, error } = await supabaseAdmin
       .from('secure_threads')
@@ -77,6 +81,7 @@ export const createSecureThread = createServerFn({ method: 'POST' })
         otp_hash: data.otpHash,
         salt: data.salt,
         expires_at: expiresAt,
+        expiry_days: expiryDays,
       })
       .select('id, recipient_email, sender_address')
       .single()
@@ -93,6 +98,7 @@ export const createSecureThread = createServerFn({ method: 'POST' })
     })
     if (msgError) throw new Error(msgError.message)
 
+    if (data.deferNotice) return { id: thread.id as string, sent: false, expiresAt }
 
     const { sendUserMail } = await import('@/lib/user-mail.server')
     const result = await sendUserMail(supabaseAdmin, {
@@ -110,6 +116,63 @@ export const createSecureThread = createServerFn({ method: 'POST' })
     })
 
     return { id: thread.id as string, sent: result.sent, expiresAt }
+  })
+
+/** Dopo il caricamento diretto degli allegati, il mittente autorizza l'unico avviso email. */
+export const finalizeSecureThread = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((data: unknown) => z.object({
+    threadId: z.string().uuid(),
+    tokenHash: z.string().length(64),
+    link: createSchema.shape.link,
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    const userId = (context as any).userId as string
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: thread, error } = await supabaseAdmin
+      .from('secure_threads')
+      .select('id,sender_id,sender_address,recipient_email,token_hash,expires_at')
+      .eq('id', data.threadId)
+      .single()
+    if (error || !thread || thread.sender_id !== userId || thread.token_hash !== data.tokenHash) throw new Error('Link protetto non autorizzato')
+    if (new Date(thread.expires_at as string) <= new Date()) throw new Error('Link protetto scaduto')
+    const { secureNoticeLink } = await import('@/lib/secure-notice-link.server')
+    const noticeLink = await secureNoticeLink(data.link, data.tokenHash)
+    const { sendUserMail } = await import('@/lib/user-mail.server')
+    const result = await sendUserMail(supabaseAdmin, {
+      userId,
+      kind: 'secure_notice',
+      template: 'secure-notice',
+      to: thread.recipient_email as string,
+      senderAddress: thread.sender_address as string,
+      templateData: {
+        senderAddress: thread.sender_address,
+        link: noticeLink,
+        expiresLabel: new Date(thread.expires_at as string).toLocaleDateString('it-IT'),
+      },
+      idempotencyKey: `secure-notice-${thread.id}`,
+    })
+    return { sent: result.sent, expiresAt: thread.expires_at as string }
+  })
+
+/** Elimina una bozza di link non ancora aperta e i suoi eventuali oggetti diretti. */
+export const discardSecureThread = createServerFn({ method: 'POST' })
+  .middleware([requireActiveAccount])
+  .inputValidator((data: unknown) => z.object({ threadId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const userId = (context as any).userId as string
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: thread, error } = await supabaseAdmin.from('secure_threads').select('id,sender_id,opened_at').eq('id', data.threadId).single()
+    if (error || !thread || thread.sender_id !== userId || thread.opened_at) throw new Error('Link protetto non autorizzato')
+    const { data: attachments } = await supabaseAdmin.from('secure_attachments').select('storage_path').eq('thread_id', data.threadId)
+    const { attachmentObjectKey } = await import('@/lib/attachment-storage')
+    const { s3Request } = await import('@/lib/hetzner-s3.server')
+    await Promise.allSettled((attachments ?? []).map((row: any) => {
+      const key = attachmentObjectKey(row.storage_path as string)
+      return key ? s3Request('DELETE', key) : Promise.resolve()
+    }))
+    await supabaseAdmin.from('secure_threads').delete().eq('id', data.threadId)
+    return { ok: true }
   })
 
 // Rate-limit best-effort per worker: 8 tentativi ogni 10 minuti per token.
@@ -179,6 +242,12 @@ export const openSecureThread = createServerFn({ method: 'POST' })
       .select('id, direction, iv, ciphertext, subject_ciphertext, created_at')
       .eq('thread_id', thread.id)
       .order('created_at', { ascending: true })
+    const { data: attachments, error: attachmentsError } = await supabaseAdmin
+      .from('secure_attachments')
+      .select('id,size_bytes,plain_size_bytes,iv,encrypted_metadata,nonce_prefix,chunk_count,expires_at,created_at')
+      .eq('thread_id', thread.id)
+      .order('created_at', { ascending: true })
+    if (attachmentsError) throw new Error('Allegati non disponibili')
 
     await supabaseAdmin
       .from('secure_threads')
@@ -192,6 +261,17 @@ export const openSecureThread = createServerFn({ method: 'POST' })
       recipientEmail: thread.recipient_email as string,
       salt: thread.salt as string,
       expiresAt: thread.expires_at as string,
+      attachments: (attachments ?? []) as Array<{
+        id: string
+        size_bytes: number
+        plain_size_bytes: number
+        iv: string
+        encrypted_metadata: string
+        nonce_prefix: string
+        chunk_count: number
+        expires_at: string
+        created_at: string
+      }>,
       messages: (messages ?? []) as Array<{
         id: string
         direction: string

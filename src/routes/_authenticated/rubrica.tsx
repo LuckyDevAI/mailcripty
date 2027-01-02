@@ -1,4 +1,6 @@
 import { useIsManager } from "@/hooks/use-is-manager";
+import { usePlan } from "@/hooks/usePlan";
+import { PLAN_LIMITS } from "@/lib/plan-limits";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,8 +40,7 @@ import {
   XCircle,
 } from "lucide-react";
 
-// Limiti alias: 4 per tutti, 100 per l'account amministratore (come nella dashboard account).
-const DEFAULT_MAX_ALIASES = 4;
+// Gli alias seguono il piano; admin e manager mantengono il limite dedicato.
 const ADMIN_UID = "083da989-e27f-482d-872e-41ef85e0fdf3";
 const ADMIN_MAX_ALIASES = 100;
 
@@ -113,6 +114,7 @@ function ContactsPage() {
   const { mailDomain } = useSiteEdition();
   const [userId, setUserId] = useState<string | null>(null);
   const isManager = useIsManager(userId);
+  const planInfo = usePlan(userId);
   const { contacts, loading, refresh, add, update, remove, loadDetails } = useContacts(userId);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loadingEditId, setLoadingEditId] = useState<string | null>(null);
@@ -256,7 +258,7 @@ function ContactsPage() {
     }
   };
 
-  const maxAliases = userId === ADMIN_UID || isManager ? ADMIN_MAX_ALIASES : DEFAULT_MAX_ALIASES;
+  const maxAliases = userId === ADMIN_UID || isManager ? ADMIN_MAX_ALIASES : PLAN_LIMITS[planInfo.tier].aliases;
   const aliasSlotsLeft = maxAliases - aliasCount;
 
   const addAliasHere = async () => {

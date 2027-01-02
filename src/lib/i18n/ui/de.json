@@ -160,7 +160,7 @@
     "text": "Dasselbe Postfach empfängt unter @mailcripty.com und @mailcripty.eu. Mit Aliasen gibst du jedem Dienst eine eigene Adresse.",
     "points": [
      "Wähle, welche Domain deine Kontakte sehen",
-     "Inbegriffene Aliase: 4 mit Pro, 10 mit Top",
+     "Inbegriffene Aliase: 4 mit Top, 10 mit Pro",
      "Deaktiviere einen Alias, ohne das Postfach zu wechseln"
     ],
     "badge": ".com + .eu · Aliase"
@@ -179,7 +179,7 @@
    {
     "eyebrow": "Chat",
     "title": "Privater, Ende-zu-Ende-verschlüsselter Chat",
-    "text": "Für kurze Unterhaltungen gibt es den verschlüsselten Chat, enthalten in den Tarifen Pro, Top und Enterprise.",
+    "text": "Für kurze Unterhaltungen gibt es den verschlüsselten Chat, enthalten in den Tarifen Top, Pro und Enterprise.",
     "points": [
      "Nachrichten werden auf deinem Gerät verschlüsselt",
      "Selbstzerstörungs-Timer von 1 Stunde bis 1 Jahr",

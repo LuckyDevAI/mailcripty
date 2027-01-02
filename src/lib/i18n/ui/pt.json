@@ -160,7 +160,7 @@
     "text": "A mesma caixa de correio recebe em @mailcripty.com e @mailcripty.eu. Os aliases permitem usar um endereço diferente para cada serviço.",
     "points": [
      "Escolha qual domínio seus contatos veem",
-     "Aliases incluídos: 4 no Pro, 10 no Top",
+     "Aliases incluídos: 4 no Top, 10 no Pro",
      "Desative um alias sem trocar de caixa de correio"
     ],
     "badge": ".com + .eu · Aliases"
@@ -179,7 +179,7 @@
    {
     "eyebrow": "Chat",
     "title": "Chat privado criptografado ponta a ponta",
-    "text": "Para conversas rápidas, há o chat criptografado, incluído nos planos Pro, Top e Enterprise.",
+    "text": "Para conversas rápidas, há o chat criptografado, incluído nos planos Top, Pro e Enterprise.",
     "points": [
      "Mensagens criptografadas no seu dispositivo",
      "Temporizador de autodestruição de 1 hora a 1 ano",

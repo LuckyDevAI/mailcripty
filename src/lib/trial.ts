@@ -2,7 +2,7 @@
 export const TRIAL_DAYS = 30;
 export const TRIAL_REMINDER_DAY = 20;
 export const TRIAL_QUOTA_LABEL = "10 GB";
-export const TRIAL_PRICE_ID = "mailcripty_pro_trial";
+export const TRIAL_PRICE_ID = "mailcripty_top_trial";
 
 const DAY = 24 * 60 * 60 * 1000;
 

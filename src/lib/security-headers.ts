@@ -76,6 +76,8 @@ export function buildContentSecurityPolicy({ isDev, host }: SecurityContext): st
         "https://huggingface.co",
         "https://*.huggingface.co",
         "https://*.hf.co",
+        // Upload e download temporanei degli allegati cifrati su Hetzner Object Storage.
+        "https://*.your-objectstorage.com",
         ONNX_RUNTIME_SRC,
         ...editor,
         ...(isPublic ? [] : ["wss://*.lovable.dev", "https://*.lovable.cloud", "wss://*.lovable.cloud"]),

@@ -87,7 +87,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
     const images: OcrImage[] = [];
     const local: Record<string, string> = {};
     if (userId && privateKey) {
-      const files = (inlineAttachments ?? []).filter((a) => isOcrAttachment(a.mime_type, a.size_bytes)).slice(0, 10);
+      const files = (inlineAttachments ?? []).filter((a) => isOcrAttachment(a.mime_type, a.plain_size_bytes ?? a.size_bytes)).slice(0, 10);
       // One at a time: do not decrypt an entire mailbox or hold many large images.
       for (const file of files) {
         try {
@@ -116,7 +116,7 @@ export function MailHtmlBody({ messageId, userId, sender, text, privateKey, pref
   useEffect(() => {
     if (!html || !userId || !privateKey || !inlineAttachments?.length || !/src\s*=\s*["']?\s*cid:/i.test(html)) return;
     let cancelled = false;
-    const raster = inlineAttachments.filter((a) => /^image\/(png|jpeg|gif|webp)$/i.test(a.mime_type) && a.size_bytes < 3 * 1024 * 1024);
+    const raster = inlineAttachments.filter((a) => /^image\/(png|jpeg|gif|webp)$/i.test(a.mime_type) && (a.plain_size_bytes ?? a.size_bytes) < 3 * 1024 * 1024);
     void Promise.allSettled(raster.map(async (a) => ({ a, url: await decryptAttachmentDataUrl(a, userId, privateKey) }))).then((results) => {
       if (cancelled) return;
       const map: Record<string, string> = {};

@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireActiveAccount } from "@/lib/active-account-middleware";
 import type { PaddleEnv } from "@/lib/paddle.server";
 
-const ALLOWED_PRICE_IDS = new Set(["mailcripty_pro_yearly", "mailcripty_top_yearly", "mailcripty_pro_trial"]);
+const ALLOWED_PRICE_IDS = new Set(["mailcripty_pro_yearly", "mailcripty_top_yearly", "mailcripty_pro_trial",
+  "mailcripty_top_trial"]);
 
 export const resolvePaddlePrice = createServerFn({ method: "GET" })
   .inputValidator((data: { priceId: string; environment: PaddleEnv }) => {

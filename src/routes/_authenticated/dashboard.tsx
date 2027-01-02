@@ -12,6 +12,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StorageMeter } from "@/components/plans/StorageMeter";
 import { usePlan } from "@/hooks/usePlan";
+import { PLAN_LIMITS } from "@/lib/plan-limits";
 import { useServerFn } from "@tanstack/react-start";
 import { openCustomerPortal } from "@/utils/payments.functions";
 import { BillingDetailsDialog } from "@/components/billing/BillingDetailsDialog";
@@ -387,11 +388,7 @@ function DashboardPage() {
   const maxAliases =
     userId === ADMIN_UID || isManager
       ? ADMIN_MAX_ALIASES
-      : planInfo.tier === "top"
-        ? 10
-        : planInfo.tier === "pro"
-          ? 4
-          : 0;
+      : PLAN_LIMITS[planInfo.tier].aliases;
   const slotsLeft = maxAliases - aliases.length;
 
   const collator = new Intl.Collator(lang, { sensitivity: "base", numeric: true });
@@ -449,7 +446,7 @@ function DashboardPage() {
       body: (
         <>
             <p className="text-sm text-muted-foreground">
-              Ogni account può avere fino a 4 alias (piano PRO) e 10 alias (piano TOP) sullo stesso
+              Ogni account può avere fino a 4 alias (piano TOP) e 10 alias (piano PRO) sullo stesso
               account: la posta indirizzata a un alias arriva nella stessa cassetta postale, cifrata con le
               tue chiavi.
             </p>
@@ -554,7 +551,7 @@ function DashboardPage() {
             ) : (
               <p className="mt-2 rounded-lg border border-border bg-surface-raised p-2.5 text-sm text-muted-foreground">
                 {maxAliases === 0
-                  ? "Gli alias sono disponibili dal piano PRO (4 alias) e dal piano TOP (10 alias)."
+                  ? "Gli alias sono disponibili dal piano TOP (4 alias) e dal piano PRO (10 alias)."
                   : `Hai raggiunto il massimo di ${maxAliases} alias del tuo piano. Elimina un alias per liberare uno slot.`}
               </p>
             )}
