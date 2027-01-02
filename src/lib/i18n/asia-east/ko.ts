@@ -176,6 +176,7 @@ const bundle: LocaleBundle = {
   "pricing.enterpriseSupport": "고객 지원 문의",
   "contact.topic.migrazione": "다른 플랫폼에서 이메일 가져오기",
   "pricing.importCta": "다른 플랫폼에서 이메일 가져오기 정보 문의",
+  "dash.importMail": "Import email from SSD",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "서비스 제공자를 신뢰할 필요가 없는 이메일함을 원하시나요?",
   "home.securityCta.description": "MailCripty는 제로 지식 아키텍처와 유럽 인프라를 통해 보호된 내용을 기기에서 암호화합니다. 개인 Recovery Kit으로 접근을 복구할 수 있습니다. 저희는 암호화된 메시지를 읽을 수 없습니다.",

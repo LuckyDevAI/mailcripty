@@ -176,6 +176,7 @@ const bundle: LocaleBundle = {
   "pricing.enterpriseSupport": "Hubungi dukungan",
   "contact.topic.migrazione": "Impor email dari platform lain",
   "pricing.importCta": "Minta informasi tentang impor email dari platform lain",
+  "dash.importMail": "Import email from SSD",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "Ingin kotak Email yang dirancang agar Anda tidak perlu memercayai penyedia?",
   "home.securityCta.description": "MailCripty mengenkripsi konten terlindungi di perangkat Anda dengan arsitektur zero-knowledge dan infrastruktur Eropa. Recovery Kit pribadi Anda memungkinkan pemulihan akses: kami tidak dapat membaca pesan terenkripsi Anda.",

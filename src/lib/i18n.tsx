@@ -197,6 +197,7 @@ const en: Dict = {
   "pricing.enterpriseSupport": "Talk to support",
   "contact.topic.migrazione": "Email migration from another platform",
   "pricing.importCta": "Request information about importing email from another platform",
+  "dash.importMail": "Import email from SSD",
 };
 
 const it: Dict = {
@@ -380,6 +381,7 @@ const it: Dict = {
   "pricing.enterpriseSupport": "Parla col supporto",
   "contact.topic.migrazione": "Importazione email da altra piattaforma",
   "pricing.importCta": "Chiedi informazioni per l'importazione email da altra piattaforma",
+  "dash.importMail": "Importa email da SSD",
 };
 
 const es: Dict = {
@@ -525,6 +527,7 @@ const es: Dict = {
   "pricing.enterpriseSupport": "Hablar con soporte",
   "contact.topic.migrazione": "Importación de correo desde otra plataforma",
   "pricing.importCta": "Solicita información para importar tu correo desde otra plataforma",
+  "dash.importMail": "Import email from SSD",
   "nav.zk": "zero-knowledge",
   "hero.badge": "cifrado de extremo a extremo",
   "feat.zk.t": "Zero-knowledge",
@@ -705,6 +708,7 @@ const fr: Dict = {
   "pricing.enterpriseSupport": "Parler au support",
   "contact.topic.migrazione": "Importation d'e-mails depuis une autre plateforme",
   "pricing.importCta": "Demander des informations pour importer vos e-mails depuis une autre plateforme",
+  "dash.importMail": "Import email from SSD",
   "nav.zk": "zero-knowledge",
   "hero.badge": "chiffré de bout en bout",
   "feat.zk.t": "Zero-knowledge",
@@ -885,6 +889,7 @@ const de: Dict = {
   "pricing.enterpriseSupport": "Support kontaktieren",
   "contact.topic.migrazione": "E-Mail-Import von einer anderen Plattform",
   "pricing.importCta": "Informationen zum Import von E-Mails von einer anderen Plattform anfordern",
+  "dash.importMail": "Import email from SSD",
   "nav.zk": "zero-knowledge",
   "hero.badge": "Ende-zu-Ende verschlüsselt",
   "feat.zk.t": "Zero-Knowledge",
@@ -1065,6 +1070,7 @@ const pt: Dict = {
   "pricing.enterpriseSupport": "Falar com o suporte",
   "contact.topic.migrazione": "Importação de e-mails de outra plataforma",
   "pricing.importCta": "Solicitar informações para importar e-mails de outra plataforma",
+  "dash.importMail": "Import email from SSD",
   "nav.zk": "zero-knowledge",
   "hero.badge": "criptografado ponta a ponta",
   "feat.zk.t": "Zero-knowledge",
@@ -1246,6 +1252,7 @@ const ru: Dict = {
   "pricing.enterpriseSupport": "Написать в поддержку",
   "contact.topic.migrazione": "Импорт почты с другой платформы",
   "pricing.importCta": "Запросить информацию об импорте почты с другой платформы",
+  "dash.importMail": "Import email from SSD",
   "nav.zk": "zero-knowledge",
   "hero.badge": "сквозное шифрование",
   "feat.zk.t": "Zero-knowledge",
@@ -1422,6 +1429,7 @@ const zh: Dict = {
   "pricing.enterpriseSupport": "联系支持",
   "contact.topic.migrazione": "从其他平台导入邮件",
   "pricing.importCta": "咨询从其他平台导入邮件",
+  "dash.importMail": "Import email from SSD",
   "nav.zk": "零知识",
   "hero.badge": "端到端加密",
   "feat.zk.t": "零知识",
@@ -1602,6 +1610,7 @@ const hi: Dict = {
   "pricing.enterpriseSupport": "सहायता से बात करें",
   "contact.topic.migrazione": "दूसरे प्लेटफ़ॉर्म से ईमेल आयात",
   "pricing.importCta": "दूसरे प्लेटफ़ॉर्म से ईमेल आयात के लिए जानकारी मांगें",
+  "dash.importMail": "Import email from SSD",
   "nav.zk": "ज़ीरो-नॉलेज",
   "hero.badge": "एंड-टू-एंड एन्क्रिप्टेड",
   "feat.zk.t": "ज़ीरो-नॉलेज",

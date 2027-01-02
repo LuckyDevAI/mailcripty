@@ -176,6 +176,7 @@ const bundle: LocaleBundle = {
   "pricing.enterpriseSupport": "Skontaktuj się ze wsparciem",
   "contact.topic.migrazione": "Import poczty z innej platformy",
   "pricing.importCta": "Poproś o informacje o imporcie poczty z innej platformy",
+  "dash.importMail": "Import email from SSD",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "Chcesz skrzynkę Email, która nie wymaga zaufania do dostawcy?",
   "home.securityCta.description": "MailCripty szyfruje chronione treści na Twoim urządzeniu, wykorzystując architekturę zero-knowledge i europejską infrastrukturę. Twój osobisty Recovery Kit umożliwia odzyskanie dostępu: nie możemy czytać Twoich zaszyfrowanych wiadomości.",

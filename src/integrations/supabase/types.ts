@@ -834,6 +834,88 @@ export type Database = {
         }
         Relationships: []
       }
+      mail_import_cleanup: {
+        Row: {
+          attempts: number
+          id: string
+          last_attempt_at: string | null
+          not_before: string
+          owner_id: string
+          upload_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          id: string
+          last_attempt_at?: string | null
+          not_before?: string
+          owner_id: string
+          upload_id?: string | null
+        }
+        Update: {
+          attempts?: number
+          id?: string
+          last_attempt_at?: string | null
+          not_before?: string
+          owner_id?: string
+          upload_id?: string | null
+        }
+        Relationships: []
+      }
+      mail_imports: {
+        Row: {
+          chunk_count: number
+          created_at: string
+          encrypted_metadata: string
+          id: string
+          nonce_prefix: string
+          owner_id: string
+          reserved_bytes: number
+          size_bytes: number
+          source_hash: string
+          state: string
+          upload_id: string | null
+          wrapped_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          chunk_count: number
+          created_at?: string
+          encrypted_metadata: string
+          id?: string
+          nonce_prefix: string
+          owner_id: string
+          reserved_bytes: number
+          size_bytes: number
+          source_hash: string
+          state?: string
+          upload_id?: string | null
+          wrapped_key: string
+        }
+        Update: {
+          chunk_count?: number
+          created_at?: string
+          encrypted_metadata?: string
+          id?: string
+          nonce_prefix?: string
+          owner_id?: string
+          reserved_bytes?: number
+          size_bytes?: number
+          source_hash?: string
+          state?: string
+          upload_id?: string | null
+          wrapped_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_imports_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_openpgp_keys: {
         Row: {
           address: string
@@ -2398,6 +2480,17 @@ export type Database = {
         Returns: number
       }
       purge_old_trash: { Args: Record<PropertyKey, never>; Returns: number }
+      reserve_mail_import: {
+        Args: {
+          _hash: string
+          _metadata: string
+          _nonce: string
+          _owner: string
+          _size: number
+          _wrapped: string
+        }
+        Returns: Json
+      }
       resolve_inbound_recipient: { Args: { _address: string }; Returns: string }
       resolve_login_email: { Args: { _address: string }; Returns: string }
       start_chat: { Args: { _query: string }; Returns: string }

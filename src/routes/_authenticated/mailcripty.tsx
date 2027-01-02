@@ -1,3 +1,4 @@
+import { searchIndexEligible } from "@/lib/search-index-policy";
 import { BLOCKED_ATTACHMENT_MESSAGE, isBlockedAttachment } from "@/lib/attachment-policy";
 import { getSharedAliasPeers, storeSharedSentCopies, getSharedAliasDeliveryKey, sendSharedAliasEncryptedMessage } from "@/lib/shared-aliases.functions";
 import { scheduledHoldLabel } from "@/lib/mail-cron-rules";
@@ -1307,8 +1308,8 @@ function MailPage() {
 
   const rememberPlain = useCallback((id: string, plain: { subject: string; body: string }) => {
     setDecrypted((prev) => ({ ...prev, [id]: plain }));
-    void searchIndexRef.current?.put(id, plain).catch(() => undefined);
-  }, []);
+    void searchIndexRef.current?.put(id, plain, messages.find((row) => row.id === id)?.created_at ?? "").catch(() => undefined);
+  }, [messages]);
 
   // Indicizzazione in background dei messaggi cifrati non ancora presenti nell'indice.
   useEffect(() => {
@@ -1317,7 +1318,7 @@ function MailPage() {
     void (async () => {
       for (const row of messages) {
         if (cancelled) return;
-        if (!row.is_encrypted || decryptedRef.current[row.id]) continue;
+        if (!row.is_encrypted || !searchIndexEligible(row.created_at) || decryptedRef.current[row.id]) continue;
         const plain = await decryptRow(row);
         if (cancelled) return;
         if (plain) rememberPlain(row.id, plain);
@@ -1330,7 +1331,7 @@ function MailPage() {
   }, [indexReady, messages, decryptRow, rememberPlain]);
 
   const indexProgress = useMemo(() => {
-    const enc = messages.filter((m) => m.is_encrypted);
+    const enc = messages.filter((m) => m.is_encrypted && searchIndexEligible(m.created_at));
     return { total: enc.length, done: enc.filter((m) => decrypted[m.id]).length };
   }, [messages, decrypted]);
 

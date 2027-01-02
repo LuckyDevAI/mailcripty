@@ -69,6 +69,7 @@ import { Route as ApiPublicCccMonitorRouteImport } from './routes/api/public/ccc
 import { Route as ApiPublicCryptoSourceRouteImport } from './routes/api/public/crypto-source'
 import { Route as ApiPublicCspReportRouteImport } from './routes/api/public/csp-report'
 import { Route as ApiPublicDesktopVersionRouteImport } from './routes/api/public/desktop-version'
+import { Route as ApiPublicImportCleanupRouteImport } from './routes/api/public/import-cleanup'
 import { Route as ApiPublicInboundEmailRouteImport } from './routes/api/public/inbound-email'
 import { Route as ApiPublicMailCronRouteImport } from './routes/api/public/mail-cron'
 import { Route as ApiPublicOauthGmailReturnRouteImport } from './routes/api/public/oauth-gmail-return'
@@ -386,6 +387,11 @@ const ApiPublicDesktopVersionRoute = ApiPublicDesktopVersionRouteImport.update({
   path: '/api/public/desktop-version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicImportCleanupRoute = ApiPublicImportCleanupRouteImport.update({
+  id: '/api/public/import-cleanup',
+  path: '/api/public/import-cleanup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicInboundEmailRoute = ApiPublicInboundEmailRouteImport.update({
   id: '/api/public/inbound-email',
   path: '/api/public/inbound-email',
@@ -510,6 +516,7 @@ export interface FileRoutesByFullPath {
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
+  '/api/public/import-cleanup': typeof ApiPublicImportCleanupRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
@@ -583,6 +590,7 @@ export interface FileRoutesByTo {
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
+  '/api/public/import-cleanup': typeof ApiPublicImportCleanupRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
@@ -658,6 +666,7 @@ export interface FileRoutesById {
   '/api/public/crypto-source': typeof ApiPublicCryptoSourceRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/public/desktop-version': typeof ApiPublicDesktopVersionRoute
+  '/api/public/import-cleanup': typeof ApiPublicImportCleanupRoute
   '/api/public/inbound-email': typeof ApiPublicInboundEmailRoute
   '/api/public/mail-cron': typeof ApiPublicMailCronRoute
   '/api/public/oauth-gmail-return': typeof ApiPublicOauthGmailReturnRoute
@@ -733,6 +742,7 @@ export interface FileRouteTypes {
     | '/api/public/crypto-source'
     | '/api/public/csp-report'
     | '/api/public/desktop-version'
+    | '/api/public/import-cleanup'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/oauth-gmail-return'
@@ -806,6 +816,7 @@ export interface FileRouteTypes {
     | '/api/public/crypto-source'
     | '/api/public/csp-report'
     | '/api/public/desktop-version'
+    | '/api/public/import-cleanup'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/oauth-gmail-return'
@@ -880,6 +891,7 @@ export interface FileRouteTypes {
     | '/api/public/crypto-source'
     | '/api/public/csp-report'
     | '/api/public/desktop-version'
+    | '/api/public/import-cleanup'
     | '/api/public/inbound-email'
     | '/api/public/mail-cron'
     | '/api/public/oauth-gmail-return'
@@ -944,6 +956,7 @@ export interface RootRouteChildren {
   ApiPublicCryptoSourceRoute: typeof ApiPublicCryptoSourceRoute
   ApiPublicCspReportRoute: typeof ApiPublicCspReportRoute
   ApiPublicDesktopVersionRoute: typeof ApiPublicDesktopVersionRoute
+  ApiPublicImportCleanupRoute: typeof ApiPublicImportCleanupRoute
   ApiPublicInboundEmailRoute: typeof ApiPublicInboundEmailRoute
   ApiPublicMailCronRoute: typeof ApiPublicMailCronRoute
   ApiPublicOauthGmailReturnRoute: typeof ApiPublicOauthGmailReturnRoute
@@ -1380,6 +1393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDesktopVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/import-cleanup': {
+      id: '/api/public/import-cleanup'
+      path: '/api/public/import-cleanup'
+      fullPath: '/api/public/import-cleanup'
+      preLoaderRoute: typeof ApiPublicImportCleanupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/inbound-email': {
       id: '/api/public/inbound-email'
       path: '/api/public/inbound-email'
@@ -1552,6 +1572,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCryptoSourceRoute: ApiPublicCryptoSourceRoute,
   ApiPublicCspReportRoute: ApiPublicCspReportRoute,
   ApiPublicDesktopVersionRoute: ApiPublicDesktopVersionRoute,
+  ApiPublicImportCleanupRoute: ApiPublicImportCleanupRoute,
   ApiPublicInboundEmailRoute: ApiPublicInboundEmailRoute,
   ApiPublicMailCronRoute: ApiPublicMailCronRoute,
   ApiPublicOauthGmailReturnRoute: ApiPublicOauthGmailReturnRoute,

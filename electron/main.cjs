@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, session, dialog, net, Notification, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, shell, session, dialog, net, Notification, ipcMain, safeStorage } = require("electron");
 
 // URL fisso: il contenuto web non può far aprire indirizzi arbitrari.
 ipcMain.on("open-plans-in-browser", () => {
@@ -20,6 +20,7 @@ app.commandLine.appendSwitch("enable-blink-features", "CredentialManagement");
 
 const APP_URL = process.env.MAILCRIPTY_URL || "https://mailcripty.lovable.app";
 const UPDATE_FEED = `${APP_URL}/api/public/desktop-version`;
+const mailImportSession = require("./mail-import.cjs").installMailImport({ ipcMain, dialog, safeStorage, app, getWindow: () => mainWindow, origin: new URL(APP_URL).origin });
 const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 ore
 let updateNotifiedFor = null;
 let availableVersion = null; // ultima versione disponibile sul server (se più recente)
@@ -400,6 +401,10 @@ function createWindow() {
     event.preventDefault();
     if (mainWindow) mainWindow.setTitle(windowTitle());
   });
+
+  // Revoke selected filesystem handles on full or SPA navigation (including sign-out).
+  mainWindow.webContents.on("did-navigate", () => { void mailImportSession.reset(); });
+  mainWindow.webContents.on("did-navigate-in-page", () => { void mailImportSession.reset(); });
 
   mainWindow.loadURL(APP_URL);
 

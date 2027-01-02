@@ -5,6 +5,7 @@ type S3Query = Record<string, string | number | undefined>
 type S3Options = {
   query?: S3Query
   range?: string
+  contentMd5?: string
   contentType?: string
   bucketOperation?: boolean
 }
@@ -72,6 +73,7 @@ export async function s3Request(
   const extraHeaders: Record<string, string> = {}
   if (options.range) extraHeaders['range'] = options.range
   if (options.contentType) extraHeaders['content-type'] = options.contentType
+  if (options.contentMd5) extraHeaders['content-md5'] = options.contentMd5
   const headerNames = ['host', 'x-amz-content-sha256', 'x-amz-date', ...Object.keys(extraHeaders)].sort()
   const canonicalHeaders = [
     `host:${cfg.host}`,
@@ -97,6 +99,7 @@ export async function s3Request(
     signal: AbortSignal.timeout(60000),
     redirect: 'error',
   })
+  if (method === 'DELETE' && response.status === 404) { await response.body?.cancel(); return response }
   if (!response.ok) { await response.body?.cancel(); throw new Error('Archiviazione temporaneamente non disponibile') }
   return response
 }
@@ -105,22 +108,25 @@ export async function s3Request(
 export function s3PresignedUrl(
   method: 'PUT' | 'GET',
   key: string,
-  options: { query?: S3Query; expiresSeconds?: number } = {},
+  options: { query?: S3Query; expiresSeconds?: number; contentLength?: number } = {},
 ): string {
   const cfg = config()
   const uri = objectUri(key)
   const { date, day } = timestamps()
   const scope = `${day}/${cfg.region}/s3/aws4_request`
+  if (options.contentLength !== undefined && (!Number.isSafeInteger(options.contentLength) || options.contentLength < 1)) throw new Error('Dimensione non valida')
+  const signedHeaders = options.contentLength === undefined ? 'host' : 'content-length;host'
+  const canonicalHeaders = options.contentLength === undefined ? `host:${cfg.host}\n` : `content-length:${options.contentLength}\nhost:${cfg.host}\n`
   const query: S3Query = {
     ...options.query,
     'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
     'X-Amz-Credential': `${cfg.access}/${scope}`,
     'X-Amz-Date': date,
     'X-Amz-Expires': String(options.expiresSeconds ?? 900),
-    'X-Amz-SignedHeaders': 'host',
+    'X-Amz-SignedHeaders': signedHeaders,
   }
   const canonicalQueryString = canonicalQuery(query)
-  const canonical = `${method}\n${uri}\n${canonicalQueryString}\nhost:${cfg.host}\n\nhost\nUNSIGNED-PAYLOAD`
+  const canonical = `${method}\n${uri}\n${canonicalQueryString}\n${canonicalHeaders}\n${signedHeaders}\nUNSIGNED-PAYLOAD`
   const signature = createHmac('sha256', signingKey(cfg.secret, day, cfg.region))
     .update(`AWS4-HMAC-SHA256\n${date}\n${scope}\n${createHash('sha256').update(canonical).digest('hex')}`)
     .digest('hex')

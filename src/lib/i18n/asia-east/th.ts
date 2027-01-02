@@ -176,6 +176,7 @@ const bundle: LocaleBundle = {
   "pricing.enterpriseSupport": "ติดต่อฝ่ายช่วยเหลือ",
   "contact.topic.migrazione": "นำเข้าอีเมลจากแพลตฟอร์มอื่น",
   "pricing.importCta": "ขอข้อมูลเกี่ยวกับการนำเข้าอีเมลจากแพลตฟอร์มอื่น",
+  "dash.importMail": "Import email from SSD",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "ต้องการกล่องอีเมลที่ไม่จำเป็นต้องไว้ใจผู้ให้บริการหรือไม่?",
   "home.securityCta.description": "MailCripty เข้ารหัสเนื้อหาที่มีการป้องกันบนอุปกรณ์ของคุณด้วยสถาปัตยกรรม zero-knowledge และโครงสร้างพื้นฐานในยุโรป Recovery Kit ส่วนตัวช่วยกู้คืนการเข้าถึง เราไม่สามารถอ่านข้อความที่เข้ารหัสของคุณได้",

@@ -88,3 +88,8 @@ Temi: l'emoji di una voce in `THEMES` può essere tinta con il campo opzionale `
 
 ## CCC monitoring
 - CCC uses a managed weekly route and Cloud baseline/news with admin/MFA reads; app emails never carry news digests.
+
+## Imported mail archive
+- Keep imported MIME in an owner-only archive separate from delivered messages, with client-side chunk encryption and authenticated direct Hetzner uploads; this preserves original senders without fabricating MailCripty deliveries.
+- Desktop import IPC accepts only the main app frame, a user-selected root, and bounded message ranges; skip symlinks and encrypt progress with OS safeStorage, so web content never gets arbitrary filesystem access or plaintext checkpoint files.
+- Reserve import storage atomically before issuing upload URLs and include reservations in both quota counters; queued object cleanup survives account deletion and waits out issued upload URLs, so failed imports and deletion cannot silently leak untracked storage.

@@ -498,6 +498,20 @@
       "when": 1798899315655,
       "tag": "0070_secure_attachments_owner_policy_performance",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1798901884774,
+      "tag": "0071_encrypted_mail_import_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1798902313922,
+      "tag": "0072_batch_import_cleanup_metadata",
+      "breakpoints": true
     }
   ]
 }

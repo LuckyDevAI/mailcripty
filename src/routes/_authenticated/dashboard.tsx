@@ -1,3 +1,4 @@
+import { MailImportArchive } from "@/components/mail-import/MailImportArchive";
 import { useIsManager } from "@/hooks/use-is-manager";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -580,6 +581,12 @@ function DashboardPage() {
             <InvoicesSection bare />
         </>
       ),
+    },
+    {
+      id: "import-ssd",
+      icon: Download,
+      labelKey: "dash.importMail",
+      body: userId ? <MailImportArchive userId={userId} publicKey={profile?.public_key_jwk ?? null} privateKey={exportKey} /> : null,
     },
     {
       id: "esporta",

@@ -1,0 +1,1 @@
+CREATE OR REPLACE FUNCTION public.queue_mail_import_cleanup() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN INSERT INTO public.mail_import_cleanup(id,owner_id,upload_id) VALUES(OLD.id,OLD.owner_id,CASE WHEN OLD.state='ready' THEN NULL ELSE OLD.upload_id END) ON CONFLICT(id) DO NOTHING; RETURN OLD; END $$;

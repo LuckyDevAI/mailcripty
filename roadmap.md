@@ -254,3 +254,12 @@
 ## Revisione testi Home
 - [x] Allineate le sette rifiniture nelle 20 lingue, mantenendo 25 MB pubblici e i limiti tecnici invariati; metadati Home coerenti.
 - [x] Verificati i nove testi aggiornati in tutte le 20 lingue nel browser, arabo RTL e layout a 621 px senza fuoriuscite; build OK. Traduzioni non revisionate da madrelingua; completate anche le 5 chiavi del riquadro sicurezza in 18 lingue, 10 test delle lingue superati.
+
+## Importazione email da SSD
+- [x] Importatore desktop EML/MBOX a blocchi con checkpoint cifrato, controlli di percorso e ripresa; test SSD sintetici superati.
+- [x] Archivio cloud cifrato su Hetzner, prenotazioni atomiche incluse nelle quote, duplicati, lettura privata e coda di pulizia a gruppi; migrazioni applicate e RLS/grants verificati, pianificatore gestito attivo (nuovo endpoint disponibile dopo pubblicazione).
+- [x] Modalità ibrida 12/24 mesi e consultazione locale con cursore indipendente dall’importazione; provate nel browser con account e SSD sintetici, EML scaricato e HTML isolato verificati.
+- [x] Ricerca automatica limitata a 24 mesi/2.000 voci, 581 test superati, build OK; due casi limite della revisione risolti con test di regressione.
+- [ ] Distribuire il nuovo desktop e verificare SSD fisico da 100 GB: richiede pacchetto installato e SSD del cliente.
+
+- [ ] Verificare un upload reale di importazione da 100 MB e CORS Hetzner (ETag/Content-Range/Range): richiede account con importazione cloud attiva e nuovo desktop. Nessun archivio originale spostato dal cliente.
