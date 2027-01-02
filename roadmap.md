@@ -28,7 +28,7 @@
 
 - [x] Anticipare anche l’articolo post-quantum dal 24 al 10 gennaio 2027 alle 00:10 UTC, in tutte le 20 lingue: 86 test superati, build OK; online attende pubblicazione.
 
-- [x] Spostare i tre pilastri al 25 gennaio 2027 e impostare tutti i cinque articoli futuri alle 00:10 UTC nelle 20 lingue: 86 test superati, incluso accesso diretto prima e all’istante esatto; build OK. Online attende pubblicazione.
+- [x] Spostare i tre pilastri al 20 gennaio 2027 e impostare tutti i cinque articoli futuri alle 00:10 UTC nelle 20 lingue: 86 test superati, incluso accesso diretto prima e all’istante esatto; build OK. Online attende pubblicazione.
 
 - [x] Preparare l’articolo «MailCripty: nuove protezioni, sulla base di una sicurezza già solida» per il 2 gennaio 2027 alle 00:10 UTC, senza date visibili, autore Luke Algers, nelle 20 lingue. 81 test superati, compreso accesso diretto nascosto prima dell’orario e disponibilità di tutte le lingue all’istante richiesto; catalogo e 404 verificati nel browser. Traduzioni automatiche, non revisionate da madrelingua.
 - [x] Richiedere la pubblicazione del sito con l’articolo programmato ancora nascosto per il 2 gennaio alle 00:10 UTC. Richiesta inviata; completamento della distribuzione non ancora confermato.
@@ -236,9 +236,9 @@
 - [x] Attivata la casella security@mailcripty.com sull’account amministratore; email di prova ricevuta, nome ancora riservato agli altri utenti.
 
 ## Articolo sui tre pilastri di sicurezza
-- [x] Creare articolo IT/EN su cifratura ibrida, modulo aperto allineato e doppia firma desktop, senza riferimenti a implementazioni recenti; data confermata 25 gennaio 2027 alle 00:10 UTC.
+- [x] Creare articolo IT/EN su cifratura ibrida, modulo aperto allineato e doppia firma desktop, senza riferimenti a implementazioni recenti; data confermata 20 gennaio 2027 alle 00:10 UTC.
 - [x] Verificare catalogo, data futura e lettura IT/EN in anteprima: 7 test superati, cambio lingua e data simulata nel browser riusciti; build OK.
-- [x] Piano editoriale confermato dal titolare: i cinque articoli futuri alle 00:10 UTC, tre pilastri spostato al 25 gennaio.
+- [x] Piano editoriale confermato dal titolare: i cinque articoli futuri alle 00:10 UTC, tre pilastri spostato al 20 gennaio.
 
 - [x] Blog multilingue: memorizzate le 20 lingue principali, autore «Luke Algers» su tutti i 24 articoli, inglese prima dell'italiano, selettore lingua e hreflang su ogni articolo, corpi tradotti caricati solo all'apertura. 13 test verdi, build OK; articolo tedesco aperto nel browser con selettore e hreflang corretti.
 - [x] Completate le traduzioni di tutti i 13 articoli nelle 20 lingue (86 aggiunte); catalogo aggiornato e test di completezza. Traduzioni automatiche, non riviste da madrelingua.

@@ -5,8 +5,8 @@
   "author": "Luke Algers",
   "title": "MailCripty 安全的三大支柱：混合加密、開放原始碼與雙重簽名",
   "description": "為何 RSA-OAEP + ML-KEM-768 加密、與應用程式同步的開放密碼學模組，以及桌面更新的雙重簽名，分別保護同一個平台的不同部分。",
-  "date": "2027-01-25T00:10:00Z",
-  "dateLabel": "2027年1月25日",
+  "date": "2027-01-20T00:10:00Z",
+  "dateLabel": "2027年1月20日",
   "readMinutes": 7,
   "takeaways": [
     "當收件人擁有混合金鑰時，混合加密結合了 RSA-OAEP 與 ML-KEM-768 來保護內容金鑰。",

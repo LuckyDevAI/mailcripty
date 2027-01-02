@@ -6,7 +6,7 @@ import { loadPost } from "../src/lib/blog/post-body";
 const schedule = [
   ["mailcripty-security-updates-safe-email-reading-local-ocr", "2027-01-02T00:10:00Z"],
   ["privacy-encryption-germany-switzerland-jurisdiction-comparison", "2027-01-07T00:10:00Z"],
-  ["mailcripty-security-hybrid-encryption-open-source-dual-signatures", "2027-01-25T00:10:00Z"],
+  ["mailcripty-security-hybrid-encryption-open-source-dual-signatures", "2027-01-20T00:10:00Z"],
   ["email-encryption-chain-encrypted-subject-argon2id-aes-gcm", "2027-01-16T00:10:00Z"],
   ["post-quantum-email-protection-rsa-ml-kem-768", "2027-01-10T00:10:00Z"],
   ["realistic-security-testing-vs-certifications-continuous-validation", "2027-01-13T00:10:00Z"],
