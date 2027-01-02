@@ -334,7 +334,11 @@ function PricingPage() {
               <Button asChild className="mt-7 w-full" variant="gold">
                 <Link to="/contatti">{t("pricing.enterpriseCta")}</Link>
               </Button>
-              <Button asChild className="mt-3 w-full" variant="outline">
+              <Button
+                asChild
+                className="mt-3 h-auto w-full whitespace-normal py-3 text-[18px] leading-snug"
+                variant="outline"
+              >
                 <Link to="/contatti" search={{ topic: "migrazione" }}>
                   {t("pricing.importCta")}
                 </Link>
