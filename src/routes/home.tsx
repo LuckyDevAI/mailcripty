@@ -27,20 +27,20 @@ import billboardFront from "@/assets/mailcripty-billboard-rooftop.jpg.asset.json
 export const Route = createFileRoute("/home")({
   head: () => ({
     meta: [
-      { title: "Email illeggibile a tutti tranne te — MailCripty, cifrata end-to-end" },
+      { title: "Email cifrate tra utenti e tramite link protetti — MailCripty" },
       {
         name: "description",
         content:
-          "Contratti, fatture e dati fiscali al sicuro: MailCripty cifra le email end-to-end sul tuo dispositivo. Zero tracking, architettura zero-knowledge, conforme GDPR.",
+          "MailCripty offre crittografia end-to-end tra utenti e tramite link protetti, senza tracking pubblicitario. Architettura zero-knowledge progettata per il GDPR.",
       },
       {
         property: "og:title",
-        content: "Email illeggibile a tutti tranne te — MailCripty, cifrata end-to-end",
+        content: "Email cifrate tra utenti e tramite link protetti — MailCripty",
       },
       {
         property: "og:description",
         content:
-          "La tua Email non è un cartellone pubblicitario. Crittografia end-to-end a prova di intercettazione, zero tracking, zero compromessi.",
+          "La tua Email non è un cartellone pubblicitario. Crittografia end-to-end tra utenti MailCripty e tramite link protetti. Zero tracking pubblicitario.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://mailcripty.com/home" },

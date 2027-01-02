@@ -10,7 +10,7 @@ const it: Dict = {
   "home.hero.madeInUE": "Made in UE",
   "home.problem.gdprT": "Avviso GDPR · Art. 9, 10, 25 e 32",
   "home.problem.gdprT2": "Professionista o società, sei conforme?",
-  "home.problem.gdprD": "L'esportazione e l'invio di dati sensibili (categorie particolari ex Art. 9 GDPR: salute, orientamento sessuale, opinioni politiche, dati biometrici e genetici; oltre a dati bancari, fiscali e giudiziari e tutti gli altri dati sensibili, come da ex Art. 10) tramite email standard non crittografata costituisce una violazione dell'Art. 32 del GDPR (Sicurezza del trattamento) e del principio di Privacy by Design e by Default (Art. 25).",
+  "home.problem.gdprD": "L'invio di dati personali o riservati senza protezioni adeguate può esporre a rischi di non conformità rispetto all'Art. 32 del GDPR, che richiede misure tecniche e organizzative adeguate al rischio, come la cifratura ove appropriata. La scelta del servizio non sostituisce gli obblighi del titolare del trattamento.",
   "home.problem.gdprPrivacy": "Informativa sulla privacy",
   "home.problem.gdprTerms": "Condizioni sul trattamento dei dati",
   "home.nav.plans": "Piani",
@@ -20,12 +20,10 @@ const it: Dict = {
   "home.hero.h1b_word": "illeggibile",
   "home.hero.h1b_tail": " a chiunque tranne che a te.",
   "home.hero.h1c": "Tutti dovrebbero averla.",
-  "home.hero.desc":
-    "Contratti, contabili di bonifico, dati fiscali e comunicazioni confidenziali. Ogni giorno le email standard viaggiano in chiaro. MailCripty protegge aziende e privati con crittografia end-to-end a prova di intercettazione. Zero tracking, zero compromessi.",
+  "home.hero.desc": "Contratti, contabili di bonifico, dati fiscali e comunicazioni confidenziali. MailCripty protegge aziende e privati con crittografia end-to-end tra utenti MailCripty e tramite link protetti. Zero tracking pubblicitario.",
   "home.hero.cta1": "Crea il tuo account sicuro",
   "home.hero.cta2": "Scopri i piani per aziende",
-  "home.hero.proof":
-    "30 giorni gratis, disdici quando vuoi ·\nConforme a GDPR, HIPAA e standard zero-knowledge",
+  "home.hero.proof": "30 giorni gratis, disdici quando vuoi ·\nProgettato per il GDPR con architettura zero-knowledge",
   "home.problem.title": "Il Problema: l'illusione della sicurezza via email",
   "home.problem.desc":
     "Inviare un'email tradizionale equivale a spedire una cartolina postale: chiunque si trovi lungo il tragitto (provider di rete, server terzi, attaccanti man-in-the-middle) può leggerne il contenuto.",
@@ -47,7 +45,7 @@ const it: Dict = {
   "home.cmp.col2": "Email tradizionale",
   "home.cmp.r1f": "Crittografia End-to-End",
   "home.cmp.r1a": "Rara o parziale (solo in transito TLS)",
-  "home.cmp.r1b": "Sempre attiva (chiavi sul dispositivo)",
+  "home.cmp.r1b": "Attiva nell'invio cifrato tra utenti MailCripty e via link protetti (chiavi sbloccate sul dispositivo)",
   "home.cmp.r2f": "Accesso del Provider",
   "home.cmp.r2a": "Legge e analizza i metadati per i profili pubblicitari",
   "home.cmp.r2b": "Zero-Knowledge: nemmeno noi leggiamo i dati",
@@ -56,13 +54,12 @@ const it: Dict = {
   "home.cmp.r3b": "Bloccati alla radice (no tracking)",
   "home.cmp.r4f": "Allegati sensibili",
   "home.cmp.r4a": "Esposti sul cloud non cifrato",
-  "home.cmp.r4b": "Crittografati prima dell'invio",
+  "home.cmp.r4b": "Crittografati prima dell'invio (tra utenti MailCripty e via link protetti)",
   "home.biz.title": "Per le Aziende",
   "home.biz.1t": "Protezione Legale e Fiscale",
   "home.biz.1d": "Contratti, bilanci provvisori e buste paga al sicuro da infiltrazioni e data leak.",
   "home.biz.2t": "Gestione Centralizzata",
-  "home.biz.2d":
-    "Console per il controllo degli accessi del team, conservazione sicura e conformità automatica al GDPR.",
+  "home.biz.2d": "Console per il controllo degli accessi del team, conservazione sicura e strumenti a supporto della conformità al GDPR.",
   "home.biz.3t": "Dominio Personalizzato",
   "home.biz.3d":
     "Utilizza il tuo dominio aziendale (@tuaazienda.com) con la corazza crittografica di MailCripty.",
@@ -89,14 +86,11 @@ const it: Dict = {
     "I tuoi contatti possono leggere e rispondere ai tuoi messaggi cifrati istantaneamente, creando un account di prova gratuito in 30 secondi.",
   "home.steps.title": "Come funziona in 3 step",
   "home.steps.1t": "Scrivi",
-  "home.steps.1d":
-    "Componi il messaggio e allega file di qualsiasi dimensione dalla web app o dal client dedicato.",
+  "home.steps.1d": "Componi il messaggio e allega fino a 25 MB totali per messaggio dalla web app o dal client dedicato.",
   "home.steps.2t": "Cifra",
-  "home.steps.2d":
-    "MailCripty applica la cifratura a livello locale sul tuo dispositivo prima che i dati tocchino la rete.",
+  "home.steps.2d": "Con l'invio cifrato tra utenti MailCripty e tramite link protetti, testo e allegati vengono cifrati sul tuo dispositivo prima dell'invio.",
   "home.steps.3t": "Invia",
-  "home.steps.3d":
-    "Solo il destinatario possiede la chiave privata univoca per decifrare il testo e gli allegati.",
+  "home.steps.3d": "L'invio cifrato permette al destinatario di decifrare sul proprio dispositivo. Le normali Email esterne usano SMTP e non sono automaticamente end-to-end.",
   "home.cta.title":
     "La riservatezza non è un'opzione per pochi, è il nuovo standard di sicurezza. Avvisa i tuoi clienti e contatti: prova",
   "home.cta.b1": "Inizia subito con MailCripty",
@@ -164,7 +158,7 @@ const en: Dict = {
   "home.hero.madeInUE": "Made in EU",
   "home.problem.gdprT": "GDPR notice · Art. 9, 10, 25 & 32",
   "home.problem.gdprT2": "Professional or company, are you compliant?",
-  "home.problem.gdprD": "Exporting and sending sensitive data (special categories under GDPR Art. 9: health, sexual orientation, political opinions, biometric and genetic data; plus banking, tax and judicial data and all other sensitive data, as per Art. 10) via standard unencrypted email constitutes a breach of GDPR Art. 32 (Security of processing) and of the Privacy by Design and by Default principle (Art. 25).",
+  "home.problem.gdprD": "Sending personal or confidential data without appropriate protection may create a risk of non-compliance with GDPR Art. 32, which requires technical and organisational measures appropriate to the risk, such as encryption where appropriate. Choosing a service does not replace the data controller's obligations.",
   "home.problem.gdprPrivacy": "Privacy Policy",
   "home.problem.gdprTerms": "Data processing terms",
   "home.nav.plans": "Plans",
@@ -174,12 +168,10 @@ const en: Dict = {
   "home.hero.h1b_word": "unreadable",
   "home.hero.h1b_tail": " to everyone but you.",
   "home.hero.h1c": "Everyone should have it.",
-  "home.hero.desc":
-    "Contracts, payment receipts, tax data and confidential communications. Every day standard email travels in plain text. MailCripty protects companies and individuals with interception-proof end-to-end encryption. Zero tracking, zero compromises.",
+  "home.hero.desc": "Contracts, payment receipts, tax data and confidential communications. MailCripty protects businesses and individuals with end-to-end encryption between MailCripty users and through secure links. No advertising tracking.",
   "home.hero.cta1": "Create your secure account",
   "home.hero.cta2": "Discover business plans",
-  "home.hero.proof":
-    "30 days free, cancel anytime ·\nCompliant with GDPR, HIPAA and zero-knowledge standards",
+  "home.hero.proof": "30 days free, cancel anytime ·\nDesigned with GDPR in mind and a zero-knowledge architecture",
   "home.problem.title": "The problem: the illusion of email security",
   "home.problem.desc":
     "Sending a traditional email is like mailing a postcard: anyone along the way (network providers, third-party servers, man-in-the-middle attackers) can read its contents.",
@@ -200,7 +192,7 @@ const en: Dict = {
   "home.cmp.col2": "Traditional email",
   "home.cmp.r1f": "End-to-end encryption",
   "home.cmp.r1a": "Rare or partial (TLS in transit only)",
-  "home.cmp.r1b": "Always on (keys on your device)",
+  "home.cmp.r1b": "Enabled for encrypted sending between MailCripty users and via secure links (keys unlocked on your device)",
   "home.cmp.r2f": "Provider access",
   "home.cmp.r2a": "Reads and analyses metadata for ad profiles",
   "home.cmp.r2b": "Zero-knowledge: not even we read your data",
@@ -209,13 +201,12 @@ const en: Dict = {
   "home.cmp.r3b": "Blocked at the root (no tracking)",
   "home.cmp.r4f": "Sensitive attachments",
   "home.cmp.r4a": "Exposed on unencrypted cloud storage",
-  "home.cmp.r4b": "Encrypted before sending",
+  "home.cmp.r4b": "Encrypted before sending (between MailCripty users and via secure links)",
   "home.biz.title": "For businesses",
   "home.biz.1t": "Legal and tax protection",
   "home.biz.1d": "Contracts, draft balance sheets and payslips safe from intrusion and data leaks.",
   "home.biz.2t": "Centralised management",
-  "home.biz.2d":
-    "Console for team access control, secure retention and automatic GDPR compliance.",
+  "home.biz.2d": "Console for team access control, secure retention and tools to support GDPR compliance.",
   "home.biz.3t": "Custom domain",
   "home.biz.3d": "Use your company domain (@yourcompany.com) with MailCripty's encryption armour.",
   "home.priv.title": "For individuals",
@@ -241,14 +232,11 @@ const en: Dict = {
     "Your contacts can read and reply to your encrypted messages instantly by creating a free trial account in 30 seconds.",
   "home.steps.title": "How it works in 3 steps",
   "home.steps.1t": "Write",
-  "home.steps.1d":
-    "Compose your message and attach files of any size from the web app or dedicated client.",
+  "home.steps.1d": "Compose your message and attach up to 25 MB in total per message from the web app or dedicated client.",
   "home.steps.2t": "Encrypt",
-  "home.steps.2d":
-    "MailCripty encrypts locally on your device before the data ever touches the network.",
+  "home.steps.2d": "When sending encrypted messages between MailCripty users or through secure links, text and attachments are encrypted on your device before sending.",
   "home.steps.3t": "Send",
-  "home.steps.3d":
-    "Only the recipient holds the unique private key to decrypt the text and attachments.",
+  "home.steps.3d": "Encrypted sending lets the recipient decrypt on their own device. Standard external Emails use SMTP and are not automatically end-to-end encrypted.",
   "home.cta.title":
     "Confidentiality is not an option for the few, it is the new security standard. Tell your clients and contacts: try",
   "home.cta.b1": "Start now with MailCripty",
@@ -308,10 +296,16 @@ const en: Dict = {
 };
 
 const es: Dict = {
+  "home.securityCta.title": "¿Quieres un buzón Email diseñado para no tener que confiar en el proveedor?",
+  "home.securityCta.description": "MailCripty cifra los contenidos protegidos en tu dispositivo con arquitectura zero-knowledge e infraestructura europea. Tu Recovery Kit personal permite la recuperación: no podemos leer tus mensajes cifrados.",
+  "home.securityCta.try": "Prueba MailCripty gratis",
+  "home.securityCta.learn": "Descubre cómo funciona nuestra seguridad",
+  "home.securityCta.note": "Una Email externa convencional vía SMTP no se cifra automáticamente de extremo a extremo. La prueba dura 30 días; después, el plan elegido se renueva con cargo salvo cancelación.",
+
   "home.hero.madeInUE": "Hecho en la UE",
   "home.problem.gdprT": "Aviso RGPD · Art. 9, 10, 25 y 32",
   "home.problem.gdprT2": "Profesional o empresa, ¿está conforme?",
-  "home.problem.gdprD": "Exportar y enviar datos sensibles (categorías especiales del Art. 9 RGPD: salud, orientación sexual, opiniones políticas, datos biométricos y genéticos; además de datos bancarios, fiscales y judiciales y todos los demás datos sensibles, según el Art. 10) por email estándar sin cifrar constituye una infracción del Art. 32 RGPD (Seguridad del tratamiento) y del principio de Privacidad desde el diseño y por defecto (Art. 25).",
+  "home.problem.gdprD": "Enviar datos personales o confidenciales sin protección adecuada puede generar riesgos de incumplimiento del Art. 32 del RGPD, que exige medidas técnicas y organizativas proporcionales al riesgo, como el cifrado cuando proceda. Elegir un servicio no sustituye las obligaciones del responsable del tratamiento.",
   "home.problem.gdprPrivacy": "Política de privacidad",
   "home.problem.gdprTerms": "Condiciones del tratamiento de datos",
   "home.nav.plans": "Planes",
@@ -321,12 +315,10 @@ const es: Dict = {
   "home.hero.h1b_word": "ilegible",
   "home.hero.h1b_tail": " para todos menos para ti.",
   "home.hero.h1c": "Todos deberían tenerla.",
-  "home.hero.desc":
-    "Contratos, justificantes de transferencia, datos fiscales y comunicaciones confidenciales. Cada día el correo estándar viaja en claro. MailCripty protege a empresas y particulares con cifrado de extremo a extremo a prueba de interceptación. Cero rastreo, cero concesiones.",
+  "home.hero.desc": "Contratos, justificantes de pago, datos fiscales y comunicaciones confidenciales. MailCripty protege a empresas y particulares con cifrado de extremo a extremo entre usuarios de MailCripty y mediante enlaces protegidos. Sin seguimiento publicitario.",
   "home.hero.cta1": "Crea tu cuenta segura",
   "home.hero.cta2": "Descubre los planes para empresas",
-  "home.hero.proof":
-    "30 días gratis, cancela cuando quieras ·\nConforme al RGPD, HIPAA y estándares zero-knowledge",
+  "home.hero.proof": "30 días gratis, cancela cuando quieras ·\nDiseñado para el RGPD con arquitectura zero-knowledge",
   "home.problem.title": "El problema: la ilusión de la seguridad por correo",
   "home.problem.desc":
     "Enviar un correo tradicional equivale a mandar una postal: cualquiera en el trayecto (proveedores de red, servidores de terceros, atacantes man-in-the-middle) puede leer su contenido.",
@@ -348,7 +340,7 @@ const es: Dict = {
   "home.cmp.col2": "Correo tradicional",
   "home.cmp.r1f": "Cifrado de extremo a extremo",
   "home.cmp.r1a": "Raro o parcial (solo TLS en tránsito)",
-  "home.cmp.r1b": "Siempre activo (claves en el dispositivo)",
+  "home.cmp.r1b": "Activo en envíos cifrados entre usuarios de MailCripty y mediante enlaces protegidos (claves desbloqueadas en tu dispositivo)",
   "home.cmp.r2f": "Acceso del proveedor",
   "home.cmp.r2a": "Lee y analiza los metadatos para perfiles publicitarios",
   "home.cmp.r2b": "Zero-knowledge: ni siquiera nosotros leemos tus datos",
@@ -357,14 +349,13 @@ const es: Dict = {
   "home.cmp.r3b": "Bloqueados de raíz (sin rastreo)",
   "home.cmp.r4f": "Adjuntos sensibles",
   "home.cmp.r4a": "Expuestos en la nube sin cifrar",
-  "home.cmp.r4b": "Cifrados antes del envío",
+  "home.cmp.r4b": "Cifrados antes del envío (entre usuarios de MailCripty y mediante enlaces protegidos)",
   "home.biz.title": "Para empresas",
   "home.biz.1t": "Protección legal y fiscal",
   "home.biz.1d":
     "Contratos, balances provisionales y nóminas a salvo de infiltraciones y fugas de datos.",
   "home.biz.2t": "Gestión centralizada",
-  "home.biz.2d":
-    "Consola para el control de accesos del equipo, conservación segura y cumplimiento automático del RGPD.",
+  "home.biz.2d": "Consola para controlar el acceso del equipo, conservar datos de forma segura y apoyar el cumplimiento del RGPD.",
   "home.biz.3t": "Dominio personalizado",
   "home.biz.3d":
     "Usa tu dominio corporativo (@tuempresa.com) con la coraza criptográfica de MailCripty.",
@@ -391,14 +382,11 @@ const es: Dict = {
     "Tus contactos pueden leer y responder tus mensajes cifrados al instante creando una cuenta de prueba gratuita en 30 segundos.",
   "home.steps.title": "Cómo funciona en 3 pasos",
   "home.steps.1t": "Escribe",
-  "home.steps.1d":
-    "Redacta el mensaje y adjunta archivos de cualquier tamaño desde la web app o el cliente dedicado.",
+  "home.steps.1d": "Redacta el mensaje y adjunta hasta 25 MB en total por mensaje desde la aplicación web o el cliente dedicado.",
   "home.steps.2t": "Cifra",
-  "home.steps.2d":
-    "MailCripty cifra localmente en tu dispositivo antes de que los datos toquen la red.",
+  "home.steps.2d": "En los envíos cifrados entre usuarios de MailCripty y mediante enlaces protegidos, el texto y los adjuntos se cifran en tu dispositivo antes del envío.",
   "home.steps.3t": "Envía",
-  "home.steps.3d":
-    "Solo el destinatario posee la clave privada única para descifrar el texto y los adjuntos.",
+  "home.steps.3d": "El envío cifrado permite al destinatario descifrar en su dispositivo. Los Emails externos convencionales usan SMTP y no se cifran automáticamente de extremo a extremo.",
   "home.cta.title":
     "La confidencialidad no es una opción para unos pocos, es el nuevo estándar de seguridad. Avisa a tus clientes y contactos: prueba",
   "home.cta.b1": "Empieza ahora con MailCripty",
@@ -458,10 +446,16 @@ const es: Dict = {
 };
 
 const fr: Dict = {
+  "home.securityCta.title": "Vous voulez une boîte Email conçue pour ne pas devoir faire confiance au fournisseur ?",
+  "home.securityCta.description": "MailCripty chiffre les contenus protégés sur votre appareil avec une architecture zero-knowledge et une infrastructure européenne. Votre Recovery Kit personnel permet la récupération : nous ne pouvons pas lire vos messages chiffrés.",
+  "home.securityCta.try": "Essayez MailCripty gratuitement",
+  "home.securityCta.learn": "Découvrez comment fonctionne notre sécurité",
+  "home.securityCta.note": "Un Email externe classique via SMTP n'est pas automatiquement chiffré de bout en bout. L'essai dure 30 jours, puis le forfait choisi est renouvelé et facturé sauf résiliation.",
+
   "home.hero.madeInUE": "Fabriqué dans l'UE",
   "home.problem.gdprT": "Avis RGPD · Art. 9, 10, 25 et 32",
   "home.problem.gdprT2": "Professionnel ou société, êtes-vous conforme ?",
-  "home.problem.gdprD": "L'exportation et l'envoi de données sensibles (catégories particulières de l'Art. 9 RGPD : santé, orientation sexuelle, opinions politiques, données biométriques et génétiques ; ainsi que données bancaires, fiscales et judiciaires et toutes les autres données sensibles, conformément à l'Art. 10) par email standard non chiffré constituent une violation de l'Art. 32 du RGPD (Sécurité du traitement) et du principe de protection des données dès la conception et par défaut (Art. 25).",
+  "home.problem.gdprD": "L'envoi de données personnelles ou confidentielles sans protection adaptée peut entraîner un risque de non-conformité à l'Art. 32 du RGPD, qui exige des mesures techniques et organisationnelles adaptées au risque, comme le chiffrement lorsque cela convient. Le choix d'un service ne remplace pas les obligations du responsable du traitement.",
   "home.problem.gdprPrivacy": "Politique de confidentialité",
   "home.problem.gdprTerms": "Conditions de traitement des données",
   "home.nav.plans": "Offres",
@@ -471,12 +465,10 @@ const fr: Dict = {
   "home.hero.h1b_word": "illisible",
   "home.hero.h1b_tail": " pour tous, sauf pour vous.",
   "home.hero.h1c": "Tout le monde devrait l'avoir.",
-  "home.hero.desc":
-    "Contrats, avis de virement, données fiscales et communications confidentielles. Chaque jour, les e-mails standard circulent en clair. MailCripty protège entreprises et particuliers avec un chiffrement de bout en bout à l'épreuve des interceptions. Zéro tracking, zéro compromis.",
+  "home.hero.desc": "Contrats, reçus de paiement, données fiscales et communications confidentielles. MailCripty protège entreprises et particuliers avec un chiffrement de bout en bout entre utilisateurs MailCripty et via des liens protégés. Aucun suivi publicitaire.",
   "home.hero.cta1": "Créez votre compte sécurisé",
   "home.hero.cta2": "Découvrir les offres entreprises",
-  "home.hero.proof":
-    "30 jours gratuits, résiliable à tout moment ·\nConforme au RGPD, à HIPAA et aux standards zero-knowledge",
+  "home.hero.proof": "30 jours gratuits, résiliable à tout moment ·\nConçu pour le RGPD avec une architecture zero-knowledge",
   "home.problem.title": "Le problème : l'illusion de la sécurité par e-mail",
   "home.problem.desc":
     "Envoyer un e-mail traditionnel revient à envoyer une carte postale : toute personne sur le trajet (fournisseurs réseau, serveurs tiers, attaquants man-in-the-middle) peut en lire le contenu.",
@@ -498,7 +490,7 @@ const fr: Dict = {
   "home.cmp.col2": "E-mail traditionnel",
   "home.cmp.r1f": "Chiffrement de bout en bout",
   "home.cmp.r1a": "Rare ou partiel (TLS en transit uniquement)",
-  "home.cmp.r1b": "Toujours actif (clés sur l'appareil)",
+  "home.cmp.r1b": "Actif pour les envois chiffrés entre utilisateurs MailCripty et via des liens protégés (clés déverrouillées sur votre appareil)",
   "home.cmp.r2f": "Accès du fournisseur",
   "home.cmp.r2a": "Lit et analyse les métadonnées pour les profils publicitaires",
   "home.cmp.r2b": "Zero-knowledge : même nous ne lisons pas vos données",
@@ -507,14 +499,13 @@ const fr: Dict = {
   "home.cmp.r3b": "Bloqués à la racine (aucun tracking)",
   "home.cmp.r4f": "Pièces jointes sensibles",
   "home.cmp.r4a": "Exposées sur un cloud non chiffré",
-  "home.cmp.r4b": "Chiffrées avant l'envoi",
+  "home.cmp.r4b": "Chiffrées avant l'envoi (entre utilisateurs MailCripty et via des liens protégés)",
   "home.biz.title": "Pour les entreprises",
   "home.biz.1t": "Protection juridique et fiscale",
   "home.biz.1d":
     "Contrats, bilans provisoires et bulletins de paie à l'abri des intrusions et des fuites de données.",
   "home.biz.2t": "Gestion centralisée",
-  "home.biz.2d":
-    "Console de contrôle des accès de l'équipe, conservation sécurisée et conformité RGPD automatique.",
+  "home.biz.2d": "Console de contrôle des accès de l'équipe, conservation sécurisée et outils d'aide à la conformité RGPD.",
   "home.biz.3t": "Domaine personnalisé",
   "home.biz.3d":
     "Utilisez votre domaine d'entreprise (@votreentreprise.com) avec la cuirasse cryptographique de MailCripty.",
@@ -541,14 +532,11 @@ const fr: Dict = {
     "Vos contacts peuvent lire et répondre à vos messages chiffrés instantanément en créant un compte d'essai gratuit en 30 secondes.",
   "home.steps.title": "Comment ça marche en 3 étapes",
   "home.steps.1t": "Rédigez",
-  "home.steps.1d":
-    "Composez le message et joignez des fichiers de toute taille depuis l'app web ou le client dédié.",
+  "home.steps.1d": "Rédigez votre message et joignez jusqu'à 25 MB au total par message depuis l'application web ou le client dédié.",
   "home.steps.2t": "Chiffrez",
-  "home.steps.2d":
-    "MailCripty chiffre localement sur votre appareil avant que les données n'atteignent le réseau.",
+  "home.steps.2d": "Pour les envois chiffrés entre utilisateurs MailCripty et via des liens protégés, le texte et les pièces jointes sont chiffrés sur votre appareil avant l'envoi.",
   "home.steps.3t": "Envoyez",
-  "home.steps.3d":
-    "Seul le destinataire possède la clé privée unique permettant de déchiffrer le texte et les pièces jointes.",
+  "home.steps.3d": "L'envoi chiffré permet au destinataire de déchiffrer sur son appareil. Les Emails externes classiques utilisent SMTP et ne sont pas automatiquement chiffrés de bout en bout.",
   "home.cta.title":
     "La confidentialité n'est pas une option pour quelques-uns, c'est le nouveau standard de sécurité. Prévenez vos clients et contacts : essayez",
   "home.cta.b1": "Commencez maintenant avec MailCripty",
@@ -608,10 +596,16 @@ const fr: Dict = {
 };
 
 const de: Dict = {
+  "home.securityCta.title": "Möchten Sie ein Email-Postfach, bei dem Sie dem Anbieter nicht vertrauen müssen?",
+  "home.securityCta.description": "MailCripty verschlüsselt geschützte Inhalte auf Ihrem Gerät mit Zero-Knowledge-Architektur und europäischer Infrastruktur. Ihr persönliches Recovery Kit ermöglicht die Wiederherstellung: Wir können Ihre verschlüsselten Nachrichten nicht lesen.",
+  "home.securityCta.try": "MailCripty kostenlos testen",
+  "home.securityCta.learn": "Erfahren Sie, wie unsere Sicherheit funktioniert",
+  "home.securityCta.note": "Eine normale externe Email über SMTP ist nicht automatisch Ende-zu-Ende-verschlüsselt. Die Testphase dauert 30 Tage, danach verlängert sich der gewählte Tarif kostenpflichtig, sofern Sie nicht kündigen.",
+
   "home.hero.madeInUE": "Hergestellt in der EU",
   "home.problem.gdprT": "DSGVO-Hinweis · Art. 9, 10, 25 und 32",
   "home.problem.gdprT2": "Profi oder Firma, sind Sie konform?",
-  "home.problem.gdprD": "Der Export und Versand sensibler Daten (besondere Kategorien nach Art. 9 DSGVO: Gesundheit, sexuelle Orientierung, politische Meinungen, biometrische und genetische Daten; sowie Bank-, Steuer- und Justizdaten und alle anderen sensiblen Daten gemäß Art. 10) per unverschlüsselter Standard-Email stellt einen Verstoß gegen Art. 32 DSGVO (Sicherheit der Verarbeitung) und gegen den Grundsatz Privacy by Design und by Default (Art. 25) dar.",
+  "home.problem.gdprD": "Das Versenden personenbezogener oder vertraulicher Daten ohne angemessenen Schutz kann Risiken einer Nichtkonformität mit Art. 32 DSGVO schaffen. Dieser verlangt risikogerechte technische und organisatorische Maßnahmen, etwa Verschlüsselung, sofern angemessen. Die Wahl eines Dienstes ersetzt nicht die Pflichten des Verantwortlichen.",
   "home.problem.gdprPrivacy": "Datenschutzerklärung",
   "home.problem.gdprTerms": "Bedingungen zur Datenverarbeitung",
   "home.nav.plans": "Tarife",
@@ -621,12 +615,10 @@ const de: Dict = {
   "home.hero.h1b_word": "unlesbar",
   "home.hero.h1b_tail": " – außer für Sie.",
   "home.hero.h1c": "Jeder sollte sie haben.",
-  "home.hero.desc":
-    "Verträge, Überweisungsbelege, Steuerdaten und vertrauliche Kommunikation. Jeden Tag reisen Standard-E-Mails im Klartext. MailCripty schützt Unternehmen und Privatpersonen mit abhörsicherer Ende-zu-Ende-Verschlüsselung. Kein Tracking, keine Kompromisse.",
+  "home.hero.desc": "Verträge, Zahlungsbelege, Steuerdaten und vertrauliche Kommunikation. MailCripty schützt Unternehmen und Privatpersonen mit Ende-zu-Ende-Verschlüsselung zwischen MailCripty-Nutzern und über geschützte Links. Kein Werbetracking.",
   "home.hero.cta1": "Sicheres Konto erstellen",
   "home.hero.cta2": "Tarife für Unternehmen entdecken",
-  "home.hero.proof":
-    "30 Tage gratis, jederzeit kündbar ·\nKonform mit DSGVO, HIPAA und Zero-Knowledge-Standards",
+  "home.hero.proof": "30 Tage gratis, jederzeit kündbar ·\nFür die DSGVO konzipiert, mit Zero-Knowledge-Architektur",
   "home.problem.title": "Das Problem: die Illusion von E-Mail-Sicherheit",
   "home.problem.desc":
     "Eine klassische E-Mail zu senden ist wie eine Postkarte zu verschicken: Jeder auf dem Weg (Netzanbieter, Drittserver, Man-in-the-Middle-Angreifer) kann den Inhalt lesen.",
@@ -648,7 +640,7 @@ const de: Dict = {
   "home.cmp.col2": "Klassische E-Mail",
   "home.cmp.r1f": "Ende-zu-Ende-Verschlüsselung",
   "home.cmp.r1a": "Selten oder teilweise (nur TLS im Transit)",
-  "home.cmp.r1b": "Immer aktiv (Schlüssel auf dem Gerät)",
+  "home.cmp.r1b": "Bei verschlüsseltem Versand zwischen MailCripty-Nutzern und über geschützte Links aktiv (Schlüssel auf Ihrem Gerät entsperrt)",
   "home.cmp.r2f": "Zugriff des Anbieters",
   "home.cmp.r2a": "Liest und analysiert Metadaten für Werbeprofile",
   "home.cmp.r2b": "Zero-Knowledge: nicht einmal wir lesen die Daten",
@@ -657,14 +649,13 @@ const de: Dict = {
   "home.cmp.r3b": "Von Grund auf blockiert (kein Tracking)",
   "home.cmp.r4f": "Sensible Anhänge",
   "home.cmp.r4a": "Ungeschützt in der unverschlüsselten Cloud",
-  "home.cmp.r4b": "Vor dem Versand verschlüsselt",
+  "home.cmp.r4b": "Vor dem Versand verschlüsselt (zwischen MailCripty-Nutzern und über geschützte Links)",
   "home.biz.title": "Für Unternehmen",
   "home.biz.1t": "Rechtlicher und steuerlicher Schutz",
   "home.biz.1d":
     "Verträge, vorläufige Bilanzen und Gehaltsabrechnungen sicher vor Eindringlingen und Datenlecks.",
   "home.biz.2t": "Zentrale Verwaltung",
-  "home.biz.2d":
-    "Konsole für Team-Zugriffskontrolle, sichere Aufbewahrung und automatische DSGVO-Konformität.",
+  "home.biz.2d": "Konsole zur Kontrolle des Teamzugriffs, sichere Aufbewahrung und Werkzeuge zur Unterstützung der DSGVO-Konformität.",
   "home.biz.3t": "Eigene Domain",
   "home.biz.3d":
     "Nutzen Sie Ihre Firmendomain (@ihrefirma.com) mit dem Verschlüsselungspanzer von MailCripty.",
@@ -691,14 +682,11 @@ const de: Dict = {
     "Ihre Kontakte können Ihre verschlüsselten Nachrichten sofort lesen und beantworten, indem sie in 30 Sekunden ein kostenloses Testkonto erstellen.",
   "home.steps.title": "So funktioniert es in 3 Schritten",
   "home.steps.1t": "Schreiben",
-  "home.steps.1d":
-    "Verfassen Sie die Nachricht und hängen Sie Dateien beliebiger Größe aus der Web-App oder dem Client an.",
+  "home.steps.1d": "Verfassen Sie Ihre Nachricht und hängen Sie insgesamt bis zu 25 MB pro Nachricht über die Webapp oder den speziellen Client an.",
   "home.steps.2t": "Verschlüsseln",
-  "home.steps.2d":
-    "MailCripty verschlüsselt lokal auf Ihrem Gerät, bevor die Daten das Netz berühren.",
+  "home.steps.2d": "Beim verschlüsselten Versand zwischen MailCripty-Nutzern und über geschützte Links werden Text und Anhänge vor dem Versand auf Ihrem Gerät verschlüsselt.",
   "home.steps.3t": "Senden",
-  "home.steps.3d":
-    "Nur der Empfänger besitzt den einzigartigen privaten Schlüssel, um Text und Anhänge zu entschlüsseln.",
+  "home.steps.3d": "Verschlüsselter Versand ermöglicht dem Empfänger die Entschlüsselung auf seinem Gerät. Normale externe Emails verwenden SMTP und sind nicht automatisch Ende-zu-Ende-verschlüsselt.",
   "home.cta.title":
     "Vertraulichkeit ist keine Option für wenige, sie ist der neue Sicherheitsstandard. Sagen Sie es Ihren Kunden und Kontakten: testen Sie",
   "home.cta.b1": "Jetzt mit MailCripty starten",
@@ -758,10 +746,16 @@ const de: Dict = {
 };
 
 const pt: Dict = {
+  "home.securityCta.title": "Quer uma caixa Email concebida para não ter de confiar no fornecedor?",
+  "home.securityCta.description": "O MailCripty encripta os conteúdos protegidos no seu dispositivo com arquitetura zero-knowledge e infraestrutura europeia. O seu Recovery Kit pessoal permite a recuperação: não podemos ler as suas mensagens encriptadas.",
+  "home.securityCta.try": "Experimente o MailCripty gratuitamente",
+  "home.securityCta.learn": "Descubra como funciona a nossa segurança",
+  "home.securityCta.note": "Um Email externo convencional via SMTP não é automaticamente encriptado ponta a ponta. O teste dura 30 dias; depois, o plano escolhido renova-se com cobrança, salvo cancelamento.",
+
   "home.hero.madeInUE": "Feito na UE",
   "home.problem.gdprT": "Aviso RGPD · Art. 9, 10, 25 e 32",
   "home.problem.gdprT2": "Profissional ou empresa, está conforme?",
-  "home.problem.gdprD": "A exportação e o envio de dados sensíveis (categorias especiais do Art. 9 RGPD: saúde, orientação sexual, opiniões políticas, dados biométricos e genéticos; além de dados bancários, fiscais e judiciais e todos os outros dados sensíveis, conforme o Art. 10) por email padrão não cifrado constitui uma violação do Art. 32 do RGPD (Segurança do tratamento) e do princípio de Privacidade desde a conceção e por defeito (Art. 25).",
+  "home.problem.gdprD": "Enviar dados pessoais ou confidenciais sem proteção adequada pode criar riscos de incumprimento do Art. 32 do RGPD, que exige medidas técnicas e organizativas adequadas ao risco, como a encriptação quando apropriada. Escolher um serviço não substitui as obrigações do responsável pelo tratamento.",
   "home.problem.gdprPrivacy": "Política de privacidade",
   "home.problem.gdprTerms": "Condições do tratamento de dados",
   "home.nav.plans": "Planos",
@@ -771,12 +765,10 @@ const pt: Dict = {
   "home.hero.h1b_word": "ilegível",
   "home.hero.h1b_tail": " para todos exceto para si.",
   "home.hero.h1c": "Todos deveriam tê-la.",
-  "home.hero.desc":
-    "Contratos, comprovativos de transferência, dados fiscais e comunicações confidenciais. Todos os dias os e-mails normais viajam em claro. O MailCripty protege empresas e particulares com cifragem ponta a ponta à prova de interceção. Zero rastreio, zero compromissos.",
+  "home.hero.desc": "Contratos, comprovativos de pagamento, dados fiscais e comunicações confidenciais. O MailCripty protege empresas e particulares com encriptação ponta a ponta entre utilizadores MailCripty e através de ligações protegidas. Sem rastreio publicitário.",
   "home.hero.cta1": "Crie a sua conta segura",
   "home.hero.cta2": "Conheça os planos para empresas",
-  "home.hero.proof":
-    "30 dias grátis, cancele quando quiser ·\nConforme com RGPD, HIPAA e padrões zero-knowledge",
+  "home.hero.proof": "30 dias grátis, cancele quando quiser ·\nConcebido para o RGPD com arquitetura zero-knowledge",
   "home.problem.title": "O problema: a ilusão da segurança por e-mail",
   "home.problem.desc":
     "Enviar um e-mail tradicional é como enviar um postal: qualquer pessoa no percurso (operadores de rede, servidores terceiros, atacantes man-in-the-middle) pode ler o conteúdo.",
@@ -798,7 +790,7 @@ const pt: Dict = {
   "home.cmp.col2": "E-mail tradicional",
   "home.cmp.r1f": "Cifragem ponta a ponta",
   "home.cmp.r1a": "Rara ou parcial (apenas TLS em trânsito)",
-  "home.cmp.r1b": "Sempre ativa (chaves no dispositivo)",
+  "home.cmp.r1b": "Ativa no envio encriptado entre utilizadores MailCripty e através de ligações protegidas (chaves desbloqueadas no dispositivo)",
   "home.cmp.r2f": "Acesso do fornecedor",
   "home.cmp.r2a": "Lê e analisa os metadados para perfis publicitários",
   "home.cmp.r2b": "Zero-knowledge: nem nós lemos os seus dados",
@@ -807,14 +799,13 @@ const pt: Dict = {
   "home.cmp.r3b": "Bloqueados na raiz (sem rastreio)",
   "home.cmp.r4f": "Anexos sensíveis",
   "home.cmp.r4a": "Expostos na cloud não cifrada",
-  "home.cmp.r4b": "Cifrados antes do envio",
+  "home.cmp.r4b": "Encriptados antes do envio (entre utilizadores MailCripty e através de ligações protegidas)",
   "home.biz.title": "Para empresas",
   "home.biz.1t": "Proteção legal e fiscal",
   "home.biz.1d":
     "Contratos, balanços provisórios e recibos de vencimento a salvo de infiltrações e fugas de dados.",
   "home.biz.2t": "Gestão centralizada",
-  "home.biz.2d":
-    "Consola para controlo de acessos da equipa, conservação segura e conformidade automática com o RGPD.",
+  "home.biz.2d": "Consola para controlar o acesso da equipa, conservação segura e ferramentas de apoio à conformidade com o RGPD.",
   "home.biz.3t": "Domínio personalizado",
   "home.biz.3d":
     "Use o domínio da sua empresa (@suaempresa.com) com a couraça criptográfica do MailCripty.",
@@ -841,14 +832,11 @@ const pt: Dict = {
     "Os seus contactos podem ler e responder às mensagens cifradas de imediato, criando uma conta de teste gratuita em 30 segundos.",
   "home.steps.title": "Como funciona em 3 passos",
   "home.steps.1t": "Escreva",
-  "home.steps.1d":
-    "Componha a mensagem e anexe ficheiros de qualquer dimensão a partir da web app ou do cliente dedicado.",
+  "home.steps.1d": "Escreva a mensagem e anexe até 25 MB no total por mensagem na aplicação web ou no cliente dedicado.",
   "home.steps.2t": "Cifre",
-  "home.steps.2d":
-    "O MailCripty cifra localmente no seu dispositivo antes de os dados tocarem na rede.",
+  "home.steps.2d": "No envio encriptado entre utilizadores MailCripty e através de ligações protegidas, o texto e os anexos são encriptados no seu dispositivo antes do envio.",
   "home.steps.3t": "Envie",
-  "home.steps.3d":
-    "Só o destinatário possui a chave privada única para decifrar o texto e os anexos.",
+  "home.steps.3d": "O envio encriptado permite ao destinatário desencriptar no seu dispositivo. Os Emails externos convencionais usam SMTP e não são automaticamente encriptados ponta a ponta.",
   "home.cta.title":
     "A confidencialidade não é uma opção para poucos, é o novo padrão de segurança. Avise os seus clientes e contactos: experimente",
   "home.cta.b1": "Comece já com o MailCripty",
@@ -908,10 +896,16 @@ const pt: Dict = {
 };
 
 const ru: Dict = {
+  "home.securityCta.title": "Хотите почтовый ящик, для которого не нужно доверять провайдеру?",
+  "home.securityCta.description": "MailCripty шифрует защищённое содержимое на вашем устройстве с архитектурой нулевого знания и европейской инфраструктурой. Ваш личный Recovery Kit позволяет восстановить доступ: мы не можем читать ваши зашифрованные сообщения.",
+  "home.securityCta.try": "Попробуйте MailCripty бесплатно",
+  "home.securityCta.learn": "Узнайте, как работает наша защита",
+  "home.securityCta.note": "Обычная внешняя почта через SMTP не шифруется автоматически сквозным способом. Пробный период длится 30 дней, затем выбранный план продлевается платно, если не отменён.",
+
   "home.hero.madeInUE": "Сделано в ЕС",
   "home.problem.gdprT": "Уведомление GDPR · ст. 9, 10, 25 и 32",
   "home.problem.gdprT2": "Специалист или компания, вы соответствуете требованиям?",
-  "home.problem.gdprD": "Экспорт и отправка чувствительных данных (особые категории по ст. 9 GDPR: здоровье, сексуальная ориентация, политические взгляды, биометрические и генетические данные; а также банковские, налоговые и судебные данные и все прочие чувствительные данные согласно ст. 10) обычной незашифрованной почтой нарушает ст. 32 GDPR (Безопасность обработки) и принцип Privacy by Design и by Default (ст. 25).",
+  "home.problem.gdprD": "Отправка персональных или конфиденциальных данных без надлежащей защиты может создать риск несоответствия ст. 32 GDPR, требующей технических и организационных мер соразмерно риску, включая шифрование, когда это уместно. Выбор сервиса не заменяет обязанностей оператора данных.",
   "home.problem.gdprPrivacy": "Политика конфиденциальности",
   "home.problem.gdprTerms": "Условия обработки данных",
   "home.nav.plans": "Тарифы",
@@ -921,12 +915,10 @@ const ru: Dict = {
   "home.hero.h1b_word": "нечитаемым",
   "home.hero.h1b_tail": " для всех, кроме вас.",
   "home.hero.h1c": "Она должна быть у каждого.",
-  "home.hero.desc":
-    "Договоры, платёжные поручения, налоговые данные и конфиденциальная переписка. Каждый день обычные письма передаются в открытом виде. MailCripty защищает компании и частных лиц сквозным шифрованием, устойчивым к перехвату. Никакой слежки, никаких компромиссов.",
+  "home.hero.desc": "Договоры, платёжные квитанции, налоговые данные и конфиденциальная переписка. MailCripty защищает компании и частных лиц сквозным шифрованием между пользователями MailCripty и через защищённые ссылки. Без рекламного отслеживания.",
   "home.hero.cta1": "Создать защищённый аккаунт",
   "home.hero.cta2": "Тарифы для компаний",
-  "home.hero.proof":
-    "30 дней бесплатно, отмена в любой момент ·\nСоответствие GDPR, HIPAA и стандартам zero-knowledge",
+  "home.hero.proof": "30 дней бесплатно, отмена в любое время ·\nРазработано с учётом GDPR и архитектуры нулевого знания",
   "home.problem.title": "Проблема: иллюзия безопасности электронной почты",
   "home.problem.desc":
     "Отправить обычное письмо — всё равно что послать открытку: любой на пути (сетевые провайдеры, сторонние серверы, атакующие «человек посередине») может прочитать содержимое.",
@@ -948,7 +940,7 @@ const ru: Dict = {
   "home.cmp.col2": "Обычная почта",
   "home.cmp.r1f": "Сквозное шифрование",
   "home.cmp.r1a": "Редко или частично (только TLS при передаче)",
-  "home.cmp.r1b": "Всегда включено (ключи на устройстве)",
+  "home.cmp.r1b": "Включено при зашифрованной отправке между пользователями MailCripty и через защищённые ссылки (ключи разблокируются на устройстве)",
   "home.cmp.r2f": "Доступ провайдера",
   "home.cmp.r2a": "Читает и анализирует метаданные для рекламных профилей",
   "home.cmp.r2b": "Zero-knowledge: даже мы не читаем ваши данные",
@@ -957,14 +949,13 @@ const ru: Dict = {
   "home.cmp.r3b": "Блокируются на корню (без трекинга)",
   "home.cmp.r4f": "Конфиденциальные вложения",
   "home.cmp.r4a": "Открыты в незашифрованном облаке",
-  "home.cmp.r4b": "Шифруются перед отправкой",
+  "home.cmp.r4b": "Шифруются перед отправкой (между пользователями MailCripty и через защищённые ссылки)",
   "home.biz.title": "Для компаний",
   "home.biz.1t": "Юридическая и налоговая защита",
   "home.biz.1d":
     "Договоры, предварительные балансы и расчётные листы защищены от проникновений и утечек.",
   "home.biz.2t": "Централизованное управление",
-  "home.biz.2d":
-    "Консоль контроля доступа команды, безопасное хранение и автоматическое соответствие GDPR.",
+  "home.biz.2d": "Консоль управления доступом команды, безопасное хранение и инструменты для поддержки соответствия GDPR.",
   "home.biz.3t": "Собственный домен",
   "home.biz.3d":
     "Используйте корпоративный домен (@вашакомпания.com) с криптографической бронёй MailCripty.",
@@ -991,14 +982,11 @@ const ru: Dict = {
     "Ваши контакты смогут читать и отвечать на зашифрованные сообщения сразу, создав бесплатный пробный аккаунт за 30 секунд.",
   "home.steps.title": "Как это работает в 3 шага",
   "home.steps.1t": "Пишите",
-  "home.steps.1d":
-    "Составьте сообщение и приложите файлы любого размера из веб-приложения или клиента.",
+  "home.steps.1d": "Напишите сообщение и прикрепите файлы общим объёмом до 25 MB на сообщение в веб-приложении или специальном клиенте.",
   "home.steps.2t": "Шифруйте",
-  "home.steps.2d":
-    "MailCripty шифрует локально на вашем устройстве до того, как данные попадут в сеть.",
+  "home.steps.2d": "При зашифрованной отправке между пользователями MailCripty и через защищённые ссылки текст и вложения шифруются на вашем устройстве до отправки.",
   "home.steps.3t": "Отправляйте",
-  "home.steps.3d":
-    "Только получатель владеет уникальным приватным ключом для расшифровки текста и вложений.",
+  "home.steps.3d": "Зашифрованная отправка позволяет получателю расшифровать сообщение на своём устройстве. Обычная внешняя почта использует SMTP и не шифруется автоматически сквозным способом.",
   "home.cta.title":
     "Конфиденциальность — не привилегия немногих, это новый стандарт безопасности. Скажите клиентам и контактам: попробуйте",
   "home.cta.b1": "Начать с MailCripty",
@@ -1058,10 +1046,16 @@ const ru: Dict = {
 };
 
 const zh: Dict = {
+  "home.securityCta.title": "想要一个无需信任提供商的电子邮箱吗？",
+  "home.securityCta.description": "MailCripty 采用零知识架构和欧洲基础设施，在您的设备上加密受保护内容。您的个人 Recovery Kit 可用于恢复访问：我们无法读取您的加密消息。",
+  "home.securityCta.try": "免费试用 MailCripty",
+  "home.securityCta.learn": "了解我们的安全机制",
+  "home.securityCta.note": "通过 SMTP 发送的普通外部电子邮件并不自动进行端到端加密。试用期为 30 天，之后所选套餐将付费续订，除非取消。",
+
   "home.hero.madeInUE": "欧盟制造",
   "home.problem.gdprT": "GDPR 提示 · 第 9、10、25 和 32 条",
   "home.problem.gdprT2": "专业人士或企业，你合规吗？",
-  "home.problem.gdprD": "通过未加密的普通电子邮件导出和发送敏感数据（GDPR 第 9 条规定的特殊类别：健康、性取向、政治观点、生物识别和基因数据；以及第 10 条规定的银行、税务和司法数据及所有其他敏感数据）违反 GDPR 第 32 条（处理安全）以及第 25 条的“设计与默认隐私保护”原则。",
+  "home.problem.gdprD": "在缺乏适当保护的情况下发送个人或机密数据可能带来不符合 GDPR 第 32 条的风险。该条要求与风险相适应的技术和组织措施，例如在适当情况下使用加密。选择服务不能替代数据控制者的义务。",
   "home.problem.gdprPrivacy": "隐私政策",
   "home.problem.gdprTerms": "数据处理条款",
   "home.nav.plans": "套餐",
@@ -1071,11 +1065,10 @@ const zh: Dict = {
   "home.hero.h1b_word": "无法读取",
   "home.hero.h1b_tail": "，除你之外。",
   "home.hero.h1c": "每个人都应该拥有它。",
-  "home.hero.desc":
-    "合同、汇款凭证、税务数据和机密通信。标准电子邮件每天都以明文传输。MailCripty 以防截获的端到端加密保护企业与个人。零跟踪，零妥协。",
+  "home.hero.desc": "合同、付款凭证、税务数据和机密通信。MailCripty 通过用户之间以及受保护链接的端到端加密保护企业和个人。无广告追踪。",
   "home.hero.cta1": "创建你的安全账户",
   "home.hero.cta2": "了解企业套餐",
-  "home.hero.proof": "免费 30 天，可随时取消 ·\n符合 GDPR、HIPAA 及零知识标准",
+  "home.hero.proof": "免费 30 天，可随时取消 ·\n采用零知识架构，设计时考虑 GDPR 要求",
   "home.problem.title": "问题：电子邮件安全的假象",
   "home.problem.desc":
     "发送传统邮件就像寄一张明信片：途中的任何一方（网络提供商、第三方服务器、中间人攻击者）都能读取内容。",
@@ -1094,7 +1087,7 @@ const zh: Dict = {
   "home.cmp.col2": "传统邮件",
   "home.cmp.r1f": "端到端加密",
   "home.cmp.r1a": "少见或部分（仅传输层 TLS）",
-  "home.cmp.r1b": "始终开启（密钥在你的设备上）",
+  "home.cmp.r1b": "用于 MailCripty 用户之间及受保护链接的加密发送（密钥在设备上解锁）",
   "home.cmp.r2f": "服务商访问",
   "home.cmp.r2a": "读取并分析元数据用于广告画像",
   "home.cmp.r2b": "零知识：连我们也无法读取",
@@ -1103,12 +1096,12 @@ const zh: Dict = {
   "home.cmp.r3b": "从根源屏蔽（无跟踪）",
   "home.cmp.r4f": "敏感附件",
   "home.cmp.r4a": "暴露在未加密的云端",
-  "home.cmp.r4b": "发送前即加密",
+  "home.cmp.r4b": "发送前加密（MailCripty 用户之间及通过受保护链接）",
   "home.biz.title": "面向企业",
   "home.biz.1t": "法律与税务保护",
   "home.biz.1d": "合同、临时报表和工资单免受入侵与数据泄露。",
   "home.biz.2t": "集中管理",
-  "home.biz.2d": "团队访问控制台、安全保存和自动 GDPR 合规。",
+  "home.biz.2d": "团队访问控制、安全保存数据以及支持 GDPR 合规的工具。",
   "home.biz.3t": "自定义域名",
   "home.biz.3d": "使用你的企业域名（@yourcompany.com）搭配 MailCripty 的加密护甲。",
   "home.priv.title": "面向个人",
@@ -1128,11 +1121,11 @@ const zh: Dict = {
   "home.net.3d": "你的联系人只需 30 秒创建免费试用账户，即可立即阅读并回复加密消息。",
   "home.steps.title": "三步操作流程",
   "home.steps.1t": "撰写",
-  "home.steps.1d": "在网页应用或专用客户端撰写消息并附加任意大小的文件。",
+  "home.steps.1d": "在网页应用或专用客户端撰写消息，每封邮件可添加总计最多 25 MB 的附件。",
   "home.steps.2t": "加密",
-  "home.steps.2d": "数据接触网络之前，MailCripty 已在你的设备本地完成加密。",
+  "home.steps.2d": "在 MailCripty 用户之间或通过受保护链接加密发送时，正文和附件在发送前于您的设备上加密。",
   "home.steps.3t": "发送",
-  "home.steps.3d": "只有收件人拥有唯一的私钥来解密正文和附件。",
+  "home.steps.3d": "加密发送让收件人在自己的设备上解密。普通外部电子邮件使用 SMTP，并不自动进行端到端加密。",
   "home.cta.title": "保密不是少数人的选项，而是新的安全标准。告诉你的客户和联系人：试试",
   "home.cta.b1": "立即开始使用 MailCripty",
   "home.cta.b2": "邀请联系人或供应商",
@@ -1190,10 +1183,16 @@ const zh: Dict = {
 };
 
 const hi: Dict = {
+  "home.securityCta.title": "क्या आप ऐसा ईमेल इनबॉक्स चाहते हैं जिसमें प्रदाता पर भरोसा करना ज़रूरी न हो?",
+  "home.securityCta.description": "MailCripty ज़ीरो-नॉलेज आर्किटेक्चर और यूरोपीय संरचना के साथ सुरक्षित सामग्री को आपके डिवाइस पर एन्क्रिप्ट करता है। आपका व्यक्तिगत Recovery Kit पहुँच बहाल करने में मदद करता है: हम आपके एन्क्रिप्टेड संदेश नहीं पढ़ सकते।",
+  "home.securityCta.try": "MailCripty मुफ़्त आज़माएँ",
+  "home.securityCta.learn": "जानें हमारी सुरक्षा कैसे काम करती है",
+  "home.securityCta.note": "SMTP से भेजे गए सामान्य बाहरी ईमेल अपने आप एंड-टू-एंड एन्क्रिप्ट नहीं होते। ट्रायल 30 दिन का है; रद्द न करने पर चुना गया प्लान शुल्क के साथ नवीनीकृत होता है।",
+
   "home.hero.madeInUE": "EU में निर्मित",
   "home.problem.gdprT": "GDPR सूचना · अनुच्छेद 9, 10, 25 और 32",
   "home.problem.gdprT2": "पेशेवर या कम्पनी, आप अनुरूप हैं?",
-  "home.problem.gdprD": "संवेदनशील डेटा (GDPR अनुच्छेद 9 की विशेष श्रेणियाँ: स्वास्थ्य, यौन अभिविन्यास, राजनीतिक राय, बायोमेट्रिक और आनुवंशिक डेटा; तथा अनुच्छेद 10 के अंतर्गत बैंकिंग, कर और न्यायिक डेटा तथा अन्य सभी संवेदनशील डेटा) को सामान्य अनएन्क्रिप्टेड ईमेल से निर्यात या भेजना GDPR अनुच्छेद 32 (प्रसंस्करण की सुरक्षा) और Privacy by Design व by Default सिद्धांत (अनुच्छेद 25) का उल्लंघन है।",
+  "home.problem.gdprD": "उचित सुरक्षा के बिना व्यक्तिगत या गोपनीय डेटा भेजने से GDPR अनुच्छेद 32 के अनुपालन का जोखिम हो सकता है। यह जोखिम के अनुरूप तकनीकी और संगठनात्मक उपायों की माँग करता है, जैसे जहाँ उचित हो वहाँ एन्क्रिप्शन। किसी सेवा का चुनाव डेटा नियंत्रक के दायित्वों का विकल्प नहीं है।",
   "home.problem.gdprPrivacy": "गोपनीयता नीति",
   "home.problem.gdprTerms": "डेटा प्रसंस्करण की शर्तें",
   "home.nav.plans": "योजनाएँ",
@@ -1203,12 +1202,10 @@ const hi: Dict = {
   "home.hero.h1b_word": "अपठनीय",
   "home.hero.h1b_tail": " बनाइए, आपके सिवा।",
   "home.hero.h1c": "हर किसी के पास यह होनी चाहिए।",
-  "home.hero.desc":
-    "अनुबंध, भुगतान रसीदें, कर संबंधी डेटा और गोपनीय संचार। रोज़ाना सामान्य ईमेल सादे रूप में यात्रा करते हैं। MailCripty कंपनियों और व्यक्तियों को इंटरसेप्शन-प्रूफ एंड-टू-एंड एन्क्रिप्शन से सुरक्षित रखता है। ज़ीरो ट्रैकिंग, कोई समझौता नहीं।",
+  "home.hero.desc": "अनुबंध, भुगतान रसीदें, कर संबंधी डेटा और गोपनीय संवाद। MailCripty उपयोगकर्ताओं के बीच और सुरक्षित लिंक के ज़रिए एंड-टू-एंड एन्क्रिप्शन से कंपनियों और व्यक्तियों की सुरक्षा करता है। कोई विज्ञापन ट्रैकिंग नहीं।",
   "home.hero.cta1": "अपना सुरक्षित खाता बनाएँ",
   "home.hero.cta2": "व्यवसाय योजनाएँ देखें",
-  "home.hero.proof":
-    "30 दिन मुफ़्त, कभी भी रद्द करें ·\nGDPR, HIPAA और ज़ीरो-नॉलेज मानकों के अनुरूप",
+  "home.hero.proof": "30 दिन मुफ़्त, कभी भी रद्द करें ·\nGDPR को ध्यान में रखकर बनाया गया, ज़ीरो-नॉलेज आर्किटेक्चर के साथ",
   "home.problem.title": "समस्या: ईमेल सुरक्षा का भ्रम",
   "home.problem.desc":
     "पारंपरिक ईमेल भेजना पोस्टकार्ड भेजने जैसा है: रास्ते में मौजूद कोई भी (नेटवर्क प्रदाता, थर्ड-पार्टी सर्वर, मैन-इन-द-मिडल हमलावर) उसकी सामग्री पढ़ सकता है।",
@@ -1228,7 +1225,7 @@ const hi: Dict = {
   "home.cmp.col2": "पारंपरिक ईमेल",
   "home.cmp.r1f": "एंड-टू-एंड एन्क्रिप्शन",
   "home.cmp.r1a": "दुर्लभ या आंशिक (केवल ट्रांज़िट में TLS)",
-  "home.cmp.r1b": "हमेशा सक्रिय (कुंजियाँ आपके डिवाइस पर)",
+  "home.cmp.r1b": "MailCripty उपयोगकर्ताओं के बीच और सुरक्षित लिंक से एन्क्रिप्टेड भेजने पर सक्रिय (कुंजियाँ डिवाइस पर अनलॉक होती हैं)",
   "home.cmp.r2f": "प्रदाता की पहुँच",
   "home.cmp.r2a": "विज्ञापन प्रोफ़ाइल के लिए मेटाडेटा पढ़ता और विश्लेषण करता है",
   "home.cmp.r2b": "ज़ीरो-नॉलेज: हम भी आपका डेटा नहीं पढ़ते",
@@ -1237,12 +1234,12 @@ const hi: Dict = {
   "home.cmp.r3b": "जड़ से अवरुद्ध (कोई ट्रैकिंग नहीं)",
   "home.cmp.r4f": "संवेदनशील अटैचमेंट",
   "home.cmp.r4a": "बिना एन्क्रिप्शन वाले क्लाउड पर उजागर",
-  "home.cmp.r4b": "भेजने से पहले एन्क्रिप्टेड",
+  "home.cmp.r4b": "भेजने से पहले एन्क्रिप्टेड (MailCripty उपयोगकर्ताओं के बीच और सुरक्षित लिंक से)",
   "home.biz.title": "व्यवसायों के लिए",
   "home.biz.1t": "कानूनी और कर सुरक्षा",
   "home.biz.1d": "अनुबंध, अस्थायी बैलेंस शीट और वेतन पर्चियाँ घुसपैठ और डेटा लीक से सुरक्षित।",
   "home.biz.2t": "केंद्रीकृत प्रबंधन",
-  "home.biz.2d": "टीम एक्सेस नियंत्रण कंसोल, सुरक्षित संरक्षण और स्वचालित GDPR अनुपालन।",
+  "home.biz.2d": "टीम की पहुँच नियंत्रित करने, सुरक्षित भंडारण और GDPR अनुपालन में सहायता के लिए उपकरण।",
   "home.biz.3t": "कस्टम डोमेन",
   "home.biz.3d": "अपने कंपनी डोमेन (@yourcompany.com) को MailCripty के एन्क्रिप्शन कवच के साथ उपयोग करें।",
   "home.priv.title": "व्यक्तियों के लिए",
@@ -1268,11 +1265,11 @@ const hi: Dict = {
     "आपके संपर्क 30 सेकंड में मुफ़्त ट्रायल खाता बनाकर आपके एन्क्रिप्टेड संदेश तुरंत पढ़ और उत्तर दे सकते हैं।",
   "home.steps.title": "3 चरणों में यह कैसे काम करता है",
   "home.steps.1t": "लिखें",
-  "home.steps.1d": "वेब ऐप या समर्पित क्लाइंट से संदेश लिखें और किसी भी आकार की फ़ाइल संलग्न करें।",
+  "home.steps.1d": "वेब ऐप या समर्पित क्लाइंट से संदेश लिखें और प्रति संदेश कुल 25 MB तक फ़ाइलें संलग्न करें।",
   "home.steps.2t": "एन्क्रिप्ट करें",
-  "home.steps.2d": "डेटा नेटवर्क तक पहुँचने से पहले ही MailCripty आपके डिवाइस पर एन्क्रिप्ट कर देता है।",
+  "home.steps.2d": "MailCripty उपयोगकर्ताओं के बीच और सुरक्षित लिंक से एन्क्रिप्टेड संदेश भेजते समय टेक्स्ट और संलग्न फ़ाइलें भेजने से पहले आपके डिवाइस पर एन्क्रिप्ट होती हैं।",
   "home.steps.3t": "भेजें",
-  "home.steps.3d": "केवल प्राप्तकर्ता के पास टेक्स्ट और अटैचमेंट खोलने की विशिष्ट निजी कुंजी होती है।",
+  "home.steps.3d": "एन्क्रिप्टेड भेजने पर प्राप्तकर्ता अपने डिवाइस पर डिक्रिप्ट कर सकता है। सामान्य बाहरी ईमेल SMTP का उपयोग करते हैं और अपने आप एंड-टू-एंड एन्क्रिप्ट नहीं होते।",
   "home.cta.title":
     "गोपनीयता कुछ लोगों का विकल्प नहीं, यह सुरक्षा का नया मानक है। अपने ग्राहकों और संपर्कों को बताइए: आज़माएँ",
   "home.cta.b1": "MailCripty के साथ अभी शुरू करें",

@@ -250,3 +250,7 @@
 
 - [x] Riepilogo 2026 in Storie verticali: copertina, nascita, codice aperto, Argon2id e RSA + ML-KEM senza date, 9 guide in 20 lingue, ringraziamento.
 - [x] Mettere «Scarica immagini» e «Traduci immagini / Più tempo» su una sola riga con carattere stretto, cornice leggera e senza icona davanti a «Scarica immagini»: verificato a 1280/921/619 px su una riga e 390/360 px su due, nessuna fuoriuscita, 6 test superati, build OK. Salvataggio su account reale non esercitato; online attende pubblicazione.
+
+## Revisione testi Home
+- [x] Allineate le sette rifiniture nelle 20 lingue, mantenendo 25 MB pubblici e i limiti tecnici invariati; metadati Home coerenti.
+- [x] Verificati i nove testi aggiornati in tutte le 20 lingue nel browser, arabo RTL e layout a 621 px senza fuoriuscite; build OK. Traduzioni non revisionate da madrelingua; completate anche le 5 chiavi del riquadro sicurezza in 18 lingue, 10 test delle lingue superati.
