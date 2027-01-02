@@ -4,6 +4,7 @@ import { BlogShell } from "@/components/blog/BlogShell";
 import { Button } from "@/components/ui/button";
 import { blogChrome } from "@/lib/blog/chrome";
 import { loadPost } from "@/lib/blog/post-body";
+import { blogPublicationDate } from "@/lib/blog/publication-date";
 import { blogLangDir, blogLanguage, toBlogLang, toSiteLang } from "@/lib/blog-languages";
 import { articleGroup, getArticleVersions, type BlogBlock, type BlogPostMeta } from "@/lib/blog-posts";
 import { useI18n } from "@/lib/i18n";
@@ -180,7 +181,7 @@ function BlogPostPage() {
       <article>
         <h1 className="mt-3 text-3xl font-semibold leading-tight">{post.title}</h1>
         <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-          {post.dateLabel && <><time dateTime={post.date}>{post.dateLabel}</time> · </>}{post.readMinutes} {t.read}{post.author ? ` · ${post.author}` : ""}
+          <time dateTime={post.date}>{blogPublicationDate(post)}</time> · {post.readMinutes} {t.read}{post.author ? ` · ${post.author}` : ""}
         </p>
         {versions.length > 1 && <LanguagePicker versions={versions} current={post.slug} />}
         <p className="mt-4 text-base leading-relaxed text-muted-foreground">{post.description}</p>

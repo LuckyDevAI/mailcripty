@@ -4,6 +4,7 @@ import { blogChrome } from "@/lib/blog/chrome";
 import { articleGroup, getArticleVersions, getPublishedArticles } from "@/lib/blog-posts";
 import { blogLangDir, blogLanguage, toBlogLang } from "@/lib/blog-languages";
 import { blogIndexChrome } from "@/lib/blog/index-chrome";
+import { blogPublicationDate } from "@/lib/blog/publication-date";
 import { useI18n } from "@/lib/i18n";
 
 const TITLE = "MailCripty Blog — Encrypted email, privacy and data security";
@@ -71,7 +72,7 @@ function BlogIndex() {
               className="panel block p-6 transition-colors hover:border-primary"
             >
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                {a.dateLabel && <>{a.dateLabel} · </>}{a.readMinutes} {t.read} · {languages} {t.languages}
+                <time dateTime={a.date}>{blogPublicationDate(a)}</time> · {a.readMinutes} {t.read} · {languages} {t.languages}
               </p>
               <h2 className="mt-2 text-xl font-semibold">{a.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a.description}</p>
