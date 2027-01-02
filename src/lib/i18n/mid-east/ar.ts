@@ -174,6 +174,8 @@ const bundle: LocaleBundle = {
   "plan.enterprise.f6": "دعم مخصص مع مسؤول تواصل محدد",
   "pricing.enterpriseCta": "طلب معلومات",
   "pricing.enterpriseSupport": "تواصل مع الدعم",
+  "contact.topic.migrazione": "استيراد البريد من منصة أخرى",
+  "pricing.importCta": "اطلب معلومات عن استيراد البريد من منصة أخرى",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "هل تريد صندوق بريد لا يفرض عليك الثقة بمقدم الخدمة؟",
   "home.securityCta.description": "يشفّر MailCripty المحتوى المحمي على جهازك ببنية المعرفة الصفرية وبنية تحتية أوروبية. تتيح مجموعة Recovery Kit الشخصية استعادة الوصول: لا يمكننا قراءة رسائلك المشفّرة.",

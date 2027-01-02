@@ -174,6 +174,8 @@ const bundle: LocaleBundle = {
   "plan.enterprise.f6": "Персональний фахівець підтримки",
   "pricing.enterpriseCta": "Запросити інформацію",
   "pricing.enterpriseSupport": "Зв’язатися з підтримкою",
+  "contact.topic.migrazione": "Імпортування пошти з іншої платформи",
+  "pricing.importCta": "Запитати інформацію про імпортування пошти з іншої платформи",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "Хочете поштову скриньку, для якої не потрібно довіряти провайдеру?",
   "home.securityCta.description": "MailCripty шифрує захищений вміст на вашому пристрої з архітектурою нульового знання та європейською інфраструктурою. Ваш особистий Recovery Kit дозволяє відновити доступ: ми не можемо читати ваші зашифровані повідомлення.",

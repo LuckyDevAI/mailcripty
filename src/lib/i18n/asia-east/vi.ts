@@ -174,6 +174,8 @@ const bundle: LocaleBundle = {
   "plan.enterprise.f6": "Hỗ trợ chuyên biệt với đầu mối liên hệ riêng",
   "pricing.enterpriseCta": "Yêu cầu thông tin",
   "pricing.enterpriseSupport": "Liên hệ hỗ trợ",
+  "contact.topic.migrazione": "Nhập email từ nền tảng khác",
+  "pricing.importCta": "Yêu cầu thông tin về việc nhập email từ nền tảng khác",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "Bạn muốn hộp Email không đòi hỏi phải tin tưởng nhà cung cấp?",
   "home.securityCta.description": "MailCripty mã hóa nội dung được bảo vệ trên thiết bị với kiến trúc zero-knowledge và hạ tầng châu Âu. Recovery Kit cá nhân giúp khôi phục quyền truy cập: chúng tôi không thể đọc thư đã mã hóa của bạn.",

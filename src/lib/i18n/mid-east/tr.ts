@@ -174,6 +174,8 @@ const bundle: LocaleBundle = {
   "plan.enterprise.f6": "Size atanmış bir temsilciyle özel destek",
   "pricing.enterpriseCta": "Bilgi isteyin",
   "pricing.enterpriseSupport": "Destek ekibiyle görüşün",
+  "contact.topic.migrazione": "Başka bir platformadan e-posta içe aktarma",
+  "pricing.importCta": "E-postaları başka bir platformadan içe aktarmak için bilgi isteyin",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "Sağlayıcıya güvenmek zorunda kalmayacağınız bir Email kutusu ister misiniz?",
   "home.securityCta.description": "MailCripty, sıfır bilgi mimarisi ve Avrupa altyapısıyla korunan içerikleri cihazınızda şifreler. Kişisel Recovery Kit erişimi kurtarmanızı sağlar: şifreli mesajlarınızı okuyamayız.",

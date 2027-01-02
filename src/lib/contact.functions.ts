@@ -8,6 +8,7 @@ export const CONTACT_TOPICS = [
   'enterprise',
   'tecnico',
   'privacy',
+  'migrazione',
 ] as const
 
 export type ContactTopic = (typeof CONTACT_TOPICS)[number]

@@ -174,6 +174,8 @@ const bundle: LocaleBundle = {
   "plan.enterprise.f6": "專屬支援與指定聯絡窗口",
   "pricing.enterpriseCta": "索取資訊",
   "pricing.enterpriseSupport": "聯絡客服",
+  "contact.topic.migrazione": "從其他平台匯入郵件",
+  "pricing.importCta": "索取從其他平台匯入郵件的資訊",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "想要一個無需信任提供者的電子信箱嗎？",
   "home.securityCta.description": "MailCripty 採用零知識架構與歐洲基礎設施，在您的裝置上加密受保護內容。您的個人 Recovery Kit 可用於復原存取：我們無法讀取您的加密訊息。",

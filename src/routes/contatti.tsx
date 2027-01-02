@@ -10,7 +10,7 @@ import { SiteNav } from "@/components/layout/SiteNav";
 import { Button } from "@/components/ui/button";
 import { TurnstileWidget } from "@/components/contact/TurnstileWidget";
 import { resetTurnstile } from "@/lib/turnstile";
-import { CONTACT_TOPICS, sendContactMessage } from "@/lib/contact.functions";
+import { CONTACT_TOPICS, sendContactMessage, type ContactTopic } from "@/lib/contact.functions";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/contatti")({
@@ -34,6 +34,10 @@ export const Route = createFileRoute("/contatti")({
     ],
     links: [{ rel: "canonical", href: "https://mailcripty.com/contatti" }],
   }),
+  validateSearch: (search: Record<string, unknown>): { topic?: ContactTopic } => {
+    const value = search["topic"];
+    return CONTACT_TOPICS.includes(value as ContactTopic) ? { topic: value as ContactTopic } : {};
+  },
   component: ContactPage,
 });
 
@@ -41,11 +45,12 @@ const MIN_INTERVAL_MS = 30_000;
 
 function ContactPage() {
   const { t, lang } = useI18n();
+  const search = Route.useSearch();
   const send = useServerFn(sendContactMessage);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [topic, setTopic] = useState<(typeof CONTACT_TOPICS)[number]>("informazioni");
+  const [topic, setTopic] = useState<(typeof CONTACT_TOPICS)[number]>(search.topic ?? "informazioni");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [token, setToken] = useState("");

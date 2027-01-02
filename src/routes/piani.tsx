@@ -334,6 +334,11 @@ function PricingPage() {
               <Button asChild className="mt-7 w-full" variant="gold">
                 <Link to="/contatti">{t("pricing.enterpriseCta")}</Link>
               </Button>
+              <Button asChild className="mt-3 w-full" variant="outline">
+                <Link to="/contatti" search={{ topic: "migrazione" }}>
+                  {t("pricing.importCta")}
+                </Link>
+              </Button>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent(SUPPORT_CHAT_EVENT))}

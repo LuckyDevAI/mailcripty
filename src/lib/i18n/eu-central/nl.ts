@@ -174,6 +174,8 @@ const bundle: LocaleBundle = {
   "plan.enterprise.f6": "Persoonlijke ondersteuning met een vast aanspreekpunt",
   "pricing.enterpriseCta": "Informatie aanvragen",
   "pricing.enterpriseSupport": "Neem contact op met support",
+  "contact.topic.migrazione": "E-mail importeren van een ander platform",
+  "pricing.importCta": "Informatie vragen over het importeren van e-mail van een ander platform",
   "home.hero.madeInUE": "Made in EU",
   "home.securityCta.title": "Wil je een Email-inbox waarbij je de aanbieder niet hoeft te vertrouwen?",
   "home.securityCta.description": "MailCripty versleutelt beschermde inhoud op je apparaat met een zero-knowledge-architectuur en Europese infrastructuur. Je persoonlijke Recovery Kit maakt herstel mogelijk: wij kunnen je versleutelde berichten niet lezen.",
