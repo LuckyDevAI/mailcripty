@@ -1,5 +1,9 @@
 Contact: mailto:security@mailcripty.com
-Expires: 2027-10-29T00:00:00.000Z
+Expires: 2028-01-01T00:00:00Z
 Preferred-Languages: en, it
 Canonical: https://mailcripty.com/.well-known/security.txt
-Policy: https://mailcripty.com/sicurezza
+Canonical: https://mailcripty.eu/.well-known/security.txt
+Canonical: https://mailcripty.app/.well-known/security.txt
+
+# Please report suspected vulnerabilities privately.
+# Do not include passwords, recovery kits, private keys or mailbox contents.
